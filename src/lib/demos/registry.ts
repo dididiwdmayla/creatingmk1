@@ -1,8 +1,7 @@
 import { idThemeAtual } from "./variantes";
-import { ADVOCACIA_EXEMPLO } from "@/components/demos/advocacia/exemplo";
 import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
-import { ADVOCACIA_THEME_PRESETS } from "@/components/demos/advocacia/themes";
+import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { LANCHERIA_2 } from "@/components/demos/lancheria2";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
@@ -268,11 +267,12 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_ADVOCACIA,
     nome: "Advocacia Acervo",
     descricao:
-      "Escritório de advocacia em papel e gravura: Têmis na abertura, áreas de atuação sem preço, linha do tempo com lacres que carimbam na rolagem e botão de WhatsApp com mensagem pronta.",
+      "Quatro escritórios de advocacia: Acervo (papel e gravura), Gabinete (tradicional), Beca (assinatura) e Cartório (ficha e tabela). Áreas sem preço, linha do tempo com lacres e WhatsApp com mensagem pronta.",
     componente: () => import("@/components/demos/advocacia/Skin").then((m) => m.AdvocaciaAcervo),
-    themeDefault: ADVOCACIA_THEME_PRESETS[0],
-    themePresets: ADVOCACIA_THEME_PRESETS,
-    demoDataExemplo: ADVOCACIA_EXEMPLO,
+    variantes: ADVOCACIA_VARIANTES,
+    themeDefault: ADVOCACIA_VARIANTES[0].theme,
+    themePresets: ADVOCACIA_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: ADVOCACIA_VARIANTES[0].exemplo,
     camposIdentidade: ["registroProfissional"],
     regrasTexto: ADVOCACIA_REGRAS_TEXTO,
     semPreco: true,

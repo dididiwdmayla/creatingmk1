@@ -61,5 +61,115 @@ export const ACERVO: Theme = {
   advocacia: COMPOSICAO_ACERVO,
 };
 
-export const ADVOCACIA_THEME_PRESETS: Theme[] = [ACERVO];
+/** Gabinete (escuro): tradicional, gravura clara e ouro velho sobre verde-garrafa. */
+export const GABINETE: Theme = {
+  id: "gabinete",
+  nome: "Gabinete (verde-garrafa e ouro)",
+  ...BASE,
+  densidade: "arejada",
+  heroTitulo: { ...BASE.heroTitulo, alinhamento: "centro" },
+  paleta: {
+    fundo: "#12211B",
+    fundoAlt: "#172A22",
+    fundoElevado: "#1D342A",
+    destaque: "#C9B27A",
+    destaqueInk: "#12211B",
+    texto: "#EDE9DF",
+    textoSuave: "#BBC0B2",
+    borda: "#3A4D41",
+    acentoSecundario: "#8FB3A2",
+    acentoTerciario: "#A08A55",
+  },
+  fontes: {
+    ...FONTES_ACERVO,
+    display: "var(--font-demo-cormorant), Georgia, serif",
+    serif: "var(--font-demo-cormorant), Georgia, serif",
+    decorativa: "var(--font-demo-cormorant), Georgia, serif",
+    mono: "var(--font-demo-source-sans), system-ui, sans-serif",
+    destaque: "var(--font-demo-source-sans), system-ui, sans-serif",
+  },
+  advocacia: {
+    tom: "clara",
+    abertura: "eixo",
+    areas: "indice",
+    escritorio: "moldura",
+    metodo: "alternada",
+    artigos: "estante",
+    duvidas: "central",
+    contato: "cartao",
+  },
+};
+
+/** Beca (escuro): vinho de toga, o nome em Bodoni gigante e quase nenhuma gravura. */
+export const BECA: Theme = {
+  id: "beca",
+  nome: "Beca (vinho e rosa-seco)",
+  ...BASE,
+  densidade: "arejada",
+  paleta: {
+    fundo: "#3B1220",
+    fundoAlt: "#451A28",
+    fundoElevado: "#502231",
+    destaque: "#E8B7A0",
+    destaqueInk: "#2A0A15",
+    texto: "#F6E9E4",
+    textoSuave: "#DDC2BA",
+    borda: "#6E3A49",
+    acentoSecundario: "#C98A7A",
+    acentoTerciario: "#F2D8CB",
+  },
+  fontes: {
+    ...FONTES_ACERVO,
+    mono: "var(--font-demo-source-sans), system-ui, sans-serif",
+    destaque: "var(--font-demo-source-sans), system-ui, sans-serif",
+  },
+  advocacia: {
+    tom: "clara",
+    abertura: "assinatura",
+    areas: "titulos",
+    escritorio: "carta",
+    metodo: "numerais",
+    artigos: "destaque",
+    duvidas: "aberta",
+    contato: "frase",
+  },
+};
+
+/** Cartório (claro): papel azulado de formulário, sem serifa, tudo em tabela. */
+export const CARTORIO: Theme = {
+  id: "cartorio",
+  nome: "Cartório (azul de formulário)",
+  ...BASE,
+  densidade: "compacta",
+  paleta: {
+    fundo: "#DCE4EC",
+    fundoAlt: "#CFD9E3",
+    fundoElevado: "#EDF2F7",
+    destaque: "#1F3E6B",
+    destaqueInk: "#FFFFFF",
+    texto: "#15202E",
+    textoSuave: "#414E5F",
+    borda: "#A3B2C2",
+    acentoSecundario: "#8A2F3B",
+    acentoTerciario: "#5C6F86",
+  },
+  fontes: {
+    ...FONTES_ACERVO,
+    display: "var(--font-demo-source-sans), system-ui, sans-serif",
+    serif: "var(--font-demo-source-sans), system-ui, sans-serif",
+    decorativa: "var(--font-demo-source-sans), system-ui, sans-serif",
+  },
+  advocacia: {
+    tom: "escura",
+    abertura: "ficha",
+    areas: "tabela",
+    escritorio: "quadro",
+    metodo: "colunas",
+    artigos: "protocolo",
+    duvidas: "colunas",
+    contato: "tarja",
+  },
+};
+
+export const ADVOCACIA_THEME_PRESETS: Theme[] = [ACERVO, GABINETE, BECA, CARTORIO];
 export const ADVOCACIA_COMPOSICAO_PADRAO = COMPOSICAO_ACERVO;

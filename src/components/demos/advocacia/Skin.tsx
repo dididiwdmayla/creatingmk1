@@ -288,6 +288,19 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
             )}
           </div>
           <SlotImagem slot="hero" gravura="themis" data={data} tom={tom} eager />
+          {composicao.abertura === "ficha" && (
+            // As áreas estão sempre lá: a ficha nunca fica vazia, mesmo para
+            // o lead que só tem nome e telefone.
+            <dl className="ad-ficha">
+              {data.servicos.length > 0 && (
+                <div className="ad-dado ad-ficha-areas">
+                  <dt>{s.areas?.rotulo || m.navegue}</dt>
+                  <dd>{data.servicos.map((servico) => servico.nome).join(", ")}</dd>
+                </div>
+              )}
+              {lista(dados)}
+            </dl>
+          )}
         </div>
       </section>
     ),
@@ -296,7 +309,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
       s.areas && (
         <section id="areas" className="ad-secao ad-areas">
           <div className="ad-caixa">
-            <Acervo nome="colunas" tom={tom} className="ad-colunas" />
+            {composicao.areas === "grade" && <Acervo nome="colunas" tom={tom} className="ad-colunas" />}
             {cabeca("areas")}
             {s.areas.texto && (
               <p data-demo-slot="secoes.areas.texto" className="ad-lide">
@@ -393,11 +406,14 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
                   </p>
                 )}
               </div>
-              <Acervo
-                nome="codigos"
-                tom={composicao.artigos === "faixa" ? "clara" : tom}
-                className="ad-codigos"
-              />
+              {(composicao.artigos === "faixa" || composicao.artigos === "estante") && (
+                // A faixa inverte o fundo da seção, então a gravura inverte junto.
+                <Acervo
+                  nome="codigos"
+                  tom={composicao.artigos === "faixa" ? "clara" : tom}
+                  className="ad-codigos"
+                />
+              )}
             </div>
             <ul className="ad-artigos-lista">
               {(s.artigos.itens ?? []).map((item, i) => (
@@ -455,6 +471,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
       s.contato && (
         <section id="contato" className="ad-secao ad-contato">
           <div className="ad-caixa ad-contato-grade">
+            {composicao.contato === "cartao" && <Acervo nome="louros" tom={tom} className="ad-louros" />}
             <div className="ad-contato-chamada">
               {cabeca("contato")}
               {s.contato.texto && (
@@ -509,7 +526,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
       </main>
       <footer className="ad-rodape">
         <div className="ad-caixa">
-          <Acervo nome="louros" tom={tom} className="ad-louros" />
+          {composicao.contato === "dupla" && <Acervo nome="louros" tom={tom} className="ad-louros" />}
           <p className="ad-rodape-nome">{data.nome}</p>
           {data.slogan && <p data-demo-slot="slogan">{data.slogan}</p>}
           <p className="ad-rodape-aviso">{m.caraterInformativo}</p>
