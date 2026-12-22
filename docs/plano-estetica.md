@@ -12,7 +12,7 @@ e o PR volta para ela. `advocacia-acervo` conferida na árvore.
 
 - [x] Plano
 - [x] Item 1: pacote e variante `dia`
-- [ ] Item 2: `leque`, `azulejo`, `toalha` e prova de identidade
+- [x] Item 2: `leque`, `azulejo`, `toalha` e prova de identidade
 - [ ] Item 3: listas, testes, miniaturas, conferência visual e portões
 - [ ] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
 
@@ -62,3 +62,12 @@ letras. O que encurtou:
 - respiro entre seções reduzido no celular (o do desktop é o original).
 
 Nenhuma seção nasce oculta.
+
+## Prova de identidade (item 2)
+
+Oito recortes em cinza (hero e serviços das quatro, 390 px, mesmo nome), fora
+de ordem, lidos por um agente que não viu o código. Resposta na 1ª rodada:
+**quatro sites, com os quatro pares certos**, nenhum "mesmo site com outra cor".
+Ressalva dele: as aberturas de `dia` e `azulejo` eram as mais próximas (mesma
+foto no mesmo lugar, botões iguais). Ajuste feito: no celular, a foto do
+`azulejo` virou peça da parede, antes do texto, e os botões ocupam a largura.

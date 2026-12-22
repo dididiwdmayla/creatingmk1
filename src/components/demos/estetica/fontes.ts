@@ -5,6 +5,9 @@
  */
 const CARREGADORES: Record<string, () => Promise<string>> = {
   dia: () => import("@/app/demo/fonts/local/estetica/dia").then((m) => m.esteticaFontClassName),
+  leque: () => import("@/app/demo/fonts/local/estetica/leque").then((m) => m.esteticaFontClassName),
+  azulejo: () => import("@/app/demo/fonts/local/estetica/azulejo").then((m) => m.esteticaFontClassName),
+  toalha: () => import("@/app/demo/fonts/local/estetica/toalha").then((m) => m.esteticaFontClassName),
 };
 
 export async function fontesEstetica(themeId: string | undefined): Promise<string> {

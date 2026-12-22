@@ -137,6 +137,26 @@ function Descricao({ texto, slot }: { texto: string; slot: string }) {
   );
 }
 
+/**
+ * O nome em peças (variante `azulejo`): cada palavra é um bloco de N peças e
+ * a fonte monoespaçada põe uma letra em cada. A palavra continua inteira no
+ * texto; `--a` é a peça em que ela começa, para o assentamento seguir a fila.
+ */
+function Pecas({ nome }: { nome: string }) {
+  const palavras = nome.split(/\s+/);
+  return palavras.map((palavra, i) => {
+    const antes = palavras.slice(0, i).join("").length;
+    return (
+      <span key={i}>
+        {i > 0 && " "}
+        <span className="es-palavra" style={{ "--n": palavra.length, "--a": antes } as CSSProperties}>
+          {palavra}
+        </span>
+      </span>
+    );
+  });
+}
+
 /** Serviços por categoria, na ordem em que aparecem; guarda o índice original do slot. */
 function porFamilia(servicos: DemoServico[]) {
   const familias = new Map<string, { servico: DemoServico; i: number }[]>();
@@ -302,7 +322,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
         <div className="es-caixa es-hero-grade">
           <div className="es-hero-texto">
             <h1 data-demo-slot="nome" data-es-porte={porte} className="es-hero-nome">
-              <span>{nome}</span>
+              {desenho === "azulejo" ? <Pecas nome={nome} /> : <span>{nome}</span>}
             </h1>
             {s.hero?.rotulo && (
               <p data-demo-slot="secoes.hero.rotulo" className="es-hero-rotulo">
