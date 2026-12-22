@@ -92,6 +92,14 @@ const BLOCKLIST_DEFAULTS_ANTIGOS: readonly string[] = [
 ];
 
 /**
+ * Literais do material bruto de UMA skin que são texto legítimo em outra
+ * (ou que o lead de outra pode trazer): só valem contra a própria.
+ */
+const BLOCKLIST_POR_SKIN: Record<string, readonly string[]> = {
+  "advocacia-acervo": ["Coutinho", "Sarmento", "Sarandi", "desde 2004", "OAB/PR"],
+};
+
+/**
  * Toda combinação SKIN × VARIANTE do registro. Skin sem variantes conta uma
  * vez, como sempre. Sem isto, uma skin de quatro variantes seria coberta
  * só na primeira — e o contrato de identidade ("campo sem dado do lead
@@ -186,7 +194,7 @@ describe("contrato: lead vazio nunca vaza um default antigo de identidade", () =
         expect(data[campo as keyof typeof data]).toBeFalsy();
       }
 
-      for (const literal of BLOCKLIST_DEFAULTS_ANTIGOS) {
+      for (const literal of [...BLOCKLIST_DEFAULTS_ANTIGOS, ...(BLOCKLIST_POR_SKIN[skin.id] ?? [])]) {
         expect(html, `"${literal}" (default antigo) vazou no HTML`).not.toContain(literal);
       }
     });

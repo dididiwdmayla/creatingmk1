@@ -2317,6 +2317,18 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
 
+### Advocacia Acervo (`advocacia-acervo`) — primeira skin do nicho `advocacia`
+
+Quatro variantes sobre o mesmo contrato de seções e slots: `acervo` (fiel ao material bruto, papel claro), `gabinete` (escura, tradicional, tudo no eixo), `beca` (escura, o nome em corpo gigante e uma carta) e `cartorio` (clara, ficha e tabela). O que diverge é a composição (`theme.advocacia`), que vira `data-ad-*` na raiz e CSS de servidor em `composicao.ts`, além de tipografia, ordem e cópia.
+
+- **Publicidade regulada**: `regrasTexto` (`advocacia/regras.ts`) restringe a IA; `semPreco` tira o preço do editor e nenhuma variante o desenha; não há depoimento. `registroProfissional` é identidade: vazio, some com o rótulo. Nenhum símbolo da OAB.
+- **Um advogado ou vários**: o rodízio entrega qualquer variante a qualquer lead, então a cópia fala em "responsável" e na primeira pessoa do plural, sem prometer tamanho de equipe.
+- **Gravura em dois tons** (`gravuras.ts`, `public/demos/advocacia/acervo/`): cada peça existe em `-escura` (só o traço) e `-clara` (só a luz), com transparência real. O `mix-blend-mode: multiply` do original some em fundo escuro. O slot guarda o MESMO arquivo nas quatro; enquanto for o padrão de `/demos/advocacia/`, a skin desenha a gravura no tom do tema, e uma foto enviada pelo operador entra emoldurada.
+- **Nenhuma gravura atrás de texto ou botão**: toda imagem tem célula própria na grade (o original punha a Têmis atrás do parágrafo).
+- **Só nome e telefone**: ficha, tarja e rodapé continuam inteiros. A ficha do `cartorio` tem a linha de áreas sempre presente, que não depende do lead. Harness: `/interno/demo-qa?skin=advocacia-acervo&preset=<variante>&avulsa=1&identidade=minima`.
+- **Portão de cinza**: hero e áreas a 390 px, mesmo nome. Reprovou uma vez (áreas de `gabinete` e `beca` iguais em cinza) e é por isso que o índice do `gabinete` é um quadro de duas colunas no celular.
+- **Teste próprio**: `advocacia-contrato.test.tsx`. A janela de contato cai na família genérica.
+
 ### Padrão para adicionar uma nova skin
 
 1. Clone o material bruto **fora da árvore do repositório** (ex.: `~/skins-raw/<nicho>/`, nunca `creatingmk1/skins-raw/<nicho>/`). Se por qualquer motivo o clone cair dentro da árvore, rode `rm -rf` no `.git` aninhado **imediatamente após o clone**, antes de qualquer outro comando (`git clone <url> skins-raw/<nicho> && rm -rf skins-raw/<nicho>/.git`) — um `.git` aninhado virar gitlink (`mode 160000`) no índice do repo principal quebra merge/rebase de quem clonar depois. `skins-raw/` está no `.gitignore` e **nunca é commitada**: é só referência de leitura durante a conversão, descartável ao final. Leia **todos** os componentes e estilos antes de converter, não só os principais — animações e interações (hover, scroll, cursor, máquina de escrever, intro) fazem parte do que precisa ser fielmente portado, não só o layout estático.

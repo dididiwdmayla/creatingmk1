@@ -496,3 +496,10 @@ Um prompt autocontido por slot, em português, pronto para uso em uma ferramenta
 - **`galeria-4`** — Cachorro de porte grande, still fotográfico, fundo neutro. Enquadramento centralizado. Luz suave e difusa. Tonalidade clara.
 - **`galeria-5`** — Gato de pelagem curta, still fotográfico, fundo neutro. Enquadramento centralizado. Luz suave e difusa. Tonalidade clara.
 - **`galeria-6`** — Cachorro filhote, still fotográfico, fundo neutro. Enquadramento centralizado. Luz suave e difusa. Tonalidade clara.
+
+### Advocacia Acervo (`advocacia-acervo`)
+
+Os dois slots já nascem com gravura própria da skin (nos modos "foto" e "gráfico"); a foto é opcional e entra emoldurada, igual nas quatro variantes.
+
+- **`hero`** — Escrivaninha de escritório com livros encadernados e documentos sem texto legível, sem pessoas. Enquadramento vertical. Luz natural lateral. Sem brasão, selo ou símbolo de entidade.
+- **`escritorio`** — Sala de reunião vazia com estante de livros ao fundo, lombadas ilegíveis. Enquadramento médio. Luz natural suave. Sem brasão, selo ou símbolo de entidade.

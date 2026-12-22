@@ -19,7 +19,7 @@ export const EFEITOS: EfeitoDefinition[] = [
   {
     id: "grao",
     nome: "Grão",
-    nichosRecomendados: ["barbearia", "tatuagem", "lancheria", "petshop"],
+    nichosRecomendados: ["barbearia", "tatuagem", "lancheria", "petshop", "advocacia"],
   },
   {
     id: "gradiente",
@@ -27,7 +27,7 @@ export const EFEITOS: EfeitoDefinition[] = [
     // Nichos que já usavam "gradiente" como Theme.fundoEfeito antes deste
     // registro existir (ver themes.ts de cada skin) — preserva o mesmo
     // "recomendado" pros presets que já ligavam o efeito.
-    nichosRecomendados: ["imobiliaria", "multimarcas"],
+    nichosRecomendados: ["imobiliaria", "multimarcas", "advocacia"],
   },
   {
     id: "particulas",
