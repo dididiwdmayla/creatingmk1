@@ -17,9 +17,13 @@ import type { ImagensModo } from "./types";
  * `hero` e `destaque` da multimarcas nasceram na etapa 1 do plano de
  * variantes (docs/plano-multimarcas.md) — slots novos do contrato, sem foto
  * de produção ainda (ver docs/manifesto-imagens.md).
+ *
+ * `equipe-1`/`equipe-2` da estética: os retratos do material bruto eram
+ * silhuetas; o placeholder é o uniforme pendurado, não uma pessoa.
  */
 export const SLOTS_SEM_FOTO: Record<string, readonly string[]> = {
   "multimarcas-vortice": ["hero", "destaque"],
+  "estetica-estudio-nove": ["equipe-1", "equipe-2"],
 };
 
 /**

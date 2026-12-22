@@ -142,6 +142,8 @@ export interface DemoMicrocopia {
   comEntrada: (pct: number) => string;
   /** Mensagem pronta de WhatsApp da advocacia (o botão que substituiu o formulário). */
   consultaMensagem: (nome: string) => string;
+  /** Mensagem pronta de WhatsApp da estética: horário, nunca "consulta". */
+  horarioMensagem: (nome: string) => string;
   /** Rótulo do registro no conselho da profissão (`DemoData.registroProfissional`). */
   registroProfissional: string;
   /** Aviso de rodapé da advocacia. */
@@ -219,6 +221,7 @@ const PT: DemoMicrocopia = {
   aVista: "à vista",
   comEntrada: (p) => `com ${p}% de entrada`,
   consultaMensagem: (nome) => `Olá! Vim pelo site de ${nome} e gostaria de agendar uma consulta.`,
+  horarioMensagem: (nome) => `Olá! Vim pelo site de ${nome} e gostaria de agendar um horário.`,
   registroProfissional: "Registro profissional",
   caraterInformativo: "Este site tem caráter meramente informativo.",
 };
@@ -294,6 +297,7 @@ const EN: DemoMicrocopia = {
   aVista: "cash price",
   comEntrada: (p) => `with ${p}% down`,
   consultaMensagem: (nome) => `Hello! I found ${nome} through the website and would like to schedule a consultation.`,
+  horarioMensagem: (nome) => `Hello! I found ${nome} through the website and would like to book an appointment.`,
   registroProfissional: "Professional registration",
   caraterInformativo: "This website is for information purposes only.",
 };
@@ -369,6 +373,7 @@ const ES: DemoMicrocopia = {
   aVista: "al contado",
   comEntrada: (p) => `con ${p}% de pie`,
   consultaMensagem: (nome) => `¡Hola! Vi el sitio de ${nome} y quisiera agendar una consulta.`,
+  horarioMensagem: (nome) => `¡Hola! Vi el sitio de ${nome} y quisiera reservar un horario.`,
   registroProfissional: "Matrícula profesional",
   caraterInformativo: "Este sitio tiene carácter meramente informativo.",
 };
@@ -444,6 +449,7 @@ const FR: DemoMicrocopia = {
   aVista: "au comptant",
   comEntrada: (p) => `avec ${p} % d’apport`,
   consultaMensagem: (nome) => `Bonjour ! J’ai vu le site de ${nome} et je souhaite prendre rendez-vous.`,
+  horarioMensagem: (nome) => `Bonjour ! J’ai vu le site de ${nome} et je voudrais réserver un créneau.`,
   registroProfissional: "Inscription professionnelle",
   caraterInformativo: "Ce site est fourni à titre purement informatif.",
 };
@@ -519,6 +525,7 @@ const DE: DemoMicrocopia = {
   aVista: "Barpreis",
   comEntrada: (p) => `mit ${p} % Anzahlung`,
   consultaMensagem: (nome) => `Guten Tag! Ich habe die Website von ${nome} gesehen und möchte einen Beratungstermin vereinbaren.`,
+  horarioMensagem: (nome) => `Guten Tag! Ich habe die Website von ${nome} gesehen und möchte einen Termin vereinbaren.`,
   registroProfissional: "Berufsregister",
   caraterInformativo: "Diese Website dient ausschliesslich der Information.",
 };
@@ -594,6 +601,7 @@ const IT: DemoMicrocopia = {
   aVista: "in contanti",
   comEntrada: (p) => `con ${p}% di anticipo`,
   consultaMensagem: (nome) => `Buongiorno! Ho visto il sito di ${nome} e vorrei fissare una consulenza.`,
+  horarioMensagem: (nome) => `Buongiorno! Ho visto il sito di ${nome} e vorrei prenotare un appuntamento.`,
   registroProfissional: "Iscrizione professionale",
   caraterInformativo: "Questo sito ha carattere puramente informativo.",
 };
@@ -669,6 +677,7 @@ const NL: DemoMicrocopia = {
   aVista: "contant",
   comEntrada: (p) => `met ${p}% aanbetaling`,
   consultaMensagem: (nome) => `Hallo! Ik zag de website van ${nome} en wil graag een consult plannen.`,
+  horarioMensagem: (nome) => `Hallo! Ik zag de website van ${nome} en wil graag een afspraak maken.`,
   registroProfissional: "Beroepsregistratie",
   caraterInformativo: "Deze website is uitsluitend informatief.",
 };

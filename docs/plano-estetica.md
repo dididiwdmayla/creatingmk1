@@ -11,7 +11,7 @@ e o PR volta para ela. `advocacia-acervo` conferida na árvore.
 ## Andamento
 
 - [x] Plano
-- [ ] Item 1: pacote e variante `dia`
+- [x] Item 1: pacote e variante `dia`
 - [ ] Item 2: `leque`, `azulejo`, `toalha` e prova de identidade
 - [ ] Item 3: listas, testes, miniaturas, conferência visual e portões
 - [ ] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
@@ -45,3 +45,20 @@ e o PR volta para ela. `advocacia-acervo` conferida na árvore.
   cancelamento saem: seriam afirmação falsa sobre o lead.
 - `equipe` por função, ilustrada pela ferramenta de cada especialidade: os
   retratos do original são silhuetas cinza.
+
+## Altura no celular (variante `dia`, 390 px)
+
+23.743 px no original, 11.896 px aqui, com a identidade completa e nome de 43
+letras. O que encurtou:
+
+- cada serviço aparece uma vez (o original repetia as unhas em `servicos`,
+  `unhas` e `precos`) e perdeu o botão próprio: há um por seção;
+- `precos` virou resumo por família;
+- galeria com seis itens em duas colunas (eram oito em uma; saíram duas fotos
+  quase iguais da cera);
+- dúvidas fechadas, com a primeira aberta;
+- depoimentos, números do hero e mapa ilustrado saíram; endereço e rodapé
+  entraram em `contato`;
+- respiro entre seções reduzido no celular (o do desktop é o original).
+
+Nenhuma seção nasce oculta.
