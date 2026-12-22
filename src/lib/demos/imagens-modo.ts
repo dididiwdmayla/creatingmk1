@@ -24,6 +24,8 @@ import type { ImagensModo } from "./types";
 export const SLOTS_SEM_FOTO: Record<string, readonly string[]> = {
   "multimarcas-vortice": ["hero", "destaque"],
   "estetica-estudio-nove": ["equipe-1", "equipe-2"],
+  // A arte SVG da skin é o padrão nos dois modos (ver components/demos/automotiva/artes.ts).
+  "automotiva-reflexo": ["hero", "pintura", "roda", "interior"],
 };
 
 /**

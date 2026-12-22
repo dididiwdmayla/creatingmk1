@@ -76,7 +76,7 @@ export const EFEITOS: EfeitoDefinition[] = [
     // Brilho dourado/cromado — nichos que já têm presets "dourado" (ver
     // themes.ts de cada um: "Ouro da meia-noite", "Noturno Dourado",
     // "Grafite (preto e dourado)").
-    nichosRecomendados: ["barbearia", "imobiliaria", "multimarcas"],
+    nichosRecomendados: ["barbearia", "imobiliaria", "multimarcas", "estetica automotiva"],
   },
 ];
 
