@@ -19,7 +19,7 @@ import type {
  *     volta a seguir a base (exemplo ← lead), o mesmo princípio da ficha
  *     antiga.
  *   - **Identidade** (`CAMPOS_IDENTIDADE`) — dados que identificam ESTE
- *     negócio (telefone, whatsapp, instagram, cidade, horários). Esvaziar
+ *     negócio (telefone, whatsapp, instagram, cidade, horários, registro profissional). Esvaziar
  *     entra no patch como string vazia explícita: o usuário está dizendo
  *     "não mostre isso", não "volte pro texto de exemplo" — sem essa
  *     distinção, limpar um instagram errado do lead faria a demo voltar a
@@ -31,7 +31,7 @@ import type {
 
 const CAMPOS_CONTEUDO = ["nome", "slogan", "endereco"] as const;
 
-const CAMPOS_IDENTIDADE = ["telefone", "whatsapp", "instagram", "cidade", "horarios"] as const;
+const CAMPOS_IDENTIDADE = ["telefone", "whatsapp", "instagram", "cidade", "horarios", "registroProfissional"] as const;
 
 export const CAMPOS_IDENTIDADE_DEMO: readonly string[] = CAMPOS_IDENTIDADE;
 

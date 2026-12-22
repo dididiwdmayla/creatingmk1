@@ -1,4 +1,7 @@
 import { idThemeAtual } from "./variantes";
+import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
+import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
+import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { LANCHERIA_2 } from "@/components/demos/lancheria2";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
@@ -72,6 +75,13 @@ const SINONIMOS_MULTIMARCAS = [
   "concessionaria de seminovos",
 ];
 const SINONIMOS_PETSHOP = ["banho e tosa", "loja de animais", "clinica veterinaria"];
+const SINONIMOS_ADVOCACIA = [
+  "advogado",
+  "advogada",
+  "advogados",
+  "escritorio de advocacia",
+  "escritorio juridico",
+];
 
 export const SKINS: SkinDefinition[] = [
   {
@@ -251,6 +261,27 @@ export const SKINS: SkinDefinition[] = [
     fontesRecomendadas: ["instrument-serif", "poppins", "cormorant", "montserrat", "josefin", "dm-sans"],
   },
   LANCHERIA_2,
+  {
+    id: "advocacia-acervo",
+    nicho: "advocacia",
+    sinonimos: SINONIMOS_ADVOCACIA,
+    nome: "Advocacia Acervo",
+    descricao:
+      "Quatro escritórios de advocacia: Acervo (papel e gravura), Gabinete (tradicional), Beca (assinatura) e Cartório (ficha e tabela). Áreas sem preço, linha do tempo com lacres e WhatsApp com mensagem pronta.",
+    componente: () => import("@/components/demos/advocacia/Skin").then((m) => m.AdvocaciaAcervo),
+    variantes: ADVOCACIA_VARIANTES,
+    themeDefault: ADVOCACIA_VARIANTES[0].theme,
+    themePresets: ADVOCACIA_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: ADVOCACIA_VARIANTES[0].exemplo,
+    camposIdentidade: ["registroProfissional"],
+    regrasTexto: ADVOCACIA_REGRAS_TEXTO,
+    semPreco: true,
+    secoes: ADVOCACIA_SECOES,
+    heroEscalaLimites: { min: 0.75, max: 1.2 },
+    thumbnail: "/demos/advocacia/thumb.svg",
+    // Serifas de livro + sans de leitura — o registro sóbrio do nicho.
+    fontesRecomendadas: ["cormorant", "playfair", "libre-baskerville", "cinzel", "lora", "hanken-grotesk"],
+  },
 ];
 
 export const DEFAULT_SKIN: SkinDefinition = SKINS[0];

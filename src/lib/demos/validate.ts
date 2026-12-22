@@ -53,6 +53,7 @@ const CAMPOS_TEXTO = [
   "instagram",
   "cidade",
   "horarios",
+  "registroProfissional",
 ] as const;
 
 const CAMPOS_SECAO = ["rotulo", "titulo", "texto", "cta", "ctaSecundaria"] as const;

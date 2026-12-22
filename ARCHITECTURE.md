@@ -2317,6 +2317,18 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
 
+### Advocacia Acervo (`advocacia-acervo`) — primeira skin do nicho `advocacia`
+
+Quatro variantes sobre o mesmo contrato de seções e slots: `acervo` (fiel ao material bruto, papel claro), `gabinete` (escura, tradicional, tudo no eixo), `beca` (escura, o nome em corpo gigante e uma carta) e `cartorio` (clara, ficha e tabela). O que diverge é a composição (`theme.advocacia`), que vira `data-ad-*` na raiz e CSS de servidor em `composicao.ts`, além de tipografia, ordem e cópia.
+
+- **Publicidade regulada**: `regrasTexto` (`advocacia/regras.ts`) restringe a IA; `semPreco` tira o preço do editor e nenhuma variante o desenha; não há depoimento. `registroProfissional` é identidade: vazio, some com o rótulo. Nenhum símbolo da OAB.
+- **Um advogado ou vários**: o rodízio entrega qualquer variante a qualquer lead, então a cópia fala em "responsável" e na primeira pessoa do plural, sem prometer tamanho de equipe.
+- **Gravura em dois tons** (`gravuras.ts`, `public/demos/advocacia/acervo/`): cada peça existe em `-escura` (só o traço) e `-clara` (só a luz), com transparência real. O `mix-blend-mode: multiply` do original some em fundo escuro. O slot guarda o MESMO arquivo nas quatro; enquanto for o padrão de `/demos/advocacia/`, a skin desenha a gravura no tom do tema, e uma foto enviada pelo operador entra emoldurada.
+- **Nenhuma gravura atrás de texto ou botão**: toda imagem tem célula própria na grade (o original punha a Têmis atrás do parágrafo).
+- **Só nome e telefone**: ficha, tarja e rodapé continuam inteiros. A ficha do `cartorio` tem a linha de áreas sempre presente, que não depende do lead. Harness: `/interno/demo-qa?skin=advocacia-acervo&preset=<variante>&avulsa=1&identidade=minima`.
+- **Portão de cinza**: hero e áreas a 390 px, mesmo nome. Reprovou uma vez (áreas de `gabinete` e `beca` iguais em cinza) e é por isso que o índice do `gabinete` é um quadro de duas colunas no celular.
+- **Teste próprio**: `advocacia-contrato.test.tsx`. A janela de contato cai na família genérica.
+
 ### Padrão para adicionar uma nova skin
 
 1. Clone o material bruto **fora da árvore do repositório** (ex.: `~/skins-raw/<nicho>/`, nunca `creatingmk1/skins-raw/<nicho>/`). Se por qualquer motivo o clone cair dentro da árvore, rode `rm -rf` no `.git` aninhado **imediatamente após o clone**, antes de qualquer outro comando (`git clone <url> skins-raw/<nicho> && rm -rf skins-raw/<nicho>/.git`) — um `.git` aninhado virar gitlink (`mode 160000`) no índice do repo principal quebra merge/rebase de quem clonar depois. `skins-raw/` está no `.gitignore` e **nunca é commitada**: é só referência de leitura durante a conversão, descartável ao final. Leia **todos** os componentes e estilos antes de converter, não só os principais — animações e interações (hover, scroll, cursor, máquina de escrever, intro) fazem parte do que precisa ser fielmente portado, não só o layout estático.
@@ -2598,6 +2610,14 @@ Botão "✨ Gerar com IA" no editor de demos (e checkbox "Começar com sugestõe
 7. **Nunca sobrescreve sem confirmar**: a rota só GERA — quem escreve é o usuário. O editor mostra a sugestão num preview (preset, amostra da cor, fonte, animação, textos, serviços, depoimentos) com **Aplicar/Descartar**; aplicar muda apenas o rascunho em memória (servicos/depoimentos aplicados por índice — só nome/descrição ou autor/texto mudam, preço/categoria/destaques/nota/contexto do item atual são preservados) e nada é publicado sem o "Salvar" normal (PUT com a validação estrita de sempre). O fluxo `?ia=1` da criação usa o MESMO preview — a demo nova "começa com sugestões" no nível já escolhido no passo de escolha (`?nivel=` na URL), mas ainda atrás de um Aplicar explícito. Slot que volta vazio ou fora do schema é rejeitado pela validação (retry/erro) — nunca esvazia um campo já preenchido.
 8. **Prompt** (`montarPromptSugestao`): nicho (da busca do lead, fallback no nicho da skin), sub-nicho, nome, endereço e rating/total de avaliações JÁ salvos (nunca dispara busca/enriquecimento novo), mais as escolhas permitidas do nível escolhido. Dados públicos do lead, nenhum dado sensível.
 
+### Restrições de texto por skin (`SkinDefinition.regrasTexto` + `src/lib/ai/regrasTexto.ts`)
+
+O texto por IA vem ligado por padrão na automação, e há nicho em que a publicidade é regulada por conselho (advocacia, contabilidade). `regrasTexto` é uma lista de frases que entra como **RESTRIÇÕES OBRIGATÓRIAS** no fim do prompt de sugestão (os três níveis, lead e automação) e no da tradução (lead e avulsa). Na tradução ela só governa a ESCOLHA entre formulações fiéis: o tradutor continua proibido de reescrever.
+
+Skin sem o campo não ganha nem uma quebra de linha no prompt. `prompts-inalterados.test.ts` compara o hash de cada prompt com o snapshot gravado antes do campo existir; se a cópia de exemplo de uma skin mudar de propósito, regrave com `vitest -u`. É restrição de PROMPT, não filtro de saída: a revisão da demo automática continua sendo o portão.
+
+Irmã dela, `SkinDefinition.semPreco` tira o controle de preço do editor numa skin que nunca o desenha. Skin sem depoimento no exemplo também não mostra o grupo "Depoimentos".
+
 ## Idioma da IA na demo (`src/lib/idioma.ts` + `src/lib/demos/idioma.ts`)
 
 A IA da Forja (acima) gera TUDO no idioma do prospect, não em pt-BR fixo — a IA de análise interna do Radar (Radar de leads/`gerarAnaliseBusca`) continua em pt-BR, sem relação com isto.
@@ -2719,6 +2739,13 @@ desses slots no exemplo.
 
 **Campo de identidade deixado vazio some da página** — exatamente como
 acontece hoje com um lead sem o dado. Nada de cair em texto de template.
+
+**`registroProfissional`** (texto livre: "OAB/PR 0.000", "CRC/PR 000000/O-0 ·
+CNPJ …") é identidade OPCIONAL: está nas duas listas
+(`CAMPOS_IDENTIDADE_DEMO` e `CAMPOS_IDENTIDADE_AVULSA`), some com o rótulo
+quando vazio, não vem do lead e nunca chega à IA. Só as skins que o declaram
+em `SkinDefinition.camposIdentidade` o desenham — nas outras, o editor e o
+diálogo de avulsa não mostram o controle.
 
 `baseDemoDataAvulsa` é a BASE do diff mínimo do editor, e usa a MESMA
 montagem da leitura. Sem isso, ou o editor grava patch pra dizer o que a

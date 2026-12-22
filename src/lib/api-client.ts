@@ -1062,6 +1062,7 @@ export const api = {
     whatsapp?: string;
     horarios?: string;
     instagram?: string;
+    registroProfissional?: string;
     skinId: string;
     themeId: string;
     dados?: DemoDataPatch;

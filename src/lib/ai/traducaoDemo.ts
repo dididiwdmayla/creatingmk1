@@ -4,6 +4,7 @@ import type { UsageDb } from "@/lib/firestore-like";
 import { idiomaLabelRegional } from "@/lib/idioma";
 import { type CtxIA, reserveQuotaOptsIA } from "./ctx";
 import { AiError, gerarJson } from "./gemini";
+import { linhasRegrasTraducao } from "./regrasTexto";
 
 /**
  * 4ª ação do botão de IA do editor de demo: TRADUZIR, não gerar. Ao
@@ -277,7 +278,11 @@ export function schemaTraducaoDemo(conteudo: ConteudoTraduzivel): Record<string,
  * escrito e aprovado pelo operador; a única tarefa é vertê-lo para a
  * variante regional certa, preservando significado e estrutura.
  */
-export function montarPromptTraducaoDemo(conteudo: ConteudoTraduzivel, idioma: string): string {
+export function montarPromptTraducaoDemo(
+  conteudo: ConteudoTraduzivel,
+  idioma: string,
+  skin?: Pick<SkinDefinition, "regrasTexto">,
+): string {
   return [
     "Você é um TRADUTOR profissional — não um redator, revisor ou copywriter.",
     `Traduza CADA valor de texto do JSON abaixo para ${idiomaLabelRegional(idioma)}, respeitando o vocabulário, a ortografia e as expressões dessa variante regional específica (não é a mesma coisa que a língua genérica).`,
@@ -287,6 +292,7 @@ export function montarPromptTraducaoDemo(conteudo: ConteudoTraduzivel, idioma: s
     "- Não invente conteúdo novo, não remova informação, não adicione frases.",
     "- Preserve emojis e pontuação enfática do texto original.",
     "- Responda APENAS o JSON pedido, na MESMA estrutura e as MESMAS chaves do JSON de entrada, com os valores traduzidos.",
+    ...linhasRegrasTraducao(skin),
     "",
     "Texto atual (JSON):",
     JSON.stringify(conteudo, null, 2),
@@ -421,8 +427,9 @@ export async function traduzirConteudoDemo(
   idioma: string,
   caps: UsageCounts,
   ctx: CtxIA = {},
+  skin?: Pick<SkinDefinition, "regrasTexto">,
 ): Promise<ConteudoTraduzivel> {
-  const prompt = montarPromptTraducaoDemo(conteudo, idioma);
+  const prompt = montarPromptTraducaoDemo(conteudo, idioma, skin);
   const schema = schemaTraducaoDemo(conteudo);
 
   await reserveQuota(db, "aiGeneration", caps, undefined, reserveQuotaOptsIA(ctx));

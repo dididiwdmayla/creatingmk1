@@ -12,6 +12,7 @@
  * lancherias ficaram fora de `--so=colapso` por uma rodada inteira.
  */
 export const VARIANTES_POR_SKIN = /** @type {Record<string, string[]>} */ ({
+  "advocacia-acervo": ["acervo", "gabinete", "beca", "cartorio"],
   "barbearia-editorial": ["norte", "meia-noite", "creme", "vinho"],
   "tatuagem-editorial": ["sangue", "vesperal", "cripta", "marfim"],
   "tatuagem-pigmento-vivo": ["aquarela", "boreal", "meia-noite", "terra"],

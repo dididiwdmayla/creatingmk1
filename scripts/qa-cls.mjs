@@ -93,6 +93,7 @@ const SKINS = [
   "imobiliaria-curada",
   "multimarcas-vortice",
   "petshop-focinho-feliz",
+  "advocacia-acervo",
 ];
 
 /**

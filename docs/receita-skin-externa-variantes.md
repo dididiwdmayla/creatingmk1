@@ -77,6 +77,20 @@ Este é o ponto que custou uma rodada inteira nas quatro lancherias originais: e
 
 ---
 
+## 3.1 O que a `advocacia-acervo` ensinou
+
+- [ ] **Arte de traço vem em dois tons com transparência real**, não com `mix-blend-mode`: `multiply` some em fundo escuro, e inverter uma gravura dá rosto em negativo.
+- [ ] **O slot guarda o mesmo arquivo em todas as variantes.** Se a arte padrão muda por tema, a skin reconhece o arquivo padrão e desenha a versão certa; a foto enviada segue outro caminho.
+- [ ] **Nenhuma imagem atrás de texto ou botão.** Célula própria na grade resiste a nome longo; posição absoluta não.
+- [ ] **Teste com "só nome e telefone" e com nome curto e longo** (390, 540 e 1440). Bloco feito de dados do lead (ficha, tarja) precisa de ao menos uma linha que não dependa dele.
+- [ ] **Portão de cinza no celular ANTES das miniaturas.** Composições distintas no desktop podem virar a mesma lista a 390 px.
+- [ ] **Profissão regulada**: `regrasTexto`, `semPreco` e `camposIdentidade` no registro; literais do material bruto na `BLOCKLIST_POR_SKIN` de `lead-data-contract.test.tsx`.
+- [ ] **A cópia de exemplo não supõe o tamanho do negócio**: o rodízio entrega qualquer variante a qualquer lead.
+- [ ] **Build que falha com "next/font/google queries have exactly one entry" é intermitente**, em famílias variadas, e acontece sem a skin nova (2 de 6 builds na base). Rode de novo antes de culpar a fonte que acabou de entrar.
+- [ ] **`qa-cls.mjs` tem lista de skins escrita à mão** (`SKINS`): entre nela.
+
+---
+
 ## 4. Checklist final — antes de abrir o PR de clonagem
 
 Marcar item por item, contra o pacote pronto para exportar:

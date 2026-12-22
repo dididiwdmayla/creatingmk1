@@ -140,6 +140,12 @@ export interface DemoMicrocopia {
   aVista: string;
   /** Legenda da parcela da lista: a premissa da conta (`"com 20% de entrada"`). */
   comEntrada: (pct: number) => string;
+  /** Mensagem pronta de WhatsApp da advocacia (o botão que substituiu o formulário). */
+  consultaMensagem: (nome: string) => string;
+  /** Rótulo do registro no conselho da profissão (`DemoData.registroProfissional`). */
+  registroProfissional: string;
+  /** Aviso de rodapé da advocacia. */
+  caraterInformativo: string;
 }
 
 const PT: DemoMicrocopia = {
@@ -212,6 +218,9 @@ const PT: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n}× ${v}`,
   aVista: "à vista",
   comEntrada: (p) => `com ${p}% de entrada`,
+  consultaMensagem: (nome) => `Olá! Vim pelo site de ${nome} e gostaria de agendar uma consulta.`,
+  registroProfissional: "Registro profissional",
+  caraterInformativo: "Este site tem caráter meramente informativo.",
 };
 
 const EN: DemoMicrocopia = {
@@ -284,6 +293,9 @@ const EN: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "cash price",
   comEntrada: (p) => `with ${p}% down`,
+  consultaMensagem: (nome) => `Hello! I found ${nome} through the website and would like to schedule a consultation.`,
+  registroProfissional: "Professional registration",
+  caraterInformativo: "This website is for information purposes only.",
 };
 
 const ES: DemoMicrocopia = {
@@ -356,6 +368,9 @@ const ES: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "al contado",
   comEntrada: (p) => `con ${p}% de pie`,
+  consultaMensagem: (nome) => `¡Hola! Vi el sitio de ${nome} y quisiera agendar una consulta.`,
+  registroProfissional: "Matrícula profesional",
+  caraterInformativo: "Este sitio tiene carácter meramente informativo.",
 };
 
 const FR: DemoMicrocopia = {
@@ -428,6 +443,9 @@ const FR: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "au comptant",
   comEntrada: (p) => `avec ${p} % d’apport`,
+  consultaMensagem: (nome) => `Bonjour ! J’ai vu le site de ${nome} et je souhaite prendre rendez-vous.`,
+  registroProfissional: "Inscription professionnelle",
+  caraterInformativo: "Ce site est fourni à titre purement informatif.",
 };
 
 const DE: DemoMicrocopia = {
@@ -500,6 +518,9 @@ const DE: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "Barpreis",
   comEntrada: (p) => `mit ${p} % Anzahlung`,
+  consultaMensagem: (nome) => `Guten Tag! Ich habe die Website von ${nome} gesehen und möchte einen Beratungstermin vereinbaren.`,
+  registroProfissional: "Berufsregister",
+  caraterInformativo: "Diese Website dient ausschliesslich der Information.",
 };
 
 const IT: DemoMicrocopia = {
@@ -572,6 +593,9 @@ const IT: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "in contanti",
   comEntrada: (p) => `con ${p}% di anticipo`,
+  consultaMensagem: (nome) => `Buongiorno! Ho visto il sito di ${nome} e vorrei fissare una consulenza.`,
+  registroProfissional: "Iscrizione professionale",
+  caraterInformativo: "Questo sito ha carattere puramente informativo.",
 };
 
 const NL: DemoMicrocopia = {
@@ -644,6 +668,9 @@ const NL: DemoMicrocopia = {
   parcelaEm: (n, v) => `${n} × ${v}`,
   aVista: "contant",
   comEntrada: (p) => `met ${p}% aanbetaling`,
+  consultaMensagem: (nome) => `Hallo! Ik zag de website van ${nome} en wil graag een consult plannen.`,
+  registroProfissional: "Beroepsregistratie",
+  caraterInformativo: "Deze website is uitsluitend informatief.",
 };
 
 const MICROCOPIA_POR_RAIZ: Record<RaizMicrocopia, DemoMicrocopia> = {
