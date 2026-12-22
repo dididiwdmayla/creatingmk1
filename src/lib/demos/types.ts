@@ -583,6 +583,21 @@ export interface EsteticaComposicao {
   desenho: "pauta" | "leque" | "azulejo" | "toalha";
 }
 
+/**
+ * Composição da `automotiva-reflexo`: um knob por seção, mais a ARTE, que diz
+ * em qual das quatro linguagens (luz, linha, cor, matéria) os slots de
+ * imagem são desenhados enquanto o operador não sobe foto própria.
+ */
+export interface AutomotivaComposicao {
+  arte: "farol" | "prancha" | "faixa" | "gota";
+  abertura: "palco" | "prancheta" | "pista" | "lente";
+  servicos: "lista" | "tabela" | "placas" | "carta";
+  resultado: "cena" | "pranchas" | "triptico" | "gotas";
+  processo: "luz" | "quadro" | "numeros" | "camadas";
+  duvidas: "lateral" | "aberta" | "blocos" | "central";
+  contato: "letreiro" | "carimbo" | "campo" | "convite";
+}
+
 /** Tokens visuais de um tema de skin. */
 export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
@@ -594,6 +609,7 @@ export interface Theme {
   pigmento?: PigmentoTokens;
   advocacia?: AdvocaciaComposicao;
   estetica?: EsteticaComposicao;
+  automotiva?: AutomotivaComposicao;
   id: string;
   nome: string;
   paleta: ThemePaleta;

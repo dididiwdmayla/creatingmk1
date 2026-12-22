@@ -1,5 +1,14 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`prompts das skins sem regrasTexto > automotiva-reflexo 1`] = `
+{
+  "completo": "5beb165c007c22d4",
+  "equilibrado": "0a4d49223f6f66b7",
+  "toqueLeve": "244b196c15233d31",
+  "traducao": "a7b5f22696710ea9",
+}
+`;
+
 exports[`prompts das skins sem regrasTexto > barbearia-editorial 1`] = `
 {
   "completo": "388954eae04e4ca9",

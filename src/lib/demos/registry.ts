@@ -2,6 +2,9 @@ import { idThemeAtual } from "./variantes";
 import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
 import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
+import { fontesAutomotivaReflexo } from "@/components/demos/automotiva/fontes";
+import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
+import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { fontesEstetica } from "@/components/demos/estetica/fontes";
 import { ESTETICA_REGRAS_TEXTO } from "@/components/demos/estetica/regras";
@@ -97,6 +100,21 @@ const SINONIMOS_ESTETICA = [
   "design de unhas",
   "design de sobrancelhas",
   "sobrancelha",
+];
+
+const SINONIMOS_ESTETICA_AUTOMOTIVA = [
+  "estetica de carros",
+  "estetica de veiculos",
+  "detalhamento automotivo",
+  "car detailing",
+  "auto detailing",
+  "polimento automotivo",
+  "vitrificacao automotiva",
+  "higienizacao automotiva",
+  "lavagem automotiva",
+  "lava jato",
+  "lava rapido",
+  "lava car",
 ];
 
 export const SKINS: SkinDefinition[] = [
@@ -317,6 +335,25 @@ export const SKINS: SkinDefinition[] = [
     heroEscalaLimites: { min: 0.75, max: 1.15 },
     thumbnail: "/demos/estetica/thumb.svg",
     fontesRecomendadas: ["dm-serif", "archivo", "josefin", "fugaz", "hanken-grotesk", "instrument-sans"],
+  },
+  {
+    id: "automotiva-reflexo",
+    nicho: "estetica automotiva",
+    sinonimos: SINONIMOS_ESTETICA_AUTOMOTIVA,
+    nome: "Automotiva Reflexo",
+    descricao:
+      "Quatro casas de estética automotiva: Farol (estúdio à noite), Prancha (desenho técnico), Faixa (clássico de pista) e Gota (cosmética de pintura). Arte própria em SVG em cada uma, trocável por foto; página curta, sem efeito preso à rolagem.",
+    componente: () => import("@/components/demos/automotiva/Skin").then((m) => m.AutomotivaReflexo),
+    variantes: AUTOMOTIVA_VARIANTES,
+    themeDefault: AUTOMOTIVA_VARIANTES[0].theme,
+    themePresets: AUTOMOTIVA_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: AUTOMOTIVA_VARIANTES[0].exemplo,
+    secoes: AUTOMOTIVA_SECOES,
+    heroEscalaLimites: { min: 0.7, max: 1.2 },
+    thumbnail: "/demos/automotiva/thumb.svg",
+    fontesVariante: fontesAutomotivaReflexo,
+    // Sem serifa e largas/compactas — o registro automotivo do nicho.
+    fontesRecomendadas: ["archivo", "archivo-black", "oswald", "montserrat", "bebas"],
   },
 ];
 

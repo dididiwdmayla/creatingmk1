@@ -2342,6 +2342,20 @@ Pele, corpo e unhas. Quatro variantes que são quatro negócios, sobre o mesmo c
 - **Só a equipe nasce sem foto** (`SLOTS_SEM_FOTO`): os retratos do material bruto eram silhuetas. No lugar, um jaleco e um avental desenhados.
 - **Teste próprio**: `estetica-contrato.test.tsx`. Harness: `/interno/demo-qa?skin=estetica-estudio-nove&preset=<variante>`.
 
+### Automotiva Reflexo (`automotiva-reflexo`) — primeira skin do nicho `estetica automotiva`
+
+Feita do zero (não há material bruto). Quatro variantes sobre o mesmo contrato de seis seções e quatro slots, e o que as separa é a **linguagem da arte**, não a paleta: `farol` (escura) desenha com luz, `prancha` (clara) com linha, `faixa` (clara) com cor e `gota` (escura) com matéria. A composição (`theme.automotiva`) vira `data-ea-*` na raiz e CSS de servidor em `composicao.ts`.
+
+- **Arte por variante, slot único** (`artes.ts`, `public/demos/automotiva/`): o slot guarda o MESMO arquivo nas quatro (o da `farol`, na raiz da pasta); enquanto for esse, a skin desenha a arte da variante, em `prancha/`, `faixa/` e `gota/`. Foto do operador ocupa a mesma célula, com `object-fit: cover`. Todas estão em `SLOTS_SEM_FOTO`: o SVG é o padrão nos dois modos de imagem.
+- **Nada preso à rolagem.** Sem observer, sem listener, sem componente de cliente próprio. Entrada de seção só existe se o operador escolher na aba Estrutura. O único movimento é o farol acendendo UMA vez na chegada: um segundo SVG (`hero-luz.svg`) por cima do primeiro, animado só por `opacity`, desligado em `nenhuma`, em `prefers-reduced-motion` e quando há foto no hero.
+- **A faixa da `faixa`** é CSS (`.ea-rastro`) e encaixa no carro porque a arte e o CSS usam as mesmas frações de `--ea-pista` (51,54% / 55% / 56,92% / 72,31%). Mudar a posição da faixa em `faixa/hero.svg` exige mudar as frações em `composicao.ts`. No celular ela faz a curva no pé da abertura.
+- **Chamadas da `prancha`**: `secoes.hero.itens` são as peças apontadas no desenho; as posições (`--ea-x`/`--ea-y`) valem para a arte padrão. Com foto, a lista vira uma linha de células embaixo.
+- **Depoimento só do operador**: o exemplo nasce com a lista vazia, e a skin só desenha avaliação cadastrada (dentro de `resultado`).
+- **Fontes por variante** (`fontesVariante`), locais em `src/app/demo/fonts/local/automotiva/`.
+- **Cópia por variante, serviços inclusos**: o catálogo (nome e preço) é um só em `exemplo.ts`; a descrição muda em cada variante (`descricoes`). As regras de texto estão no topo de `exemplo.ts`: vocabulário do ofício, nada que dependa do cliente. A `faixa` é a única informal.
+- **Não confundir com `estetica-estudio-nove`** (pele e unhas): pasta, chave de tema (`theme.automotiva`) e nicho são separados, e nenhum sinônimo cruza.
+- **Teste próprio**: `automotiva-contrato.test.tsx`. A janela de contato cai na família genérica.
+
 ### Padrão para adicionar uma nova skin
 
 1. Clone o material bruto **fora da árvore do repositório** (ex.: `~/skins-raw/<nicho>/`, nunca `creatingmk1/skins-raw/<nicho>/`). Se por qualquer motivo o clone cair dentro da árvore, rode `rm -rf` no `.git` aninhado **imediatamente após o clone**, antes de qualquer outro comando (`git clone <url> skins-raw/<nicho> && rm -rf skins-raw/<nicho>/.git`) — um `.git` aninhado virar gitlink (`mode 160000`) no índice do repo principal quebra merge/rebase de quem clonar depois. `skins-raw/` está no `.gitignore` e **nunca é commitada**: é só referência de leitura durante a conversão, descartável ao final. Leia **todos** os componentes e estilos antes de converter, não só os principais — animações e interações (hover, scroll, cursor, máquina de escrever, intro) fazem parte do que precisa ser fielmente portado, não só o layout estático.

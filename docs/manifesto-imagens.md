@@ -510,3 +510,12 @@ Dez slots já nascem com foto de produto do material bruto (fundo transparente, 
 
 - **`equipe-1`** — Profissional de estética de pele e corpo no local de atendimento, jaleco claro, da cintura para cima. Enquadramento vertical 4:5. Luz natural lateral. Sem crachá, logotipo ou texto legível.
 - **`equipe-2`** — Profissional de unhas na bancada, avental, mãos visíveis em atendimento. Enquadramento vertical 4:5. Luz natural lateral. Sem crachá, logotipo ou texto legível.
+
+### Automotiva Reflexo (`automotiva-reflexo`)
+
+Os quatro slots já nascem com arte SVG própria em cada variante, igual nos modos "foto" e "gráfico". Foto do operador entra na mesma célula, em `object-fit: cover`; na `gota`, `pintura`, `roda` e `interior` viram círculo, então o assunto precisa estar no centro.
+
+- **`hero`** — Carro inteiro, de frente ou em três quartos, limpo e sem placa legível. Enquadramento horizontal com folga nas laterais (a `faixa` e a `gota` recortam para vertical). Luz de estúdio ou box.
+- **`pintura`** — Detalhe de capô ou porta com reflexo nítido de luminária. Enquadramento fechado, sem marca aparente.
+- **`roda`** — Roda limpa de frente, com disco à mostra. Enquadramento centralizado, sem logotipo legível no cubo.
+- **`interior`** — Volante e painel, ou banco de couro. Enquadramento centralizado, luz suave, sem pessoas.

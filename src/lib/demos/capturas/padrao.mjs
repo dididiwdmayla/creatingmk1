@@ -19,6 +19,7 @@
  * pelo mesmo motivo que /interno/demo-qa existe.
  */
 export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
+  "automotiva-reflexo": ["hero", "servicos", "resultado"],
   "advocacia-acervo": ["hero", "areas", "metodo"],
   "estetica-estudio-nove": ["hero", "servicos", "unhas"],
   "lancheria-2": ["hero", "cardapio", "contato"],
