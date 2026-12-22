@@ -86,7 +86,7 @@ Este é o ponto que custou uma rodada inteira nas quatro lancherias originais: e
 - [ ] **Portão de cinza no celular ANTES das miniaturas.** Composições distintas no desktop podem virar a mesma lista a 390 px.
 - [ ] **Profissão regulada**: `regrasTexto`, `semPreco` e `camposIdentidade` no registro; literais do material bruto na `BLOCKLIST_POR_SKIN` de `lead-data-contract.test.tsx`.
 - [ ] **A cópia de exemplo não supõe o tamanho do negócio**: o rodízio entrega qualquer variante a qualquer lead.
-- [ ] **Fonte variável sem `weight`** quando o peso estático quebrar o build do Turbopack (aconteceu com a Source Sans 3).
+- [ ] **Build que falha com "next/font/google queries have exactly one entry" é intermitente**, em famílias variadas, e acontece sem a skin nova (2 de 6 builds na base). Rode de novo antes de culpar a fonte que acabou de entrar.
 - [ ] **`qa-cls.mjs` tem lista de skins escrita à mão** (`SKINS`): entre nela.
 
 ---

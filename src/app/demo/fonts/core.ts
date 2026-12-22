@@ -219,9 +219,7 @@ const bodoniLivro = Bodoni_Moda({
   weight: "400",
 });
 
-// Sem `weight`: o corte estático desta família vem do Google numa URL com
-// `&` (`/l/font?kit=…&skey=…`), que o Turbopack não resolve. A variável vem
-// num .woff2 comum e cobre os dois pesos usados.
+// Sem `weight`: a versão variável cobre os dois pesos usados num arquivo só.
 const sourceSans = Source_Sans_3({
   variable: "--font-demo-source-sans",
   subsets: ["latin"],
