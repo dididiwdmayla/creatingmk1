@@ -55,6 +55,7 @@ import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/f
  *   barraCor=#aabbcc     cor do modo "personalizada"
  *   avulsa=1             monta como DEMO AVULSA (identidade em branco — ver abaixo)
  *   identidade=cheia     com avulsa=1, preenche os campos de identidade
+ *   identidade=minima    com avulsa=1, só o telefone (o lead mais pobre que ainda tem contato)
  *   nome=<texto>         com avulsa=1, o nome digitado (default "Negócio Avulso")
  *   titulo=<texto>       texto do título hero (`secoes.hero.titulo`); "\n" quebra linha
  *   heroFonte=<id>       id da lista curada para `heroTitulo.fonte` (seletor do editor)
@@ -78,6 +79,7 @@ const IDENTIDADE_DE_EXEMPLO = {
   whatsapp: "+55 44 99999-0000",
   horarios: "Terça a sábado, 9h às 19h",
   instagram: "@negocioavulso",
+  registroProfissional: "Registro 0.000",
 };
 
 /**
@@ -233,6 +235,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
     ? patchIdentidadeAvulsa({
         nome: texto(query.nome) ?? NOME_AVULSA_PADRAO,
         ...(identidadeCheia && IDENTIDADE_DE_EXEMPLO),
+        ...(texto(query.identidade) === "minima" && { telefone: IDENTIDADE_DE_EXEMPLO.telefone }),
       })
     : undefined;
   const patchDados = {

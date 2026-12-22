@@ -57,6 +57,16 @@ describe("preços: precoValor formatado pelo locale/moeda da demo, nunca hardcod
         expect(data.lancheria!.lanches.length).toBeGreaterThan(0);
         for(const lanche of data.lancheria!.lanches.filter(l=>skin.themeDefault.lancheria!.filtroInicial==='todos'||l.forma===data.lancheria!.lanches[0].forma))expect(html).toContain(`R$ ${(lanche.precoCent/100).toFixed(2).replace('.',',')}`);
       });
+    } else if (skin.semPreco) {
+      it(`${skin.id}: semPreco — nenhum preço no HTML, nem com o dado preenchido`, async () => {
+        const data = montarDemoData({
+          ...skin.demoDataExemplo,
+          servicos: skin.demoDataExemplo.servicos.map((s) => ({ ...s, preco: "R$ 987", precoPrefixo: "Sob consulta", precoValor: 987 })),
+        });
+        const Skin = await skin.componente();
+        const html = renderToStaticMarkup(<Skin data={data} theme={skin.themeDefault} idioma="pt-BR" moeda="BRL" />);
+        expect(html).not.toMatch(/987|R\$|Sob consulta/);
+      });
     } else {
       for (const { idioma, moeda } of LOCALES) {
         it(`${skin.id}: cada serviço com precoValor aparece formatado em ${idioma}/${moeda}`, async () => {

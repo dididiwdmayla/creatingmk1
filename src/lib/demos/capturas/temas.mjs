@@ -6,6 +6,7 @@
 import { VARIANTES_POR_SKIN } from "./variantes.mjs";
 
 export const PRESETS_SEM_VARIANTES = {
+  "advocacia-acervo": ["acervo"],
   "barbearia2-sul": ["musgo", "ardosia", "marfim", "ouro-da-meia-noite"],
   "imobiliaria-curada": ["terracota", "salvia", "argila", "noturno"],
   "petshop-focinho-feliz": ["pastel", "menta", "blush", "meia-noite"],

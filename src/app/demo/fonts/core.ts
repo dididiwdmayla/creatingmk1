@@ -8,6 +8,7 @@ import {
   Fraunces,
   Fugaz_One,
   Hanken_Grotesk,
+  IBM_Plex_Mono,
   Inter,
   Instrument_Sans,
   Instrument_Serif,
@@ -16,6 +17,7 @@ import {
   Oswald,
   Pirata_One,
   Playfair_Display,
+  Source_Sans_3,
 } from "next/font/google";
 
 /**
@@ -207,6 +209,32 @@ const instrumentSans = Instrument_Sans({
   style: ["normal", "italic"],
 });
 
+// Trio da skin "Advocacia Acervo". A Bodoni é a mesma família da
+// multimarcas, no peso de LIVRO: var separada para não trocar a face que a
+// multimarcas resolve hoje (mesmo motivo da playfair-black acima).
+const bodoniLivro = Bodoni_Moda({
+  variable: "--font-demo-bodoni-livro",
+  subsets: ["latin"],
+  preload: false,
+  weight: "400",
+});
+
+// Sem `weight`: o corte estático desta família vem do Google numa URL com
+// `&` (`/l/font?kit=…&skey=…`), que o Turbopack não resolve. A variável vem
+// num .woff2 comum e cobre os dois pesos usados.
+const sourceSans = Source_Sans_3({
+  variable: "--font-demo-source-sans",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-demo-plex-mono",
+  subsets: ["latin"],
+  preload: false,
+  weight: ["400", "500"],
+});
+
 /** Ids da lista curada (fontes.ts) já cobertos por este pacote estático. */
 export const CORE_FONT_IDS: readonly string[] = [
   "bebas",
@@ -244,4 +272,7 @@ export const demoCoreFontsClassName = [
   oswald.variable,
   instrumentSerif.variable,
   instrumentSans.variable,
+  bodoniLivro.variable,
+  sourceSans.variable,
+  plexMono.variable,
 ].join(" ");

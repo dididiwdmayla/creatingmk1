@@ -559,6 +559,21 @@ export interface PigmentoTokens extends PigmentoComposicao {
   manchas: readonly [string, string, string];
 }
 
+/**
+ * Composição da `advocacia-acervo`: um knob por seção, mais o TOM das
+ * gravuras (traço escuro em fundo claro, luz clara em fundo escuro).
+ */
+export interface AdvocaciaComposicao {
+  tom: "escura" | "clara";
+  abertura: "gravura" | "eixo" | "assinatura" | "ficha";
+  areas: "grade" | "indice" | "titulos" | "tabela";
+  escritorio: "lado" | "moldura" | "carta" | "quadro";
+  metodo: "linha" | "alternada" | "numerais" | "colunas";
+  artigos: "faixa" | "estante" | "destaque" | "protocolo";
+  duvidas: "lateral" | "central" | "aberta" | "colunas";
+  contato: "dupla" | "cartao" | "frase" | "tarja";
+}
+
 /** Tokens visuais de um tema de skin. */
 export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
@@ -568,6 +583,7 @@ export interface Theme {
   chapa?: ChapaComposicao;
   multimarcas?: MultimarcasComposicao;
   pigmento?: PigmentoTokens;
+  advocacia?: AdvocaciaComposicao;
   id: string;
   nome: string;
   paleta: ThemePaleta;
