@@ -144,12 +144,15 @@ function Descricao({ texto, slot }: { texto: string; slot: string }) {
  */
 function Pecas({ nome }: { nome: string }) {
   const palavras = nome.split(/\s+/);
+  // Nome longo assenta mais rápido: a parede inteira fecha em menos de 1 s,
+  // para nenhum print de prospecção sair com o nome pela metade.
+  const passo = `${Math.min(55, Math.round(800 / palavras.join("").length))}ms`;
   return palavras.map((palavra, i) => {
     const antes = palavras.slice(0, i).join("").length;
     return (
       <span key={i}>
         {i > 0 && " "}
-        <span className="es-palavra" style={{ "--n": palavra.length, "--a": antes } as CSSProperties}>
+        <span className="es-palavra" style={{ "--n": palavra.length, "--a": antes, "--passo": passo } as CSSProperties}>
           {palavra}
         </span>
       </span>

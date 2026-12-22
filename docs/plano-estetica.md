@@ -13,8 +13,8 @@ e o PR volta para ela. `advocacia-acervo` conferida na árvore.
 - [x] Plano
 - [x] Item 1: pacote e variante `dia`
 - [x] Item 2: `leque`, `azulejo`, `toalha` e prova de identidade
-- [ ] Item 3: listas, testes, miniaturas, conferência visual e portões
-- [ ] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Item 3: listas, testes, miniaturas, conferência visual e portões
+- [x] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
@@ -71,3 +71,18 @@ de ordem, lidos por um agente que não viu o código. Resposta na 1ª rodada:
 Ressalva dele: as aberturas de `dia` e `azulejo` eram as mais próximas (mesma
 foto no mesmo lugar, botões iguais). Ajuste feito: no celular, a foto do
 `azulejo` virou peça da parede, antes do texto, e os botões ocupam a largura.
+
+## Verificação (item 3)
+
+- 390, 540, 1024, 1100 e 1440 px, com "Lia" e nome de 43 letras: sem rolagem
+  lateral e nome inteiro em todas. Celular: 11.896 px (`dia`), 9.009
+  (`leque`), 11.183 (`azulejo`) e 11.060 (`toalha`).
+- fps com CPU 4×: 60 nas quatro, em todos os modos de cor. Colapso de imagem:
+  48 slots, nenhum colapsado. Deslocamento: 0,00 a 0,02 (piso 0,1).
+- O portão de deslocamento reprova `barbearia-editorial` (`norte`, `creme`) e
+  `multimarcas-vortice` (`campo`). Medido também na principal, sem esta
+  branch: mesmas três, mesma ordem de valor. Não foi mexido.
+- Contraste medido no navegador, em todo texto das quatro: pior caso 4,70:1.
+- A entrada das peças do `azulejo` durava 2,4 s com nome longo e podia sair
+  pela metade num print. Agora fecha em menos de 1 s.
+- `RADAR_FAKE_DB` não foi usado.

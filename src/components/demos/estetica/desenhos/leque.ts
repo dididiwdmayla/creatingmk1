@@ -172,7 +172,7 @@ export const LEQUE_CSS = `
   .es .es-hero-nome[data-es-porte="curto"] { --porte: 1.2; }
   .es .es-hero-nome[data-es-porte="longo"] { --porte: .56; }
   .es .es-hero-texto { position: relative; z-index: 1; padding-bottom: 4rem; }
-  .es :is(.es-hero-rotulo, .es-hero-slogan, .es-hero-apoio, .es-hero-p, .es-hero-acao) { max-width: min(27rem, 37vw); }
+  .es :is(.es-hero-rotulo, .es-hero-slogan, .es-hero-apoio, .es-hero-p, .es-hero-acao) { max-width: min(27rem, 33vw); }
   .es .es-hero-figura { --h: min(28rem, 29vw); position: absolute; right: 2%; bottom: 0; width: calc(var(--h) * 1.9); height: calc(var(--h) * 1.2); margin: 0; }
   .es .es-galeria-lista { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
   .es .es-credenciais-lista li { grid-template-columns: 3fr 2fr; align-items: baseline; padding-block: 1.4rem; }

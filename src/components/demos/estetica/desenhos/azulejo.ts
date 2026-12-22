@@ -31,7 +31,7 @@ export const AZULEJO_CSS = `
 .es .es-hero-nome > span { font-size: inherit; }
 .es .es-palavra { display: inline-block; width: calc(var(--n) * var(--t)); height: var(--t); line-height: calc(var(--t) * 1.02); text-indent: calc(var(--t) * .143); vertical-align: top; white-space: nowrap; background: linear-gradient(var(--d-border) 3px, transparent 3px) 0 0 / var(--t) var(--t), linear-gradient(90deg, var(--d-border) 3px, transparent 3px) 0 0 / var(--t) var(--t), linear-gradient(160deg, rgb(255 255 255 / .22), transparent 45%) 0 0 / var(--t) var(--t), var(--d-accent); color: var(--d-accent-ink); }
 @keyframes es-assenta { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: no-preference) { .es:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .es-palavra { animation: es-assenta calc(var(--n) * 55ms) calc(.1s + var(--a) * 55ms) steps(var(--n)) backwards; } }
+@media (prefers-reduced-motion: no-preference) { .es:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .es-palavra { animation: es-assenta calc(var(--n) * var(--passo)) calc(.1s + var(--a) * var(--passo)) steps(var(--n)) backwards; } }
 .es .es-hero-texto { display: grid; justify-items: start; min-width: 0; }
 .es .es-hero-rotulo { margin-top: 1.25rem; font-size: 1.1rem; font-weight: 700; }
 .es :is(.es-hero-slogan, .es-hero-apoio) { max-width: 26ch; margin-top: .35rem; font-size: clamp(1.45rem, 1.2rem + 1.2vw, 2.2rem); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
