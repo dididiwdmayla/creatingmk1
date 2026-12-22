@@ -161,6 +161,14 @@ export interface DemoData {
   instagram?: string;
   cidade?: string;
   horarios?: string;
+  /**
+   * Registro no conselho da profissão, texto livre (ex.: "OAB/PR 0.000",
+   * "CRC/PR 000000/O-0 · CNPJ 00.000.000/0001-00"). IDENTIDADE: ausente no
+   * exemplo de toda skin, nunca vem do lead, nunca cai em default, nunca
+   * entra em schema de IA/tradução; vazio some da página com o rótulo junto.
+   * Só aparece nas skins que o declaram em `SkinDefinition.camposIdentidade`.
+   */
+  registroProfissional?: string;
   servicos: DemoServico[];
   depoimentos: DemoDepoimento[];
   /** Textos por seção; as chaves são definidas por cada skin. */
@@ -897,6 +905,24 @@ export interface SkinDefinition {
   /** IDs históricos resolvem para o preset/variante canônico, sem migrar o banco. */
   themeAliases?: Readonly<Record<string, string>>;
   demoDataExemplo: DemoData;
+  /**
+   * Campos OPCIONAIS de identidade que esta skin desenha. Ausente = nenhum:
+   * o editor e o diálogo de demo avulsa não oferecem o controle (seria um
+   * campo que não muda nada na página).
+   */
+  camposIdentidade?: readonly "registroProfissional"[];
+  /**
+   * Restrições obrigatórias de TEXTO (ex.: publicidade regulada por
+   * conselho profissional), uma frase por item. Entram no prompt da
+   * sugestão por IA e no da tradução (ver `lib/ai/regrasTexto.ts`).
+   * Ausente = o prompt da skin não muda em nada.
+   */
+  regrasTexto?: readonly string[];
+  /**
+   * A skin nunca desenha o preço dos serviços. O contrato continua exigindo
+   * preço no exemplo; isto só tira o controle do editor.
+   */
+  semPreco?: true;
   /** Seções da skin, na ordem default de render (contrato do editor). */
   secoes: SkinSecaoDef[];
   /**

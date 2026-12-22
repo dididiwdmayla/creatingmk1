@@ -136,13 +136,16 @@ const CAMPOS_NEGOCIO = [
   { chave: "instagram", rotulo: "Instagram" },
   { chave: "cidade", rotulo: "Cidade" },
   { chave: "horarios", rotulo: "Horários" },
+  { chave: "registroProfissional", rotulo: "Registro profissional" },
 ] as const;
 
-const ROTULOS_IDENTIDADE = CAMPOS_NEGOCIO.filter((c) =>
-  (CAMPOS_IDENTIDADE_DEMO as readonly string[]).includes(c.chave),
-)
-  .map((c) => c.rotulo)
-  .join(", ");
+/** Campos do grupo "Negócio" desta skin — os opcionais só onde ela os desenha. */
+export function camposNegocio(skin: Pick<SkinDefinition, "camposIdentidade">) {
+  return CAMPOS_NEGOCIO.filter(
+    ({ chave }) =>
+      chave !== "registroProfissional" || (skin.camposIdentidade ?? []).includes(chave),
+  );
+}
 
 const CAMPOS_SECAO = [
   { chave: "rotulo", rotulo: "Etiqueta" },
@@ -214,6 +217,12 @@ export function PainelConteudo({
       return { ...d, secoes: { ...d.secoes, [id]: { ...d.secoes[id], itens } } };
     });
 
+  const negocio = camposNegocio(skin);
+  const rotulosIdentidade = negocio
+    .filter((c) => CAMPOS_IDENTIDADE_DEMO.includes(c.chave))
+    .map((c) => c.rotulo)
+    .join(", ");
+
   return (
     <div className="flex flex-col gap-3">
       <Grupo
@@ -222,7 +231,7 @@ export function PainelConteudo({
         aberto={abertos.negocio ?? false}
         setAberto={setAberto}
       >
-        {CAMPOS_NEGOCIO.map(({ chave, rotulo }) => (
+        {negocio.map(({ chave, rotulo }) => (
           <Campo
             key={chave}
             slot={chave}
@@ -233,20 +242,20 @@ export function PainelConteudo({
         ))}
         <p className="text-[11px] text-ink-muted">
           Nome, slogan e endereço esvaziados voltam ao padrão do template ao
-          salvar. Já {ROTULOS_IDENTIDADE} esvaziados não voltam ao texto de
+          salvar. Já {rotulosIdentidade} esvaziados não voltam ao texto de
           exemplo — o elemento correspondente some da demo.
         </p>
       </Grupo>
 
       <Grupo
         id="servicos"
-        titulo={`Serviços e preços (${dados.servicos.length})`}
+        titulo={`${skin.semPreco ? "Serviços" : "Serviços e preços"} (${dados.servicos.length})`}
         aberto={abertos.servicos ?? false}
         setAberto={setAberto}
       >
         {dados.servicos.map((servico, i) => (
           <div key={i} className="flex flex-col gap-2 rounded border border-line p-2.5">
-            <div className="grid grid-cols-[1fr_auto] gap-2">
+            <div className={skin.semPreco ? "" : "grid grid-cols-[1fr_auto] gap-2"}>
               <Campo
                 slot={`servicos.${i}.nome`}
                 rotulo="Serviço"
@@ -258,6 +267,7 @@ export function PainelConteudo({
                   }))
                 }
               />
+              {!skin.semPreco && (
               <label className={`${LABEL_CLS} w-24`}>
                 Preço
                 <input
@@ -284,6 +294,7 @@ export function PainelConteudo({
                   className={INPUT_CLS}
                 />
               </label>
+              )}
             </div>
             <Campo
               slot={`servicos.${i}.descricao`}
@@ -313,7 +324,12 @@ export function PainelConteudo({
           onClick={() =>
             atualizar((d) => ({
               ...d,
-              servicos: [...d.servicos, { nome: "NOVO SERVIÇO", preco: "R$ 0" }],
+              servicos: [
+                ...d.servicos,
+                skin.semPreco
+                  ? { nome: "Novo serviço", preco: "", precoPrefixo: "Sob consulta" }
+                  : { nome: "NOVO SERVIÇO", preco: "R$ 0" },
+              ],
             }))
           }
           className="self-start text-xs text-accent hover:underline"
@@ -322,6 +338,9 @@ export function PainelConteudo({
         </button>
       </Grupo>
 
+      {/* Skin sem depoimento no exemplo não desenha a seção: sem lista a
+          editar, o grupo só ofereceria um botão que não muda a página. */}
+      {(skin.demoDataExemplo.depoimentos.length > 0 || dados.depoimentos.length > 0) && (
       <Grupo
         id="depoimentos"
         titulo={`Depoimentos (${dados.depoimentos.length})`}
@@ -402,6 +421,7 @@ export function PainelConteudo({
           + Adicionar depoimento
         </button>
       </Grupo>
+      )}
 
       {skin.secoes.map((def) => {
         const secao = dados.secoes[def.id];

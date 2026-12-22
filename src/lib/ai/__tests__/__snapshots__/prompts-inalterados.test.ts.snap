@@ -1,0 +1,82 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prompts das skins sem regrasTexto > barbearia-editorial 1`] = `
+{
+  "completo": "388954eae04e4ca9",
+  "equilibrado": "c073b9a67df54dc8",
+  "toqueLeve": "d6c8da39e1648fb3",
+  "traducao": "c983262c9fe9d1d3",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > barbearia2-sul 1`] = `
+{
+  "completo": "6863962c97613fb6",
+  "equilibrado": "680aa454c8d2168e",
+  "toqueLeve": "bc0f25b230cef758",
+  "traducao": "bee2f7dfd7dc91b9",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > imobiliaria-curada 1`] = `
+{
+  "completo": "003765543fde3460",
+  "equilibrado": "462b117c36b5db1b",
+  "toqueLeve": "2fffb60021292a51",
+  "traducao": "e691a7895f3a5598",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > lancheria-2 1`] = `
+{
+  "completo": "73cfd936c23fe00f",
+  "equilibrado": "1c57cc5118f085b5",
+  "toqueLeve": "77bf17ab659049bc",
+  "traducao": "4e5e650f85e6a89e",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > lancheria-chapa-burger 1`] = `
+{
+  "completo": "0d41e3f6e39f5f9c",
+  "equilibrado": "8e134f900a5d945c",
+  "toqueLeve": "5b6ad471e9fb0014",
+  "traducao": "9e2b67ba70444878",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > multimarcas-vortice 1`] = `
+{
+  "completo": "722bce54b222ec32",
+  "equilibrado": "ea6eb531b8539b80",
+  "toqueLeve": "f5ae9956ce594dee",
+  "traducao": "2bbc9965cb8a2e88",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > petshop-focinho-feliz 1`] = `
+{
+  "completo": "3685b89880f9c830",
+  "equilibrado": "77fcb5bc706d9ac7",
+  "toqueLeve": "424af97d83bfcd6e",
+  "traducao": "9b6ce63109c156f1",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > tatuagem-editorial 1`] = `
+{
+  "completo": "6915e806308ad0a8",
+  "equilibrado": "d32eb0a3167f3d9c",
+  "toqueLeve": "899ca92c347d5f1d",
+  "traducao": "862f012e585cc230",
+}
+`;
+
+exports[`prompts das skins sem regrasTexto > tatuagem-pigmento-vivo 1`] = `
+{
+  "completo": "b2059fb4d04e864d",
+  "equilibrado": "bac98be45ab0f5b3",
+  "toqueLeve": "1f08d9496951dbcc",
+  "traducao": "99836dbe54d12f74",
+}
+`;

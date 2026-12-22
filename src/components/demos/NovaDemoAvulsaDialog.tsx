@@ -9,8 +9,10 @@ import {
   type ConfigDemo,
 } from "@/components/demos/ConfigDemoCampos";
 import { ApiError, api } from "@/lib/api-client";
+import type { CampoIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import { patchCriacaoLote } from "@/lib/demos/lote";
+import { getSkin } from "@/lib/demos/registry";
 import { PAISES_COM_IDIOMA } from "@/lib/idioma";
 
 /**
@@ -34,7 +36,7 @@ const INPUT_CLASS =
 
 /** Os campos de identidade, na ordem em que fazem sentido preencher. */
 const CAMPOS: Array<{
-  chave: "cidade" | "endereco" | "telefone" | "whatsapp" | "horarios" | "instagram";
+  chave: CampoIdentidadeAvulsa;
   rotulo: string;
   exemplo: string;
   multilinha?: boolean;
@@ -50,6 +52,11 @@ const CAMPOS: Array<{
     exemplo: "Terça a sábado, 9h às 19h",
     multilinha: true,
   },
+  {
+    chave: "registroProfissional",
+    rotulo: "Registro profissional",
+    exemplo: "OAB/PR 0.000",
+  },
 ];
 
 type Identidade = Record<(typeof CAMPOS)[number]["chave"], string>;
@@ -61,6 +68,7 @@ const IDENTIDADE_VAZIA: Identidade = {
   whatsapp: "",
   horarios: "",
   instagram: "",
+  registroProfissional: "",
 };
 
 export function NovaDemoAvulsaDialog({
@@ -87,6 +95,11 @@ export function NovaDemoAvulsaDialog({
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  // Só os campos que a skin escolhida desenha (ver SkinDefinition.camposIdentidade).
+  const opcionais = getSkin(config.skinId)?.camposIdentidade ?? [];
+  const campos = CAMPOS.filter(
+    ({ chave }) => chave !== "registroProfissional" || opcionais.includes(chave),
+  );
   const nomeValido = nome.trim().length > 0;
 
   useEffect(() => {
@@ -110,14 +123,16 @@ export function NovaDemoAvulsaDialog({
       const dados = resultado.identidade;
       setNome(dados.nome);
       setPais(dados.pais ?? "");
-      setIdentidade({
+      // O Google não conhece registro profissional: preserva o digitado.
+      setIdentidade((atual) => ({
+        ...atual,
         cidade: dados.cidade ?? "",
         endereco: dados.endereco ?? "",
         telefone: dados.telefone ?? "",
         whatsapp: dados.whatsapp ?? "",
         horarios: dados.horarios ?? "",
         instagram: dados.instagram ?? "",
-      });
+      }));
       setLeadExistente(resultado.leadExistente?.id ?? null);
     } catch (error) {
       setErroMaps(
@@ -139,8 +154,8 @@ export function NovaDemoAvulsaDialog({
       // defaults) não escrevem nada — o registro nasce sem ruído.
       const { dados, tema } = patchCriacaoLote(config);
       const preenchidos = Object.fromEntries(
-        Object.entries(identidade)
-          .map(([chave, valor]) => [chave, valor.trim()])
+        campos
+          .map(({ chave }) => [chave, identidade[chave].trim()])
           .filter(([, valor]) => valor !== ""),
       );
       const { avulsa } = await api.criarDemoAvulsa({
@@ -295,7 +310,7 @@ export function NovaDemoAvulsaDialog({
             </span>
           </label>
 
-          {CAMPOS.map(({ chave, rotulo, exemplo, multilinha }) => (
+          {campos.map(({ chave, rotulo, exemplo, multilinha }) => (
             <label key={chave} className="block text-xs text-ink-secondary">
               {rotulo}
               {multilinha ? (

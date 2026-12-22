@@ -66,7 +66,7 @@ export async function POST(req: Request, { params }: Params) {
       userId: usuario?.id,
       isAdmin: usuario?.papel === "admin",
       limites: usuario?.limites,
-    });
+    }, skin);
     return NextResponse.json({ traducao, idioma: body.idioma });
   } catch (error) {
     return handleRouteError(error);

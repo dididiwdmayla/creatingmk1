@@ -27,6 +27,7 @@ export const CAMPOS_IDENTIDADE_AVULSA = [
   "whatsapp",
   "horarios",
   "instagram",
+  "registroProfissional",
 ] as const;
 
 export type CampoIdentidadeAvulsa = (typeof CAMPOS_IDENTIDADE_AVULSA)[number];

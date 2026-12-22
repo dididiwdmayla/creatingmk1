@@ -15,6 +15,7 @@ import { IDIOMA_PADRAO, idiomaLabel } from "@/lib/idioma";
 import type { Lead } from "@/lib/leads/types";
 import { type CtxIA, reserveQuotaOptsIA } from "./ctx";
 import { AiError, gerarJson } from "./gemini";
+import { linhasRegrasSugestao } from "./regrasTexto";
 import { NIVEL_IA_PADRAO, type NivelIA } from "./nivel";
 
 /**
@@ -672,6 +673,7 @@ function montarPromptSugestaoLancheria(
     '- quente: cor hex "#rrggbb" da comida — preço e CTAs de pedido.',
     '- frio: cor hex "#rrggbb" do sistema — medição e estados (independente de "quente").',
     ...linhasTextos,
+    ...linhasRegrasSugestao(skin),
   ].join("\n");
 }
 
@@ -794,6 +796,7 @@ export function montarPromptSugestao(
       .join(", ")}`,
     `- animacao: ${ANIMACOES.map((valor) => `"${valor}"`).join(", ")} (quanto o site se move).`,
     ...linhasTextos,
+    ...linhasRegrasSugestao(skin),
   ].join("\n");
 }
 

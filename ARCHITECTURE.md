@@ -2598,6 +2598,14 @@ Botão "✨ Gerar com IA" no editor de demos (e checkbox "Começar com sugestõe
 7. **Nunca sobrescreve sem confirmar**: a rota só GERA — quem escreve é o usuário. O editor mostra a sugestão num preview (preset, amostra da cor, fonte, animação, textos, serviços, depoimentos) com **Aplicar/Descartar**; aplicar muda apenas o rascunho em memória (servicos/depoimentos aplicados por índice — só nome/descrição ou autor/texto mudam, preço/categoria/destaques/nota/contexto do item atual são preservados) e nada é publicado sem o "Salvar" normal (PUT com a validação estrita de sempre). O fluxo `?ia=1` da criação usa o MESMO preview — a demo nova "começa com sugestões" no nível já escolhido no passo de escolha (`?nivel=` na URL), mas ainda atrás de um Aplicar explícito. Slot que volta vazio ou fora do schema é rejeitado pela validação (retry/erro) — nunca esvazia um campo já preenchido.
 8. **Prompt** (`montarPromptSugestao`): nicho (da busca do lead, fallback no nicho da skin), sub-nicho, nome, endereço e rating/total de avaliações JÁ salvos (nunca dispara busca/enriquecimento novo), mais as escolhas permitidas do nível escolhido. Dados públicos do lead, nenhum dado sensível.
 
+### Restrições de texto por skin (`SkinDefinition.regrasTexto` + `src/lib/ai/regrasTexto.ts`)
+
+O texto por IA vem ligado por padrão na automação, e há nicho em que a publicidade é regulada por conselho (advocacia, contabilidade). `regrasTexto` é uma lista de frases que entra como **RESTRIÇÕES OBRIGATÓRIAS** no fim do prompt de sugestão (os três níveis, lead e automação) e no da tradução (lead e avulsa). Na tradução ela só governa a ESCOLHA entre formulações fiéis: o tradutor continua proibido de reescrever.
+
+Skin sem o campo não ganha nem uma quebra de linha no prompt. `prompts-inalterados.test.ts` compara o hash de cada prompt com o snapshot gravado antes do campo existir; se a cópia de exemplo de uma skin mudar de propósito, regrave com `vitest -u`. É restrição de PROMPT, não filtro de saída: a revisão da demo automática continua sendo o portão.
+
+Irmã dela, `SkinDefinition.semPreco` tira o controle de preço do editor numa skin que nunca o desenha. Skin sem depoimento no exemplo também não mostra o grupo "Depoimentos".
+
 ## Idioma da IA na demo (`src/lib/idioma.ts` + `src/lib/demos/idioma.ts`)
 
 A IA da Forja (acima) gera TUDO no idioma do prospect, não em pt-BR fixo — a IA de análise interna do Radar (Radar de leads/`gerarAnaliseBusca`) continua em pt-BR, sem relação com isto.
@@ -2719,6 +2727,13 @@ desses slots no exemplo.
 
 **Campo de identidade deixado vazio some da página** — exatamente como
 acontece hoje com um lead sem o dado. Nada de cair em texto de template.
+
+**`registroProfissional`** (texto livre: "OAB/PR 0.000", "CRC/PR 000000/O-0 ·
+CNPJ …") é identidade OPCIONAL: está nas duas listas
+(`CAMPOS_IDENTIDADE_DEMO` e `CAMPOS_IDENTIDADE_AVULSA`), some com o rótulo
+quando vazio, não vem do lead e nunca chega à IA. Só as skins que o declaram
+em `SkinDefinition.camposIdentidade` o desenham — nas outras, o editor e o
+diálogo de avulsa não mostram o controle.
 
 `baseDemoDataAvulsa` é a BASE do diff mínimo do editor, e usa a MESMA
 montagem da leitura. Sem isso, ou o editor grava patch pra dizer o que a

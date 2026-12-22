@@ -59,4 +59,5 @@ export interface IdentidadeAvulsa {
   whatsapp?: string;
   horarios?: string;
   instagram?: string;
+  registroProfissional?: string;
 }
