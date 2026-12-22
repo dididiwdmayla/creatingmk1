@@ -3,6 +3,10 @@ import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
 import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
+import { fontesEstetica } from "@/components/demos/estetica/fontes";
+import { ESTETICA_REGRAS_TEXTO } from "@/components/demos/estetica/regras";
+import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
+import { ESTETICA_VARIANTES } from "@/components/demos/estetica/variantes";
 import { LANCHERIA_2 } from "@/components/demos/lancheria2";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
 import { BARBEARIA2_EXEMPLO } from "@/components/demos/barbearia2/exemplo";
@@ -81,6 +85,18 @@ const SINONIMOS_ADVOCACIA = [
   "advogados",
   "escritorio de advocacia",
   "escritorio juridico",
+];
+// "salao de beleza", "cabeleireiro" e "estetica automotiva" ficam de fora de
+// propósito: esta skin é de pele e unhas, e o rodízio mandaria a demo errada.
+const SINONIMOS_ESTETICA = [
+  "esteticista",
+  "clinica de estetica",
+  "centro de estetica",
+  "nail designer",
+  "manicure",
+  "design de unhas",
+  "design de sobrancelhas",
+  "sobrancelha",
 ];
 
 export const SKINS: SkinDefinition[] = [
@@ -281,6 +297,26 @@ export const SKINS: SkinDefinition[] = [
     thumbnail: "/demos/advocacia/thumb.svg",
     // Serifas de livro + sans de leitura — o registro sóbrio do nicho.
     fontesRecomendadas: ["cormorant", "playfair", "libre-baskerville", "cinzel", "lora", "hanken-grotesk"],
+  },
+  {
+    id: "estetica-estudio-nove",
+    nicho: "estetica",
+    sinonimos: SINONIMOS_ESTETICA,
+    nome: "Estética Estúdio Nove",
+    descricao:
+      "Estética e unhas em quatro identidades: Dia (papel pautado), Leque (mostruário de cores), Azulejo (o nome assentado na parede) e Toalha (o nome bordado). Serviços com preço inicial, contraindicação e cuidado posterior.",
+    componente: () => import("@/components/demos/estetica/Skin").then((m) => m.EsteticaEstudioNove),
+    variantes: ESTETICA_VARIANTES,
+    fontesVariante: fontesEstetica,
+    themeDefault: ESTETICA_VARIANTES[0].theme,
+    themePresets: ESTETICA_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: ESTETICA_VARIANTES[0].exemplo,
+    camposIdentidade: ["registroProfissional"],
+    regrasTexto: ESTETICA_REGRAS_TEXTO,
+    secoes: ESTETICA_SECOES,
+    heroEscalaLimites: { min: 0.75, max: 1.15 },
+    thumbnail: "/demos/estetica/thumb.svg",
+    fontesRecomendadas: ["dm-serif", "archivo", "josefin", "fugaz", "hanken-grotesk", "instrument-sans"],
   },
 ];
 

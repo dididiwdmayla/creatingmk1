@@ -48,9 +48,9 @@ describe("nichosSemSkin", () => {
     const resultado = nichosSemSkin([
       busca({ id: "1", nicho: "dentista", totalCriados: 5, totalExistentes: 0 }),
       busca({ id: "2", nicho: "fotografo", totalCriados: 20, totalExistentes: 0 }),
-      busca({ id: "3", nicho: "estetica", totalCriados: 5, totalExistentes: 0 }),
+      busca({ id: "3", nicho: "eletricista", totalCriados: 5, totalExistentes: 0 }),
     ]);
-    expect(resultado.map((n) => n.normalizado)).toEqual(["fotografo", "dentista", "estetica"]);
+    expect(resultado.map((n) => n.normalizado)).toEqual(["fotografo", "dentista", "eletricista"]);
   });
 
   it("lista vazia quando toda busca já casa com skin", () => {

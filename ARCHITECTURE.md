@@ -2329,6 +2329,19 @@ Quatro variantes sobre o mesmo contrato de seções e slots: `acervo` (fiel ao m
 - **Portão de cinza**: hero e áreas a 390 px, mesmo nome. Reprovou uma vez (áreas de `gabinete` e `beca` iguais em cinza) e é por isso que o índice do `gabinete` é um quadro de duas colunas no celular.
 - **Teste próprio**: `advocacia-contrato.test.tsx`. A janela de contato cai na família genérica.
 
+### Estética Estúdio Nove (`estetica-estudio-nove`) — primeira skin do nicho `estetica`
+
+Pele, corpo e unhas. Quatro variantes que são quatro negócios, sobre o mesmo contrato de seções e slots: `dia` (conversão fiel, papel pautado e canvas), `leque` (rosa, mostruário de esmaltes que se abre em leque), `azulejo` (verde-piscina, o nome assentado uma letra por peça) e `toalha` (azul-escuro, o nome bordado numa toalha pendurada).
+
+- **Um HTML, quatro folhas** (`estetica/desenhos/`): `theme.estetica.desenho` escolhe uma folha de estilo inteira (`pauta`, `leque`, `azulejo`, `toalha`) e só ela sai no `<style>`, depois da `base`. O `Skin.tsx` não ramifica por variante, fora as peças que só um desenho tem (canvas, pontas do leque, letras do azulejo). Variante nova = uma folha, uma paleta e uma ordem.
+- **Contraindicação e cuidado posterior moram na `descricao` do serviço**, em linhas que começam com "Contraindicação:" e "Depois:". Lista paralela se descola do serviço quando alguém reordena ou apaga. `regrasTexto` (`estetica/regras.ts`) proíbe a IA de remover, encurtar ou suavizar, de prometer resultado e de indicar tratamento.
+- **`servicos` é a lista completa; `precos` é resumo calculado**: uma linha por `categoria`, com o menor `precoValor` dos próprios serviços. Não há como as duas divergirem.
+- **O nome cabe sempre**: `--es-palavra` (tamanho da palavra mais longa) e `data-es-porte` limitam o corpo do `h1`. No `azulejo`, o lado da peça sai da mesma conta e a letra é centrada por `letter-spacing` (a Rubik Mono One avança 0,85em em todas).
+- **Movimento por variante**: canvas da pauta a 30 fps, com teto de resolução e pausa fora da tela, só em `dia`; as outras têm uma entrada em CSS (o leque abre, as peças assentam, a toalha desenrola), que não existe com `prefers-reduced-motion` e nunca esconde conteúdo no HTML.
+- **Fora dos sinônimos, de propósito**: "salão de beleza", "cabeleireiro" e "estética automotiva". A automação mandaria a demo errada; há teste.
+- **Só a equipe nasce sem foto** (`SLOTS_SEM_FOTO`): os retratos do material bruto eram silhuetas. No lugar, um jaleco e um avental desenhados.
+- **Teste próprio**: `estetica-contrato.test.tsx`. Harness: `/interno/demo-qa?skin=estetica-estudio-nove&preset=<variante>`.
+
 ### Padrão para adicionar uma nova skin
 
 1. Clone o material bruto **fora da árvore do repositório** (ex.: `~/skins-raw/<nicho>/`, nunca `creatingmk1/skins-raw/<nicho>/`). Se por qualquer motivo o clone cair dentro da árvore, rode `rm -rf` no `.git` aninhado **imediatamente após o clone**, antes de qualquer outro comando (`git clone <url> skins-raw/<nicho> && rm -rf skins-raw/<nicho>/.git`) — um `.git` aninhado virar gitlink (`mode 160000`) no índice do repo principal quebra merge/rebase de quem clonar depois. `skins-raw/` está no `.gitignore` e **nunca é commitada**: é só referência de leitura durante a conversão, descartável ao final. Leia **todos** os componentes e estilos antes de converter, não só os principais — animações e interações (hover, scroll, cursor, máquina de escrever, intro) fazem parte do que precisa ser fielmente portado, não só o layout estático.

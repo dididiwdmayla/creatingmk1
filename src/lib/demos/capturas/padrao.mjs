@@ -20,6 +20,7 @@
  */
 export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
   "advocacia-acervo": ["hero", "areas", "metodo"],
+  "estetica-estudio-nove": ["hero", "servicos", "unhas"],
   "lancheria-2": ["hero", "cardapio", "contato"],
   "barbearia-editorial": ["hero", "servicos", "depoimentos"],
   "barbearia2-sul": ["hero", "servicos", "galeria"],

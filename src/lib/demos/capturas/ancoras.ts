@@ -1,4 +1,5 @@
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
+import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
 import { LANCHERIA2_SECOES } from "@/components/demos/lancheria2/secoes";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
@@ -40,6 +41,7 @@ export const CAPTURAS_MAX_ANCORAS = 3;
  */
 export const SECOES_POR_SKIN: Record<string, SkinSecaoDef[]> = {
   "advocacia-acervo": ADVOCACIA_SECOES,
+  "estetica-estudio-nove": ESTETICA_SECOES,
   "lancheria-2": LANCHERIA2_SECOES,
   "barbearia-editorial": BARBEARIA_SECOES,
   "barbearia2-sul": BARBEARIA2_SECOES,

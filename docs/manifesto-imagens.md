@@ -503,3 +503,10 @@ Os dois slots já nascem com gravura própria da skin (nos modos "foto" e "gráf
 
 - **`hero`** — Escrivaninha de escritório com livros encadernados e documentos sem texto legível, sem pessoas. Enquadramento vertical. Luz natural lateral. Sem brasão, selo ou símbolo de entidade.
 - **`escritorio`** — Sala de reunião vazia com estante de livros ao fundo, lombadas ilegíveis. Enquadramento médio. Luz natural suave. Sem brasão, selo ou símbolo de entidade.
+
+### Estética Estúdio Nove (`estetica-estudio-nove`)
+
+Dez slots já nascem com foto de produto do material bruto (fundo transparente, a mesma nas quatro variantes). Faltam os dois retratos; enquanto isso, a skin desenha um jaleco e um avental.
+
+- **`equipe-1`** — Profissional de estética de pele e corpo no local de atendimento, jaleco claro, da cintura para cima. Enquadramento vertical 4:5. Luz natural lateral. Sem crachá, logotipo ou texto legível.
+- **`equipe-2`** — Profissional de unhas na bancada, avental, mãos visíveis em atendimento. Enquadramento vertical 4:5. Luz natural lateral. Sem crachá, logotipo ou texto legível.

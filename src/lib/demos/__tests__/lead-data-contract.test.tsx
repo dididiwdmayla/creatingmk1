@@ -97,6 +97,7 @@ const BLOCKLIST_DEFAULTS_ANTIGOS: readonly string[] = [
  */
 const BLOCKLIST_POR_SKIN: Record<string, readonly string[]> = {
   "advocacia-acervo": ["Coutinho", "Sarmento", "Sarandi", "desde 2004", "OAB/PR"],
+  "estetica-estudio-nove": ["Estúdio Nove", "ESTÚDIO NOVE", "estudionove", "Maringá", "Acácias", "98888", "Lívia Nascimento", "Marina Kato"],
 };
 
 /**

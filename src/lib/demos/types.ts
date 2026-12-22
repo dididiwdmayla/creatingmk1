@@ -574,6 +574,15 @@ export interface AdvocaciaComposicao {
   contato: "dupla" | "cartao" | "frase" | "tarja";
 }
 
+/**
+ * Composição da `estetica-estudio-nove`: um DESENHO por variante, cada um
+ * com a própria folha (`src/components/demos/estetica/desenhos/`). Um knob
+ * só, e não um por seção: as quatro identidades não trocam peças entre si.
+ */
+export interface EsteticaComposicao {
+  desenho: "pauta" | "leque" | "azulejo" | "toalha";
+}
+
 /** Tokens visuais de um tema de skin. */
 export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
@@ -584,6 +593,7 @@ export interface Theme {
   multimarcas?: MultimarcasComposicao;
   pigmento?: PigmentoTokens;
   advocacia?: AdvocaciaComposicao;
+  estetica?: EsteticaComposicao;
   id: string;
   nome: string;
   paleta: ThemePaleta;
