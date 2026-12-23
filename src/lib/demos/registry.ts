@@ -5,9 +5,9 @@ import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { fontesAutomotivaReflexo } from "@/components/demos/automotiva/fontes";
 import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
 import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
-import { fontesBarbearia } from "@/components/demos/barbearia/fontes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { fontesEstetica } from "@/components/demos/estetica/fontes";
+import { fontesBarbearia } from "@/components/demos/barbearia/fontes";
 import { ESTETICA_REGRAS_TEXTO } from "@/components/demos/estetica/regras";
 import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
 import { ESTETICA_VARIANTES } from "@/components/demos/estetica/variantes";
@@ -124,22 +124,21 @@ export const SKINS: SkinDefinition[] = [
     nicho: "barbearia",
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Editorial",
-    descricao:
-      "Quatro barbearias de ofício: Couro (a tira de afiar), Vapor (o espelho embaçado), Pente (o pente de osso) e Frasco (a loção na prateleira). O nome do negócio está dentro de cada objeto.",
+    descricao: "Barbearia de ofício em quatro identidades: a cadeira de couro e níquel, o espelho embaçado, a passada da navalha na espuma e o rolo de ferramentas. Serviços com preço, equipe por especialidade e ritual.",
     componente: () => import("@/components/demos/barbearia/Skin").then((m) => m.BarbeariaEditorial),
     variantes: BARBEARIA_VARIANTES,
-    // As quatro identidades anteriores (e o `oliva`, que já era apelido) abrem
-    // na nova de mesma luminância: ver docs/plano-refazer-barbearia-editorial.md.
-    themeAliases: { norte: "couro", vinho: "couro", oliva: "couro", "meia-noite": "pente", creme: "vapor" },
-    fontesVariante: fontesBarbearia,
+    // Ids anteriores ao refazimento: cada um abre na identidade de mesma
+    // luminância. `oliva` já era apelido de `vinho`.
+    themeAliases: { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" },
     themeDefault: BARBEARIA_VARIANTES[0].theme,
-    themePresets: BARBEARIA_VARIANTES.map((v) => v.theme),
+    themePresets: BARBEARIA_VARIANTES.map(v => v.theme),
     demoDataExemplo: BARBEARIA_VARIANTES[0].exemplo,
     secoes: BARBEARIA_SECOES,
-    heroEscalaLimites: { min: 0.7, max: 1.2 },
+    heroEscalaLimites: { min: 0.8, max: 1.2 },
     thumbnail: "/demos/barbearia/thumb.svg",
     // Sem videoSlots: vídeo-no-título é opt-in por skin, e a barbearia não
     // porta o efeito (o material bruto dela não tinha esse recurso).
+    fontesVariante: fontesBarbearia,
     // Serifas clássicas/vintage — o registro editorial da barbearia.
     fontesRecomendadas: ["playfair", "cormorant", "libre-baskerville", "merriweather", "lora", "cinzel"],
   },

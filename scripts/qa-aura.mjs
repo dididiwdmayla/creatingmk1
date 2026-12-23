@@ -78,12 +78,12 @@ const MODOS = [
 /** Fases do ciclo de cor amostradas no bloco 5. */
 const FASES = Array.from({ length: 12 }, (_, i) => i / 12);
 const PRESETS = [
-  { id: "couro", rotulo: "escuro" },
-  { id: "vapor", rotulo: "claro" },
+  { id: "cadeira", rotulo: "escuro" },
+  { id: "espuma", rotulo: "claro" },
 ];
 
 let BASE = "";
-function url({ efeito = EFEITO, intensidade = INTENSIDADE, preset = "couro", modo }) {
+function url({ efeito = EFEITO, intensidade = INTENSIDADE, preset = "cadeira", modo }) {
   const q = new URLSearchParams({ skin: SKIN, preset, intro: "0", led: "desligado" });
   q.set("efeito", efeito);
   q.set("intensidade", String(intensidade));
@@ -540,12 +540,12 @@ async function blocoQuadros(ctx, page, linhas) {
   console.log(`\n== 6. quadros COMPOSTOS durante a rolagem (screencast) ==`);
   const cdp = await ctx.newCDPSession(page);
   for (const alvo of [
-    { rotulo: "nenhum · escuro", efeito: "nenhum", preset: "couro", modo: { id: "arco-iris" } },
-    { rotulo: `${EFEITO} · escuro · tema`, efeito: EFEITO, preset: "couro", modo: { id: "tema" } },
-    { rotulo: `${EFEITO} · escuro · iridescente`, efeito: EFEITO, preset: "couro", modo: { id: "iridescente" } },
-    { rotulo: `${EFEITO} · escuro · arco-iris`, efeito: EFEITO, preset: "couro", modo: { id: "arco-iris" } },
-    { rotulo: "nenhum · claro", efeito: "nenhum", preset: "vapor", modo: { id: "arco-iris" } },
-    { rotulo: `${EFEITO} · claro · arco-iris`, efeito: EFEITO, preset: "vapor", modo: { id: "arco-iris" } },
+    { rotulo: "nenhum · escuro", efeito: "nenhum", preset: "cadeira", modo: { id: "arco-iris" } },
+    { rotulo: `${EFEITO} · escuro · tema`, efeito: EFEITO, preset: "cadeira", modo: { id: "tema" } },
+    { rotulo: `${EFEITO} · escuro · iridescente`, efeito: EFEITO, preset: "cadeira", modo: { id: "iridescente" } },
+    { rotulo: `${EFEITO} · escuro · arco-iris`, efeito: EFEITO, preset: "cadeira", modo: { id: "arco-iris" } },
+    { rotulo: "nenhum · claro", efeito: "nenhum", preset: "espuma", modo: { id: "arco-iris" } },
+    { rotulo: `${EFEITO} · claro · arco-iris`, efeito: EFEITO, preset: "espuma", modo: { id: "arco-iris" } },
   ]) {
     await page.goto(url({ efeito: alvo.efeito, preset: alvo.preset, modo: alvo.modo }), {
       waitUntil: "networkidle",

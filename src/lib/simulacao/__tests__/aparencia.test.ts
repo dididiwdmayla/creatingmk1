@@ -42,11 +42,11 @@ describe("aparenciaDoTema", () => {
   });
 
   it("não mexe no que já passa: o destaque e o plano são os do tema", () => {
-    const [, vapor] = TEMAS.find(([nome]) => nome === "barbearia-editorial / vapor")!;
-    const { cores } = aparenciaDoTema(vapor);
-    expect(cores.fundo).toBe("#dbe3e3");
-    expect(cores.destaque).toBe("#9c3216");
-    expect(cores.texto).toBe("#14262a");
+    const [, espuma] = TEMAS.find(([nome]) => nome === "barbearia-editorial / espuma")!;
+    const { cores } = aparenciaDoTema(espuma);
+    expect(cores.fundo).toBe("#f1f5f1");
+    expect(cores.destaque).toBe("#0b6148");
+    expect(cores.texto).toBe("#08301f");
   });
 
   it("resolve transparência sobre o plano, e cor que não entende cai na reserva", () => {

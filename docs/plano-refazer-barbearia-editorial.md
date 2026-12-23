@@ -1,75 +1,95 @@
-# Plano: refazer a `barbearia-editorial`
+# Plano: refazer `barbearia-editorial`
 
-Ponto de retomada: o que está marcado aqui já foi commitado. O PR volta para a
-principal deste repositório, `claude/radar-architecture-setup-49czui`.
+Ponto de retomada: o que está marcado aqui já foi commitado. Branch de
+trabalho: `claude/nice-ritchie-ium2uv`, a partir da padrão
+(`claude/radar-architecture-setup-49czui`, commit 2799936).
 
 ## Andamento
 
 - [x] Plano
-- [x] Item 1: contrato, `couro` e `vapor`
-- [x] Item 2: `pente`, `frasco` e prova de identidade
-- [x] Item 3: textos, demos salvas, listas, testes e miniaturas
-- [x] Verificação visual e portões
-- [ ] Fechamento (parado: o PR #139 já refez esta skin na branch padrão): principal na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Item 1: base nova, `cadeira` e `espelho`
+- [x] Item 2: `espuma`, `rolo` e prova de identidade
+- [x] Item 3: textos, demos antigas, listas, testes e conferência visual
+- [x] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
-| | `couro` | `vapor` | `pente` | `frasco` |
+| | `cadeira` | `espelho` | `espuma` | `rolo` |
 |---|---|---|---|---|
-| Ideia | A tira de couro em que se assenta a navalha: o trabalho é ir e voltar sem pressa. | O espelho embaçado pela toalha quente: o que se vê é o que o dedo limpou. | O pente de osso, dentes largos de um lado e finos do outro. | O frasco de loção na prateleira, contra a luz, com o rótulo da casa. |
-| O nome | Marcado a fogo na tira, de baixo para cima, ocupando a altura da tela. | Escrito com o dedo no vapor; dentro das letras aparece a barbearia. | Gravado na espinha de um pente que sai da tela; os dentes descem dela. | Impresso no rótulo do frasco, que ocupa a tela inteira. |
-| Fundo | vermelho-café (escuro) | névoa fria (claro) | azul de esterilizador (escuro) | verde de loção (claro) |
-| Título | Suez One | Mansalva | Smooch Sans 900 | Elsie Swash Caps 900 |
-| Corpo | Bitter | Karla | Archivo | Instrument Sans |
-| Serviços | sobre o couro, num trilho que vai e volta | escritos no vapor, preço dentro de uma digital | cada serviço é um dente do pente | seis frascos de formas diferentes em prateleiras |
-| Equipe | faixas largas | espelhos de mão | três dentes de foto lado a lado | retratos vistos através do frasco |
-| Fecho | a ponta da tira, com os furos | o espelho limpo | o pente virado, com os dados na espinha | o fundo do frasco, com a linha do líquido |
-| Ordem | hero, filosofia, serviços, equipe, rápido, ritual, passos, contato | hero, rápido, serviços, ritual, equipe, filosofia, passos, contato | hero, serviços, rápido, equipe, passos, filosofia, ritual, contato | hero, serviços, filosofia, equipe, ritual, passos, rápido, contato |
-| Movimento | um brilho sobe e desce a tira | gotas escorrem das letras | os dentes descem, da esquerda para a direita | o líquido balança e assenta |
+| Ideia | A cadeira de ferro e couro: o nome da casa fundido no apoio de pé, onde o fabricante assinava. | O espelho embaçado pela toalha quente: o nome escrito com o dedo no vapor. | A passada da navalha: a página nasce coberta de espuma e cada passada abre uma faixa limpa. | O rolo de ferramentas aberto na bancada: uma ferramenta em cada bolso de lona. |
+| O nome | letras de metal presas entre trilhos, uma linha por trilho, esticadas até as pontas | recortado no vapor, com a loja nítida por dentro da letra e a gota escorrendo | dentro das faixas raspadas, uma linha por passada, com a navalha parada no fim | marcado a estêncil na frente do bolso, com as ferramentas saindo por cima |
+| Fundo | couro sangue de boi (escuro) | parede azul-petróleo, espelho claro (escuro) | espuma branca e verde mentolado (claro) | lona mostarda e jeans (médio, declarado claro) |
+| Título | Alfa Slab One | Covered By Your Grace | Syne 800 | Stardos Stencil |
+| Corpo | Hanken Grotesk | Figtree | Instrument Sans | Barlow |
+| Serviços | gomos do estofado, de borda a borda | frascos com rótulo em prateleiras | uma passada por serviço, alternando o lado | a ferramenta de cada serviço deitada, presa por um elástico |
+| Fecho | chapa de metal rebitada no piso | espelho redondo, já desembaçado | página toda limpa; a espuma acaba no rodapé | rolo fechado e amarrado |
+| Movimento | o apoio de pé bascula e trava | a gota escorre do nome | a navalha corre até o fim da faixa | as ferramentas sobem do bolso |
 
-`depoimentos` fica sempre depois da equipe ou dos passos, e só aparece com
-depoimento cadastrado.
+Ordem das seções:
 
-## Demos salvas
-
-| Id antigo | Vai para | Por quê |
-|---|---|---|
-| `norte` | `couro` | escuro, madeira e couro |
-| `vinho`, `oliva` | `couro` | escuro e avermelhado |
-| `meia-noite` | `pente` | escuro e azul |
-| `creme` | `vapor` | claro |
-
-`couro` é o default: id desconhecido sempre caiu no `norte`, que era escuro.
+- `cadeira`: hero, servicos, filosofia, equipe, ritual, agendamentoRapido, depoimentos, agendamento, contato
+- `espelho`: hero, agendamentoRapido, servicos, equipe, ritual, filosofia, agendamento, depoimentos, contato
+- `espuma`: hero, ritual, servicos, agendamento, equipe, filosofia, agendamentoRapido, depoimentos, contato
+- `rolo`: hero, servicos, agendamento, equipe, agendamentoRapido, filosofia, depoimentos, ritual, contato
 
 ## Decisões
 
-- **A `barbearia2-sul` refeita não está no repositório** (nem na principal, nem
-  em PR, nem em branch). O que existe é a de quatro presets: uma composição só,
-  em Fraunces. Sigo contra ela. Na prova de identidade a resposta certa passa a
-  ser cinco (quatro daqui e uma de lá), não oito. Quando a nova entrar, a prova
-  entre as duas precisa ser refeita.
-- **O aviso de "print desatualizado" também não existe** na árvore: só anotado.
-- Um HTML e quatro folhas (`desenhos/`), como na estética. As peças que só uma
-  identidade tem são decorativas e saem com `aria-hidden`.
-- O `h1` passa a ser o `nome`. `secoes.hero.titulo` editado vira a linha de
-  apoio (`linhaDeApoio`), então nenhuma edição se perde.
-- Cor de destaque só pinta superfície, com a tinta calculada por contraste, e
-  nunca vira cor de texto: uma demo antiga com destaque trocado continua legível.
-- `typewriter` continua aceito em `animacaoEntrada`: há demo salva com ele.
-- Saem intro, cursor de tesoura, partículas e cabeçalho que troca no scroll.
-- `depoimentos` sai do trio padrão de capturas (nasce vazia); entra `equipe`.
+- **A `barbearia2-sul` ainda NÃO foi refeita**: não há commit dela na padrão
+  nem em outra branch. A comparação usa a Sul de hoje, cujos quatro temas
+  são a mesma página em quatro cores; "oito de oito" não é alcançável sem
+  mudar a Sul, que está fora do escopo.
+- **Versão visual / "print desatualizado"**: o mecanismo não existe na
+  árvore. Só anotado.
+- Um caminho de render e um desenho por identidade (`theme.barbearia.desenho`),
+  como na estética. Os knobs antigos saem inteiros.
+- O `h1` é sempre o nome. `secoes.hero.titulo` editado aparece logo abaixo
+  (`linhaDeApoio`), então nenhuma edição antiga se perde.
+- Os rótulos de seção viram os links do menu, em vez de etiqueta em
+  caixa-alta acima do título.
+- `depoimentos` emite a âncora e nenhum conteúdo enquanto a lista está vazia.
+  A âncora padrão de captura troca `depoimentos` por `equipe`.
+- `destaque` editado pelo operador só vira cor de TEXTO quando passa 4,5:1
+  sobre o fundo; senão a letra usa a cor de texto do tema.
+- Espelho não usa `backdrop-filter` nem cartão translúcido ("vidro fosco"
+  está fora): o vapor é a foto borrada uma vez, parada, sob uma camada opaca.
 
-## Prova de identidade (rodada 1, aprovada)
+## Ids antigos
 
-Capturas a 390 px, em cinza, com o mesmo nome: abertura, serviços e equipe. Um avaliador que não viu o código recebeu só as imagens.
+| Antigo | Novo | Por quê |
+|---|---|---|
+| `norte` | `cadeira` | escuro e quente |
+| `meia-noite` | `espelho` | escuro e azul |
+| `creme` | `espuma` | claro |
+| `vinho`, `oliva` | `cadeira` | escuro, bordô |
 
-- Resposta: **5 sites em cada grupo, 5 é a resposta certa** (as quatro daqui e a `barbearia2-sul`).
-- A `barbearia2-sul` refeita não está na árvore: a que existe tem uma composição só, com quatro presets de cor, e em cinza conta como um site. A prova de oito precisa ser refeita quando a nova entrar.
-- Pares mais parecidos: frasco e pente na abertura e na equipe, vapor e pente nos serviços (nota 4 de 10 cada).
-- Defeitos apontados e corrigidos: buraco ao lado da terceira peça da equipe do frasco; dentes do pente fechados demais sobre a foto; gotas do vapor com cara de palito; contraste do texto sobre couro; foto da navalha escura demais.
+## Prova de identidade (23/12/2026)
 
-## Decisões tomadas no caminho
+Oito telas em 390 px, em cinza, com o nome "Barbearia Central": abertura,
+serviços e equipe. O avaliador só recebeu as imagens.
 
-- **Depoimentos no editor.** O editor escondia "Adicionar depoimento" quando o exemplo nascia vazio, e aí ninguém cadastraria o primeiro. Agora o grupo aparece se a skin tem a seção no contrato.
-- **Modo gráfico.** Os sete SVGs antigos traziam poste listrado e tesouras cruzadas. Foram redesenhados, nos mesmos caminhos.
-- **Versão visual.** O mecanismo de "print desatualizado" não existe na árvore. Nada a subir; anotado no relatório.
+- Resposta: **5 sites entre os 8**, igual nas três folhas. As quatro daqui são
+  quatro sites; os quatro temas da `barbearia2-sul` são um só, em quatro
+  acabamentos. Não houve confusão entre as duas skins (nota 1 de 10).
+- Par mais parecido entre as novas: `cadeira` e `rolo`, 4 de 10, pela ordem do
+  texto na abertura. O `rolo` ganhou menu de jeans, botão de ponta a ponta e
+  segundo botão como link.
+- Corrigido a partir do que ele apontou: recorte da segunda foto da equipe,
+  ponta do cordão de espuma e faixa vazia no pé da abertura da `espuma`.
+- Sem segunda rodada: o que se confundiu é a Sul, e mexer nela está fora deste
+  trabalho.
+
+## Verificação do Item 3 (23/12/2026)
+
+- **Demos antigas no servidor e no editor**: os cinco ids, puros e com cor,
+  fonte, ordem, preços, equipe, depoimento e textos editados. Nada se perdeu.
+  Achado e corrigido: a fonte era buscada pelo id cru, então `creme` abria na
+  `espuma` com a letra da `cadeira`.
+- **Editor**: o grupo de depoimentos sumia em skin sem exemplo; agora fica
+  quando a seção está no contrato, senão não haveria onde cadastrar o primeiro.
+- **Contraste**: medido em pixel nas quatro, em 390 e 1440, contra o que está
+  atrás de cada texto. Tudo acima de 4,5:1.
+- **Hero de desktop**: refeito para nome longo caber no primeiro quadro; na
+  `espuma` a faixa não encobre mais a frase, e no `espelho` a frase subiu na
+  prateleira.
+- **Fora daqui**: `multimarcas-vortice` / `campo` reprova no portão de CLS
+  (1,05, a grade de carros se move sozinha). Skin não tocada neste trabalho.

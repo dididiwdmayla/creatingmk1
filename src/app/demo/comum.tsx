@@ -117,8 +117,8 @@ export async function resolverDemo(fonte: FonteDemo) {
 
   // Fontes DEFAULT da VARIANTE ativa (opt-in — ver SkinDefinition.fontesVariante):
   // import dinâmico por variante, então só o par de .woff2 da variante deste
-  // lead entra no HTML desta requisição. Id antigo passa pelo alias, como o
-  // tema: sem isso a demo salva abre no desenho certo com a fonte do default.
+  // lead entra no HTML desta requisição. Id antigo passa pelo apelido antes:
+  // sem isso a demo abre na variante certa com a fonte da default.
   const varianteFontClassName = skin.fontesVariante
     ? await skin.fontesVariante(idThemeAtual(skin, fonte.demo.themeId))
     : "";

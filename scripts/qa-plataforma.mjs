@@ -511,7 +511,7 @@ function semear() {
       contato: { primeiroContatoEm: iso(2), primeiroContatoPor: "admin" },
       demo: {
         skinId: "barbearia-editorial",
-        themeId: "norte",
+        themeId: "cadeira",
         dados: {},
         criadoEm: iso(2),
         atualizadoEm: iso(1),
@@ -733,7 +733,7 @@ function semear() {
     telefoneIntl: "5551966660000",
     temSite: false,
     siteProprio: false,
-    demo: { skinId: "barbearia-editorial", themeId: "norte", dados: {}, criadoEm: iso(5) },
+    demo: { skinId: "barbearia-editorial", themeId: "cadeira", dados: {}, criadoEm: iso(5) },
     capturas: capturaPronta,
     criadoEm: iso(6),
     atualizadoEm: iso(1),
@@ -1043,7 +1043,7 @@ function semear() {
       utcOffsetMinutes: -180,
       obtidoEm: iso(40),
     },
-    demo: { skinId: "barbearia-editorial", themeId: "norte", dados: {}, criadoEm: iso(40), atualizadoEm: iso(40) },
+    demo: { skinId: "barbearia-editorial", themeId: "cadeira", dados: {}, criadoEm: iso(40), atualizadoEm: iso(40) },
     capturas: capturaPronta,
     criadoEm: iso(40),
     atualizadoEm: iso(40),
@@ -1119,7 +1119,7 @@ function semear() {
   });
   const demoVestigio = (criadoEm) => ({
     skinId: "barbearia-editorial",
-    themeId: "norte",
+    themeId: "cadeira",
     dados: {},
     criadoEm,
     atualizadoEm: criadoEm,
@@ -4908,7 +4908,7 @@ function prepararSeletor(contextoExcecao) {
         atualizadoEm: iso(1),
         enriquecido: true,
         ...(homonimo.comDemo && {
-          demo: { skinId: "barbearia-editorial", themeId: "norte", dados: {}, criadoEm: iso(3) },
+          demo: { skinId: "barbearia-editorial", themeId: "cadeira", dados: {}, criadoEm: iso(3) },
         }),
       };
     }
@@ -6467,7 +6467,7 @@ function leadAutomatico(placeId, nome, nicho, skinId, themeId, capturas) {
 }
 
 const LEADS_AUTOMACAO = () => [
-  leadAutomatico("auto-1", "Barbearia Navalha de Ouro", "barbearia", "barbearia-editorial", "creme", {
+  leadAutomatico("auto-1", "Barbearia Navalha de Ouro", "barbearia", "barbearia-editorial", "espuma", {
     estado: "pronto",
     execucaoId: "cap-1",
     pedidoEm: iso(0.19),
@@ -6856,7 +6856,7 @@ function demoAutoQa(horas, proxima, extra = {}) {
   const criadoEm = new Date(proxima - horas * 3600000).toISOString();
   return {
     skinId: "barbearia-editorial",
-    themeId: "creme",
+    themeId: "espuma",
     dados: {},
     criadoEm,
     atualizadoEm: criadoEm,
@@ -7314,7 +7314,7 @@ function semearAgenda(estado) {
     telefoneIntl: "5551966660000",
     temSite: false,
     siteProprio: false,
-    demo: { skinId: "barbearia-editorial", themeId: "norte", dados: {}, criadoEm: iso(criadoDiasAtras) },
+    demo: { skinId: "barbearia-editorial", themeId: "cadeira", dados: {}, criadoEm: iso(criadoDiasAtras) },
     capturas: capturaPronta,
     criadoEm: iso(criadoDiasAtras),
     atualizadoEm: iso(1),

@@ -2,57 +2,62 @@ import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { contrasteWcag, HEX_RE } from "@/lib/demos/contraste";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
-import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
+import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 
 import { BARBEARIA_DESENHOS } from "./desenhos";
-import { FrascoDeServico } from "./FrascoDeServico";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { TypewriterText } from "./interactive/TypewriterText";
-import { larguraDe, medirNome } from "./nome";
+import { Encosto } from "./pecas/Encosto";
+import { Ferramenta } from "./pecas/Ferramentas";
+import { linhasDoNome } from "./pecas/linhas";
+import { Navalha } from "./pecas/Navalha";
+import { NomeFundido } from "./pecas/NomeFundido";
 import { BARBEARIA_SECOES } from "./secoes";
 
 /**
- * Skin "Barbearia Editorial": quatro barbearias de ofício. Cada identidade
- * nasce de um objeto do ramo (a tira de couro, o espelho embaçado, o pente
- * de osso, o frasco de loção) e o nome do negócio está DENTRO desse objeto.
+ * Skin "Barbearia Editorial": a barbearia de ofício, com matéria e calma.
  *
- * Componente PURO e com um só caminho de render: a marcação é a mesma nas
- * quatro e `theme.barbearia.desenho` escolhe a folha (./desenhos/). Só a
- * folha ativa vai para o HTML. Peça que só uma identidade tem é decorativa e
- * sai com `aria-hidden`.
+ * Componente PURO e com um só caminho de render: os slots e as seções são os
+ * mesmos nas quatro variantes, e `theme.barbearia.desenho` escolhe a folha de
+ * estilo (./desenhos/) e as peças próprias (./pecas/). Só a folha ativa vai
+ * para o HTML.
  *
- * O que some inteiro sem o dado: cada linha de contato, o mapa e todo botão
- * de agendamento. `depoimentos` nasce vazia e só aparece com um real.
+ * O que some inteiro sem o dado: linha de contato, botão de agendamento (sem
+ * WhatsApp nem telefone), botão de rota (sem endereço) e a seção de
+ * depoimentos enquanto não há nenhum cadastrado.
  */
 
 const SECTION_PAD: Record<Densidade, string> = {
-  compacta: "clamp(2.5rem, 7vw, 5.5rem)",
-  confortavel: "clamp(3.25rem, 9vw, 7.5rem)",
-  arejada: "clamp(4.25rem, 12vw, 10rem)",
+  compacta: "clamp(2.25rem, 7vw, 5.5rem)",
+  confortavel: "clamp(3rem, 9vw, 7.5rem)",
+  arejada: "clamp(3.75rem, 11vw, 9.5rem)",
 };
 
-/** Largura/altura do arquivo padrão de cada slot (o SVG tem as mesmas). */
+/** Altura/largura dos arquivos de produção (public/demos/barbearia/foto). */
 const MEDIDAS: Record<string, readonly [number, number]> = {
   hero: [1600, 2000],
   "agendamento-rapido": [1600, 1600],
-  servicos: [1600, 2133],
   mapa: [1600, 2000],
 };
 const RETRATO = [1600, 2133] as const;
 
-/** Gotas que escorrem do nome (variante `vapor`): posição na linha e comprimento. */
-const GOTAS = [
-  [7, 1],
-  [31, 0.45],
-  [58, 0.8],
-  [86, 0.3],
-] as const;
+/** A primeira cor que se lê sobre todos os fundos; a última é o recurso garantido. */
+function legivel(cor: string, fundos: readonly string[], reserva: string): string {
+  if (!HEX_RE.test(cor)) return reserva;
+  return fundos.every((fundo) => !HEX_RE.test(fundo) || contrasteWcag(cor, fundo) >= 4.5) ? cor : reserva;
+}
+
+function telefoneHref(telefone: string | undefined): string | undefined {
+  const limpo = (telefone ?? "").replace(/[^\d+]/g, "");
+  return limpo ? `tel:${limpo}` : undefined;
+}
 
 /** WhatsApp com mensagem pronta → telefone → nada (o botão não existe). */
 function canalDeAgendamento(data: SkinProps["data"], mensagem: string): string | undefined {
@@ -61,23 +66,13 @@ function canalDeAgendamento(data: SkinProps["data"], mensagem: string): string |
   return telefoneHref(data.telefone);
 }
 
-function telefoneHref(telefone: string | undefined): string | undefined {
-  const limpo = (telefone ?? "").replace(/[^\d+]/g, "");
-  return limpo ? `tel:${limpo}` : undefined;
-}
-
-/** `url()` de CSS a partir de um endereço que pode vir de upload: aspas e quebras não fecham a string. */
-function urlCss(src: string | undefined): string {
-  return src ? `url("${src.replace(/["\\\n\r]/g, encodeURIComponent)}")` : "none";
-}
-
 function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
   if (!href || !texto) return null;
   return (
     <a
       href={href}
       data-demo-slot={slot}
-      className={linha ? "be-link" : "be-botao"}
+      className={linha ? "be-botao be-botao-linha" : "be-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {texto}
@@ -85,12 +80,13 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
   );
 }
 
-function Quadro({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
+/** Slot de foto. O recorte é da folha de cada desenho, nunca do arquivo. */
+function Foto({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
   const src = data.imagens[slot];
   if (!src) return null;
   const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
-    <div className="be-quadro" data-be-slot={slot} data-be-padrao={src.startsWith("/demos/barbearia/") ? "" : undefined}>
+    <div className="be-foto" data-be-foto={slot}>
       <Image
         src={src}
         alt={data.imagensAlt?.[slot] ?? ""}
@@ -98,29 +94,34 @@ function Quadro({ slot, data, eager }: { slot: string; data: SkinProps["data"]; 
         height={altura}
         unoptimized
         loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : undefined}
         data-demo-slot={`imagens.${slot}`}
       />
     </div>
   );
 }
 
+/**
+ * A última frase de um texto, separada para o desenho poder dar outro peso a
+ * ela. Texto de uma frase só volta inteiro em `resto`.
+ */
+function separarFim(texto: string): { inicio: string; resto: string } {
+  const corte = /^([\s\S]*[.!?])\s+(\S[\s\S]*)$/.exec(texto.trim());
+  return corte ? { inicio: corte[1], resto: corte[2] } : { inicio: "", resto: texto.trim() };
+}
+
+/** `subtitulo` "01"/"02" de demo antiga era numeração decorativa: não volta à página. */
+const soNumero = (texto: string | undefined) => /^\s*\d+\s*$/.test(texto ?? "");
+
 export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
-  const desenho = theme.barbearia?.desenho ?? "couro";
+  const desenho = theme.barbearia?.desenho ?? "cadeira";
   const s = data.secoes;
-
   const nome = data.nome.trim();
-  // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
-  const medido = medirNome(
-    nome,
-    desenho === "couro" ? [16, 34] : undefined,
-    desenho === "pente" ? (texto) => larguraDe(texto.toLocaleUpperCase()) : undefined,
-  );
-  // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
+  const maiorPalavra = Math.max(4, ...nome.split(/\s+/).map((p) => p.length));
+  const linhas = linhasDoNome(nome);
+  const porte = nome.length <= 10 ? "curto" : nome.length <= 24 ? "medio" : "longo";
   const fonteDoNome = heroTitulo.fonte || fontes.display;
-  const fonteTrocada = !fonteDoNome.includes("--font-be-display");
 
   const vars = {
     "--d-bg": paleta.fundo,
@@ -140,17 +141,22 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     "--d-hero-escala": heroTitulo.escala,
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
-    "--linhas": medido.linhas.length,
-    "--maior": medido.maior,
-    "--folga": fonteTrocada ? (desenho === "pente" ? 1.95 : 1.3) : 1,
-    "--espaco": heroTitulo.espacamento,
-    "--foto": urlCss(data.imagens.hero),
+    // Destaque como LETRA: a cor escolhida no editor só entra se passar 4,5:1.
+    "--be-realce": legivel(paleta.destaque, [paleta.fundo, paleta.fundoAlt, paleta.fundoElevado], paleta.texto),
+    "--be-palavra": maiorPalavra,
+    "--be-linha": Math.max(4, ...linhas.map((l) => l.length)),
+    "--be-linhas": linhas.length,
+    // Largura média da letra, em em. Fonte trocada no editor entra com a
+    // medida mais larga da lista curada: encolhe, mas não passa da borda.
+    ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),
+    ...(desenho === "espelho" && data.imagens.hero && { "--be-loja": `url("${data.imagens.hero}")` }),
   } as CSSProperties;
 
   const agendar = canalDeAgendamento(data, m.horarioMensagem(nome));
+  const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
   const visiveis = secoesVisiveis(BARBEARIA_SECOES, data);
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
-  const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
+  const temDepoimentos = data.depoimentos.length > 0;
 
   const revealDe = (id: string): RevealTipo | null => {
     if (id === "hero" || !secaoAnimada(data, id)) return null;
@@ -158,65 +164,47 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     if (entrada === "nenhuma") return null;
     if (entrada === "deslizar-esquerda") return "esquerda";
     if (entrada === "deslizar-direita") return "direita";
-    return entrada === "fade" || entrada === "typewriter" ? "fade" : "padrao";
+    return entrada === undefined ? "padrao" : "fade";
   };
-  const digitado = (id: string, texto: string) =>
+  /** Máquina de escrever: só quando o operador pediu nesta seção. */
+  const texto = (id: string, valor: string) =>
     s[id]?.animacaoEntrada === "typewriter" && theme.animacao !== "nenhuma" && secaoAnimada(data, id) ? (
-      <TypewriterText text={texto} triggerOnInView speed={40} />
+      <TypewriterText text={valor} triggerOnInView speed={40} />
     ) : (
-      texto
+      valor
     );
 
-  /** Atributos comuns de toda seção: âncora, classe e o alinhamento pedido no editor. */
-  const secao = (id: string, classe: string) => ({
-    id,
-    className: `be-secao be-${classe}`,
-    "data-be-centro": s[id]?.alinhamento === "centro" ? "" : undefined,
-  });
-
-  const titulo = (id: string) =>
-    s[id]?.titulo && (
-      <h2 data-demo-slot={`secoes.${id}.titulo`} className="be-titulo">
-        {digitado(id, s[id].titulo)}
-      </h2>
-    );
-
-  /**
-   * Item de lista. Subtítulo que é só número é resto do desenho antigo, que
-   * numerava pilares sem sequência: não é desenhado.
-   */
-  const item = (id: string, i: number, { titulo: nomeItem, subtitulo, detalhe, texto }: DemoItem) => (
-    <>
-      <h3 data-demo-slot={`secoes.${id}.itens.${i}.titulo`}>{nomeItem}</h3>
-      {subtitulo && !/^\d+$/.test(subtitulo.trim()) && (
-        <p data-demo-slot={`secoes.${id}.itens.${i}.subtitulo`} className="be-item-sub">
-          {subtitulo}
-        </p>
-      )}
-      {detalhe && (
-        <p data-demo-slot={`secoes.${id}.itens.${i}.detalhe`} className="be-item-detalhe">
-          {detalhe}
-        </p>
-      )}
-      {texto && (
-        <p data-demo-slot={`secoes.${id}.itens.${i}.texto`} className="be-item-texto">
-          {texto}
-        </p>
-      )}
-    </>
+  const secao = (id: string, conteudo: ReactNode) => (
+    <section
+      id={id}
+      className={`be-secao be-${id}`}
+      data-be-centro={s[id]?.alinhamento === "centro" ? "" : undefined}
+    >
+      <div className="be-caixa">{conteudo}</div>
+    </section>
   );
 
+  const cabeca = (id: string) =>
+    (s[id]?.titulo || s[id]?.texto) && (
+      <div className="be-cabeca">
+        {s[id]?.titulo && (
+          <h2 data-demo-slot={`secoes.${id}.titulo`} className="be-titulo">
+            {texto(id, s[id].titulo)}
+          </h2>
+        )}
+        {s[id]?.texto && (
+          <p data-demo-slot={`secoes.${id}.texto`} className="be-lide">
+            {s[id].texto}
+          </p>
+        )}
+      </div>
+    );
+
+  /** Endereço, horário, telefone e Instagram: cada linha só existe com o dado. */
   const dados = [
     data.endereco && { slot: "endereco", rotulo: m.endereco, valor: data.endereco },
     data.horarios && { slot: "horarios", rotulo: m.horario, valor: data.horarios },
-    data.whatsapp && { slot: "whatsapp", rotulo: "WhatsApp", valor: data.whatsapp, href: agendar },
-    data.telefone &&
-      data.telefone !== data.whatsapp && {
-        slot: "telefone",
-        rotulo: m.telefone,
-        valor: data.telefone,
-        href: telefoneHref(data.telefone),
-      },
+    data.telefone && { slot: "telefone", rotulo: m.telefone, valor: data.telefone, href: telefoneHref(data.telefone) },
     data.instagram && {
       slot: "instagram",
       rotulo: "Instagram",
@@ -225,229 +213,279 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     },
   ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
 
-  const slogan = data.slogan && (
-    <p data-demo-slot="slogan" className="be-slogan">
-      {data.slogan}
-    </p>
-  );
+  const servico = (item: DemoServico, i: number) => {
+    const preco = formatarPrecoServico(item, idioma, moeda);
+    return (
+      <li key={i} className="be-servico" style={{ "--i": i } as CSSProperties}>
+        {desenho === "rolo" && (
+          <div className="be-elastico" aria-hidden="true">
+            <Ferramenta indice={i} />
+          </div>
+        )}
+        <div className="be-servico-corpo">
+          <div className="be-servico-topo">
+            <h3 data-demo-slot={`servicos.${i}.nome`}>{item.nome}</h3>
+            {preco && (
+              <p data-demo-slot={`servicos.${i}.preco`} className="be-preco">
+                {preco}
+              </p>
+            )}
+          </div>
+          {item.descricao && (
+            <p data-demo-slot={`servicos.${i}.descricao`} className="be-servico-texto">
+              {item.descricao}
+            </p>
+          )}
+        </div>
+      </li>
+    );
+  };
 
-  const nomeDesenhado = (
-    <h1 data-demo-slot="nome" className="be-nome">
-      {medido.linhas.map((linha, i) => (
-        <span key={i} className="be-linha">
-          {linha}
-          {i < medido.linhas.length - 1 && " "}
-          {desenho === "vapor" &&
-            i === medido.linhas.length - 1 &&
-            GOTAS.map(([x, comprimento]) => (
-              <i
-                key={x}
-                aria-hidden="true"
-                className="be-gota"
-                style={{ "--x": `${x}%`, "--c": comprimento } as CSSProperties}
-              />
-            ))}
+  /** O nome do negócio, na matéria de cada desenho. O texto é sempre o nome inteiro. */
+  const nomeDoHero = () => {
+    if (desenho === "cadeira") return <NomeFundido nome={nome} />;
+    if (desenho === "espuma")
+      return linhas.map((linha, i) => (
+        <span key={i} className="be-passada" style={{ "--i": i } as CSSProperties}>
+          {i > 0 && " "}
+          <span>{linha}</span>
+          {i === linhas.length - 1 && <Navalha />}
         </span>
-      ))}
-    </h1>
-  );
+      ));
+    return (
+      <span className="be-nome-texto">
+        {nome}
+        {desenho === "espelho" && (
+          <span className="be-gotas" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </span>
+    );
+  };
 
   const secoes: Record<string, () => ReactNode> = {
     hero: () => (
       <section id="topo" className="be-hero">
-        <Nav
-          cidade={data.cidade}
-          menuTexto={m.menu}
-          links={visiveis
-            .filter((id) => id !== "hero" && s[id]?.rotulo)
-            .map((id) => ({ href: `#${id}`, label: s[id].rotulo! }))}
-        />
-        <div className="be-peca">
-          {desenho === "frasco" ? (
-            <div className="be-rotulo">
-              <Quadro slot="hero" data={data} eager />
-              {nomeDesenhado}
-              {slogan}
+        <div className="be-caixa be-hero-grade">
+          <div className="be-hero-peca">
+            {desenho === "cadeira" && <Encosto />}
+            {desenho === "rolo" && (
+              <div className="be-bolsos" aria-hidden="true">
+                {[2, 0, 1, 3, 4].map((indice, i) => (
+                  <i key={indice} style={{ "--i": i } as CSSProperties}>
+                    <Ferramenta indice={indice} />
+                  </i>
+                ))}
+              </div>
+            )}
+            {desenho !== "cadeira" && <Foto slot="hero" data={data} eager />}
+            <h1 data-demo-slot="nome" data-be-porte={porte} className="be-nome">
+              {nomeDoHero()}
+            </h1>
+          </div>
+          <div className="be-hero-texto">
+            {apoio && (
+              <p data-demo-slot="secoes.hero.titulo" className="be-hero-apoio">
+                {apoio}
+              </p>
+            )}
+            {data.slogan && (
+              <p data-demo-slot="slogan" className="be-hero-slogan">
+                {data.slogan}
+              </p>
+            )}
+            {s.hero?.texto && (
+              <p data-demo-slot="secoes.hero.texto" className="be-hero-p">
+                {s.hero.texto}
+              </p>
+            )}
+            <div className="be-acoes">
+              <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+              {visiveis.includes("servicos") && s.hero?.ctaSecundaria && (
+                <a href="#servicos" data-demo-slot="secoes.hero.ctaSecundaria" className="be-botao be-botao-linha">
+                  {s.hero.ctaSecundaria}
+                </a>
+              )}
             </div>
-          ) : (
-            nomeDesenhado
-          )}
-        </div>
-        {desenho !== "frasco" && <Quadro slot="hero" data={data} eager />}
-        <div className="be-hero-texto">
-          {desenho !== "frasco" && slogan}
-          {apoio && (
-            <p data-demo-slot="secoes.hero.titulo" className="be-apoio">
-              {apoio}
-            </p>
-          )}
-          {s.hero?.texto && (
-            <p data-demo-slot="secoes.hero.texto" className="be-hero-p">
-              {s.hero.texto}
-            </p>
-          )}
-          <div className="be-acoes">
-            <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
-            {visiveis.includes("servicos") && (
-              <Botao href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
+            {data.cidade && (
+              <p data-demo-slot="cidade" className="be-hero-cidade">
+                {data.cidade}
+              </p>
             )}
           </div>
+          {desenho === "cadeira" && <Foto slot="hero" data={data} eager />}
         </div>
       </section>
     ),
 
     agendamentoRapido: () =>
-      s.agendamentoRapido && (
-        <section {...secao("agendamentoRapido", "rapido")}>
-          <div className="be-caixa">
-            <Quadro slot="agendamento-rapido" data={data} />
-            <div className="be-rapido-texto">
-              {titulo("agendamentoRapido")}
-              {s.agendamentoRapido.texto && (
-                <p data-demo-slot="secoes.agendamentoRapido.texto" className="be-lide">
-                  {s.agendamentoRapido.texto}
-                </p>
-              )}
-              <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
-            </div>
+      s.agendamentoRapido &&
+      secao(
+        "agendamentoRapido",
+        <div className="be-rapido">
+          <Foto slot="agendamento-rapido" data={data} />
+          <div>
+            {cabeca("agendamentoRapido")}
+            <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
           </div>
-        </section>
+        </div>,
       ),
 
     filosofia: () =>
-      s.filosofia && (
-        <section {...secao("filosofia", "filosofia")}>
-          <div className="be-caixa">
-            {titulo("filosofia")}
-            <ul className="be-filosofia-lista">
-              {(s.filosofia.itens ?? []).map((it, i) => (
-                <li key={i} style={{ "--i": i } as CSSProperties}>
-                  {item("filosofia", i, it)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      s.filosofia &&
+      secao(
+        "filosofia",
+        <>
+          {cabeca("filosofia")}
+          <ul className="be-principios">
+            {(s.filosofia.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <h3 data-demo-slot={`secoes.filosofia.itens.${i}.titulo`}>{it.titulo}</h3>
+                {it.subtitulo && !soNumero(it.subtitulo) && (
+                  <p data-demo-slot={`secoes.filosofia.itens.${i}.subtitulo`} className="be-sub">
+                    {it.subtitulo}
+                  </p>
+                )}
+                {it.texto && <p data-demo-slot={`secoes.filosofia.itens.${i}.texto`}>{it.texto}</p>}
+              </li>
+            ))}
+          </ul>
+        </>,
       ),
 
     servicos: () =>
-      s.servicos && (
-        <section {...secao("servicos", "servicos")}>
-          <div className="be-caixa">
-            {titulo("servicos")}
-            <Quadro slot="servicos" data={data} />
-            <ul className="be-servicos-lista">
-              {data.servicos.map((servico, i) => {
-                const preco = formatarPrecoServico(servico, idioma, moeda);
-                return (
-                  <li key={i} style={{ "--i": i } as CSSProperties}>
-                    {desenho === "frasco" && <FrascoDeServico i={i} />}
-                    <div className="be-servico-linha">
-                      <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
-                      {preco && (
-                        <p data-demo-slot={`servicos.${i}.preco`} className="be-preco">
-                          {preco}
-                        </p>
-                      )}
-                    </div>
-                    {servico.descricao && (
-                      <p data-demo-slot={`servicos.${i}.descricao`} className="be-servico-texto">
-                        {servico.descricao}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" linha />
+      s.servicos &&
+      secao(
+        "servicos",
+        <>
+          <div className="be-servicos-topo">
+            {cabeca("servicos")}
+            <Foto slot="servicos" data={data} />
           </div>
-        </section>
+          <ul className="be-lista">{data.servicos.map(servico)}</ul>
+          <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
+        </>,
       ),
 
     equipe: () =>
-      s.equipe && (
-        <section {...secao("equipe", "equipe")}>
-          <div className="be-caixa">
-            {titulo("equipe")}
-            <ul className="be-equipe-lista">
-              {(s.equipe.itens ?? []).map((it, i) => (
-                <li key={i} style={{ "--i": i } as CSSProperties}>
-                  <Quadro slot={`equipe-${i + 1}`} data={data} />
-                  <div className="be-equipe-texto">{item("equipe", i, it)}</div>
-                </li>
-              ))}
-            </ul>
-            {/* Só existe em demo salva antes do redesenho: o exemplo não traz mais este botão. */}
-            <Botao href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
-          </div>
-        </section>
+      s.equipe &&
+      secao(
+        "equipe",
+        <>
+          {cabeca("equipe")}
+          <ul className="be-equipe-lista">
+            {(s.equipe.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <Foto slot={`equipe-${i + 1}`} data={data} />
+                <div className="be-equipe-texto">
+                  <h3 data-demo-slot={`secoes.equipe.itens.${i}.titulo`}>{it.titulo}</h3>
+                  {it.subtitulo && (
+                    <p data-demo-slot={`secoes.equipe.itens.${i}.subtitulo`} className="be-sub">
+                      {it.subtitulo}
+                    </p>
+                  )}
+                  {it.detalhe && (
+                    <p data-demo-slot={`secoes.equipe.itens.${i}.detalhe`} className="be-sub">
+                      {it.detalhe}
+                    </p>
+                  )}
+                  {it.texto && <p data-demo-slot={`secoes.equipe.itens.${i}.texto`}>{it.texto}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Botao href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
+        </>,
       ),
 
-    ritual: () =>
-      s.ritual && (
-        <section {...secao("ritual", "ritual")}>
-          <div className="be-caixa">
-            {s.ritual.texto && (
-              <p data-demo-slot="secoes.ritual.texto" className="be-ritual-frase">
-                {digitado("ritual", s.ritual.texto)}
-              </p>
+    ritual: () => {
+      if (!s.ritual?.texto) return null;
+      const { inicio, resto } = separarFim(s.ritual.texto);
+      return secao(
+        "ritual",
+        <div className="be-ritual-peca">
+          <p data-demo-slot="secoes.ritual.texto" className="be-frase">
+            {s.ritual.animacaoEntrada === "typewriter" ? (
+              texto("ritual", s.ritual.texto)
+            ) : (
+              <>
+                {inicio && <span>{inicio} </span>}
+                <span className="be-frase-fim">{resto}</span>
+              </>
             )}
-            {s.ritual.ctaSecundaria && (
-              <p data-demo-slot="secoes.ritual.ctaSecundaria" className="be-ritual-sub">
-                {s.ritual.ctaSecundaria}
-              </p>
-            )}
-          </div>
-        </section>
-      ),
+          </p>
+          {s.ritual.ctaSecundaria && (
+            <p data-demo-slot="secoes.ritual.ctaSecundaria" className="be-frase-nota">
+              {s.ritual.ctaSecundaria}
+            </p>
+          )}
+        </div>,
+      );
+    },
 
+    // Nasce vazia: depoimento só existe quando o operador cadastra um real.
     depoimentos: () =>
-      data.depoimentos.length > 0 && (
-        <section {...secao("depoimentos", "depoimentos")}>
-          <div className="be-caixa">
-            {titulo("depoimentos")}
-            <ul className="be-depoimentos-lista">
-              {data.depoimentos.map((depoimento, i) => (
-                <li key={i}>
-                  <blockquote data-demo-slot={`depoimentos.${i}.texto`}>{depoimento.texto}</blockquote>
-                  <p className="be-autor">
-                    <strong data-demo-slot={`depoimentos.${i}.autor`}>{depoimento.autor}</strong>
-                    {depoimento.contexto && <span>{depoimento.contexto}</span>}
-                    {depoimento.nota !== undefined && <span>{m.avaliacaoEstrelas(depoimento.nota)}</span>}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      temDepoimentos &&
+      secao(
+        "depoimentos",
+        <>
+          {cabeca("depoimentos")}
+          <ul className="be-falas">
+            {data.depoimentos.map((d, i) => (
+              <li key={i}>
+                <blockquote data-demo-slot={`depoimentos.${i}.texto`}>{d.texto}</blockquote>
+                <p>
+                  <strong data-demo-slot={`depoimentos.${i}.autor`}>{d.autor}</strong>
+                  {d.nota ? <span>{m.avaliacaoEstrelas(d.nota)}</span> : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>,
       ),
 
     agendamento: () =>
-      s.agendamento && (
-        <section {...secao("agendamento", "passos")}>
-          <div className="be-caixa">
-            {titulo("agendamento")}
-            <ol className="be-passos-lista">
-              {(s.agendamento.itens ?? []).map((it, i) => (
-                <li key={i} style={{ "--i": i } as CSSProperties}>
-                  <span className="be-passo-numero" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <div>{item("agendamento", i, it)}</div>
-                </li>
-              ))}
-            </ol>
-            <Botao href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
-          </div>
-        </section>
+      s.agendamento &&
+      secao(
+        "agendamento",
+        <>
+          {cabeca("agendamento")}
+          <ol className="be-passos">
+            {(s.agendamento.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <span className="be-passo-numero" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 data-demo-slot={`secoes.agendamento.itens.${i}.titulo`}>{it.titulo}</h3>
+                  {it.subtitulo && !soNumero(it.subtitulo) && (
+                    <p data-demo-slot={`secoes.agendamento.itens.${i}.subtitulo`} className="be-sub">
+                      {it.subtitulo}
+                    </p>
+                  )}
+                  {it.texto && <p data-demo-slot={`secoes.agendamento.itens.${i}.texto`}>{it.texto}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Botao href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
+        </>,
       ),
 
     contato: () =>
       s.contato && (
-        <section {...secao("contato", "contato")}>
-          <div className="be-caixa">
+        <section id="contato" className="be-secao be-contato">
+          <div className="be-caixa be-contato-grade">
+            <Foto slot="mapa" data={data} />
             <div className="be-contato-corpo">
-              {titulo("contato")}
+              {s.contato.titulo && (
+                <h2 data-demo-slot="secoes.contato.titulo" className="be-titulo">
+                  {texto("contato", s.contato.titulo)}
+                </h2>
+              )}
               {dados.length > 0 && (
                 <dl className="be-dados">
                   {dados.map((d) => (
@@ -471,26 +509,29 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
                 <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
-            <Quadro slot="mapa" data={data} />
           </div>
           <footer className="be-rodape">
-            <p className="be-rodape-nome">{nome}</p>
-            <p>
-              © {new Date().getFullYear()} {nome}.{" "}
-              {s.contato.texto && <span data-demo-slot="secoes.contato.texto">{s.contato.texto}</span>}
-            </p>
+            <div className="be-caixa">
+              <p className="be-rodape-nome">{nome}</p>
+              <p>
+                © {new Date().getFullYear()} {nome}.{" "}
+                <span data-demo-slot="secoes.contato.texto">{s.contato.texto ?? m.direitosReservados}</span>
+              </p>
+            </div>
           </footer>
         </section>
       ),
   };
 
+  const links = visiveis
+    .filter((id) => id !== "hero" && s[id]?.rotulo && (id !== "depoimentos" || temDepoimentos))
+    .map((id) => ({ href: `#${id}`, label: s[id].rotulo!, slot: `secoes.${id}.rotulo` }));
+
   return (
     <div
       style={vars}
       data-be-desenho={desenho}
-      data-be-fonte={fontes.display.includes("--font-be-display") ? undefined : "trocada"}
       data-be-alinha={heroTitulo.alinhamento}
-      data-be-porte={medido.linhas.length > 1 ? "linhas" : medido.maior <= 6 ? "curto" : "medio"}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
@@ -498,6 +539,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     >
       <style>{BARBEARIA_DESENHOS[desenho]}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
+      <Nav nome={nome} links={links} menuTexto={m.menu} />
       <main>
         {visiveis.map((id) => {
           const tipo = revealDe(id);

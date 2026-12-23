@@ -1,14 +1,13 @@
-# Fontes locais: Barbearia Editorial
+# Fontes locais — Barbearia Editorial
 
-Um módulo `next/font/local` por variante, carregado sob demanda por
-`SkinDefinition.fontesVariante`. WOFF2 originais, subset `latin`, licença OFL
-adjacente.
+Arquivos WOFF2 originais, sem conversão, subset `latin`. Licenças OFL ao lado.
+Um módulo `next/font/local` por variante, importado sob demanda por
+`SkinDefinition.fontesVariante`. Nome do binding ÚNICO por arquivo (motivo no
+comentário de `../pigmento/aquarela.ts`).
 
-- `couro`: Suez One (título), `@fontsource/suez-one@5.3.1`; Bitter (corpo),
-  `@fontsource-variable/bitter`.
-- `vapor`: Mansalva (título), `@fontsource/mansalva@5.3.1`; Karla (corpo), de
-  `../pigmento/files/`.
-- `pente`: Smooch Sans 900 (título), `@fontsource/smooch-sans@5.3.1`.
-- `frasco`: Elsie Swash Caps 900 (título), `@fontsource/elsie-swash-caps@5.3.1`.
+Baixados do npm em 2026-12-23, versão `5.3.1`:
 
-Archivo e Instrument Sans vêm de `../../core.ts`.
+- cadeira: `@fontsource/alfa-slab-one` (400); texto na Hanken Grotesk do núcleo
+- espelho: `@fontsource/covered-by-your-grace` (400) e Figtree, reaproveitada de `../pigmento/files/`
+- espuma: `@fontsource/syne` (800); texto na Instrument Sans do núcleo
+- rolo: `@fontsource/stardos-stencil` (700) e Barlow (400, 600), reaproveitada de `../automotiva/files/`

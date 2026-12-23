@@ -395,11 +395,11 @@ export interface CoresModoValor {
 
 /**
  * Composição da `barbearia-editorial`: um DESENHO por variante, cada um com a
- * própria folha (`src/components/demos/barbearia/desenhos/`), pelo mesmo
- * motivo da `EsteticaComposicao`: as identidades não trocam peças entre si.
+ * própria folha (`src/components/demos/barbearia/desenhos/`). Os knobs por
+ * seção saíram porque, no celular, deixavam as quatro com a mesma página.
  */
 export interface BarbeariaComposicao {
-  desenho: "couro" | "vapor" | "pente" | "frasco";
+  desenho: "cadeira" | "espelho" | "espuma" | "rolo";
 }
 
 /**

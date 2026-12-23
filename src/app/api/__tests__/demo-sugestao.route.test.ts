@@ -12,7 +12,7 @@ const fetchMock = vi.fn();
 
 /** Resposta simulada do Gemini — precisa ecoar "idioma" (schema fixa o valor). */
 const SUGESTAO_VALIDA = {
-  themeId: "pente",
+  themeId: "espelho",
   destaque: "#8c4a2b",
   fonteDisplay: "playfair",
   animacao: "sutil",
@@ -255,7 +255,7 @@ describe("POST /api/leads/[id]/demo/sugestao", () => {
   it("nivel toque-leve: schema/prompt só pedem tema, sem slogan/descricao/titulosSecoes", async () => {
     fetchMock.mockImplementation(async () =>
       respostaGemini({
-        themeId: "pente",
+        themeId: "espelho",
         destaque: "#8c4a2b",
         fonteDisplay: "playfair",
         animacao: "sutil",
@@ -270,7 +270,7 @@ describe("POST /api/leads/[id]/demo/sugestao", () => {
     expect(res.status).toBe(200);
     const { sugestao } = await res.json();
     expect(sugestao).toEqual({
-      themeId: "pente",
+      themeId: "espelho",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",

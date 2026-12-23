@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Miniatura da skin Barbearia Editorial"><rect width="200" height="150" fill="#2c110c"/><rect x="200" width="200" height="150" fill="#d8e59f"/><rect y="150" width="200" height="150" fill="#ccd6d6"/><rect x="200" y="150" width="200" height="150" fill="#143799"/><path fill="#c9834b" d="M66 0H134V96Q134 134 100 134Q66 134 66 96Z"/><path d="M73 0V96Q73 127 100 127Q127 127 127 96V0" fill="none" stroke="#f4dcb8" stroke-width="2" stroke-dasharray="6 4"/><circle cx="100" cy="110" r="6" fill="#1a0702"/><rect x="282" y="8" width="36" height="26" rx="3" fill="#143420"/><rect x="288" y="32" width="24" height="14" fill="#f3f7e0"/><rect x="256" y="44" width="88" height="96" rx="20" fill="#8cb82f" stroke="#143420" stroke-width="3"/><rect x="257" y="78" width="86" height="40" fill="#fdfcf2"/><path d="M272 98H328" stroke="#143420" stroke-width="7" stroke-linecap="round"/><path d="M34 216Q58 190 78 214T122 208T166 204" fill="none" stroke="#16292d" stroke-width="13" stroke-linecap="round"/><path d="M58 210V262M124 212V244" stroke="#16292d" stroke-width="4" stroke-linecap="round"/><g fill="#f0e8d4"><path d="M206 190Q206 172 224 172H400V216H206Z"/><rect x="206.0" y="212" width="5.2" height="70" rx="2.6"/><rect x="215.6" y="212" width="5.2" height="70" rx="2.6"/><rect x="225.2" y="212" width="5.2" height="70" rx="2.6"/><rect x="234.8" y="212" width="5.2" height="70" rx="2.6"/><rect x="244.4" y="212" width="5.2" height="70" rx="2.6"/><rect x="254.0" y="212" width="5.2" height="70" rx="2.6"/><rect x="263.6" y="212" width="5.2" height="70" rx="2.6"/><rect x="273.2" y="212" width="5.2" height="70" rx="2.6"/><rect x="282.8" y="212" width="5.2" height="70" rx="2.6"/><rect x="292.4" y="212" width="5.2" height="70" rx="2.6"/><rect x="302.0" y="212" width="5.2" height="70" rx="2.6"/><rect x="311.6" y="212" width="5.2" height="70" rx="2.6"/><rect x="321.2" y="212" width="5.2" height="70" rx="2.6"/><rect x="330.8" y="212" width="5.2" height="70" rx="2.6"/><rect x="340.4" y="212" width="5.2" height="70" rx="2.6"/><rect x="350.0" y="212" width="5.2" height="70" rx="2.6"/><rect x="359.6" y="212" width="5.2" height="70" rx="2.6"/><rect x="369.2" y="212" width="5.2" height="70" rx="2.6"/><rect x="378.8" y="212" width="5.2" height="70" rx="2.6"/><rect x="388.4" y="212" width="5.2" height="70" rx="2.6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Miniatura: Barbearia Editorial">
+  <defs>
+    <linearGradient id="couro" x2="0" y2="1"><stop offset="0" stop-color="#a42b38"/><stop offset="1" stop-color="#5d141d"/></linearGradient>
+    <linearGradient id="aco" x2="0" y2="1"><stop offset="0" stop-color="#eef1f2"/><stop offset="1" stop-color="#7f8b91"/></linearGradient>
+    <pattern id="gomo" width="26" height="34" patternUnits="userSpaceOnUse">
+      <path d="M13 0 26 17 13 34 0 17Z" fill="none" stroke="#4a0f17" stroke-width="2"/>
+      <circle cx="13" cy="0" r="2.4" fill="#d9636e"/><circle cx="13" cy="34" r="2.4" fill="#d9636e"/>
+      <circle cx="0" cy="17" r="2.4" fill="#d9636e"/><circle cx="26" cy="17" r="2.4" fill="#d9636e"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="300" fill="#2c0a0e"/>
+  <rect x="168" y="56" width="8" height="18" fill="url(#aco)"/><rect x="224" y="56" width="8" height="18" fill="url(#aco)"/>
+  <rect x="150" y="28" width="100" height="32" rx="16" fill="url(#couro)" stroke="#d5dadd" stroke-width="3"/>
+  <path d="M126 180V112q0-42 74-42t74 42v68Z" fill="url(#couro)" stroke="#d5dadd" stroke-width="4"/>
+  <path d="M130 178V113q0-39 70-39t70 39v65Z" fill="url(#gomo)"/>
+  <rect x="68" y="142" width="16" height="50" fill="url(#aco)"/><rect x="316" y="142" width="16" height="50" fill="url(#aco)"/>
+  <rect x="50" y="126" width="88" height="26" rx="13" fill="#ece6db"/><rect x="262" y="126" width="88" height="26" rx="13" fill="#ece6db"/>
+  <rect x="86" y="174" width="228" height="40" rx="20" fill="url(#couro)"/>
+  <rect x="40" y="220" width="320" height="12" rx="6" fill="url(#aco)"/>
+  <rect x="40" y="258" width="320" height="12" rx="6" fill="url(#aco)"/>
+</svg>
