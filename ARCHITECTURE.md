@@ -328,22 +328,19 @@ src/
     RadarSweep.tsx                  # decoração de sweep de radar (CSS puro)
     demos/                          # ✅ skins da Forja de Demos (um pacote por skin)
       barbearia/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        themes.ts                   # default + presets de tema
+        Skin.tsx                    # um HTML só para as quatro identidades; quem desenha é a folha
+        themes.ts                   # COURO, VAPOR, PENTE, FRASCO
+        variantes.ts                # ordem e textos de cada identidade (criarVariante)
         exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
+        secoes.ts                   # contrato SkinSecaoDef[]
+        nome.ts                     # quebra e mede o nome do negócio (função pura)
+        fontes.ts                   # import() da fonte de título de cada variante
+        FrascoDeServico.tsx         # os seis frascos de serviço (SVG) da `frasco`
+        desenhos/                   # base.ts + uma folha inteira por identidade
+        interactive/                # ✅ subcomponentes "use client"
+          Nav.tsx                    # menu do topo
           SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          ScrollHeader.tsx           # header que reage ao scroll
-          TypewriterText.tsx         # máquina de escrever fiel ao original
-          TeamCard.tsx               # card da equipe + HairParticles no hover
-          HairParticles.tsx          # fios de cabelo caindo (rAF, sem lib)
-          AnimatedScissors.tsx       # tesourinha animada (motion)
-          CustomCursor.tsx           # cursor contextual com spring (motion)
-          cursorIcons.tsx            # ícones do cursor (navalha/pente/máquina/tesoura)
-          IntroExperience.tsx        # orquestra cursor + intro + sessionStorage
-          IntroAnimation.tsx         # navalha corta a tela (motion)
-          RazorBlade.tsx             # navalha decorativa da intro
-          SparkParticles.tsx         # faíscas da intro (motion)
+          TypewriterText.tsx         # máquina de escrever (opção de entrada do editor)
           LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
       tatuagem/
         Skin.tsx                    # composição { data, theme }, sem hooks próprios
@@ -1137,35 +1134,56 @@ Regras do sistema:
 
 **Histórico — por que a `lancheria-2` existe.** Meia-Noite, Diner, Prático e Cantina chegaram como quatro `SkinDefinition` sobre o mesmo componente (`@radar/lancheria-rx`), cada uma com um preset único, e fora do sistema de personalização: a aba Imagens e a aba Estrutura eram substituídas por um aviso, a aba Tema desviava para um painel de três controles, `demoDataExemplo.imagens` era `{}`, e o teste de contrato do registro tinha três exceções `if (!skin.themeDefault.lancheria)`. A comparação das quatro (render de SSR, esqueleto de blocos, slots e knobs) mostrou **uma** divergência estrutural — o Prático não emitia `section.hero-faixa` — e nenhuma seção inventada: o resto era textura, paleta e cópia. Viraram quatro variantes de `lancheria-2`, e as exceções caíram junto. Os quatro `skinId` antigos continuam resolvendo por `SKINS_MIGRADAS` no registro (regra na RESOLUÇÃO, sem tocar no banco — mesma filosofia de `EFEITOS_MIGRADOS`), e o id da variante é o mesmo `themeId` que a demo já gravava.
 
-### Barbearia Editorial — migração de presets para variantes
+### Barbearia Editorial — quatro identidades próprias
 
 `barbearia-editorial` mantém uma entrada de skin, nove seções (`hero`,
 `agendamentoRapido`, `filosofia`, `servicos`, `equipe`, `ritual`, `depoimentos`,
-`agendamento`, `contato`) e sete slots de imagem. Só `hero` é fixa. As variantes
-Norte, Meia-noite, Creme e Vinho vivem em `barbearia/variantes.ts`; a composição
-é parametrizada por `Theme.barbearia`, sem quatro caminhos de render. A ordem
-continua em `criarVariante` → `exemploDaSkin` → `montarDemoData` → `secoesVisiveis`.
-O diff de ordem compara com a BASE da variante, não com o contrato neutro:
-abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.
+`agendamento`, `contato`) e sete slots de imagem. Só `hero` é fixa. As quatro
+variantes por parâmetro (Norte, Meia-noite, Creme, Vinho) empilhavam igual em
+390 px e foram substituídas. O registro da obra está em
+[docs/plano-refazer-barbearia-editorial.md](docs/plano-refazer-barbearia-editorial.md).
 
-**ID público coerente:** Vinho usa `vinho`. `SkinDefinition.themeAliases` declara
-`oliva: vinho` só nesta skin. `idThemeAtual` atende `getTheme`, `getVariante`,
-`exemploDaSkin` e a validação do PUT. O editor abre a seleção canônica; salvar
-um payload legado grava `vinho`, sem migração em lote do banco.
+| Variante | Ideia | O nome do negócio | Fonte de título | Movimento |
+|---|---|---|---|---|
+| `couro` (escuro) | a tira de afiar pendurada na parede | gravado a fogo, em pé, na tira | Suez One | um brilho sobe e desce a tira |
+| `vapor` (claro) | o espelho embaçado da toalha quente | escrito com o dedo; a foto aparece no traço | Mansalva | a água escorre das letras |
+| `pente` (azul) | o pente de dente largo e fino | gravado no corpo do pente | Smooch Sans 900 | os dentes descem, da esquerda para a direita |
+| `frasco` (claro) | o vidro de loção pós-barba | impresso no rótulo | Elsie Swash Caps 900 | o líquido balança e assenta |
 
-**Atalho de conversão:** na Creme e na Vinho, `agendamentoRapido` vem imediatamente
-após o hero. Enterrá-lo depois dos perfis/ritual contrariava sua função. A
-narrativa editorial começa após o atalho; a Meia-noite mantém serviços antes
-dele para permitir a escolha do serviço/preço primeiro.
+**Um HTML, quatro folhas.** `Theme.barbearia.desenho` escolhe a folha em
+`barbearia/desenhos/`. Não há knobs de composição: `base.ts` tem só o que é comum
+(reset, foco, quadro de foto, corpo do nome), e cada identidade tem a sua folha
+inteira. O prefixo é `.be-`; a folha lê `data-be-desenho`, `data-be-alinha`,
+`data-be-porte` e `data-be-fonte`.
 
-**Origem SSR:** intro não é barreira sem JavaScript; as duas metades decorativas
-não são h1. O título completo já está no HTML e o typewriter preserva sua caixa;
-reveals só são ativados no cliente, sem esconder o documento servido. A trava
-específica usa um DOM parseado sem executar scripts, exige nome dentro do h1 da
-âncora hero, e o laço `qa-barbearia.mjs` confirma visibilidade com
-`javaScriptEnabled:false`. Fotos da equipe têm seus próprios `data-demo-slot`.
-`DemoData.imagensAlt` é opt-in por skin, com chaves declaradas no exemplo,
-validação estrita, edição e diff por slot; string vazia é alt decorativo.
+**O nome é medido, não chutado.** `medirNome` quebra o nome em até três linhas
+equilibradas e devolve a mais larga; a folha divide a largura da peça por ela
+(`--maior`, `--av`, `--folga`). Se o operador troca a fonte, a largura real é
+desconhecida: `--folga` reserva espaço, mais no `pente`, cuja fonte é
+condensada. `data-be-fonte="trocada"` reduz os outros títulos grandes dele.
+
+**Materiais têm cor fixa.** Couro, vidro, osso e rótulo não seguem o destaque: ele
+pinta só superfície com tinta calculada (botão, número). É o que mantém legível
+uma demo antiga com destaque amarelo.
+
+**Ids antigos.** `themeAliases`: `norte`, `vinho` e `oliva` → `couro`;
+`meia-noite` → `pente`; `creme` → `vapor`. `idThemeAtual` atende `getTheme`,
+`getVariante`, `exemploDaSkin`, a validação do PUT **e a escolha da fonte por
+variante** (rota pública e harness). Esta última faltava: a demo antiga abria no
+desenho certo com a fonte do default. Salvar grava o id novo, sem migração em lote.
+O diff de ordem compara com a BASE da variante: abrir e salvar não congela o
+arranjo como edição do operador.
+
+**Textos.** O exemplo não afirma o que o lead não disse: sem anos de casa, sem
+nomes, equipe por ferramenta ou função. `depoimentos` nasce vazia e só aparece com
+um depoimento real. Por isso o editor mostra "Adicionar depoimento" quando a skin
+tem a seção no contrato, mesmo com o exemplo vazio.
+
+**Sem JavaScript** todo o conteúdo aparece; movimento só entra com
+`prefers-reduced-motion: no-preference`. `qa-barbearia.mjs` cobre as quatro em
+360, 390, 540 e 1440 px, com e sem JavaScript. `DemoData.imagensAlt` é opt-in por
+skin, com chaves declaradas no exemplo, validação estrita, edição e diff por
+slot; string vazia é alt decorativo.
 
 #### Lacuna sistêmica dos laços: preset não selecionado
 
@@ -1221,13 +1239,7 @@ Na `barbearia-editorial`, o endereço fictício foi retirado de `BARBEARIA_EXEMP
 lead sem endereço não emite o slot nem o botão de rota. O teste específico
 cobre as quatro variantes e não depende da blocklist histórica incompleta.
 
-**Fechamento da validação (2026-09-21):** 20/20 células variante × modo de cor
-aprovadas em CPU 4×, celular 390×844/DPR 2, grão intensidade 3, cinco cargas por
-célula e rolagem ativa. Menor mediana: 52,4 FPS (piso 45); nenhum modo desabilitado.
-Barra sem divergências nas quatro variantes e 28 imagens sem colapso. O halo de
-foto que divergira na Norte foi corrigido usando o token de borda na sombra,
-sem alterar o limiar do portão. Heroes com nome completo verificados sem JS em
-390/1100 px. Resultados, limitações da instrumentação e leituras brutas em
+Resultados dos portões da versão atual em
 [qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md).
 
 ### Tatuagem Editorial — migração de presets para variantes

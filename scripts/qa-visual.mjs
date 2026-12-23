@@ -348,13 +348,14 @@ async function congelarCores(page, fase) {
   await page.waitForTimeout(150);
 }
 
-/** A âncora hero precisa mostrar o nome inteiro, inclusive com typewriter. */
+/** Espera a fonte do nome e o movimento de abertura da identidade terminarem. */
 async function esperarTitulo(page) {
   if (SKIN !== "barbearia-editorial") return;
   await page.waitForFunction(() => {
-    const h1 = document.querySelector("h1");
-    return h1 && !h1.querySelector('[aria-hidden="true"]') && [...h1.querySelectorAll("span:not([aria-hidden])")]
-      .every(el => Number(getComputedStyle(el).opacity) === 1);
+    const hero = document.querySelector(".be-hero");
+    return hero?.querySelector("h1") && document.fonts.status === "loaded" &&
+      hero.getAnimations({ subtree: true }).every((a) =>
+        a.playState === "finished" || a.effect?.getComputedTiming().iterations === Infinity);
   }, undefined, { timeout: 15000 });
 }
 

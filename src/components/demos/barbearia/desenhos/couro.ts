@@ -108,6 +108,9 @@ export const COURO_CSS = `
 .be .be-rodape { padding-top: 2.5rem; color: var(--d-muted); text-align: center; }
 .be .be-rodape-nome { font-family: var(--d-display); font-size: 1.5rem; color: var(--d-text); }
 
+@media (min-width: 40rem) {
+  .be .be-hero.be-hero { grid-template-columns: clamp(15rem, 38%, 24rem) 1fr; column-gap: 2rem; }
+}
 @media (min-width: 64rem) {
   /* Na tela larga a tira deita e atravessa a sala. */
   .be .be-topo-cidade { display: block; }

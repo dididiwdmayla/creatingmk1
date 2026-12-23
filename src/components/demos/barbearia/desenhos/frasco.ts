@@ -12,7 +12,7 @@ export const FRASCO_CSS = `
 .be .be-titulo { font-size: clamp(2.5rem, 10.5vw, 5.4rem); line-height: .98; }
 
 /* Abertura: o frasco ocupa a tela; o nome é o rótulo. */
-.be .be-hero { display: grid; grid-template-rows: 1fr auto; height: max(43rem, min(100svh, 60rem)); padding: 6.6rem 1.1rem 1.5rem; background: radial-gradient(85% 50% at 50% 42%, #f3f8d8, transparent), var(--d-bg); overflow: hidden; }
+.be .be-hero { display: grid; grid-template-rows: 1fr auto; height: max(43rem, min(100svh, 60rem)); padding: 6.6rem 1.1rem 1.5rem; background: radial-gradient(50% 34% at 50% 50%, #f3f8d8, transparent), var(--d-bg); overflow: hidden; }
 .be .be-topo { min-height: 3.5rem; }
 .be .be-topo-cidade { max-width: 6.8rem; font-size: .95rem; line-height: 1.2; }
 .be .be-hero::before { content: ""; position: absolute; left: 50%; top: 0; width: 7rem; height: 6.75rem; margin-left: -3.5rem; background: linear-gradient(90deg, rgb(255 255 255 / .55) .5rem, rgb(255 255 255 / 0) .5rem) .9rem 100% / 5.2rem 1.9rem no-repeat, linear-gradient(90deg, #9db56a, #e9f1c4 30% 60%, #94ad60) 50% 100% / 5.2rem 1.9rem no-repeat, repeating-linear-gradient(90deg, rgb(255 255 255 / .16) 0 2px, transparent 2px 9px) 0 0 / 100% 4.9rem no-repeat, linear-gradient(90deg, #0b2115, #1f4a31 35%, #0b2115) 0 0 / 100% 4.9rem no-repeat; border-radius: 0 0 .5rem .5rem; }

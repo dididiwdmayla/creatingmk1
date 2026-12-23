@@ -142,7 +142,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--linhas": medido.linhas.length,
     "--maior": medido.maior,
-    "--folga": fonteTrocada ? 1.3 : 1,
+    "--folga": fonteTrocada ? (desenho === "pente" ? 1.95 : 1.3) : 1,
     "--espaco": heroTitulo.espacamento,
     "--foto": urlCss(data.imagens.hero),
   } as CSSProperties;
@@ -488,6 +488,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     <div
       style={vars}
       data-be-desenho={desenho}
+      data-be-fonte={fontes.display.includes("--font-be-display") ? undefined : "trocada"}
       data-be-alinha={heroTitulo.alinhamento}
       data-be-porte={medido.linhas.length > 1 ? "linhas" : medido.maior <= 6 ? "curto" : "medio"}
       data-d-hover={theme.hover}

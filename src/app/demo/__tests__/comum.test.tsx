@@ -89,3 +89,15 @@ describe("resolverDemo — a intro some da demo pública para o motor de captura
     expect(resolvida?.theme.raio).toBe(DEFAULT_SKIN.themeDefault.raio);
   });
 });
+
+describe("resolverDemo — fonte da variante em demo com id antigo", () => {
+  it("resolve o alias antes de escolher a fonte", async () => {
+    const fontes = vi.spyOn(DEFAULT_SKIN, "fontesVariante");
+    const fonte = fonteComIntroLigada();
+    fonte.demo.themeId = "meia-noite";
+    const { resolverDemo } = await import("../comum");
+    await resolverDemo(fonte);
+    expect(fontes).toHaveBeenCalledWith("pente");
+    fontes.mockRestore();
+  });
+});

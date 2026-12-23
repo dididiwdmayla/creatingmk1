@@ -27,13 +27,13 @@ export const VAPOR_CSS = `
 .be .be-hero > .be-quadro { position: absolute; z-index: -1; inset: 0; }
 .be .be-hero > .be-quadro img { filter: blur(9px); transform: scale(1.06); object-position: 50% 40%; }
 .be .be-hero > .be-quadro::after { content: ""; position: absolute; inset: 0; background: var(--goticulas), linear-gradient(rgb(222 230 230 / .87), rgb(219 227 227 / .8) 48%, rgb(219 227 227 / .94) 78%); }
-.be .be-peca { transform: rotate(-3deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgb(255 255 255 / .8)); }
-.be .be-nome { --base: 11.5rem; --av: .56; line-height: 1.02; margin-inline: -.02em; }
-.be .be-linha { padding: 0 .05em; color: var(--vidro); }
+.be .be-peca { grid-row: 1 / 3; container-type: size; transform: rotate(-3deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgb(255 255 255 / .8)); }
+.be .be-nome { --base: min(11.5rem, calc(70cqh / var(--linhas))); --av: .56; line-height: 1.02; margin-inline: -.02em; }
+.be .be-linha { margin-bottom: -.2em; padding: 0 .05em .2em; color: var(--vidro); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .be .be-linha { background: linear-gradient(rgb(10 26 31 / .6), rgb(10 26 31 / .6)), var(--foto) 46% 74% / max(44rem, 100vw) auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: .045em transparent; }
 }
-.be .be-gota { position: absolute; z-index: -1; left: var(--x); top: 74%; width: .42rem; height: calc(var(--c) * 13rem); border-radius: 0 0 1rem 1rem; background: linear-gradient(rgb(26 46 51 / .1), #1a2e33 16%); clip-path: polygon(0 0, 100% 0, 74% 38%, 66% 86%, 100% 96%, 100% 100%, 0 100%, 0 96%, 34% 86%, 26% 38%); transform-origin: top; }
+.be .be-gota { position: absolute; z-index: -1; left: var(--x); top: .755em; width: .42rem; height: calc(var(--c) * clamp(2rem, 100cqh - (var(--linhas) * 1.02em) + .1em, 13rem)); border-radius: 0 0 1rem 1rem; background: linear-gradient(rgb(26 46 51 / .1), #1a2e33 16%); clip-path: polygon(0 0, 100% 0, 74% 38%, 66% 86%, 100% 96%, 100% 100%, 0 100%, 0 96%, 34% 86%, 26% 38%); transform-origin: top; }
 .be .be-hero-texto { grid-row: 3; display: grid; gap: .7rem; max-width: 34rem; }
 .be .be-slogan { font-family: var(--d-display); font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.05; }
 .be .be-hero-p { max-width: 34ch; }
@@ -113,10 +113,10 @@ export const VAPOR_CSS = `
 
 @media (min-width: 64rem) {
   .be .be-hero { height: max(44rem, min(100svh, 64rem)); padding-top: 6rem; }
-  .be .be-nome { --base: min(17rem, calc(56svh / var(--linhas))); }
+  .be .be-nome { --base: min(17rem, calc(64cqh / var(--linhas))); }
   .be .be-hero-texto { gap: 1rem; margin-left: auto; }
   .be .be-hero-p { font-size: 1.2rem; }
-  .be .be-gota { width: .7rem; height: calc(var(--c) * 19rem); }
+  .be .be-gota { width: .7rem; }
   .be .be-rapido .be-caixa { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5rem; align-items: center; }
   .be .be-rapido .be-quadro { width: 100%; height: 30rem; margin: 0; }
   .be .be-servicos .be-quadro { height: 11rem; margin-top: 2.6rem; }

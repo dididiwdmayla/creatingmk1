@@ -23,6 +23,13 @@ export const PENTE_CSS = `
 .be :is(.be-titulo, h3, .be-slogan, .be-ritual-frase) { font-family: var(--d-display); text-transform: uppercase; letter-spacing: -.005em; }
 .be .be-titulo { font-size: clamp(3.3rem, 15vw, 7.5rem); line-height: .82; }
 
+/* Fonte trocada pelo operador: a do desenho é condensada, qualquer outra é mais larga. */
+.be[data-be-fonte] .be-titulo { font-size: clamp(2.2rem, 10vw, 5.5rem); }
+.be[data-be-fonte] .be-ritual-frase.be-ritual-frase { font-size: clamp(2.8rem, 13vw, 9rem); line-height: .95; }
+.be[data-be-fonte] .be-slogan.be-slogan { font-size: clamp(1.8rem, 8vw, 3.6rem); }
+.be[data-be-fonte] .be-servicos h3 { font-size: clamp(1.4rem, 6vw, 2.2rem); }
+.be[data-be-fonte] .be-equipe h3 { font-size: clamp(1.05rem, 4.6vw, 2.2rem); }
+
 /* Abertura: o pente sai pela direita; a barbearia aparece entre os dentes. */
 .be .be-hero { display: grid; grid-template: auto 1fr auto / 1fr; height: max(41rem, min(100svh, 58rem)); padding: 4.5rem 0 1.6rem; overflow: hidden; }
 .be .be-peca { --largura: calc(100cqi - 2.1rem); position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; display: grid; grid-template: auto 1fr / 53% 1fr; margin-left: 1rem; filter: drop-shadow(0 .5rem .6rem rgb(6 16 56 / .45)); }
