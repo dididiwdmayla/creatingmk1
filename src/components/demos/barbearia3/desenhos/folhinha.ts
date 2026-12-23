@@ -38,8 +38,8 @@ export const FOLHINHA_CSS = `
 .bb .bb-dias a:hover { background: rgb(15 61 54 / .1); }
 .bb li[data-domingo] { color: var(--vermelho); }
 .bb .bb-dias li[data-fora] { font-size: 1.05rem; }
-.bb .bb-dias li[data-passado] { color: #6a675d; background: linear-gradient(to top right, transparent 47.5%, rgb(25 26 24 / .3) 48.5% 50.5%, transparent 51.5%) center / 62% 74% no-repeat; }
-.bb .bb-dias li[data-passado][data-domingo] { color: #9c4650; }
+.bb .bb-dias li[data-passado] { color: #57544b; background: linear-gradient(to top right, transparent 47.5%, rgb(25 26 24 / .3) 48.5% 50.5%, transparent 51.5%) center / 62% 74% no-repeat; }
+.bb .bb-dias li[data-passado][data-domingo] { color: #8a3541; }
 .bb .bb-dias li[data-passado][data-fora] { background: none; }
 .bb .bb-circulo { position: absolute; inset: -.2rem -.1rem; width: calc(100% + .2rem); height: calc(100% + .4rem); overflow: visible; pointer-events: none; }
 .bb .bb-circulo path { fill: none; stroke: #1d3fb0; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }

@@ -26,7 +26,7 @@ primeiro quadro, contraste 4,5:1, tudo visível sem JavaScript.
 - [x] Item 2: folhinha
 - [x] Item 3: degradê
 - [x] Item 4: listas, testes, miniaturas, manifesto
-- [ ] Verificação visual e portões
-- [ ] ARCHITECTURE e PR
+- [x] Verificação visual e portões
+- [x] ARCHITECTURE e PR
 
 Retirado a pedido, em 23/12/2026: o desenho da cabeça em que se escolhia a altura do degradê.
