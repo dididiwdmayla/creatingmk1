@@ -16,6 +16,7 @@ import type { ContextoComercial } from "@/lib/contextoComercial";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import type { ImportacaoMaps } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
+import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
 import type {
   AgendaFila,
@@ -1131,6 +1132,14 @@ export const api = {
     request<ApresentacaoAberta>("/api/apresentacoes", {
       method: "POST",
       body: JSON.stringify(corpo),
+    }),
+  listApresentacoes: (demoId: string) =>
+    request<{ apresentacoes: RegistroDeApresentacao[] }>(`/api/apresentacoes?${new URLSearchParams({ demoId })}`),
+  getRotulosApresentacao: () => request<{ rotulos: RotulosRecursos }>("/api/config/apresentacao"),
+  putRotulosApresentacao: (rotulos: Partial<Record<RecursoId, RotuloRecurso | null>>) =>
+    request<{ rotulos: RotulosRecursos }>("/api/config/apresentacao", {
+      method: "PUT",
+      body: JSON.stringify({ rotulos }),
     }),
   encerrarApresentacao: (alvo: AlvoApresentacao) =>
     request<{ ok: true }>("/api/apresentacoes", { method: "DELETE", body: JSON.stringify(alvo) }),

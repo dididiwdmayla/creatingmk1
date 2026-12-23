@@ -9,6 +9,7 @@ import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 
 import { Janela, Tarja, TopoDaFolha, useAgoraDaSessao, useCanal, type Ambientacao } from "./comum";
 import { useRecados } from "./recados";
+import { TelaResumo } from "./resumo/Tela";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
@@ -34,7 +35,9 @@ export function Painel({
   const { painel } = textos;
   const embutido = aoVoltar !== undefined;
   const falas = falasDe(idioma);
-  const [tela, setTela] = useState<"site">();
+  const [tela, setTela] = useState<"site" | "resumo">();
+
+  const tituloDaTela = tela === "site" ? falas.site.titulo : falas.res.titulo;
 
   useRecados(canal, "chegou", ambientacao, (recado) => {
     if (recado.mensagem && recado.discreto) tocarMensagem();
@@ -107,9 +110,14 @@ export function Painel({
           )}
         </div>
         {estado.config.modulos.includes("site") && (
-          <button type="button" className="apx-botao" data-leve="" onClick={() => setTela("site")}>
-            {falas.site.titulo}
-          </button>
+          <div className="apx-atalhos">
+            <button type="button" className="apx-botao" data-leve="" onClick={() => setTela("site")}>
+              {falas.site.titulo}
+            </button>
+            <button type="button" className="apx-botao" data-leve="" onClick={() => setTela("resumo")}>
+              {falas.res.botao}
+            </button>
+          </div>
         )}
         {estado.config.modulos.map((id) => {
           // "Meu site" é uma tela à parte, não uma seção do dia.
@@ -119,12 +127,16 @@ export function Painel({
         })}
       </main>
       {tela && (
-        <Janela rotulo={falas.site.titulo} aoFechar={() => setTela(undefined)}>
+        <Janela rotulo={tituloDaTela} aoFechar={() => setTela(undefined)}>
           {(fechar) => (
             <div className="apx-tela apx-tela-sobe">
-              <TopoDaFolha titulo={falas.site.titulo} ambientacao={ambientacao} aoFechar={fechar} />
+              <TopoDaFolha titulo={tituloDaTela} ambientacao={ambientacao} aoFechar={fechar} />
               <div className="apx-miolo">
-                <TELAS.site.Painel canal={canal} ambientacao={ambientacao} agora={agora} />
+                {tela === "site" ? (
+                  <TELAS.site.Painel canal={canal} ambientacao={ambientacao} agora={agora} />
+                ) : (
+                  <TelaResumo canal={canal} ambientacao={ambientacao} />
+                )}
               </div>
             </div>
           )}

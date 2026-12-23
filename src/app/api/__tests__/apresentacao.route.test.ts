@@ -373,7 +373,8 @@ describe("fora do funil", () => {
     await mandar(segredoPainel, "remarcar", { id, inicio: livre(3) });
     await ENCERRAR(json("DELETE", { demoId: "A", avulsa: false }, { cookie }));
 
-    expect(new Set(gravados)).toEqual(new Set(["apresentacoes"]));
+    // O histórico é coleção própria: a ficha o lê, o lead não o carrega.
+    expect(new Set(gravados)).toEqual(new Set(["apresentacoes", "apresentacoesHistorico"]));
     expect(await fotografia()).toEqual(antes);
   });
 });

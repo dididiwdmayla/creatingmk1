@@ -1,7 +1,7 @@
 import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
 
 import type { AparenciaSimulacao } from "./aparencia";
-import type { EstadoApresentacao } from "./tipos";
+import type { EstadoApresentacao, RotulosRecursos } from "./tipos";
 
 /**
  * O que o servidor entrega à camada (site do cliente) e ao painel. Tudo
@@ -18,6 +18,8 @@ export interface DadosDaCamada {
   negocio: string;
   foto?: string;
   aparencia: AparenciaSimulacao;
+  /** O que o resumo final diz de cada recurso (definido em /config). */
+  rotulos?: RotulosRecursos;
   /** Falta o id da cobrança no fim. Ausente no modo de um celular. */
   paginaPagar?: string;
 }

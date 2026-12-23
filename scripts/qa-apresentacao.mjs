@@ -35,6 +35,9 @@
  *   --so=pedido   lanchonete: cardápio, cozinha, pagamento e a pausa.
  *   --so=proposta multimarcas e imobiliária: lance, contraproposta, visita.
  *   --so=triagem  advocacia: três toques, a ficha e a conversa marcada.
+ *   --so=agenda   barbearia, pet shop e estética: conversa, agenda, sinal, lembrete.
+ *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
+ *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=orcamento  automotiva e tatuagem: foto reduzida no aparelho, valor e horário.
  *

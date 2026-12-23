@@ -8,7 +8,7 @@ import { falasDe } from "@/lib/simulacao/falas";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
-import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa } from "@/lib/simulacao/tipos";
+import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa, RotulosRecursos } from "@/lib/simulacao/tipos";
 
 /** O que toda tela da simulação precisa saber sobre o site em volta dela. */
 export interface Ambientacao {
@@ -18,6 +18,7 @@ export interface Ambientacao {
   /** Uma foto do site, para o negócio ter rosto como contato. */
   foto?: string;
   aparencia: AparenciaSimulacao;
+  rotulos?: RotulosRecursos;
   /** Começo do endereço da página que o QR de pagamento abre. Ausente: não há outro celular. */
   paginaPagar?: string;
 }

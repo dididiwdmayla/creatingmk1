@@ -3,6 +3,7 @@ import type { ModuloSimulacao } from "./modulos/contrato";
 import { ligar } from "./modulos/ligacoes";
 import { comSite } from "./modulos/site";
 import { agoraDaSessao } from "./relogio";
+import { contarToque } from "./uso";
 import {
   LIMITE_EVENTOS,
   MAX_ESTADO_BYTES,
@@ -70,6 +71,7 @@ export function aplicarEvento(
     ...estado,
     seq: estado.seq + 1,
     vistos: [...estado.vistos, evento.id],
+    uso: contarToque(estado.uso, evento),
     modulos: { ...estado.modulos, ...resultado.outros, [id]: resultado.estado },
   };
   const ligado = { ...ligar(estado, depois, naSessao), config: cru.config };
@@ -118,7 +120,8 @@ export function iniciarEstado(
 
 /** O que sai na consulta: sem config (já foi com a página) e sem a lista de ids. */
 export function visaoPublica(estado: EstadoApresentacao): VisaoApresentacao {
-  return { seq: estado.seq, modulos: estado.modulos, ...(estado.zap && { zap: estado.zap }) };
+  const { seq, modulos, uso } = estado;
+  return { seq, modulos, ...(uso && { uso }), ...(estado.zap && { zap: estado.zap }) };
 }
 
 /** Id de evento gerado no aparelho — `getRandomValues` existe até fora de HTTPS. */

@@ -19,6 +19,7 @@ import { reveladorDo } from "./conversa/revelador";
 import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
 import { useRecados } from "./recados";
+import { useContarUsoLocal } from "./resumo/usoLocal";
 import { SiteNaPagina } from "./site/NaPagina";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
@@ -50,6 +51,7 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   const [resposta, setResposta] = useState<Notificacao>();
   const [meus, setMeus] = useState<readonly string[]>(() => lerMeus(dados.segredo));
 
+  useContarUsoLocal(cliente, dados.segredo, dados.um);
   useEffect(() => {
     // A espera do automático conta desde que a mensagem chega, mesmo com o
     // aplicativo fechado.

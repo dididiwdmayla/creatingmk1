@@ -38,6 +38,28 @@ export type ModuloId = (typeof MODULOS_IDS)[number];
 /** Os que o editor liga e desliga. "Meu site" está em toda apresentação. */
 export const MODULOS_DE_ESCOLHA = MODULOS_IDS.filter((id) => id !== "site");
 
+/** Um recurso que o cliente viu: os módulos, e o WhatsApp de verdade. */
+export type RecursoId = ModuloId | "zap";
+/** O que quem vende diz de um recurso. Sem definição: "a combinar". */
+export type RotuloRecurso = "incluido" | "proxima";
+export type RotulosRecursos = Partial<Record<RecursoId, RotuloRecurso>>;
+
+/** Quanto a apresentação foi usada (ver ./uso.ts). Relógio de verdade, não o da sessão. */
+export interface UsoDaSessao {
+  /** Primeiro e último toque (epoch ms). */
+  de: number;
+  ate: number;
+  toques: Partial<Record<RecursoId, number>>;
+}
+
+/** Uma apresentação que aconteceu, na ficha do lead. */
+export interface RegistroDeApresentacao extends UsoDaSessao {
+  /** `criadoEm` da sessão: a mesma não entra duas vezes. */
+  sessao: string;
+  /** Id de quem apresentou. */
+  por?: string;
+}
+
 /** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
 export interface EventoEntrada {
   id: string;
@@ -119,6 +141,7 @@ export interface EstadoApresentacao {
   vistos: string[];
   config: ConfigSessao;
   modulos: Partial<EstadoPorModulo>;
+  uso?: UsoDaSessao;
   /** Ligado na tela "Apresentar": os botões do site abrem o WhatsApp de verdade. */
   zap?: CanalZap;
 }
@@ -145,7 +168,7 @@ export const FAZENDO = ["digitando", "gravando"] as const;
 export type Fazendo = (typeof FAZENDO)[number];
 
 /** O que muda e viaja na consulta. A config vai uma vez só, com a página. */
-export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos" | "zap">;
+export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos" | "uso" | "zap">;
 
 export type ResultadoEvento =
   | { ok: true; estado: EstadoApresentacao; repetido?: true }

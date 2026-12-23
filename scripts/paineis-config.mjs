@@ -21,6 +21,7 @@ export const PAINEIS_CONFIG = [
   { id: "cotas-usuarios", titulo: "Cotas por usuário", nivel: 2 },
   { id: "metas-usuarios", titulo: "Metas por integrante", nivel: 2 },
   { id: "numero-apresentacao", titulo: "WhatsApp das apresentações", nivel: 2 },
+  { id: "recursos-apresentacao", titulo: "Recursos da apresentação", nivel: 2 },
   { id: "contexto-comercial", titulo: "Contexto comercial", nivel: 2 },
   { id: "fila-envio", titulo: "Fila de envio", nivel: 2 },
   { id: "fila-resposta-automatica", titulo: "Resposta automática", nivel: 3 },

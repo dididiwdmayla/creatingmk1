@@ -4,6 +4,7 @@ import type { AppDb } from "@/lib/firestore-like";
 import { compararEmTempoConstante } from "@/lib/seguranca";
 
 import { aplicarEvento, iniciarEstado } from "../nucleo";
+import { totalDeToques } from "../uso";
 import {
   DURACAO_SESSAO_MS,
   FAZENDO,
@@ -14,7 +15,9 @@ import {
   type PapelApresentacao,
   type ResultadoEvento,
   type SinaisDoOutro,
+  type UsoDaSessao,
 } from "../tipos";
+import { guardarNoHistorico, historicoDaDemo, lerUsoLocal } from "./historico";
 import { apagarArquivos, apagarZap, ARQUIVOS_COLLECTION, idDoArquivo, ZAP_COLLECTION } from "./limpeza";
 import { gerarSegredo, idDaApresentacao, idDoSegredo } from "./segredo";
 
@@ -22,7 +25,8 @@ import { gerarSegredo, idDaApresentacao, idDoSegredo } from "./segredo";
  * Coleção `/apresentacoes` — ver "Modo Apresentação" no ARCHITECTURE.md.
  *
  * Nada aqui lê ou escreve `/leads`, `/demosAvulsas`, `/usage` ou qualquer
- * métrica: uma apresentação não é visita, não é envio e não muda status.
+ * métrica: uma apresentação não é visita, não é envio e não muda status. O
+ * que sobra para a ficha do lead fica em coleção própria (./historico.ts).
  */
 export const APRESENTACOES_COLLECTION = "apresentacoes";
 
@@ -41,6 +45,8 @@ export interface Apresentacao {
   criadoPor?: string;
   encerradaEm?: string;
   estado: EstadoApresentacao;
+  /** O que o modo de um celular contou de si (ver /api/demo-apresentacao/uso). */
+  usoLocal?: UsoDaSessao;
   /**
    * Último sinal de cada celular (epoch ms), em campos de TOPO: a presença é
    * gravada com `merge` fora da transação do evento, e um mapa aninhado
@@ -185,7 +191,11 @@ export async function abrirApresentacao(
     tx.set(ref, paraDoc(apresentacao));
     return { apresentacao, reaberta: false, mudou: false };
   });
-  await Promise.all([apagarArquivos(db, id, anterior?.arquivos), apagarZap(db, anterior)]);
+  await Promise.all([
+    apagarArquivos(db, id, anterior?.arquivos),
+    apagarZap(db, anterior),
+    guardarNoHistorico(db, anterior),
+  ]);
   return aberta;
 }
 
@@ -209,6 +219,8 @@ export async function encerrarApresentacao(
 ): Promise<void> {
   const id = idDaApresentacao(demoId, avulsa);
   const ref = docRef(db, id);
+  // Antes de apagar: se falhar aqui, a sessão continua inteira.
+  await guardarNoHistorico(db, asApresentacao((await ref.get()).data()));
   const morta = await db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
     if (!atual || encerrada(atual, agora)) return undefined;
@@ -345,6 +357,30 @@ export async function registrarEvento(
   });
 }
 
+/** As apresentações deste lead, da mais nova à mais antiga, com a atual por cima. */
+export async function apresentacoesDoLead(db: AppDb, leadId: string) {
+  const atual = asApresentacao((await docRef(db, idDaApresentacao(leadId, false)).get()).data());
+  return historicoDaDemo(db, leadId, atual);
+}
+
+/** Um celular só: guarda a contagem, que nunca anda para trás. */
+export async function registrarUsoLocal(
+  db: AppDb,
+  segredo: unknown,
+  valor: unknown,
+  agora: number = Date.now(),
+): Promise<"ok" | "invalido" | "nao_encontrada"> {
+  const acesso = await acessar(db, segredo);
+  if (acesso?.papel !== "cliente" || encerrada(acesso.apresentacao, agora)) return "nao_encontrada";
+  const usoLocal = lerUsoLocal(valor, agora);
+  if (!usoLocal) return "invalido";
+  const { id, usoLocal: antes } = acesso.apresentacao;
+  if (!antes || totalDeToques(usoLocal) > totalDeToques(antes)) {
+    await docRef(db, id).set({ usoLocal }, { merge: true });
+  }
+  return "ok";
+}
+
 /** Mensagem e orçamento só citam arquivo que ESTE celular subiu, nesta sessão. */
 function arquivoConfere(
   { arquivos = [] }: Apresentacao,
@@ -369,7 +405,10 @@ export async function limparApresentacoes(db: AppDb, agora: number = Date.now())
     const apresentacao = asApresentacao(doc.data());
     return !apresentacao || encerrada(apresentacao, agora);
   });
-  for (const doc of mortas) await docRef(db, doc.id).delete();
+  for (const doc of mortas) {
+    await guardarNoHistorico(db, asApresentacao(doc.data()));
+    await docRef(db, doc.id).delete();
+  }
 
   const vivos = new Set(
     docs

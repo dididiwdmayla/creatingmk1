@@ -6,7 +6,7 @@
 import path from "node:path";
 
 export function criarPassosDosRamos(f) {
-  const { celular, abrirSite, abrirSessao, tocarNoSite, exigir, emParalelo, conferirLayout, agendar, PASTA, ALVOS, idDe, idCheio } = f;
+  const { celular, abrirSite, abrirSessao, tocarNoSite, exigir, emParalelo, conferirLayout, agendar, PASTA, ALVOS, idDe, idCheio, base, cookie } = f;
 
   /** Os dois celulares de um alvo, com a foto que confere antes de fotografar. */
   async function dupla(browser, alvo, roteiro) {
@@ -36,9 +36,111 @@ export function criarPassosDosRamos(f) {
   const botao = (page, texto) => page.locator(".apx button", { hasText: texto }).last();
   const leia = (page, texto) => page.getByText(texto).last().waitFor({ timeout: 5000 });
 
+  /** O fecho de todo roteiro: "Ver o que aconteceu", com a etiqueta sempre à vista. */
+  async function resumir({ b, foto, nome }, espera) {
+    while (await b.locator(".apx-x").count()) {
+      await b.locator(".apx-x").last().tap();
+      await b.waitForTimeout(400);
+    }
+    await botao(b, "Ver o que aconteceu").tap();
+    const tela = b.locator(".apx-tela-sobe");
+    await tela.locator(".apx-vistos").waitFor();
+    await foto(b, "resumo");
+    const texto = await tela.innerText();
+    for (const parte of espera) exigir(texto.includes(parte), `${nome}: resumo diz "${parte}"`);
+    await tela.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+    await b.waitForTimeout(200);
+    exigir(await tela.locator(".apx-etiqueta").evaluate((e) => e.getBoundingClientRect().top >= 0), `${nome}: "Demonstração" continua à vista no fim`);
+    await b.screenshot({ path: path.join(PASTA, `ramo-${nome}-resumo-fim.png`) });
+    return texto;
+  }
+
+  /** Barbearia, pet shop, estética: conversa, agenda, sinal, lembrete, resumo. */
+  async function agenda(browser) {
+    console.log("\n── Barbearia, pet shop, estética: conversa, agenda, sinal, lembrete ──");
+    await deRamo(browser, ["barbearia", "petshop", "estetica"], async (r) => {
+      const { a, b, foto } = r;
+      const ultima = (texto) => a.locator(".msg-opcao:enabled", texto && { hasText: texto });
+      await tocarNoSite(a, ".apx-folha, .msg-tela");
+      if (await a.locator(".msg-tela").count()) {
+        await a.locator(".msg-barra textarea").fill("tem horário amanhã?");
+        await a.locator(".msg-manda").tap();
+        await ultima().first().tap();
+        await leia(a, "O que você quer agendar");
+        await a.waitForTimeout(700);
+        await ultima().last().tap();
+        const naLista = a.locator(".msg-baixo .msg-escolha").first();
+        if (await naLista.waitFor({ timeout: 1500 }).then(() => true, () => false)) await naLista.tap();
+      } else {
+        await agendar(a);
+      }
+      await b.locator(".apx-novo").waitFor({ timeout: 5000 });
+      await foto(a, "1-agendado");
+      const pagar = a.locator(".msg-opcao[data-cheia], .apx-folha .apx-botao", { hasText: "Pagar" }).last();
+      await pagar.tap();
+      await a.getByRole("button", { name: "Cartão", exact: true }).tap();
+      await a.getByRole("button", { name: /^Pagar/ }).last().tap();
+      await a.locator(".apx-certo").waitFor({ timeout: 8000 });
+      await foto(a, "2-pago");
+      await b.locator(".apx-avanca").tap();
+      await b.waitForTimeout(600);
+      await foto(b, "3-painel");
+      await resumir(r, ["Agendamentos", "Valor simulado", "O cliente paga direto pelo site.", "A combinar"]);
+    });
+  }
+
+  /** No Radar: o rótulo em /config, o resumo que o obedece e a ficha do lead. */
+  async function radar(browser) {
+    console.log("\n── /config, resumo e ficha do lead ──");
+    const alvo = ALVOS[0];
+    const r = await celular(browser, { deviceScaleFactor: 2 });
+    await r.ctx.addCookies([{ ...cookie(), url: base() }]);
+    const foto = (nome) => r.page.screenshot({ path: path.join(PASTA, `radar-${nome}.png`) });
+    try {
+      await r.page.goto(`${base()}/config`, { waitUntil: "load" });
+      await r.page.getByRole("button", { name: /Recursos da apresentação/ }).tap();
+      const campo = (nome) => r.page.locator("label", { hasText: nome }).locator("select");
+      await campo("Agendamento").waitFor();
+      for (const [nome, valor] of [["Agendamento", "incluido"], ["Mensagens com atendente automático", "proxima"]]) {
+        const resposta = r.page.waitForResponse((x) => x.url().includes("/api/config/apresentacao") && x.request().method() === "PUT");
+        await campo(nome).selectOption(valor);
+        exigir((await resposta).ok(), `/config guarda "${nome}"`);
+      }
+      await r.page.getByRole("button", { name: /Recursos da apresentação/ }).scrollIntoViewIfNeeded();
+      await foto("config");
+      await dupla(browser, alvo, async (d) => {
+        await tocarNoSite(d.a, ".apx-folha, .msg-tela");
+        await d.a.locator(".msg-barra textarea").fill("quanto custa?");
+        await d.a.locator(".msg-manda").tap();
+        await d.a.locator(".msg-opcao:enabled").first().waitFor();
+        await botao(d.b, "Meu site").tap();
+        await d.b.locator(".apx-tres .apx-opcao").nth(1).tap();
+        await d.b.locator(".apx-tres .apx-opcao").nth(0).tap();
+        await d.b.waitForTimeout(500);
+        const texto = await resumir(d, ["Etapa seguinte", "Conversas resolvidas sem ninguém digitar"]);
+        exigir(!texto.includes("Incluído no site"), "o que não foi usado não aparece no resumo");
+      });
+      const status = async () => (await (await r.ctx.request.get(`${base()}/api/leads/${idCheio(alvo)}`)).json()).lead?.status;
+      exigir((await status()) === "novo", "o status do lead não mudou");
+      await r.page.goto(`${base()}/leads/${idCheio(alvo)}`, { waitUntil: "load" });
+      const secao = r.page.locator("section", { has: r.page.getByRole("heading", { name: "Apresentações", exact: true }) });
+      await secao.waitFor();
+      const ficha = await secao.innerText();
+      exigir(/QA/.test(ficha) && /Mudar o site ao vivo\s*2 toques/.test(ficha), `a ficha diz quem e o quê: ${ficha.replaceAll("\n", " | ")}`);
+      await secao.scrollIntoViewIfNeeded();
+      await foto("ficha");
+    } catch (e) {
+      await foto("ERRO");
+      throw e;
+    } finally {
+      await r.ctx.close();
+    }
+  }
+
   async function pedido(browser) {
     console.log("\n── Lanchonete: pedido, cozinha, pagamento, pausa ──");
-    await deRamo(browser, ["lancheria"], async ({ a, b, foto, alvo, nome }) => {
+    await deRamo(browser, ["lancheria"], async (r) => {
+      const { a, b, foto, alvo, nome } = r;
       const carrinhoDaSkin = alvo.skin === "lancheria-2";
       if (carrinhoDaSkin) {
         // O carrinho é da skin: o fechamento dela abre a folha já com os itens.
@@ -88,13 +190,15 @@ export function criarPassosDosRamos(f) {
       await botao(b, "Voltar a receber").tap();
       await a.locator(".apx-anuncio").waitFor({ state: "detached", timeout: 4000 });
       exigir(antes > 0, `${nome}: o aviso some com um toque`);
+      await resumir(r, ["Pedidos", "Valor simulado", "O pedido chega pronto para a cozinha."]);
     });
   }
 
   /** Abre a folha de um item citado no site (o cartão do carro, do imóvel). */
   async function proposta(browser) {
     console.log("\n── Multimarcas e imobiliária: proposta, contraproposta, visita ──");
-    await deRamo(browser, ["multimarcas", "imobiliaria"], async ({ a, b, foto }) => {
+    await deRamo(browser, ["multimarcas", "imobiliaria"], async (r) => {
+      const { a, b, foto } = r;
       await tocarNoSite(a);
       if (await a.locator(".apx-ajuste").count() === 0) {
         await foto(a, "1-itens");
@@ -123,12 +227,14 @@ export function criarPassosDosRamos(f) {
       await foto(a, "7-agendado");
       await b.locator(".apx-cartao.apx-novo").waitFor({ timeout: 4000 });
       await foto(b, "8-painel-fim");
+      await resumir(r, ["Propostas", "Agendamentos", "Valor simulado"]);
     });
   }
 
   async function triagem(browser) {
     console.log("\n── Advocacia: três toques, ficha, conversa marcada ──");
-    await deRamo(browser, ["advocacia"], async ({ a, b, foto, nome }) => {
+    await deRamo(browser, ["advocacia"], async (r) => {
+      const { a, b, foto, nome } = r;
       await tocarNoSite(a);
       const passos = [];
       for (let i = 0; (await a.locator(".apx-passos").count()) > 0 && i < 4; i += 1) {
@@ -154,12 +260,15 @@ export function criarPassosDosRamos(f) {
         const texto = (await page.locator(".apx").allInnerTexts()).join(" ");
         exigir(!/R\$|sinal|Pix/.test(texto), `${nome}: nenhum preço nem pagamento no ${onde}`);
       }
+      const resumo = await resumir(r, ["Fichas recebidas", "Agendamentos"]);
+      exigir(!/R\$|Valor|paga/i.test(resumo), `${nome}: nem no resumo`);
     });
   }
 
   async function orcamento(browser) {
     console.log("\n── Estética automotiva e tatuagem: orçamento com foto ──");
-    await deRamo(browser, ["automotiva", "tatuagem"], async ({ a, b, foto, nome, alvo }) => {
+    await deRamo(browser, ["automotiva", "tatuagem"], async (r) => {
+      const { a, b, foto, nome, alvo } = r;
       if (alvo.skin.startsWith("tatuagem")) {
         // Ali o orçamento é o segundo caminho: um toque dentro da conversa.
         await tocarNoSite(a, ".apx-folha, .msg-tela");
@@ -211,6 +320,7 @@ export function criarPassosDosRamos(f) {
       await a.locator(".apx-bilhete").waitFor();
       await foto(a, "5-agendado");
       await foto(b, "6-painel-fim");
+      await resumir(r, ["Orçamentos", "Agendamentos", "Valor simulado"]);
     });
   }
 
@@ -360,5 +470,5 @@ export function criarPassosDosRamos(f) {
     }
   }
 
-  return { pedido, proposta, triagem, orcamento, site, siteUm };
+  return { agenda, pedido, proposta, triagem, orcamento, site, siteUm, radar };
 }

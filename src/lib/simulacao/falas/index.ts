@@ -11,6 +11,7 @@ import { ORCAMENTO } from "./orcamento";
 import { PEDIDO, type FalasPedido } from "./pedido";
 import { PT } from "./pt";
 import { PROPOSTA } from "./proposta";
+import { FRASES_RESUMO, RESUMO } from "./resumo";
 import { SITE } from "./site";
 import type { Falas as FalasBase } from "./tipos";
 import { TRIAGEM } from "./triagem";
@@ -22,6 +23,9 @@ export interface Falas extends FalasBase {
   tri: (typeof TRIAGEM)[RaizFalas];
   orc: (typeof ORCAMENTO)[RaizFalas];
   site: (typeof SITE)[RaizFalas];
+  res: (typeof RESUMO)[RaizFalas];
+  /** Uma por recurso, em "O que você viu". */
+  frases: (typeof FRASES_RESUMO)[RaizFalas];
 }
 
 const BASE: Record<RaizFalas, FalasBase> = { pt: PT, en: EN, es: ES, fr: FR, de: DE, it: IT, nl: NL };
@@ -34,6 +38,8 @@ const juntar = (raiz: RaizFalas): Falas => ({
   tri: TRIAGEM[raiz],
   orc: ORCAMENTO[raiz],
   site: SITE[raiz],
+  res: RESUMO[raiz],
+  frases: FRASES_RESUMO[raiz],
 });
 
 export const FALAS_POR_RAIZ: Record<RaizFalas, Falas> = {

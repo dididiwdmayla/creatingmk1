@@ -219,7 +219,7 @@ export function criarCanalRemoto({
     const novidade = visao.seq > confirmado.seq;
     // Resposta atrasada (a consulta que saiu antes do envio) não volta no tempo.
     if (novidade) {
-      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos, zap: visao.zap };
+      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos, uso: visao.uso, zap: visao.zap };
       ultimaAtividade = ambiente.agora();
     }
     const mudouOutro = visao.outro !== outroAqui;
@@ -432,7 +432,7 @@ export function criarCanalLocal({
   const chaveCheia = `radar-ap:um:${chave}`;
   const guardado = lerGuardado(ambiente.guarda, chaveCheia) as Pick<
     EstadoApresentacao,
-    "seq" | "vistos" | "modulos"
+    "seq" | "vistos" | "modulos" | "uso"
   > | null;
   const partida: EstadoApresentacao =
     guardado && typeof guardado === "object" && guardado.modulos ? { ...inicial, ...guardado } : inicial;
@@ -485,8 +485,8 @@ export function criarCanalLocal({
         id, modulo, tipo, dados, autor, em: ambiente.agora(),
       });
       if (!r.ok) return { tipo: "recusado", motivo: r.motivo };
-      const { seq, vistos, modulos } = r.estado;
-      guardar(ambiente.guarda, chaveCheia, { seq, vistos, modulos });
+      const { seq, vistos, modulos, uso } = r.estado;
+      guardar(ambiente.guarda, chaveCheia, { seq, vistos, modulos, uso });
       publicar(r.estado);
       return { tipo: "aplicado", id };
     },

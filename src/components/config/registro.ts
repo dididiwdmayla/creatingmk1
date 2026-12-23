@@ -15,6 +15,7 @@ import { PAINEL_OPERACAO, PainelOperacaoDiaria } from "./paineis/OperacaoDiaria"
 import { PAINEL_PAISES, PainelPaisesProspeccao } from "./paineis/PaisesProspeccao";
 import { PAINEL_PRECIFICACAO, PainelPrecificacao } from "./paineis/Precificacao";
 import { PAINEL_PRECOS, PainelPrecosCambio } from "./paineis/PrecosCambio";
+import { PAINEL_RECURSOS_APRESENTACAO, RecursosApresentacaoSection } from "./paineis/RecursosApresentacao";
 import { PAINEL_RESPOSTAS, RespostasPendentesSection } from "./paineis/RespostasPendentes";
 import { PAINEL_TETOS, PainelTetosSku } from "./paineis/TetosSku";
 import { PAINEL_USUARIOS, UsuariosSection } from "./paineis/Usuarios";
@@ -63,6 +64,7 @@ export const PAINEIS_CONFIG: PainelConfig[] = [
   { id: PAINEL_COTAS, posicao: "antes", Componente: CotasUsuariosSection },
   { id: PAINEL_METAS, posicao: "antes", Componente: MetasUsuariosSection },
   { id: PAINEL_APRESENTACAO, posicao: "antes", Componente: NumeroApresentacaoSection },
+  { id: PAINEL_RECURSOS_APRESENTACAO, posicao: "antes", Componente: RecursosApresentacaoSection },
   { id: PAINEL_CONTEXTO_COMERCIAL, posicao: "antes", Componente: ContextoComercialSection },
   { id: PAINEL_FILA, posicao: "antes", Componente: FilaEnvioSection },
   { id: PAINEL_RESPOSTAS, posicao: "antes", Componente: RespostasPendentesSection },

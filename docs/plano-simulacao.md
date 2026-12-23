@@ -211,7 +211,7 @@ src/app/demo/pagar/[token]    página que o QR abre
 - [x] 1. Pedido (lanchonete)
 - [x] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
 - [x] 3. Meu site: mudar ao vivo
-- [ ] 4. Resumo final, rótulos em /config, ficha do lead
+- [x] 4. Resumo final, rótulos em /config, ficha do lead
 - [ ] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
 - [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 
@@ -278,3 +278,13 @@ src/components/simulacao/
     renomear refaria o cartão em vez de trocar o texto. A `lancheria-2` vem de um
     pacote gerado em outro repositório que refaz a árvore quando os dados mudam:
     não pisca, mas o carrinho aberto naquele instante recomeça vazio.
+17. **O histórico fica fora do lead**, em `/apresentacoesHistorico/{hash}`: quando,
+    por quem e toques por recurso. Entra ao encerrar, recomeçar ou vencer; a
+    sessão em curso aparece na ficha sem esperar. Avulsa não tem ficha, não grava.
+    Aberta e nunca tocada não conta como apresentação.
+18. **Com um celular só, a ficha recebe apenas a contagem**, quando o celular é
+    guardado e há rede. O que foi marcado ou escrito não sai do aparelho.
+19. **"Valor simulado" soma o que ficou de pé.** No catálogo, visita não vale o
+    preço do imóvel: só a proposta aceita entra. Sem preço na demo, a linha some.
+20. **Sem rótulo definido em /config aparece "A combinar"**, e recurso que ninguém
+    usou não aparece no resumo.
