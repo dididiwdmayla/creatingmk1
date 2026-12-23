@@ -1,82 +1,7 @@
 {
   "contrato": [
     {
-      "variante": "sangue",
-      "tela": "390",
-      "h1s": 1,
-      "nome": "Estúdio Contrato Real",
-      "h1NaAbertura": true,
-      "secoes": [
-        "hero",
-        "sobre",
-        "portfolio",
-        "processo",
-        "investimento",
-        "depoimentos",
-        "statement",
-        "marquee",
-        "contato"
-      ],
-      "transborda": false,
-      "linhas": 3,
-      "corpo": 50.7,
-      "tituloCaixa": {
-        "w": 342,
-        "h": 152
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "h1s": 1,
-      "nome": "Estúdio Contrato Real",
-      "h1NaAbertura": true,
-      "secoes": [
-        "hero",
-        "statement",
-        "sobre",
-        "portfolio",
-        "processo",
-        "depoimentos",
-        "investimento",
-        "marquee",
-        "contato"
-      ],
-      "transborda": false,
-      "linhas": 3,
-      "corpo": 50.7,
-      "tituloCaixa": {
-        "w": 342,
-        "h": 152
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "h1s": 1,
-      "nome": "Estúdio Contrato Real",
-      "h1NaAbertura": true,
-      "secoes": [
-        "hero",
-        "investimento",
-        "portfolio",
-        "marquee",
-        "sobre",
-        "depoimentos",
-        "processo",
-        "statement",
-        "contato"
-      ],
-      "transborda": false,
-      "linhas": 3,
-      "corpo": 50.7,
-      "tituloCaixa": {
-        "w": 342,
-        "h": 152
-      }
-    },
-    {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "h1s": 1,
       "nome": "Estúdio Contrato Real",
@@ -85,98 +10,106 @@
         "hero",
         "portfolio",
         "sobre",
-        "statement",
         "investimento",
-        "depoimentos",
         "processo",
+        "statement",
+        "cuidados",
+        "depoimentos",
         "marquee",
         "contato"
       ],
       "transborda": false,
       "linhas": 3,
-      "corpo": 50.7,
+      "corpo": 95.6197,
       "tituloCaixa": {
-        "w": 342,
-        "h": 152
-      }
+        "w": 336,
+        "h": 235
+      },
+      "portfolio": 1952
     },
     {
-      "variante": "sangue",
-      "tela": "1100",
-      "h1s": 1,
-      "nome": "Estúdio Contrato Real",
-      "h1NaAbertura": true,
-      "secoes": [
-        "hero",
-        "sobre",
-        "portfolio",
-        "processo",
-        "investimento",
-        "depoimentos",
-        "statement",
-        "marquee",
-        "contato"
-      ],
-      "transborda": false,
-      "linhas": 2,
-      "corpo": 143,
-      "tituloCaixa": {
-        "w": 976,
-        "h": 286
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "h1s": 1,
-      "nome": "Estúdio Contrato Real",
-      "h1NaAbertura": true,
-      "secoes": [
-        "hero",
-        "statement",
-        "sobre",
-        "portfolio",
-        "processo",
-        "depoimentos",
-        "investimento",
-        "marquee",
-        "contato"
-      ],
-      "transborda": false,
-      "linhas": 2,
-      "corpo": 143,
-      "tituloCaixa": {
-        "w": 976,
-        "h": 286
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
+      "variante": "decalque",
+      "tela": "390",
       "h1s": 1,
       "nome": "Estúdio Contrato Real",
       "h1NaAbertura": true,
       "secoes": [
         "hero",
         "investimento",
+        "processo",
         "portfolio",
         "marquee",
         "sobre",
+        "cuidados",
         "depoimentos",
-        "processo",
         "statement",
         "contato"
       ],
       "transborda": false,
       "linhas": 3,
-      "corpo": 143,
+      "corpo": 85.2333,
       "tituloCaixa": {
-        "w": 527,
-        "h": 429
-      }
+        "w": 320,
+        "h": 261
+      },
+      "portfolio": 1585
     },
     {
-      "variante": "marfim",
+      "variante": "botica",
+      "tela": "390",
+      "h1s": 1,
+      "nome": "Estúdio Contrato Real",
+      "h1NaAbertura": true,
+      "secoes": [
+        "hero",
+        "statement",
+        "investimento",
+        "portfolio",
+        "sobre",
+        "marquee",
+        "processo",
+        "cuidados",
+        "depoimentos",
+        "contato"
+      ],
+      "transborda": false,
+      "linhas": 3,
+      "corpo": 102.587,
+      "tituloCaixa": {
+        "w": 304,
+        "h": 289
+      },
+      "portfolio": 1753
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "h1s": 1,
+      "nome": "Estúdio Contrato Real",
+      "h1NaAbertura": true,
+      "secoes": [
+        "hero",
+        "marquee",
+        "portfolio",
+        "investimento",
+        "statement",
+        "sobre",
+        "processo",
+        "cuidados",
+        "depoimentos",
+        "contato"
+      ],
+      "transborda": false,
+      "linhas": 3,
+      "corpo": 87.3624,
+      "tituloCaixa": {
+        "w": 337,
+        "h": 236
+      },
+      "portfolio": 1976
+    },
+    {
+      "variante": "vitral",
       "tela": "1100",
       "h1s": 1,
       "nome": "Estúdio Contrato Real",
@@ -185,939 +118,1022 @@
         "hero",
         "portfolio",
         "sobre",
-        "statement",
         "investimento",
-        "depoimentos",
         "processo",
+        "statement",
+        "cuidados",
+        "depoimentos",
         "marquee",
         "contato"
       ],
       "transborda": false,
-      "linhas": 2,
-      "corpo": 143,
+      "linhas": 3,
+      "corpo": 115.282,
       "tituloCaixa": {
-        "w": 976,
-        "h": 286
-      }
+        "w": 405,
+        "h": 284
+      },
+      "portfolio": 1297
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "h1s": 1,
+      "nome": "Estúdio Contrato Real",
+      "h1NaAbertura": true,
+      "secoes": [
+        "hero",
+        "investimento",
+        "processo",
+        "portfolio",
+        "marquee",
+        "sobre",
+        "cuidados",
+        "depoimentos",
+        "statement",
+        "contato"
+      ],
+      "transborda": false,
+      "linhas": 3,
+      "corpo": 136.942,
+      "tituloCaixa": {
+        "w": 514,
+        "h": 419
+      },
+      "portfolio": 1304
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "h1s": 1,
+      "nome": "Estúdio Contrato Real",
+      "h1NaAbertura": true,
+      "secoes": [
+        "hero",
+        "statement",
+        "investimento",
+        "portfolio",
+        "sobre",
+        "marquee",
+        "processo",
+        "cuidados",
+        "depoimentos",
+        "contato"
+      ],
+      "transborda": false,
+      "linhas": 3,
+      "corpo": 145.138,
+      "tituloCaixa": {
+        "w": 430,
+        "h": 409
+      },
+      "portfolio": 1345
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "1100",
+      "h1s": 1,
+      "nome": "Estúdio Contrato Real",
+      "h1NaAbertura": true,
+      "secoes": [
+        "hero",
+        "marquee",
+        "portfolio",
+        "investimento",
+        "statement",
+        "sobre",
+        "processo",
+        "cuidados",
+        "depoimentos",
+        "contato"
+      ],
+      "transborda": false,
+      "linhas": 3,
+      "corpo": 266.321,
+      "tituloCaixa": {
+        "w": 1028,
+        "h": 719
+      },
+      "portfolio": 1945
     }
   ],
   "slots": [
     {
-      "variante": "sangue",
+      "variante": "vitral",
       "tela": "390",
       "slot": "hero",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 390,
-        "h": 844
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "sobre",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 456
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "390",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 428
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "hero",
-      "declarado": true,
-      "desenhado": false,
-      "caixa": {
-        "w": 0,
-        "h": 0
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "sobre",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 128,
-        "h": 128
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "390",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 214
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "hero",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 272
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "sobre",
-      "declarado": true,
-      "desenhado": false,
-      "caixa": {
-        "w": 0,
-        "h": 0
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "390",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 170,
-        "h": 170
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "390",
-      "slot": "hero",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 342,
-        "h": 190
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "390",
-      "slot": "sobre",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 390,
+        "w": 358,
         "h": 219
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
+      "tela": "390",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 274,
+        "h": 365
+      }
+    },
+    {
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-1",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 258,
+        "h": 304
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-2",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 156,
+        "h": 304
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-3",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 156,
+        "h": 304
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-4",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 258,
+        "h": 304
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-5",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 390,
+        "h": 272
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-6",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 192,
+        "h": 240
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-7",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 192,
+        "h": 240
       }
     },
     {
-      "variante": "marfim",
+      "variante": "vitral",
       "tela": "390",
       "slot": "portfolio-8",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 267,
-        "h": 356
+        "w": 390,
+        "h": 200
       }
     },
     {
-      "variante": "sangue",
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 390,
+        "h": 864
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 390,
+        "h": 368
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 237,
+        "h": 310
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 150,
+        "h": 261
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 165,
+        "h": 275
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 203,
+        "h": 288
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 322,
+        "h": 244
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 184,
+        "h": 215
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 201,
+        "h": 308
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "390",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 180,
+        "h": 195
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 366,
+        "h": 287
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 231,
+        "h": 289
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 204,
+        "h": 304
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 141,
+        "h": 224
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 134,
+        "h": 304
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 212,
+        "h": 240
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 368,
+        "h": 256
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 121,
+        "h": 208
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 121,
+        "h": 272
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "390",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 114,
+        "h": 176
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 369,
+        "h": 203
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 372,
+        "h": 336
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 353,
+        "h": 272
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 201,
+        "h": 320
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 140,
+        "h": 240
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 140,
+        "h": 256
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 201,
+        "h": 256
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 390,
+        "h": 240
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 170,
+        "h": 240
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "390",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 170,
+        "h": 200
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 252,
+        "h": 328
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 368,
+        "h": 491
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 265,
+        "h": 448
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 174,
+        "h": 448
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 174,
+        "h": 448
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 447,
+        "h": 448
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 356,
+        "h": 384
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 265,
+        "h": 384
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 265,
+        "h": 384
+      }
+    },
+    {
+      "variante": "vitral",
+      "tela": "1100",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 174,
+        "h": 384
+      }
+    },
+    {
+      "variante": "decalque",
       "tela": "1100",
       "slot": "hero",
       "declarado": false,
       "desenhado": true,
       "caixa": {
         "w": 1100,
-        "h": 740
+        "h": 863
       }
     },
     {
-      "variante": "sangue",
+      "variante": "decalque",
       "tela": "1100",
       "slot": "sobre",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 384,
+        "w": 576,
+        "h": 640
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 312,
+        "h": 408
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 263,
+        "h": 361
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 210,
+        "h": 436
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 351,
+        "h": 400
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 407,
+        "h": 374
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 212,
+        "h": 311
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 260,
+        "h": 437
+      }
+    },
+    {
+      "variante": "decalque",
+      "tela": "1100",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 256,
+        "h": 292
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 545,
+        "h": 272
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 370,
+        "h": 462
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 289,
+        "h": 432
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 219,
+        "h": 352
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-3",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 149,
+        "h": 352
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-4",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 219,
+        "h": 352
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-5",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 289,
+        "h": 352
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-6",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 219,
+        "h": 288
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-7",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 219,
+        "h": 432
+      }
+    },
+    {
+      "variante": "botica",
+      "tela": "1100",
+      "slot": "portfolio-8",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 149,
+        "h": 352
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "1100",
+      "slot": "hero",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 607,
+        "h": 544
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "1100",
+      "slot": "sobre",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 431,
+        "h": 608
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "1100",
+      "slot": "portfolio-1",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 319,
+        "h": 384
+      }
+    },
+    {
+      "variante": "xilogravura",
+      "tela": "1100",
+      "slot": "portfolio-2",
+      "declarado": false,
+      "desenhado": true,
+      "caixa": {
+        "w": 404,
         "h": 512
       }
     },
     {
-      "variante": "sangue",
-      "tela": "1100",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 335,
-        "h": 418
-      }
-    },
-    {
-      "variante": "sangue",
-      "tela": "1100",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 335,
-        "h": 418
-      }
-    },
-    {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-3",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
+        "w": 233,
+        "h": 304
       }
     },
     {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-4",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
+        "w": 233,
+        "h": 384
       }
     },
     {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-5",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
+        "w": 319,
+        "h": 384
       }
     },
     {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-6",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
+        "w": 404,
+        "h": 384
       }
     },
     {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-7",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
+        "w": 576,
+        "h": 480
       }
     },
     {
-      "variante": "sangue",
+      "variante": "xilogravura",
       "tela": "1100",
       "slot": "portfolio-8",
       "declarado": false,
       "desenhado": true,
       "caixa": {
-        "w": 335,
-        "h": 418
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "hero",
-      "declarado": true,
-      "desenhado": false,
-      "caixa": {
-        "w": 0,
-        "h": 0
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "sobre",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 160,
-        "h": 160
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "vesperal",
-      "tela": "1100",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 804,
-        "h": 503
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "hero",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 477,
-        "h": 659
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "sobre",
-      "declarado": true,
-      "desenhado": false,
-      "caixa": {
-        "w": 0,
-        "h": 0
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "cripta",
-      "tela": "1100",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 262,
-        "h": 262
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "hero",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 1052,
-        "h": 238
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "sobre",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 1100,
-        "h": 471
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-1",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-2",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-3",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-4",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-5",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-6",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-7",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
-      }
-    },
-    {
-      "variante": "marfim",
-      "tela": "1100",
-      "slot": "portfolio-8",
-      "declarado": false,
-      "desenhado": true,
-      "caixa": {
-        "w": 337,
-        "h": 449
+        "w": 404,
+        "h": 384
       }
     }
   ],
   "titulo": [
     {
-      "variante": "sangue",
+      "variante": "vitral",
       "linhas": 3,
-      "corpo": 50.7,
+      "corpo": 95.6197,
       "caixa": {
-        "w": 342,
-        "h": 152
+        "w": 336,
+        "h": 235
       }
     },
     {
-      "variante": "vesperal",
+      "variante": "decalque",
       "linhas": 3,
-      "corpo": 50.7,
+      "corpo": 85.2333,
       "caixa": {
-        "w": 342,
-        "h": 152
+        "w": 320,
+        "h": 261
       }
     },
     {
-      "variante": "cripta",
+      "variante": "botica",
       "linhas": 3,
-      "corpo": 50.7,
+      "corpo": 102.587,
       "caixa": {
-        "w": 342,
-        "h": 152
+        "w": 304,
+        "h": 289
       }
     },
     {
-      "variante": "marfim",
+      "variante": "xilogravura",
       "linhas": 3,
-      "corpo": 50.7,
+      "corpo": 87.3624,
       "caixa": {
-        "w": 342,
-        "h": 152
+        "w": 337,
+        "h": 236
       }
     }
   ],
@@ -1126,64 +1142,64 @@
     "silhueta": "/home/user/creatingmk1/qa-shots/tatuagem/_folha-silhueta.png",
     "pares": [
       {
-        "par": "sangue × vesperal",
-        "aberturaMedia": 13.94,
-        "alturas": "11425 / 9134"
+        "par": "decalque × botica",
+        "aberturaMedia": 93.77,
+        "alturas": "7243 / 7785"
       },
       {
-        "par": "vesperal × cripta",
-        "aberturaMedia": 22.81,
-        "alturas": "9134 / 5896"
+        "par": "vitral × decalque",
+        "aberturaMedia": 95.23,
+        "alturas": "8061 / 7243"
       },
       {
-        "par": "sangue × cripta",
-        "aberturaMedia": 24.56,
-        "alturas": "11425 / 5896"
+        "par": "vitral × botica",
+        "aberturaMedia": 97.53,
+        "alturas": "8061 / 7785"
       },
       {
-        "par": "cripta × marfim",
-        "aberturaMedia": 162.28,
-        "alturas": "5896 / 7332"
+        "par": "botica × xilogravura",
+        "aberturaMedia": 100.96,
+        "alturas": "7785 / 8478"
       },
       {
-        "par": "vesperal × marfim",
-        "aberturaMedia": 173.8,
-        "alturas": "9134 / 7332"
+        "par": "vitral × xilogravura",
+        "aberturaMedia": 103.51,
+        "alturas": "8061 / 8478"
       },
       {
-        "par": "sangue × marfim",
-        "aberturaMedia": 174.85,
-        "alturas": "11425 / 7332"
+        "par": "decalque × xilogravura",
+        "aberturaMedia": 113.84,
+        "alturas": "7243 / 8478"
       }
     ],
     "heros": [
       {
-        "variante": "sangue",
-        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-sangue.png",
-        "amplitude": 24,
-        "p05": 8,
-        "p95": 32
+        "variante": "vitral",
+        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-vitral.png",
+        "amplitude": 209,
+        "p05": 11,
+        "p95": 220
       },
       {
-        "variante": "vesperal",
-        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-vesperal.png",
-        "amplitude": 46,
-        "p05": 9,
-        "p95": 55
+        "variante": "decalque",
+        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-decalque.png",
+        "amplitude": 202,
+        "p05": 32,
+        "p95": 234
       },
       {
-        "variante": "cripta",
-        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-cripta.png",
-        "amplitude": 83,
-        "p05": 9,
-        "p95": 92
+        "variante": "botica",
+        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-botica.png",
+        "amplitude": 200,
+        "p05": 35,
+        "p95": 235
       },
       {
-        "variante": "marfim",
-        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-marfim.png",
-        "amplitude": 230,
-        "p05": 9,
-        "p95": 239
+        "variante": "xilogravura",
+        "arquivo": "/home/user/creatingmk1/qa-shots/tatuagem/hero-xilogravura.png",
+        "amplitude": 203,
+        "p05": 16,
+        "p95": 219
       }
     ]
   }

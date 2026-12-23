@@ -355,7 +355,8 @@ function semear() {
       contato: { primeiroContatoEm: iso(2), primeiroContatoPor: "admin" },
       demo: {
         skinId: "tatuagem-editorial",
-        themeId: "meia-noite",
+        // Id ANTIGO de propósito: abre por `themeAliases`, como demo já salva.
+        themeId: "sangue",
         dados: {},
         criadoEm: iso(2),
         atualizadoEm: iso(1),

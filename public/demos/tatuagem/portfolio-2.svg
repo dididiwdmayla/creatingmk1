@@ -1,16 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder: tatuagem realismo dark">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="1000" fill="url(#bg)"/>
-  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#F5F5F5" stroke-opacity="0.06"/>
-  <g transform="translate(400 480)" fill="none" stroke="#F5F5F5" stroke-opacity="0.55" stroke-width="3">
-    <path d="M-190 0 Q 0 -140 190 0 Q 0 140 -190 0 Z"/>
-    <circle cx="0" cy="0" r="60" stroke="#8B0000" stroke-opacity="0.6"/>
-    <circle cx="0" cy="0" r="22"/>
-  </g>
-  <text x="400" y="900" font-family="Georgia, serif" text-anchor="middle" fill="#8A8A8A" font-size="20" letter-spacing="6">REALISMO DARK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Marcador: corvo">
+<rect width="800" height="1000" fill="#2b2731"/>
+<g transform="translate(400 500) scale(1.3)" fill="none" stroke="#cfc6b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-150 -90L-210 -60L-140 -45Q-120 60 -20 110L-70 230L20 150L210 260Q140 60 20 -60Q-20 -160 -100 -140Q-145 -130 -150 -90Z M-20 -20Q70 20 130 150 M-30 30Q30 60 70 130 M10 135V210 M-15 210H40"/><circle cx="-100" cy="-95" r="7"/>
+</g>
 </svg>

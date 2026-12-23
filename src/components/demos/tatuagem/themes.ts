@@ -1,142 +1,118 @@
 import type { Theme, ThemeFontes } from "@/lib/demos/types";
 
 /**
- * Presets de tema da skin de tatuagem (editorial sombrio). As fontes
- * referenciam as CSS vars carregadas via next/font em
- * src/app/demo/fonts/core.ts (--font-demo-*), com fallback de sistema.
+ * Presets das quatro identidades. A paleta aqui é o que o editor e a camada
+ * decorativa leem; as cores de cada OBJETO (vidro, folha, frasco, madeira)
+ * moram na folha da identidade, em `identidades/`.
  *
- * `display`/`decorativa` são a MESMA fonte no material bruto (Pirata One
- * cobre logo, wordmark do hero e assinatura do footer — não existe uma
- * família separada para "display de título" e "logotipo" como na
- * barbearia). `serif`/`citacao`/`destaque` reaproveitam a Playfair Black
- * (peso 400/900, sem itálico real — ver core.ts) nos três papéis, porque
- * o original também usa uma família só para toda a tipografia editorial
- * pesada (Manifesto, taglines).
+ * `destaque` é a única cor que o editor troca, e pode virar qualquer uma: só
+ * pinta superfície que recebe `destaqueInk` por cima, nunca texto.
  */
-const FONTES_GOTICAS: ThemeFontes = {
-  display: "var(--font-demo-pirata), 'Times New Roman', serif",
-  corpo: "var(--font-demo-inter), system-ui, sans-serif",
-  mono: "var(--font-demo-mono), ui-monospace, monospace",
-  serif: "var(--font-demo-playfair-black), Georgia, serif",
-  decorativa: "var(--font-demo-pirata), 'Times New Roman', serif",
-  citacao: "var(--font-demo-playfair-black), Georgia, serif",
-  destaque: "var(--font-demo-playfair-black), Georgia, serif",
-};
+const TITULO = "var(--font-ts-display)";
 
-/**
- * Micro-interações default de todos os presets — fiéis ao material bruto:
- * loader de entrada (letra a letra) ligado, hover com zoom (imagens do
- * portfólio escalam no hover), sem animação de clique, sem efeito de
- * fundo extra (o grão + as letras góticas de fundo já são chrome fixo da
- * skin, sempre ligados — ver BackgroundEffect.tsx). O editor sobrescreve
- * via TemaPatch.
- */
-const INTERACOES_ORIGINAIS = {
-  intro: true,
-  hover: "zoom",
-  clique: "nenhum",
+function fontes(alternativa: string, corpo: string): ThemeFontes {
+  const display = `${TITULO}, ${alternativa}`;
+  return { display, corpo, mono: corpo, serif: corpo, decorativa: display, citacao: display, destaque: corpo };
+}
+
+const COMUM = {
+  intro: false,
+  clique: "pressao",
   fundoEfeito: "nenhum",
-  // fonte "" = herda fontes.display do preset. Hero nasce centralizado,
-  // fiel ao material bruto (wordmark gigante centralizada).
+  // fonte "" = a de título da identidade.
   heroTitulo: { fonte: "", escala: 1, espacamento: 0, alinhamento: "centro" },
   led: "desligado",
   ledEstilo: "barra",
+  densidade: "confortavel",
 } as const;
 
-/** Paleta original do material bruto: preto profundo + sangue. */
-const SANGUE: Theme = {
-  id: "sangue",
-  nome: "Sangue (preto e vermelho)",
-  ...INTERACOES_ORIGINAIS,
-  paleta: {
-    fundo: "#0A0A0A",
-    fundoAlt: "#141414",
-    fundoElevado: "#1C1C1C",
-    destaque: "#8B0000",
-    destaqueInk: "#F5F5F5",
-    texto: "#F5F5F5",
-    textoSuave: "#8A8A8A",
-    borda: "rgba(245, 245, 245, 0.08)",
-    // Acentos raros do ciclo multicor do contorno do wordmark (ver Skin.tsx).
-    acentoSecundario: "#3D0066",
-    acentoTerciario: "#0A1A3D",
-  },
-  fontes: FONTES_GOTICAS,
-  raio: "0px",
-  densidade: "arejada",
-  animacao: "marcante",
-};
-
-/** Variante violeta — mesma estrutura, undertone frio de ritual noturno. */
-const VESPERAL: Theme = {
-  id: "vesperal",
-  nome: "Vesperal (preto e violeta)",
-  ...INTERACOES_ORIGINAIS,
-  paleta: {
-    fundo: "#0B0810",
-    fundoAlt: "#161022",
-    fundoElevado: "#201A31",
-    destaque: "#6A2C91",
-    destaqueInk: "#F5F5F5",
-    texto: "#F1EEF7",
-    textoSuave: "#948AA3",
-    borda: "rgba(241, 238, 247, 0.09)",
-    acentoSecundario: "#8B0000",
-    acentoTerciario: "#0A1A3D",
-  },
-  fontes: FONTES_GOTICAS,
-  raio: "0px",
-  densidade: "confortavel",
-  animacao: "marcante",
-};
-
-/** Variante aço/noturna — accent azul-aço, mais contida. */
-const CRIPTA: Theme = {
-  id: "cripta",
-  nome: "Cripta (preto e aço)",
-  ...INTERACOES_ORIGINAIS,
+const VITRAL: Theme = {
+  ...COMUM,
+  id: "vitral",
+  nome: "Vitral",
   hover: "brilho",
   paleta: {
-    fundo: "#090B0F",
-    fundoAlt: "#12161D",
-    fundoElevado: "#1B212B",
-    destaque: "#5C7A9E",
-    destaqueInk: "#090B0F",
-    texto: "#E7ECF2",
-    textoSuave: "#8792A0",
-    borda: "rgba(231, 236, 242, 0.08)",
-    acentoSecundario: "#8B0000",
-    acentoTerciario: "#660033",
+    fundo: "#6e0f16",
+    fundoAlt: "#8a161c",
+    fundoElevado: "#4a0910",
+    destaque: "#f2b33d",
+    destaqueInk: "#2a0507",
+    texto: "#fbe9d2",
+    textoSuave: "#f0c9b0",
+    borda: "#1b0608",
+    acentoSecundario: "#1e5a6b",
+    acentoTerciario: "#3e6b3a",
   },
-  fontes: FONTES_GOTICAS,
-  raio: "4px",
-  densidade: "compacta",
-  animacao: "sutil",
+  fontes: fontes("Georgia, serif", "var(--font-ts-corpo), system-ui, sans-serif"),
+  raio: "0px",
+  animacao: "marcante",
 };
 
-/** Variante clara — "lookbook" em marfim, agora com tinta verde-botânica no lugar do sangue. */
-const MARFIM: Theme = {
-  id: "marfim",
-  nome: "Marfim (creme e verde-tinta)",
-  ...INTERACOES_ORIGINAIS,
+const DECALQUE: Theme = {
+  ...COMUM,
+  id: "decalque",
+  nome: "Decalque",
   hover: "lift",
   paleta: {
-    fundo: "#F3EFE7",
-    fundoAlt: "#E9E2D3",
-    fundoElevado: "#DED3BC",
-    destaque: "#2F6B4A",
-    destaqueInk: "#F5F1E8",
-    texto: "#161311",
-    textoSuave: "#5B554C",
-    borda: "rgba(22, 19, 17, 0.12)",
-    acentoSecundario: "#7A0C0C",
-    acentoTerciario: "#0A1A3D",
+    fundo: "#2a1166",
+    fundoAlt: "#371a80",
+    fundoElevado: "#1f0b4f",
+    destaque: "#f2dc5d",
+    destaqueInk: "#22104f",
+    texto: "#f1ecfa",
+    textoSuave: "#cfc2f2",
+    borda: "#5b3bb0",
+    acentoSecundario: "#d9cdf2",
+    acentoTerciario: "#e79ab0",
   },
-  fontes: FONTES_GOTICAS,
-  raio: "0px",
-  densidade: "arejada",
-  animacao: "sutil",
+  fontes: fontes("Georgia, serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
+  raio: "2px",
+  animacao: "marcante",
 };
 
-export const TATUAGEM_THEME_DEFAULT: Theme = SANGUE;
-export const TATUAGEM_THEME_PRESETS: Theme[] = [SANGUE, VESPERAL, CRIPTA, MARFIM];
+const BOTICA: Theme = {
+  ...COMUM,
+  id: "botica",
+  nome: "Botica",
+  hover: "zoom",
+  paleta: {
+    fundo: "#a8bd4b",
+    fundoAlt: "#97ad3c",
+    fundoElevado: "#f1ecc9",
+    destaque: "#0f2a1c",
+    destaqueInk: "#f1ecc9",
+    texto: "#0f2a1c",
+    textoSuave: "#1f3d2a",
+    borda: "#0f2a1c",
+    acentoSecundario: "#17492f",
+    acentoTerciario: "#7a2a1a",
+  },
+  fontes: fontes("Georgia, serif", "var(--font-ts-corpo), Georgia, serif"),
+  raio: "0px",
+  animacao: "marcante",
+};
+
+const XILOGRAVURA: Theme = {
+  ...COMUM,
+  id: "xilogravura",
+  nome: "Xilogravura",
+  hover: "brilho",
+  paleta: {
+    fundo: "#d6d5c9",
+    fundoAlt: "#c6c5b7",
+    fundoElevado: "#e4e3d9",
+    destaque: "#143f5c",
+    destaqueInk: "#eeede4",
+    texto: "#12100e",
+    textoSuave: "#3a3732",
+    borda: "#12100e",
+    acentoSecundario: "#143f5c",
+    acentoTerciario: "#6b675c",
+  },
+  fontes: fontes("Impact, sans-serif", "var(--font-ts-corpo), Georgia, serif"),
+  raio: "0px",
+  animacao: "marcante",
+};
+
+export const TATUAGEM_THEME_PRESETS: Theme[] = [VITRAL, DECALQUE, BOTICA, XILOGRAVURA];
+export const TATUAGEM_THEME_DEFAULT: Theme = VITRAL;

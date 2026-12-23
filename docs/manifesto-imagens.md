@@ -104,34 +104,30 @@ Total: **7 slots**.
 
 ## Tatuagem Editorial Sombria (`tatuagem-editorial`)
 
-**Tema padrão:** `sangue` — **escuro**. `--d-bg: #0A0A0A` (preto profundo) · `--d-accent: #8B0000` (vermelho-sangue).
+**Variante padrão:** `vitral` (escuro, vermelho). As outras: `decalque` (escuro, roxo), `botica` (claro, verde) e `xilogravura` (claro, cinza de osso).
 
-**Tratamento CSS:** a skin trata sozinha, exceto o hero. O componente `Placeholder` tem um prop `filtro` (default `true`); só o hero passa `filtro={false}` (fica só com gradiente escuro por cima). `sobre` e todo `portfolio-N` recebem:
-```css
-filter: grayscale(100%) contrast(1.25) brightness(0.75);
-```
-Preto-e-branco de alto contraste e mais escuro. **Entregar em cor** (a conversão é 100% CSS); o hero é a única foto que fica em cor na tela — priorize boa exposição nela.
+**Tratamento CSS:** cada variante trata do seu jeito, com o mesmo arquivo. `vitral` e `decalque` mostram o portfólio em cor; `botica` tinge só o hero de verde; `xilogravura` converte tudo para preto e branco de alto contraste com hachura por cima. **Entregar em cor, com boa exposição**: foto muito escura vira mancha na xilogravura.
 
 Total: **10 slots**.
 
 | Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
 |---|---|---|---|---|
-| `hero` | `hero.webp` | "Ambiente de {nome}" | sem aspect fixo — cobre `100vw` × `min-h-[100svh]`/`90svh` | Hero (também fallback do vídeo-no-título mascarado no wordmark) |
-| `sobre` | `sobre.webp` | título do artista (ex.: "Duda Ferraz") | `aspect-[3/4]` | O Artista / Sobre |
-| `portfolio-1` | `portfolio-1.webp` | "{item.titulo} — {item.detalhe}" | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-2` | `portfolio-2.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-3` | `portfolio-3.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-4` | `portfolio-4.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-5` | `portfolio-5.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-6` | `portfolio-6.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-7` | `portfolio-7.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
-| `portfolio-8` | `portfolio-8.webp` | idem | `aspect-[4/5]` | Portfólio (masonry) |
+| `hero` | `hero.webp` | `imagensAlt.hero` | varia por variante; o assunto precisa estar no centro | Hero (a foto não entra mais nas letras do nome) |
+| `sobre` | `sobre.webp` | `imagensAlt.sobre` | varia por variante (arco, retrato, oval) | Sobre |
+| `portfolio-1` | `portfolio-1.webp` | `imagensAlt.portfolio-N` | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-2` | `portfolio-2.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-3` | `portfolio-3.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-4` | `portfolio-4.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-5` | `portfolio-5.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-6` | `portfolio-6.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-7` | `portfolio-7.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
+| `portfolio-8` | `portfolio-8.webp` | idem | de 4:5 a 16:10, conforme a variante; assunto no centro | Portfólio |
 
 **Lista de produção:**
 
 | Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
 |---|---|---|---|---|
-| `hero.webp` | Estúdio de tatuagem em penumbra, maca profissional e luminária de trabalho, luz pontual dramática, sem pessoas | Paisagem ampla, preenche a tela | 2400px | Escura (fica em cor na tela, harmoniza com o fundo #0A0A0A) |
+| `hero.webp` | Estúdio de tatuagem em penumbra, maca profissional e luminária de trabalho, luz pontual dramática, sem pessoas | Paisagem ampla, preenche a tela | 2400px | Escura, com um ponto de luz claro |
 | `sobre.webp` | Mãos de tatuador segurando a máquina sobre a pele, close, luz dramática lateral | Retrato 3:4 | 1200px | Boa faixa tonal, evitar estouro de luz (converte para P&B de alto contraste) |
 | `portfolio-1.webp` | Tatuagem blackwork de antebraço, close na pele | Retrato 4:5 | 1200px | Boa faixa tonal, evitar estouro de luz |
 | `portfolio-2.webp` | Tatuagem de realismo dark nas costelas, close na pele | Retrato 4:5 | 1200px | Boa faixa tonal, evitar estouro de luz |

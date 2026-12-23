@@ -12,11 +12,10 @@
  *     slot é MEDIDA, com JavaScript desligado: zero para o que está
  *     declarado, maior que zero para o que não está. Sem isto a declaração
  *     seria um comentário, e o aviso que o operador lê podia estar errado.
- *  2. **O título da Cripta no celular.** A abertura dividida é a única que
- *     poderia espremer o título: numa coluna de meia largura ele quebraria
- *     em muitas linhas, e o vídeo dentro das letras só se lê em letra
- *     grande. Piso: no máximo TRÊS linhas a 390px, corpo não menor que o
- *     das outras variantes e nenhum transbordo horizontal.
+ *  2. **O título no celular.** O vídeo dentro das letras só se lê em letra
+ *     grande. Piso: no máximo TRÊS linhas a 390px, corpo de pelo menos
+ *     CORPO_MIN e nenhum transbordo horizontal. E o portfólio, que já teve
+ *     4.060px numa variante antiga, fica em até PORTFOLIO_MAX.
  *  3. **O PORTÃO DE DRASTICIDADE.** Página inteira das quatro no celular,
  *     convertida para escala de cinza e montada lado a lado. Duas que
  *     custem a distinguir sem cor não são quatro variantes — são quatro
@@ -44,7 +43,7 @@ const OCULTAS = IMAGENS_OCULTAS_POR_VARIANTE[SKIN] ?? {};
 const NOME = "Estúdio Contrato Real";
 const SECOES = [
   "hero", "sobre", "statement", "portfolio", "investimento",
-  "depoimentos", "marquee", "processo", "contato",
+  "depoimentos", "marquee", "processo", "cuidados", "contato",
 ];
 const SLOTS = [
   "hero", "sobre",
@@ -57,19 +56,18 @@ const TELAS = [
 ];
 /** Máximo de linhas do título no celular — acima disso ele deixou de ser assinatura. */
 const LINHAS_MAX = 3;
+/** Corpo mínimo do nome a 390px. */
+const CORPO_MIN = 56;
+/** Altura máxima do portfólio a 390px. */
+const PORTFOLIO_MAX = 2000;
 /**
  * Piso de contraste DENTRO da caixa do título (amplitude p95−p05 em cinza).
  *
- * O título é preenchido pela mídia e contornado pelo acento, então não dá
- * para exigir "texto claro sobre fundo escuro": nas variantes escuras a
- * letra É a foto, e a foto é escura de propósito. O que NÃO pode é a caixa
- * inteira virar um bloco de uma cor só — aí o nome sumiu, e o print da
- * âncora hero deixa de servir para o que existe.
- *
- * 20 é folgado de propósito: reprova o título invisível, não o título
- * sóbrio. A medida das quatro sai no relatório, que é onde se compara.
+ * O preenchimento é sólido nas quatro, então o nome tem de se separar do
+ * fundo com folga. A razão 4,5:1 exata (com vídeo quase preto e quase
+ * branco) é medida em `qa-titulo.mjs`; aqui é o piso grosseiro do print.
  */
-const CONTRASTE_TITULO_MIN = 20;
+const CONTRASTE_TITULO_MIN = 70;
 
 const semPortao = process.argv.includes("--sem-portao");
 const saida = path.join(SAIDA, "tatuagem");
@@ -154,6 +152,7 @@ try {
             linhas,
             corpo,
             tituloCaixa: caixa(caixaTexto),
+            portfolio: caixa(document.querySelector('[data-d-secao="portfolio"]'))?.h ?? 0,
             slots: Object.fromEntries(
               slots.map((s) => [s, caixa(document.querySelector(`[data-demo-slot="imagens.${s}"]`))]),
             ),
@@ -188,19 +187,21 @@ try {
       }
 
       if (tela.id === "390") {
+        if (medida.portfolio > PORTFOLIO_MAX) {
+          falhas.push(`${ctx0}: portfólio com ${medida.portfolio}px (teto ${PORTFOLIO_MAX})`);
+        }
         relatorio.titulo.push({ variante: v, linhas: medida.linhas, corpo: medida.corpo, caixa: medida.tituloCaixa });
       }
     }
   }
 
   // O título no celular: nenhuma abertura pode espremer nem picar o nome.
-  const piso = Math.min(...relatorio.titulo.map((t) => t.corpo));
   for (const t of relatorio.titulo) {
     try {
       assert.ok(t.linhas > 0 && t.linhas <= LINHAS_MAX,
         `${t.variante} @390: título em ${t.linhas} linhas (teto ${LINHAS_MAX})`);
-      assert.ok(t.corpo >= piso,
-        `${t.variante} @390: corpo ${t.corpo}px abaixo do piso ${piso}px — título espremido`);
+      assert.ok(t.corpo >= CORPO_MIN,
+        `${t.variante} @390: corpo ${t.corpo}px abaixo do piso ${CORPO_MIN}px — título espremido`);
     } catch (e) { falhas.push(e.message); }
   }
   await ctx.close();
@@ -225,22 +226,8 @@ try {
     }
     await pagina.evaluate(() => window.scrollTo(0, 0));
     await pagina.waitForTimeout(700);
-    /* Congela TUDO, e o contorno do título numa FASE FIXA.
-     *
-     * `d-stroke-cycle` percorre acento → secundário → terciário em 12s, e
-     * as três cores têm luminâncias diferentes. Pausar no instante em que
-     * a captura chegou faria o contraste medido variar de rodada para
-     * rodada — portão que oscila não é portão. `currentTime = 0` é o
-     * acento da paleta, que é a cor que a variante declara. */
-    await pagina.evaluate(() => {
-      for (const a of document.getAnimations()) {
-        a.pause();
-        if (String(a.animationName ?? "").startsWith("d-wordmark") ||
-            String(a.animationName ?? "") === "d-stroke-cycle") {
-          a.currentTime = 0;
-        }
-      }
-    });
+    // Congela tudo: a luz do vitral e o líquido da botica se mexem sempre.
+    await pagina.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
     await pagina.waitForTimeout(120);
 
     const hero = path.join(saida, `hero-${v}.png`);
