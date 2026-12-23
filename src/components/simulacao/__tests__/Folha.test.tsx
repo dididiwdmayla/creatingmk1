@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 it("enquanto o servidor não responde, o horário pedido continua na grade", async () => {
-  let foto: InstantaneoCanal = { estado: sessao(), situacao: "ok", outro: true, pendentes: [] };
+  let foto: InstantaneoCanal = { estado: sessao(), situacao: "ok", outro: true, pendentes: [], sinais: { recebido: 0, lido: 0 } };
   const ouvintes = new Set<() => void>();
   // Um canal com a rede lenta: aplica na hora e nunca responde.
   const canal: CanalSimulacao = {
@@ -41,6 +41,8 @@ it("enquanto o servidor não responde, o horário pedido continua na grade", asy
     },
     atividade: () => {},
     iniciar: () => () => {},
+    sinalizar: () => {},
+    arquivos: { enviar: async () => undefined, abrir: async () => undefined },
   };
   const textos = microcopiaSimulacao("pt-BR");
   document.body.innerHTML = "<div></div>";
@@ -51,7 +53,9 @@ it("enquanto o servidor não responde, o horário pedido continua na grade", asy
         canal={canal}
         ambientacao={{ textos, idioma: "pt-BR", negocio: "Zé", aparencia: aparenciaDoTema(SKINS[0].themeDefault) }}
         abertura={{ toque: { mensagem: "Corte + barba", entorno: "" } }}
+        visivel
         aoRegistrar={() => {}}
+        aoAbrir={() => {}}
         aoFechar={() => {}}
       />,
     ),

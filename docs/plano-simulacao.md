@@ -81,3 +81,72 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 | fps, CPU 4× | 60 com a camada e com a folha aberta |
 | CLS | dentro de 0,1; a lista que se recolhe no toque é medida à parte |
 | HTML da demo comum, antes × depois | 134 de 134 rotas iguais (48 variantes, lead e avulsa) |
+
+---
+
+# Modo Apresentação — parte 2 de 3 (mensagens, WhatsApp de verdade, pagamento, tempo)
+
+## Andamento
+
+- [x] 1. Aplicativo de mensagens com atendente automático
+- [ ] 2. WhatsApp de verdade
+- [ ] 3. Pagamento
+- [ ] 4. Lembrete e o dia seguinte
+- [ ] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
+- [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+
+Linha de base: 288 arquivos, 4315 testes, 42 s.
+
+## Desenho
+
+```
+src/lib/simulacao/
+  relogio.ts                  a hora da sessão (relógio real + avanço)
+  falas/                      textos das partes novas, nas sete línguas
+  atendente/                  entender (texto → intenção) e responder; puro
+  modulos/conversa.ts         mensagens, atendente, assumir e devolver
+  modulos/pagamento.ts        cobranças do sinal e do total
+  modulos/tempo.ts            avanço do relógio, lembrete, dia seguinte
+  modulos/ligacoes.ts         o que um módulo provoca no outro
+  servidor/arquivos.ts        áudio e foto, fora do documento da sessão
+  servidor/zap.ts             código, remetente e resposta do WhatsApp
+src/components/simulacao/
+  conversa/                   o aplicativo (identidade própria)
+  pagamento/  tempo/          herdam a aparência do site
+src/app/demo/pagar/[token]    página que o QR abre
+```
+
+## Decisões
+
+1. **O que os botões abrem.** Link de WhatsApp do site abre a conversa, com a
+   mensagem do link já escrita na barra; formulário continua abrindo a folha.
+   Sem o módulo de conversa, tudo abre a folha, como na parte 1.
+2. **O atendente roda dentro das regras puras**, no mesmo evento da mensagem:
+   a resposta existe no servidor no instante em que ele recebe. A espera de
+   0,6 a 1,5 s é de quem mostra, contada da primeira vez que a tela a viu, para
+   relógio diferente entre celulares não importar.
+3. **Agendar pela conversa chama a função da folha.** Um registro só, uma
+   disputa só. Se o serviço não foi dito, os três horários vêm primeiro e a
+   pergunta do serviço depois do toque: assumir o primeiro da lista erraria.
+4. **Botão de resposta viaja como número da opção**, nunca como ação: o
+   servidor só executa o que ele mesmo ofereceu.
+5. **Sinais fora do diário de eventos.** Entregue = o outro celular confirmou o
+   número de sequência na consulta; lido = confirmou com a conversa aberta.
+   "Digitando" e "gravando" vão na consulta e valem 6 s. Nada disso gasta os
+   400 eventos.
+6. **Texto livre passa a viajar**, limpo e com 1000 caracteres, só no documento
+   da sessão. A regra da parte 1 ("nenhum texto livre") vale para o resto.
+7. **O cliente não manda a própria localização:** guardaria onde uma pessoa de
+   verdade está. A localização é a do negócio, mandada por ele.
+8. **Áudio e foto em documento próprio no Firestore** (até 200 KB), lidos com o
+   segredo no cabeçalho, sem endereço público. Somem com a sessão.
+9. **Terceiro celular sem terceiro segredo.** O endereço do QR é o id da sessão
+   mais o id da cobrança, 80 bits sorteados no aparelho. Ele só abre aquela
+   cobrança, e a rota dele não devolve conversa nem agenda.
+10. **Pagamento desligado por padrão em imóveis e carros:** o preço ali é o do
+    bem, e 30% de um apartamento como sinal de visita não faz sentido. Dá para
+    ligar no editor. Advocacia não tem o módulo, nem ligando.
+11. **Um dia antes** de um horário que é daqui a menos de 24 h não existe: o
+    avanço vai para pouco antes dele, e o lembrete diz a hora certa.
+12. **Convite de avaliação não aparece na advocacia:** a regra de texto dela
+    proíbe citar avaliações do Google.

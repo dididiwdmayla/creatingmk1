@@ -1,4 +1,4 @@
-import type { EventoSimulacao, MotivoRecusa, PapelApresentacao } from "../tipos";
+import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa, PapelApresentacao } from "../tipos";
 
 /**
  * O que um módulo de simulação precisa saber fazer. Tudo puro: roda dentro
@@ -9,10 +9,18 @@ export interface ModuloSimulacao<Config, Estado> {
   eventos: Record<string, readonly PapelApresentacao[]>;
   /** Estado de partida. `semente` dá exemplos variados e repetíveis. */
   iniciar(config: Config, agora: number, semente: string): Estado;
-  /** Valida `evento.dados` por inteiro e aplica. Nunca muta o que recebeu. */
+  /**
+   * Valida `evento.dados` por inteiro e aplica. Nunca muta o que recebeu.
+   * `evento.em` já é a hora da SESSÃO. `sessao` é o todo, só para leitura;
+   * `outros` leva o que mudou em outro módulo no mesmo gesto (agendar pela
+   * conversa). O que é consequência, e não gesto, mora em ./ligacoes.ts.
+   */
   aplicar(
     config: Config,
     estado: Estado,
     evento: EventoSimulacao,
-  ): { ok: true; estado: Estado } | { ok: false; motivo: MotivoRecusa };
+    sessao: EstadoApresentacao,
+  ):
+    | { ok: true; estado: Estado; outros?: EstadoApresentacao["modulos"] }
+    | { ok: false; motivo: MotivoRecusa };
 }

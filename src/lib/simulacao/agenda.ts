@@ -65,6 +65,7 @@ export function horariosDoDia(config: ConfigAgendamento, dia: number): number[] 
 function ocupa(agendamento: Agendamento, inicio: number, duracao: number): boolean {
   return (
     agendamento.status !== "recusado" &&
+    agendamento.status !== "cancelado" &&
     agendamento.inicio < inicio + duracao &&
     agendamento.inicio + duracao > inicio
   );

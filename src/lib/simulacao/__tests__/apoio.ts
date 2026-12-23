@@ -1,5 +1,6 @@
 import { faixasDoFuncionamento } from "../config";
-import type { ConfigAgendamento } from "../modulos/agendamento";
+import type { ConfigAgendamento, ItemAgenda } from "../modulos/agendamento";
+import type { ConfigConversa } from "../modulos/conversa";
 import { iniciarEstado } from "../nucleo";
 import type { ConfigSessao, EstadoApresentacao, EventoSimulacao, PapelApresentacao } from "../tipos";
 
@@ -34,6 +35,49 @@ export function sessao(extra: Partial<ConfigAgendamento> = {}): EstadoApresentac
     semente: "teste",
   });
   return { ...estado, modulos: { agendamento: { lista: [] } } };
+}
+
+/** Uma barbearia com preço em tudo, menos na sobrancelha. */
+export const ITENS: ItemAgenda[] = [
+  { nome: "Corte", preco: "R$\u00a045,00", valorCent: 4_500 },
+  { nome: "Barba", preco: "R$\u00a035,00", valorCent: 3_500 },
+  { nome: "Corte + barba", preco: "R$\u00a070,00", valorCent: 7_000 },
+  { nome: "Corte infantil", preco: "R$\u00a040,00", valorCent: 4_000 },
+  { nome: "Sobrancelha" },
+];
+
+export const CONVERSA: ConfigConversa = {
+  negocio: "Barbearia do Teste",
+  idioma: "pt-BR",
+  moeda: "BRL",
+  palavras: { hoje: "Hoje", amanha: "Amanhã" },
+  endereco: "Rua das Flores, 120, Centro",
+};
+
+/** Sessão com os quatro módulos e a agenda limpa. */
+export function sessaoCompleta(
+  extra: Partial<ConfigAgendamento> = {},
+  conversa: Partial<ConfigConversa> = {},
+): EstadoApresentacao {
+  const base: ConfigSessao = {
+    ...config({ itens: ITENS, ...extra }),
+    modulos: ["conversa", "agendamento", "pagamento", "tempo"],
+    conversa: { ...CONVERSA, ...conversa },
+    pagamento: {
+      percentual: 30,
+      metodos: ["pix", "cartao"],
+      idioma: "pt-BR",
+      moeda: "BRL",
+      negocio: CONVERSA.negocio,
+    },
+    tempo: { idioma: "pt-BR" },
+  };
+  const estado = iniciarEstado(base, {
+    agora: AGORA,
+    expiraEm: AGORA + 12 * 60 * 60_000,
+    semente: "teste",
+  });
+  return { ...estado, modulos: { ...estado.modulos, agendamento: { lista: [] } } };
 }
 
 let contador = 0;

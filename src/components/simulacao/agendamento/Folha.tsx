@@ -8,7 +8,7 @@ import { itemDoToque } from "@/lib/simulacao/itens";
 import type { Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
-import { TopoDaFolha, textoDaRecusa, useAgora, useCanal, type PropsFolha } from "../comum";
+import { TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { SeletorHorario } from "./SeletorHorario";
 
 /**
@@ -18,7 +18,7 @@ import { SeletorHorario } from "./SeletorHorario";
  */
 export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoFechar }: PropsFolha) {
   const { estado, situacao, pendentes } = useCanal(canal);
-  const agora = useAgora();
+  const agora = useAgoraDaSessao(canal);
   const { textos } = ambientacao;
   const config = estado.config.agendamento!;
   const { lista } = estado.modulos.agendamento!;

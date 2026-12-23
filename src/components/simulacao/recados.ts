@@ -2,10 +2,11 @@
 
 import { useEffect, useEffectEvent } from "react";
 
+import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
-import type { EstadoApresentacao, ModuloId } from "@/lib/simulacao/tipos";
+import type { ConfigPorModulo, EstadoApresentacao, EstadoPorModulo, ModuloId } from "@/lib/simulacao/tipos";
 
-import type { ContextoRecado, Recado } from "./comum";
+import type { ContextoRecado, Recado, TelaModulo } from "./comum";
 import { TELAS } from "./telas";
 
 function comparar<Id extends ModuloId>(
@@ -15,10 +16,12 @@ function comparar<Id extends ModuloId>(
   depois: EstadoApresentacao,
   contexto: ContextoRecado,
 ): Recado | undefined {
-  const config = depois.config[id];
-  const [velho, novo] = [antes.modulos[id], depois.modulos[id]];
+  const tela: TelaModulo<Id> = TELAS[id];
+  const config = depois.config[id] as ConfigPorModulo[Id] | undefined;
+  const velho = antes.modulos[id] as EstadoPorModulo[Id] | undefined;
+  const novo = depois.modulos[id] as EstadoPorModulo[Id] | undefined;
   if (!config || !velho || !novo || velho === novo) return undefined;
-  return TELAS[id][oQue]({ config, estado: velho }, { config, estado: novo }, contexto);
+  return tela[oQue]({ config, estado: velho }, { config, estado: novo }, contexto);
 }
 
 /**
@@ -29,12 +32,12 @@ export function useRecados(
   canal: CanalSimulacao,
   oQue: "chegou" | "respondeu",
   { textos, idioma }: Pick<ContextoRecado, "textos" | "idioma">,
-  aoRecado: (recado: Recado) => void,
+  aoRecado: (recado: Recado, modulo: ModuloId) => void,
 ): void {
   const avisar = useEffectEvent((antes: EstadoApresentacao, depois: EstadoApresentacao) => {
     for (const id of depois.config.modulos) {
-      const recado = comparar(id, oQue, antes, depois, { textos, idioma, agora: Date.now() });
-      if (recado) aoRecado(recado);
+      const recado = comparar(id, oQue, antes, depois, { textos, idioma, agora: agoraDaSessao(depois, Date.now()) });
+      if (recado) aoRecado(recado, id);
     }
   });
   useEffect(() => {

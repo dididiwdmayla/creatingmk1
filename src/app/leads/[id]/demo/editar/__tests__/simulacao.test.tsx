@@ -76,9 +76,9 @@ describe("aba Simulação", () => {
 
   it("o último módulo não desliga", async () => {
     await montar();
-    const caixa = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
-    expect(caixa.checked).toBe(true);
-    expect(caixa.disabled).toBe(true);
+    const ligadas = () => [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')];
+    while (ligadas().length > 1) await act(async () => ligadas()[0].click());
+    expect(ligadas()[0].disabled).toBe(true);
   });
 
   it("duração, profissionais e horário viram o campo da demo", async () => {

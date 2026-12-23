@@ -16,6 +16,7 @@ export interface DadosDaCamada {
   textos: MicrocopiaSimulacao;
   idioma: string;
   negocio: string;
+  foto?: string;
   aparencia: AparenciaSimulacao;
 }
 

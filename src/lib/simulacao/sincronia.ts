@@ -1,10 +1,13 @@
 import { aplicarEvento, eventoValido, novoIdEvento } from "./nucleo";
+import { arquivosDaRota, arquivosNaMemoria, type ArquivosDoCanal } from "./arquivos";
 import type {
   EstadoApresentacao,
   EventoEntrada,
+  Fazendo,
   ModuloId,
   MotivoRecusa,
   PapelApresentacao,
+  SinaisDoOutro,
   VisaoApresentacao,
 } from "./tipos";
 
@@ -21,6 +24,8 @@ import type {
 export const CONSULTA_MS = 1_500;
 export const CONSULTA_PARADA_MS = 5_000;
 export const PARADA_APOS_MS = 120_000;
+/** Chegou novidade: a volta seguinte é quase já, para o outro ver "entregue". */
+const CONSULTA_RECIBO_MS = 200;
 const TEMPO_LIMITE_MS = 6_000;
 
 export type SituacaoCanal = "ok" | "reconectando" | "encerrada";
@@ -34,6 +39,22 @@ export interface InstantaneoCanal {
   outro: boolean;
   /** Ids das ações guardadas, na ordem. */
   pendentes: readonly string[];
+  /** Até onde o outro celular já buscou e leu, e se está escrevendo. */
+  sinais: SinaisDoOutro;
+}
+
+/** O que esta ponta conta de si para o outro lado. */
+export interface MeusSinais {
+  /** A conversa está aberta na tela. */
+  lendo: boolean;
+  fazendo?: Fazendo;
+}
+
+const SEM_SINAIS: SinaisDoOutro = { recebido: 0, lido: 0 };
+
+/** Uma linha só, para a consulta dizer o que já sabe e receber 204. */
+export function resumoDosSinais({ recebido, lido, fazendo }: SinaisDoOutro): string {
+  return `${recebido}.${lido}.${fazendo ?? ""}`;
 }
 
 export type ResultadoEnvio =
@@ -48,6 +69,10 @@ export interface CanalSimulacao {
   enviar(modulo: ModuloId, tipo: string, dados: Record<string, unknown>): Promise<ResultadoEnvio>;
   /** Alguém tocou na tela: a consulta volta ao ritmo rápido. */
   atividade(): void;
+  /** Conta ao outro lado o que está acontecendo aqui, sem virar evento. */
+  sinalizar(sinais: MeusSinais): void;
+  /** Áudio e foto: sobem e descem por fora do diário de eventos. */
+  arquivos: ArquivosDoCanal;
   /** Liga a consulta. Devolve o desligar. */
   iniciar(): () => void;
 }
@@ -156,6 +181,8 @@ export function criarCanalRemoto({
   let confirmado = inicial;
   let situacao: SituacaoCanal = "ok";
   let outroAqui = outro;
+  let sinais = SEM_SINAIS;
+  let meus: MeusSinais = { lendo: false };
   let fila: EventoEntrada[] = Array.isArray(guardada) ? guardada.filter(eventoValido) : [];
   const respostas = new Map<string, (r: ResultadoEnvio) => void>();
 
@@ -168,6 +195,7 @@ export function criarCanalRemoto({
     situacao,
     outro: outroAqui,
     pendentes: fila.map((e) => e.id),
+    sinais,
   });
   const quadro = criarQuadro(montar());
   const publicar = () => quadro.trocar(montar());
@@ -175,23 +203,26 @@ export function criarCanalRemoto({
   let ligado = false;
   let relogio: ReturnType<typeof setTimeout> | undefined;
   let consultando = false;
+  let consultarDeNovo = false;
   let enviando = false;
   let falhas = 0;
   let ultimaAtividade = ambiente.agora();
 
-  function receber(visao: VisaoApresentacao & { outro: boolean }): void {
+  function receber(visao: VisaoApresentacao & { outro: boolean; sinais?: SinaisDoOutro }): void {
     falhas = 0;
     const eraRuim = situacao === "reconectando";
     if (eraRuim) situacao = "ok";
     const novidade = visao.seq > confirmado.seq;
     // Resposta atrasada (a consulta que saiu antes do envio) não volta no tempo.
     if (novidade) {
-      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos };
+      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos, zap: visao.zap };
       ultimaAtividade = ambiente.agora();
     }
     const mudouOutro = visao.outro !== outroAqui;
     outroAqui = visao.outro;
-    if (novidade || mudouOutro || eraRuim) publicar();
+    const mudaramSinais = !!visao.sinais && resumoDosSinais(visao.sinais) !== resumoDosSinais(sinais);
+    if (visao.sinais && mudaramSinais) sinais = visao.sinais;
+    if (novidade || mudouOutro || mudaramSinais || eraRuim) publicar();
   }
 
   function respirou(): void {
@@ -245,11 +276,18 @@ export function criarCanalRemoto({
   async function consultar(): Promise<void> {
     if (consultando || !ligado || situacao === "encerrada") return;
     consultando = true;
+    consultarDeNovo = false;
     const inicio = ambiente.agora();
+    const seqAntes = confirmado.seq;
     try {
-      const res = await pedir(`${rota}?visto=${confirmado.seq}&outro=${outroAqui ? 1 : 0}`, {
-        headers: { "x-apresentacao": segredo },
+      const params = new URLSearchParams({
+        visto: String(confirmado.seq),
+        outro: outroAqui ? "1" : "0",
+        sinais: resumoDosSinais(sinais),
+        ...(meus.lendo && { lido: String(confirmado.seq) }),
+        ...(meus.fazendo && { fazendo: meus.fazendo }),
       });
+      const res = await pedir(`${rota}?${params}`, { headers: { "x-apresentacao": segredo } });
       if (res.status === 404 || res.status === 410) return encerrar();
       if (res.status === 204) respirou();
       else if (res.ok) receber(await res.json());
@@ -260,8 +298,10 @@ export function criarCanalRemoto({
     } finally {
       consultando = false;
       const parada = ambiente.agora() - ultimaAtividade > PARADA_APOS_MS;
+      if (consultarDeNovo) agendar(0);
+      else if (confirmado.seq > seqAntes) agendar(CONSULTA_RECIBO_MS);
       // Conta do INÍCIO da consulta: a demora da rede não soma ao intervalo.
-      agendar((parada ? CONSULTA_PARADA_MS : CONSULTA_MS) - (ambiente.agora() - inicio));
+      else agendar((parada ? CONSULTA_PARADA_MS : CONSULTA_MS) - (ambiente.agora() - inicio));
     }
   }
 
@@ -311,6 +351,13 @@ export function criarCanalRemoto({
   return {
     ler: quadro.ler,
     assinar: quadro.assinar,
+    arquivos: arquivosDaRota({ segredo, rota: `${rota}/arquivo`, buscar: ambiente.buscar }),
+    sinalizar(novos) {
+      if (novos.lendo === meus.lendo && novos.fazendo === meus.fazendo) return;
+      meus = novos;
+      if (consultando) consultarDeNovo = true;
+      else agendar(0);
+    },
     atividade() {
       const estavaParada = ambiente.agora() - ultimaAtividade > PARADA_APOS_MS;
       ultimaAtividade = ambiente.agora();
@@ -381,21 +428,57 @@ export function criarCanalLocal({
   const partida: EstadoApresentacao =
     guardado && typeof guardado === "object" && guardado.modulos ? { ...inicial, ...guardado } : inicial;
 
-  const quadro = criarQuadro({ estado: partida, situacao: "ok", outro: true, pendentes: [] });
+  // Cada ponta vê os sinais da outra: buscar é imediato (é o mesmo aparelho),
+  // ler continua sendo abrir a conversa do outro lado.
+  const sinais: Record<PapelApresentacao, MeusSinais & { lido: number }> = {
+    cliente: { lendo: false, lido: 0 },
+    painel: { lendo: false, lido: 0 },
+  };
+  const foto = (papel: PapelApresentacao, estado: EstadoApresentacao): InstantaneoCanal => {
+    const outro = sinais[papel === "cliente" ? "painel" : "cliente"];
+    return {
+      estado,
+      situacao: "ok",
+      outro: true,
+      pendentes: [],
+      sinais: { recebido: estado.seq, lido: outro.lido, ...(outro.fazendo && { fazendo: outro.fazendo }) },
+    };
+  };
+  const quadros = {
+    cliente: criarQuadro(foto("cliente", partida)),
+    painel: criarQuadro(foto("painel", partida)),
+  };
+  function publicar(estado: EstadoApresentacao): void {
+    for (const papel of ["cliente", "painel"] as const) {
+      if (sinais[papel].lendo) sinais[papel].lido = estado.seq;
+    }
+    quadros.cliente.trocar(foto("cliente", estado));
+    quadros.painel.trocar(foto("painel", estado));
+  }
+
+  const arquivos = arquivosNaMemoria();
   const ponta = (autor: PapelApresentacao): CanalSimulacao => ({
-    ler: quadro.ler,
-    assinar: quadro.assinar,
+    ler: quadros[autor].ler,
+    assinar: quadros[autor].assinar,
+    arquivos,
     atividade: () => {},
+    sinalizar({ lendo, fazendo }) {
+      const meu = sinais[autor];
+      if (meu.lendo === lendo && meu.fazendo === fazendo) return;
+      meu.lendo = lendo;
+      meu.fazendo = fazendo;
+      publicar(quadros[autor].ler().estado);
+    },
     iniciar: () => () => {},
     async enviar(modulo, tipo, dados) {
       const id = novoIdEvento();
-      const r = aplicarEvento(quadro.ler().estado, {
+      const r = aplicarEvento(quadros[autor].ler().estado, {
         id, modulo, tipo, dados, autor, em: ambiente.agora(),
       });
       if (!r.ok) return { tipo: "recusado", motivo: r.motivo };
       const { seq, vistos, modulos } = r.estado;
       guardar(ambiente.guarda, chaveCheia, { seq, vistos, modulos });
-      quadro.trocar({ ...quadro.ler(), estado: r.estado });
+      publicar(r.estado);
       return { tipo: "aplicado", id };
     },
   });

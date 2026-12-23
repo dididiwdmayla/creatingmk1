@@ -79,7 +79,10 @@ export async function proxy(request: NextRequest) {
   // confere o segredo dela mesma (ver lib/simulacao/servidor/repo.ts). Match
   // EXATO: ABRIR e encerrar uma apresentação é /api/apresentacoes, que
   // continua atrás da sessão.
-  if (pathname === "/api/demo-apresentacao") {
+  if (
+    pathname === "/api/demo-apresentacao" ||
+    pathname === "/api/demo-apresentacao/arquivo"
+  ) {
     return NextResponse.next();
   }
 

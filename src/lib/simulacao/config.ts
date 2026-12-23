@@ -3,12 +3,15 @@ import type { FaixaHorario } from "@/lib/places/client";
 
 import { MIN_DIA, type FaixaSemana } from "./agenda";
 import { itensDaDemo } from "./itens";
-import { padraoDoNicho } from "./nichos";
+import type { ConfigConversa } from "./modulos/conversa";
+import { SINAL_LIMITES, SINAL_PADRAO_PCT, type Metodo } from "./modulos/pagamento";
+import { padraoDoNicho, type PadraoNicho } from "./nichos";
 import { textoSeguro } from "./texto";
 import {
   MODULOS_IDS,
   type ConfigSessao,
   type FuncionamentoSimulacao,
+  type ModuloId,
   type SimulacaoDemo,
 } from "./tipos";
 
@@ -60,6 +63,29 @@ export interface FonteSimulacao {
   /** Textos no idioma da demo. */
   generico: string;
   cliente: string;
+  palavras: ConfigConversa["palavras"];
+  /** O nome que o cliente vê no site. */
+  negocio: string;
+  /** A skin não mostra preço (`SkinDefinition.semPreco`). */
+  semPreco?: boolean;
+  /** A skin tem regras de texto (`SkinDefinition.regrasTexto`). */
+  restrito?: boolean;
+}
+
+/** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
+function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNicho, temPreco: boolean) {
+  const base = pedidos.filter((m) => !proibidos.includes(m) && (m !== "pagamento" || temPreco));
+  const tem = (m: ModuloId) => base.includes(m);
+  return base.filter(
+    (m) =>
+      (m !== "pagamento" || tem("agendamento")) &&
+      (m !== "tempo" || (tem("agendamento") && tem("conversa"))),
+  );
+}
+
+/** Pix é do Brasil: vale quando a demo cobra em real. */
+function metodosDaMoeda(moeda: string): Metodo[] {
+  return moeda === "BRL" ? ["pix", "cartao"] : ["cartao"];
 }
 
 export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
@@ -68,11 +94,46 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
   const faixas = fonte.faixasReais?.length
     ? faixasDoLead(fonte.faixasReais)
     : faixasDoFuncionamento(simulacao.funcionamento ?? padrao.funcionamento);
+  const { idioma, moeda, negocio, data, palavras } = fonte;
+  const itens = itensDaDemo(data, fonte);
+  const modulos = modulosPossiveis(
+    simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
+    padrao,
+    itens.some((i) => i.valorCent),
+  );
+  const endereco = textoSeguro(data.endereco ?? "", 160);
+  // O horário escrito na página vence o suposto; o do Google já é o real.
+  const escritos =
+    fonte.faixasReais?.length || simulacao.funcionamento
+      ? []
+      : (data.horarios ?? "").split("\n").map((l) => textoSeguro(l, 80)).filter(Boolean).slice(0, 8);
   return {
-    modulos: simulacao.modulos?.length ? [...simulacao.modulos] : [...padrao.modulos],
+    modulos: modulos.length > 0 ? modulos : ["agendamento"],
+    ...(modulos.includes("conversa") && {
+      conversa: {
+        negocio: textoSeguro(negocio, 60),
+        idioma,
+        moeda,
+        palavras,
+        ...(endereco && { endereco }),
+        ...(escritos.length > 0 && { horariosTexto: escritos }),
+        ...(fonte.restrito && { restrito: true as const }),
+        ...(fonte.nicho === "advocacia" && { semAvaliacao: true as const }),
+      },
+    }),
+    ...(modulos.includes("pagamento") && {
+      pagamento: {
+        percentual: simulacao.sinalPct ?? SINAL_PADRAO_PCT,
+        metodos: metodosDaMoeda(moeda),
+        idioma,
+        moeda,
+        negocio: textoSeguro(negocio, 60),
+      },
+    }),
+    ...(modulos.includes("tempo") && { tempo: { idioma } }),
     agendamento: {
       vocabulario: padrao.vocabulario,
-      itens: itensDaDemo(fonte.data, fonte),
+      itens,
       profissionais: simulacao.profissionais ?? [],
       duracaoMin: simulacao.duracaoMin ?? padrao.duracaoMin,
       faixas,
@@ -84,13 +145,14 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
 
 /** O que a aba do editor manda gravar: sem linha em branco e sem campo vazio. */
 export function limparSimulacao(simulacao: SimulacaoDemo): SimulacaoDemo | undefined {
-  const { modulos, duracaoMin, funcionamento } = simulacao;
+  const { modulos, duracaoMin, funcionamento, sinalPct } = simulacao;
   const profissionais = simulacao.profissionais?.map((p) => p.trim()).filter(Boolean) ?? [];
   const limpa: SimulacaoDemo = {
     ...(modulos && { modulos }),
     ...(duracaoMin && { duracaoMin }),
     ...(profissionais.length > 0 && { profissionais }),
     ...(funcionamento && { funcionamento }),
+    ...(sinalPct && { sinalPct }),
   };
   return Object.keys(limpa).length > 0 ? limpa : undefined;
 }
@@ -104,7 +166,7 @@ export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoD
   const v = valor as Record<string, unknown>;
   const antes = problemas.length;
   for (const chave of Object.keys(v)) {
-    if (!["modulos", "duracaoMin", "profissionais", "funcionamento"].includes(chave)) {
+    if (!["modulos", "duracaoMin", "profissionais", "funcionamento", "sinalPct"].includes(chave)) {
       problemas.push(`simulacao.${chave}: chave desconhecida`);
     }
   }
@@ -126,6 +188,14 @@ export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoD
       problemas.push(`simulacao.duracaoMin deve ser inteiro entre ${min} e ${max}`);
     }
     saida.duracaoMin = v.duracaoMin as number;
+  }
+
+  if (v.sinalPct !== undefined) {
+    const { min, max } = SINAL_LIMITES;
+    if (!Number.isInteger(v.sinalPct) || (v.sinalPct as number) < min || (v.sinalPct as number) > max) {
+      problemas.push(`simulacao.sinalPct deve ser inteiro entre ${min} e ${max}`);
+    }
+    saida.sinalPct = v.sinalPct as number;
   }
 
   if (v.profissionais !== undefined) {

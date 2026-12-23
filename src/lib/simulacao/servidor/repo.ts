@@ -6,12 +6,16 @@ import { compararEmTempoConstante } from "@/lib/seguranca";
 import { aplicarEvento, iniciarEstado } from "../nucleo";
 import {
   DURACAO_SESSAO_MS,
+  FAZENDO,
   type ConfigSessao,
   type EstadoApresentacao,
   type EventoEntrada,
+  type Fazendo,
   type PapelApresentacao,
   type ResultadoEvento,
+  type SinaisDoOutro,
 } from "../tipos";
+import { apagarArquivos, ARQUIVOS_COLLECTION, idDoArquivo } from "./limpeza";
 import { gerarSegredo, idDaApresentacao, idDoSegredo } from "./segredo";
 
 /**
@@ -44,16 +48,55 @@ export interface Apresentacao {
    */
   vistoCliente?: number;
   vistoPainel?: number;
+  /**
+   * Os recibos da conversa, também de topo e pelo mesmo motivo: até que `seq`
+   * este celular já BUSCOU e até onde LEU com a conversa aberta.
+   */
+  recebidoCliente?: number;
+  recebidoPainel?: number;
+  lidoCliente?: number;
+  lidoPainel?: number;
+  /** "digitando"/"gravando", ou `null`; vale FAZENDO_VALE_MS a partir de `…Em`. */
+  fazendoCliente?: Fazendo | null;
+  fazendoPainel?: Fazendo | null;
+  fazendoClienteEm?: number;
+  fazendoPainelEm?: number;
+  /** Áudio e foto que subiram (ver ./arquivos.ts). */
+  arquivos?: ArquivoDaSessao[];
 }
 
+export interface ArquivoDaSessao {
+  id: string;
+  papel: PapelApresentacao;
+  tipo: "foto" | "audio";
+}
+
+/** Sem renovar por este tempo, ninguém está mais digitando. */
+export const FAZENDO_VALE_MS = 6_000;
+const FAZENDO_RENOVA_MS = 2_500;
+
 const CAMPO_VISTO = { cliente: "vistoCliente", painel: "vistoPainel" } as const;
+const CAMPOS_SINAIS = {
+  cliente: {
+    recebido: "recebidoCliente",
+    lido: "lidoCliente",
+    fazendo: "fazendoCliente",
+    fazendoEm: "fazendoClienteEm",
+  },
+  painel: {
+    recebido: "recebidoPainel",
+    lido: "lidoPainel",
+    fazendo: "fazendoPainel",
+    fazendoEm: "fazendoPainelEm",
+  },
+} as const;
 
 function docRef(db: AppDb, id: string) {
   return db.collection(APRESENTACOES_COLLECTION).doc(id);
 }
 
 /** Um documento sem estado (resto de escrita de presença) não é apresentação. */
-function asApresentacao(data: Record<string, unknown> | undefined): Apresentacao | undefined {
+export function asApresentacao(data: Record<string, unknown> | undefined): Apresentacao | undefined {
   return data?.estado ? (data as unknown as Apresentacao) : undefined;
 }
 
@@ -62,7 +105,7 @@ export function encerrada(apresentacao: Apresentacao, agora: number): boolean {
 }
 
 /** Compara com os DOIS segredos sempre, para o tempo não dizer qual quase bateu. */
-function papelDe(apresentacao: Apresentacao | undefined, segredo: string): PapelApresentacao | undefined {
+export function papelDe(apresentacao: Apresentacao | undefined, segredo: string): PapelApresentacao | undefined {
   const cliente = compararEmTempoConstante(segredo, apresentacao?.segredoCliente ?? "");
   const painel = compararEmTempoConstante(segredo, apresentacao?.segredoPainel ?? "");
   if (!apresentacao) return undefined;
@@ -111,8 +154,10 @@ export async function abrirApresentacao(
 ): Promise<{ apresentacao: Apresentacao; reaberta: boolean; mudou: boolean }> {
   const id = idDaApresentacao(pedido.demoId, pedido.avulsa);
   const ref = docRef(db, id);
-  return db.runTransaction(async (tx) => {
+  let velhos: ArquivoDaSessao[] | undefined;
+  const aberta = await db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
+    velhos = undefined;
     if (atual && !pedido.nova && !encerrada(atual, agora)) {
       // O banco não guarda `undefined`: compara o que de fato seria gravado.
       const gravavel: unknown = JSON.parse(JSON.stringify(pedido.config));
@@ -134,9 +179,12 @@ export async function abrirApresentacao(
         semente: segredoCliente,
       }),
     };
+    velhos = atual?.arquivos;
     tx.set(ref, paraDoc(apresentacao));
     return { apresentacao, reaberta: false, mudou: false };
   });
+  await apagarArquivos(db, id, velhos);
+  return aberta;
 }
 
 /** Encerra a apresentação aberta de uma demo. Sem nenhuma, não faz nada. */
@@ -146,37 +194,90 @@ export async function encerrarApresentacao(
   avulsa: boolean,
   agora: number = Date.now(),
 ): Promise<void> {
-  const ref = docRef(db, idDaApresentacao(demoId, avulsa));
-  await db.runTransaction(async (tx) => {
+  const id = idDaApresentacao(demoId, avulsa);
+  const ref = docRef(db, id);
+  const arquivos = await db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
-    if (!atual || encerrada(atual, agora)) return;
-    tx.set(ref, paraDoc({ ...atual, encerradaEm: new Date(agora).toISOString() }));
+    if (!atual || encerrada(atual, agora)) return undefined;
+    tx.set(ref, paraDoc({ ...atual, arquivos: [], encerradaEm: new Date(agora).toISOString() }));
+    return atual.arquivos;
   });
+  await apagarArquivos(db, id, arquivos);
 }
 
 export interface RespostaApresentacao extends AcessoApresentacao {
   encerrada: boolean;
   /** O outro celular deu sinal de vida há pouco? */
   outro: boolean;
+  sinais: SinaisDoOutro;
+}
+
+function sinaisDe(apresentacao: Apresentacao, papel: PapelApresentacao, agora: number): SinaisDoOutro {
+  const campos = CAMPOS_SINAIS[papel];
+  const fazendo = apresentacao[campos.fazendo];
+  return {
+    recebido: apresentacao[campos.recebido] ?? 0,
+    lido: apresentacao[campos.lido] ?? 0,
+    ...(fazendo && agora - (apresentacao[campos.fazendoEm] ?? 0) < FAZENDO_VALE_MS && { fazendo }),
+  };
 }
 
 function comPresenca(acesso: AcessoApresentacao, agora: number): RespostaApresentacao {
   const { apresentacao, papel } = acesso;
-  const visto = apresentacao[CAMPO_VISTO[papel === "cliente" ? "painel" : "cliente"]];
+  const outroPapel = papel === "cliente" ? "painel" : "cliente";
+  const visto = apresentacao[CAMPO_VISTO[outroPapel]];
   return {
     ...acesso,
     encerrada: encerrada(apresentacao, agora),
     outro: visto !== undefined && agora - visto < PRESENCA_VALE_MS,
+    sinais: sinaisDe(apresentacao, outroPapel, agora),
   };
 }
 
+/** O que o celular diz de si na consulta. Nada disto é evento. */
+export interface SinaisDaConsulta {
+  /** Último `seq` que ele já tem. */
+  recebido?: number;
+  /** O mesmo, com a conversa aberta na tela. */
+  lido?: number;
+  fazendo?: string;
+}
+
+/** Só o que muda alguma coisa: recibo anda para a frente e nunca passa do diário. */
+function novosSinais(
+  apresentacao: Apresentacao,
+  papel: PapelApresentacao,
+  { recebido, lido, fazendo }: SinaisDaConsulta,
+  agora: number,
+): Record<string, unknown> {
+  const campos = CAMPOS_SINAIS[papel];
+  const novos: Record<string, unknown> = {};
+  const andar = (campo: (typeof campos)["recebido" | "lido"], valor: number | undefined) => {
+    if (valor === undefined || !Number.isInteger(valor)) return;
+    const ate = Math.min(valor, apresentacao.estado.seq);
+    if (ate > (apresentacao[campo] ?? 0)) novos[campo] = ate;
+  };
+  andar(campos.recebido, recebido);
+  andar(campos.lido, lido);
+  const agoraFaz = FAZENDO.find((f) => f === fazendo) ?? null;
+  const antes = apresentacao[campos.fazendo] ?? null;
+  const velho = agora - (apresentacao[campos.fazendoEm] ?? 0) >= FAZENDO_RENOVA_MS;
+  if (agoraFaz !== antes || (agoraFaz && velho)) {
+    novos[campos.fazendo] = agoraFaz;
+    novos[campos.fazendoEm] = agora;
+  }
+  return novos;
+}
+
 /**
- * A consulta periódica: UMA leitura, e no máximo uma gravação a cada
- * PRESENCA_GRAVA_MS para dizer que este celular está aqui.
+ * A consulta periódica: UMA leitura e no máximo UMA gravação, com o que
+ * mudou neste celular: que ele está aqui (a cada PRESENCA_GRAVA_MS), até onde
+ * já recebeu e leu, e se está digitando.
  */
 export async function consultar(
   db: AppDb,
   segredo: unknown,
+  sinais: SinaisDaConsulta = {},
   agora: number = Date.now(),
 ): Promise<RespostaApresentacao | undefined> {
   const acesso = await acessar(db, segredo);
@@ -184,8 +285,9 @@ export async function consultar(
   const resposta = comPresenca(acesso, agora);
   const campo = CAMPO_VISTO[acesso.papel];
   const ultimo = acesso.apresentacao[campo] ?? 0;
-  if (!resposta.encerrada && agora - ultimo >= PRESENCA_GRAVA_MS) {
-    await docRef(db, acesso.apresentacao.id).set({ [campo]: agora }, { merge: true });
+  const novos = novosSinais(acesso.apresentacao, acesso.papel, sinais, agora);
+  if (!resposta.encerrada && (agora - ultimo >= PRESENCA_GRAVA_MS || Object.keys(novos).length > 0)) {
+    await docRef(db, acesso.apresentacao.id).set({ ...novos, [campo]: agora }, { merge: true });
   }
   return resposta;
 }
@@ -212,6 +314,9 @@ export async function registrarEvento(
       return { ...resposta, resultado: { ok: false, motivo: "encerrada" } as const };
     }
 
+    if (!arquivoConfere(apresentacao, papel, evento)) {
+      return { ...resposta, resultado: { ok: false, motivo: "arquivo" } as const };
+    }
     const resultado = aplicarEvento(apresentacao.estado, { ...evento, autor: papel, em: agora });
     if (!resultado.ok || resultado.repetido) return { ...resposta, resultado };
     const atualizada: Apresentacao = {
@@ -224,14 +329,35 @@ export async function registrarEvento(
   });
 }
 
+/** A mensagem só cita arquivo que ESTE celular subiu, nesta sessão. */
+function arquivoConfere(
+  { arquivos = [] }: Apresentacao,
+  papel: PapelApresentacao,
+  { modulo, tipo, dados }: EventoEntrada,
+): boolean {
+  if (modulo !== "conversa" || tipo !== "anexo") return true;
+  return arquivos.some((a) => a.id === dados.arquivo && a.papel === papel && a.tipo === dados.tipo);
+}
+
 /** Cron diário: apaga o que venceu ou foi encerrado. Devolve quantas. */
 export async function limparApresentacoes(db: AppDb, agora: number = Date.now()): Promise<number> {
+  // Os arquivos primeiro: um que suba no meio disto não está na lista, e fica.
+  const arquivos = (await db.collection(ARQUIVOS_COLLECTION).get()).docs;
   const { docs } = await db.collection(APRESENTACOES_COLLECTION).get();
   const mortas = docs.filter((doc) => {
     const apresentacao = asApresentacao(doc.data());
     return !apresentacao || encerrada(apresentacao, agora);
   });
   for (const doc of mortas) await docRef(db, doc.id).delete();
+
+  const vivos = new Set(
+    docs
+      .filter((doc) => !mortas.includes(doc))
+      .flatMap((doc) => (asApresentacao(doc.data())?.arquivos ?? []).map((a) => idDoArquivo(doc.id, a.id))),
+  );
+  for (const { id } of arquivos) {
+    if (!vivos.has(id)) await db.collection(ARQUIVOS_COLLECTION).doc(id).delete();
+  }
   return mortas.length;
 }
 

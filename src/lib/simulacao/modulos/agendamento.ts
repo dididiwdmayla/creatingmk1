@@ -15,6 +15,8 @@ export interface ItemAgenda {
   nome: string;
   /** Já formatado no idioma e na moeda da demo. */
   preco?: string;
+  /** O mesmo preço em centavos; sem ele, não há o que cobrar. */
+  valorCent?: number;
 }
 
 export interface ConfigAgendamento {
@@ -31,7 +33,19 @@ export interface ConfigAgendamento {
   cliente: string;
 }
 
-export type StatusAgendamento = "aguardando" | "confirmado" | "remarcado" | "recusado";
+export type StatusAgendamento =
+  | "aguardando"
+  | "confirmado"
+  | "remarcado"
+  /** O negócio não pode. */
+  | "recusado"
+  /** O cliente desistiu. */
+  | "cancelado";
+
+/** Recusado e cancelado devolvem o horário: nenhum dos dois ocupa a agenda. */
+export function ocupaHorario({ status }: Pick<Agendamento, "status">): boolean {
+  return status !== "recusado" && status !== "cancelado";
+}
 
 export interface Agendamento {
   /** Id do evento que o criou — o cliente reconhece o próprio pedido por ele. */
@@ -47,6 +61,10 @@ export interface Agendamento {
   em: number;
   /** Horário anterior, depois de remarcado. */
   antes?: number;
+  /** O cliente disse que vem, em resposta ao lembrete. */
+  presenca?: true;
+  /** De quem é, quando não é do cliente da sessão (lista de espera de exemplo). */
+  nome?: string;
   /** Já nasceu na agenda, para ela não parecer vazia. */
   exemplo?: true;
 }
@@ -103,17 +121,21 @@ function agendar(
   };
 }
 
+/** Os que levam horário novo: o do painel e o do próprio cliente. */
+const COM_HORARIO = ["remarcar", "trocar"];
+
 function responder(
   config: ConfigAgendamento,
   { lista }: EstadoAgendamento,
   { tipo, em, dados }: EventoSimulacao,
 ): Resultado {
-  if (!soTemChaves(dados, tipo === "remarcar" ? ["id", "inicio"] : ["id"])) {
+  if (!soTemChaves(dados, COM_HORARIO.includes(tipo) ? ["id", "inicio"] : ["id"])) {
     return recusa("invalido");
   }
   const alvo = lista.find((a) => a.id === dados.id);
-  // Recusado já devolveu o horário: voltar atrás poderia tomar o de outro.
-  if (!alvo || alvo.exemplo || alvo.status === "recusado") return recusa("invalido");
+  // Recusado e cancelado já devolveram o horário: voltar atrás poderia tomar
+  // o de outro.
+  if (!alvo || alvo.exemplo || !ocupaHorario(alvo)) return recusa("invalido");
 
   const trocar = (novo: Agendamento): Resultado => ({
     ok: true,
@@ -121,7 +143,9 @@ function responder(
   });
 
   if (tipo === "confirmar") return trocar({ ...alvo, status: "confirmado" });
+  if (tipo === "presenca") return trocar({ ...alvo, status: "confirmado", presenca: true });
   if (tipo === "recusar") return trocar({ ...alvo, status: "recusado" });
+  if (tipo === "cancelar") return trocar({ ...alvo, status: "cancelado" });
 
   const { inicio } = dados;
   if (!Number.isInteger(inicio)) return recusa("invalido");
@@ -134,8 +158,11 @@ function responder(
     ignorar: alvo.id,
   });
   if (vaga === undefined) return recusa("ocupado");
+  const resto = { ...alvo };
+  // Horário novo: a presença confirmada era do antigo.
+  delete resto.presenca;
   return trocar({
-    ...alvo,
+    ...resto,
     ...(alvo.profissional !== undefined && { profissional: vaga }),
     inicio: horario,
     antes: alvo.inicio,
@@ -149,6 +176,9 @@ export const agendamento: ModuloSimulacao<ConfigAgendamento, EstadoAgendamento> 
     confirmar: ["painel"],
     remarcar: ["painel"],
     recusar: ["painel"],
+    presenca: ["cliente"],
+    trocar: ["cliente"],
+    cancelar: ["cliente"],
   },
   iniciar: (config, agora, semente) => ({ lista: agendaDeExemplo(config, agora, semente) }),
   aplicar: (config, estado, evento) =>

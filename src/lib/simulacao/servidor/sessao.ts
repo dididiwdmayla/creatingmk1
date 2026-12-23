@@ -75,9 +75,10 @@ export async function configDaDemo(
   const { demo, lead } = registro;
   const { idioma, moeda } = skin.localeFixo ?? registro;
   const textos = microcopiaSimulacao(idioma);
+  const data = dadosEfetivos(skin, demo, lead);
   return montarConfigSessao({
     nicho: skin.nicho,
-    data: dadosEfetivos(skin, demo, lead),
+    data,
     idioma,
     moeda,
     simulacao: demo.simulacao,
@@ -85,5 +86,9 @@ export async function configDaDemo(
     offsetMin: lead?.horarios?.utcOffsetMinutes ?? offsetAparelho,
     generico: textos.atendimento,
     cliente: textos.clienteTeste,
+    palavras: { hoje: textos.hoje, amanha: textos.amanha },
+    negocio: data.nome || registro.nome,
+    semPreco: skin.semPreco,
+    restrito: !!skin.regrasTexto?.length,
   });
 }

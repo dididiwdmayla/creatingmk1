@@ -6,9 +6,9 @@ import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { formatarDia } from "@/lib/simulacao/formato";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 
-import { Tarja, useAgora, useCanal, type Ambientacao } from "./comum";
+import { Tarja, useAgoraDaSessao, useCanal, type Ambientacao } from "./comum";
 import { useRecados } from "./recados";
-import { ativarSom, tocarChegada, vibrar } from "./som";
+import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
 /**
@@ -27,14 +27,15 @@ export function Painel({
   aoVoltar?: () => void;
 }) {
   const { estado, situacao, outro, pendentes } = useCanal(canal);
-  const agora = useAgora();
+  const agora = useAgoraDaSessao(canal);
   const [som, setSom] = useState(false);
   const { textos, idioma, negocio } = ambientacao;
   const { painel } = textos;
   const embutido = aoVoltar !== undefined;
 
-  useRecados(canal, "chegou", ambientacao, () => {
-    tocarChegada();
+  useRecados(canal, "chegou", ambientacao, (recado) => {
+    if (recado.mensagem && recado.discreto) tocarMensagem();
+    else tocarChegada();
     vibrar();
   });
 
