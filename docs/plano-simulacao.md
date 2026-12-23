@@ -8,8 +8,8 @@ Ponto de retomada. Marque aqui o que fechou; em divergência, o código vence.
 - [x] 2. Lado do cliente: `?ap=`, camada, interceptação, folha de agendamento
 - [x] 3. Painel do dono, som, um celular só
 - [x] 4. Editor (aba Simulação), botão Apresentar, QR
-- [ ] 5. Verificação com dois navegadores, todas as skins, fps e CLS
-- [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+- [x] 5. Verificação com dois navegadores, todas as skins, fps e CLS
+- [x] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 
 Linha de base antes de começar: 276 arquivos, 4043 testes, lint limpo.
 
@@ -60,3 +60,24 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 9. **QR:** `uqr` (zero dependências, MIT), carregado só quando a tela abre.
 10. **Sem CSS global nem Tailwind na camada:** um `<style>` próprio, com as
     cores, fontes e raios do tema. O HTML da demo comum não muda.
+11. **Título no peso da skin.** O tema não declara peso; a família diz: sem
+    serifa vai em 700, serifada de corte único em 400, sem negrito inventado
+    pelo navegador.
+12. **A configuração é fotografada ao abrir.** Editar a demo com uma aberta não
+    muda as regras no meio; a janela avisa e "Recomeçar do zero" atualiza.
+13. **Gerar em lote e automação** regravavam a demo inteira e apagariam o campo
+    `simulacao`: passam a preservá-lo.
+
+## Verificação (última rodada, build de produção)
+
+| o quê | resultado |
+|---|---|
+| cliente → painel, 8 rodadas | pior 1317 ms |
+| painel → cliente, 8 rodadas | pior 1573 ms |
+| dois no mesmo horário | 4 de 4 com um ganhador; some da outra tela em 964 ms |
+| painel sem rede | faixa aparece; confirmação chega 214 ms depois de a rede voltar |
+| um celular, rede cortada | agenda e confirma sem nenhuma chamada |
+| 24 variantes × 4 telas, 390 px | nada estoura, nada cortado, imagens olhadas |
+| fps, CPU 4× | 60 com a camada e com a folha aberta |
+| CLS | dentro de 0,1; a lista que se recolhe no toque é medida à parte |
+| HTML da demo comum, antes × depois | 134 de 134 rotas iguais (48 variantes, lead e avulsa) |
