@@ -201,3 +201,56 @@ src/app/demo/pagar/[token]    página que o QR abre
     isso. Remarcou para longe, dá para lembrar de novo.
 26. **O lembrete não sai pelo WhatsApp de verdade**, porque ali o sistema nunca
     começa conversa. O painel mostra o texto com botão de copiar.
+
+---
+
+# Modo Apresentação — parte 3 de 3 (um recurso por ramo, site ao vivo, resumo)
+
+## Andamento
+
+- [x] 1. Pedido (lanchonete)
+- [ ] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
+- [ ] 3. Meu site: mudar ao vivo
+- [ ] 4. Resumo final, rótulos em /config, ficha do lead
+- [ ] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
+- [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+
+Linha de base: 299 arquivos, 4614 testes, 63 s; lint limpo.
+
+## Desenho
+
+```
+src/lib/simulacao/
+  modulos/pedido.ts       carrinho, cozinha, pausa
+  modulos/proposta.ts     lances dos dois lados, um de cada vez
+  modulos/triagem.ts      assunto, cidade, urgência
+  modulos/orcamento.ts    porte, serviços, foto; valor e horário de volta
+  modulos/site.ts         o que o dono mudou; comSite() aplica por cima
+  resumo.ts               o que aconteceu, tirado do estado (tela e ficha)
+  nichos.ts               o mapa único, com padrão para nicho desconhecido
+src/components/simulacao/
+  pedido/ proposta/ triagem/ orcamento/ site/ resumo/
+```
+
+## Decisões
+
+1. **O primeiro módulo da lista é o que o botão do site abre.** Pedido, triagem
+   e orçamento abrem em qualquer botão de contato; proposta, só quando o botão
+   fala de um item. Toda folha nova tem o caminho para a conversa.
+2. **O pedido não é um agendamento.** Na lanchonete a agenda sai do padrão e o
+   pagamento passa a aceitar um pedido como alvo, sempre pelo total.
+3. **Cada toque da cozinha diz para onde vai** (`para`), e não "avance": dois
+   toques seguidos, ou dois celulares, não pulam etapa.
+4. **O carrinho da skin é lido do que ela já escreve na tela** no fechamento.
+   Item que não existe na demo é ignorado. Nenhuma skin mudou.
+5. **Negociação com vez.** Só responde quem recebeu o último valor, e a resposta
+   diz a qual lance se refere: se o outro mudou no mesmo instante, a tela avisa
+   em vez de aceitar um valor que a pessoa não viu.
+6. **Edição ao vivo é uma camada (`comSite`) sobre os dados.** O servidor monta a
+   página com ela, e o celular do cliente pede a mesma página de novo, em
+   silêncio: o React troca só o texto que mudou. A demo nunca é escrita.
+7. **Teto de 190 KB no estado**, conferido a cada evento dentro das regras: o
+   evento que passaria é recusado. Com os campos de fora do estado, o documento
+   fica abaixo de 200 KB.
+8. **Toque = evento aceito.** É o que diz, no resumo e na ficha, o que chamou
+   mais atenção. Não há contador à parte no aparelho.

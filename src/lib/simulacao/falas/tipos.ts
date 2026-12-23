@@ -52,6 +52,8 @@ export interface Falas {
     pausar: string;
     fechar: string;
     irParaFim: string;
+    /** O outro lado agiu no mesmo instante. */
+    mudou: string;
   };
   /** O que só o lado do negócio vê. */
   equipe: {
@@ -162,6 +164,7 @@ export interface Falas {
     simularRecusa: string;
     sinalRecebido: string;
     totalRecebido: string;
+    totalDoPedido: string;
     pagaPara: string;
     fechePagina: string;
     linkPagar: string;

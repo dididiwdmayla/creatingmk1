@@ -17,6 +17,8 @@ export interface ItemAgenda {
   preco?: string;
   /** O mesmo preço em centavos; sem ele, não há o que cobrar. */
   valorCent?: number;
+  /** O dono marcou como vendido em "Meu site". */
+  vendido?: true;
 }
 
 export interface ConfigAgendamento {
@@ -31,6 +33,8 @@ export interface ConfigAgendamento {
   offsetMin: number;
   /** Nome fixo de quem agenda. Nunca é perguntado. */
   cliente: string;
+  /** "Aberto agora" ou "fechado agora", dito pelo dono em "Meu site". */
+  aberto?: boolean;
 }
 
 export type StatusAgendamento =

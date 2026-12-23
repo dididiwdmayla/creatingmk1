@@ -10,6 +10,7 @@ import { getDb } from "@/lib/firebase/admin";
 import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { falasDe } from "@/lib/simulacao/falas";
+import { alvoDaCobranca } from "@/lib/simulacao/modulos/pagamento";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import { acharCobranca } from "@/lib/simulacao/servidor/pagamento";
 import { carregarDemo } from "@/lib/simulacao/servidor/sessao";
@@ -35,11 +36,11 @@ const abrir = cache(async (token: string) => {
   if (!achada) return undefined;
   const { apresentacao, cobranca, situacao } = achada;
   const { estado } = apresentacao;
-  const { pagamento, agendamento } = estado.config;
+  const { pagamento } = estado.config;
   const fonte = await carregarDemo(db, apresentacao.demoId, apresentacao.avulsa);
   const resolvida = fonte && (await resolverDemo(fonte));
-  if (!resolvida || !pagamento || !agendamento) return undefined;
-  const alvo = estado.modulos.agendamento?.lista.find((a) => a.id === cobranca.agendamento);
+  if (!resolvida || !pagamento) return undefined;
+  const alvo = alvoDaCobranca(estado, cobranca.agendamento);
   const { idioma, moeda, negocio, percentual } = pagamento;
   const dados: DadosDaPagina = {
     token,
@@ -49,7 +50,7 @@ const abrir = cache(async (token: string) => {
     rotulo:
       cobranca.tipo === "sinal"
         ? preencher(falasDe(idioma).pag.sinalDe, { pct: String(percentual) })
-        : (alvo && agendamento.itens[alvo.item].nome) || "",
+        : alvo?.nome ?? "",
     metodo: cobranca.metodo,
     situacao,
     restaMs: Math.max(0, cobranca.venceEm - agoraDaSessao(estado, agora)),

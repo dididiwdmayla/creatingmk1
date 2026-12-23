@@ -134,7 +134,7 @@ function Acoes({
     setRecusa(null);
     setRemarcando(false);
     const r = await canal.enviar("agendamento", tipo, { id: agendamento.id, ...dados });
-    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos));
+    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos, idioma));
   }
 
   const alerta = recusa && (

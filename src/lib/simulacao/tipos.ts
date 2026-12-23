@@ -1,6 +1,7 @@
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
 import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
 import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
+import type { ConfigPedido, EstadoPedido } from "./modulos/pedido";
 import type { ConfigTempo, EstadoTempo } from "./modulos/tempo";
 
 /**
@@ -18,7 +19,13 @@ export type PapelApresentacao = "cliente" | "painel";
  * Módulos de simulação. Entrar aqui é o primeiro passo de um módulo novo —
  * o compilador cobra os outros (registro em ./modulos, config, tela).
  */
-export const MODULOS_IDS = ["conversa", "agendamento", "pagamento", "tempo"] as const;
+export const MODULOS_IDS = [
+  "conversa",
+  "agendamento",
+  "pedido",
+  "pagamento",
+  "tempo",
+] as const;
 export type ModuloId = (typeof MODULOS_IDS)[number];
 
 /** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
@@ -52,6 +59,12 @@ export type MotivoRecusa =
   | "ocupado"
   /** O horário já passou. */
   | "passou"
+  /** Cozinha cheia: o dono pausou os pedidos. */
+  | "pausado"
+  /** O dono marcou "fechado agora". */
+  | "fechado"
+  /** O outro lado agiu no mesmo instante, e o que estava na tela já não vale. */
+  | "mudou"
   /** Áudio ou foto além do permitido, ou sem sinal para subir. */
   | "arquivo";
 
@@ -59,6 +72,7 @@ export type MotivoRecusa =
 export interface ConfigPorModulo {
   conversa: ConfigConversa;
   agendamento: ConfigAgendamento;
+  pedido: ConfigPedido;
   pagamento: ConfigPagamento;
   tempo: ConfigTempo;
 }
@@ -67,6 +81,7 @@ export interface ConfigPorModulo {
 export interface EstadoPorModulo {
   conversa: EstadoConversa;
   agendamento: EstadoAgendamento;
+  pedido: EstadoPedido;
   pagamento: EstadoPagamento;
   tempo: EstadoTempo;
 }

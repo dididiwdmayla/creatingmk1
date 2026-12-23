@@ -34,10 +34,11 @@ w.__radarAbrir=abrir&&abrir.bind(w);
 w.__radarAp=function(f){receber=f;if(f&&espera){var t=espera;espera=null;f(t)}};
 function texto(url){var m=/[?&]text=([^&#]*)/.exec(url);if(!m)return "";
 try{return decodeURIComponent(m[1].replace(/\\+/g," "))}catch(e){return ""}}
-function chegou(mensagem,perto,pronta){
+function radios(f){return [].map.call(f.querySelectorAll("input[type=radio]:checked"),function(r){return String(r.value).slice(0,60)}).slice(0,8)}
+function chegou(mensagem,perto,pronta,marcados){
 var c=perto&&perto.closest("li,article");
-var t={mensagem:String(mensagem||"").slice(0,2000),entorno:c?String(c.textContent||"").slice(0,2000):""};
-if(pronta===null)t.formulario=true;else t.pronta=String(pronta||"").slice(0,1000);
+var t={mensagem:String(mensagem||"").slice(0,4000),entorno:c?String(c.textContent||"").slice(0,2000):""};
+if(pronta===null){t.formulario=true;if(marcados&&marcados.length)t.marcados=marcados}else t.pronta=String(pronta||"").slice(0,1000);
 if(receber)receber(t);else espera=t}
 w.addEventListener("click",function(e){
 var n=e.target;if(!n||!n.closest||n.closest("[${ATRIBUTO_CAMADA}]"))return;
@@ -45,11 +46,11 @@ var a=n.closest("a[href]");
 if(a){var u=a.getAttribute("href")||"";if(zap.test(u)){e.preventDefault();chegou(texto(u)+" "+a.textContent,a,texto(u))}return}
 var b=n.closest("button,input");
 if(b&&b.form&&!b.disabled&&(b.type==="submit"||b.type==="image")){
-e.preventDefault();e.stopImmediatePropagation();chegou(b.form.textContent,null,null)}
+e.preventDefault();e.stopImmediatePropagation();chegou(b.form.textContent,null,null,radios(b.form))}
 },true);
 w.addEventListener("submit",function(e){
 var f=e.target;if(!f||!f.closest||f.closest("[${ATRIBUTO_CAMADA}]"))return;
-e.preventDefault();e.stopImmediatePropagation();chegou(f.textContent,null,null)},true);
+e.preventDefault();e.stopImmediatePropagation();chegou(f.textContent,null,null,radios(f))},true);
 w.open=function(u){if(zap.test(String(u||""))){chegou(texto(String(u)),null,texto(String(u)));return null}
 return abrir.apply(w,arguments)}
 })(window)`;

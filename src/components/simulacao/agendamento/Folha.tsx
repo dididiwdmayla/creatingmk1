@@ -8,7 +8,7 @@ import { itemDoToque } from "@/lib/simulacao/itens";
 import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
-import { TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
@@ -20,7 +20,6 @@ import { SeletorHorario } from "./SeletorHorario";
 export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao, pendentes } = useCanal(canal);
   const agora = useAgoraDaSessao(canal);
-  const { textos } = ambientacao;
   const config = estado.config.agendamento!;
   const { lista } = estado.modulos.agendamento!;
 
@@ -32,19 +31,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
 
   const meu = registro ? lista.find((a) => a.id === registro) : undefined;
   if (situacao === "encerrada") {
-    return (
-      <div className="apx-folha" data-curta="">
-        <TopoDaFolha titulo={textos.encerradaTitulo} ambientacao={ambientacao} aoFechar={aoFechar} />
-        <div className="apx-corpo">
-          <p>{textos.encerradaTexto}</p>
-        </div>
-        <div className="apx-pe">
-          <button type="button" className="apx-botao" onClick={aoFechar}>
-            {textos.voltarAoSite}
-          </button>
-        </div>
-      </div>
-    );
+    return <FolhaEncerrada ambientacao={ambientacao} aoFechar={aoFechar} />;
   }
   if (meu) {
     return (
@@ -138,7 +125,7 @@ function Escolha({
     if (r.tipo !== "recusado") return aoAgendar(r.id);
     setNoToque(null);
     setEscolhida(null);
-    setRecusa(textoDaRecusa(r.motivo, textos));
+    setRecusa(textoDaRecusa(r.motivo, textos, idioma));
   }
 
   return (

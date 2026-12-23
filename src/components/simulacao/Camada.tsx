@@ -13,8 +13,9 @@ import {
 import type { ModuloId } from "@/lib/simulacao/tipos";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
-import { Janela, type Abertura, type Ambientacao, type Recado } from "./comum";
+import { Janela, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
 import { reveladorDo } from "./conversa/revelador";
+import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
 import { useRecados } from "./recados";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
@@ -144,6 +145,7 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
 
   return (
     <>
+      <SiteAvisa canal={cliente} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
         const naFrente = i === pilha.length - 1;
@@ -199,6 +201,10 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   );
 }
 
+function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
+  return <FaixaDoSite avisos={avisosDoSite(useCanal(canal).estado)} />;
+}
+
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */
 function abrirAplicativo(url: string): void {
   const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
@@ -206,10 +212,13 @@ function abrirAplicativo(url: string): void {
   else window.location.assign(url);
 }
 
-/** Link de conversa abre o primeiro módulo; formulário é pedido de horário. */
+/** O que resolve o pedido de quem preenche um formulário, em ordem. */
+const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "agendamento"];
+
+/** Link de conversa abre o primeiro módulo com folha; formulário nunca é só conversa. */
 function moduloDoToque({ formulario }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
-  if (formulario && modulos.includes("agendamento")) return "agendamento";
-  return modulos.find((m) => m === "conversa" || m === "agendamento") ?? modulos[0];
+  const doFormulario = formulario && DE_FORMULARIO.find((m) => modulos.includes(m));
+  return doFormulario || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
 }
 
 /**

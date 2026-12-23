@@ -2,7 +2,7 @@
 
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
-import { situacaoCobranca } from "@/lib/simulacao/modulos/pagamento";
+import { alvoDaCobranca, situacaoCobranca } from "@/lib/simulacao/modulos/pagamento";
 
 import { useCanal, type PropsPainelModulo } from "../comum";
 import { emDinheiro, Quadro, Situacao, useConcluir } from "./pecas";
@@ -24,10 +24,7 @@ export function PainelPagamento({ canal, agora }: PropsPainelModulo) {
   const somar = (lista: typeof pagas) => lista.reduce((total, c) => total + c.valorCent, 0);
   const total = somar(pagas);
   const deHoje = somar(pagas.filter((c) => diaDeMs(c.mudouEm ?? c.em) === diaDeMs(agora)));
-  const nomeDe = (agendamento: string) => {
-    const a = estado.modulos.agendamento?.lista.find((x) => x.id === agendamento);
-    return a ? agenda.itens[a.item].nome : "";
-  };
+  const nomeDe = (id: string) => alvoDaCobranca(estado, id)?.nome;
   const abertas = cobrancas.filter((c) => c.status !== "aprovado");
 
   return (
@@ -50,7 +47,7 @@ export function PainelPagamento({ canal, agora }: PropsPainelModulo) {
             <div key={c.id} className="apx-paga-linha">
               <Situacao situacao={situacao} f={f} />
               <p className="apx-det">
-                {[emDinheiro(c.valorCent, config), f[c.metodo], nomeDe(c.agendamento)].join(" · ")}
+                {[emDinheiro(c.valorCent, config), f[c.metodo], nomeDe(c.agendamento)].filter(Boolean).join(" · ")}
               </p>
               {(situacao === "aguardando" || situacao === "processando") && (
                 <div className="apx-links">

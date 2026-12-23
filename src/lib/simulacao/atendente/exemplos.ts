@@ -17,7 +17,7 @@ const HA_MINUTOS = [38, 96, 171, 260];
  * disto é guardado nem enviado.
  */
 export function conversasDeExemplo(
-  contexto: Pick<ContextoAtendente, "config" | "agenda" | "lista">,
+  contexto: Omit<ContextoAtendente, "agora" | "naAgenda">,
   inicio: number,
 ): ConversaDeExemplo[] {
   const { equipe } = falasDe(contexto.config.idioma);

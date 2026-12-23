@@ -7,6 +7,7 @@ import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import {
+  alvoDaCobranca,
   situacaoCobranca,
   valorDaCobranca,
   type Metodo,
@@ -15,7 +16,7 @@ import {
 import { horariosDoCliente } from "@/lib/simulacao/modulos/tempo";
 import { preencher } from "@/lib/simulacao/texto";
 
-import { TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { Aprovado, CartaoDemo, emDinheiro, Quadro, Situacao, useConcluir, Valor } from "./pecas";
 
 /** Quanto o celular do cliente espera a página do QR concluir sozinha. */
@@ -30,7 +31,7 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
   const agenda = estado.config.agendamento!;
   const f = falasDe(config.idioma).pag;
 
-  const alvo = horariosDoCliente(estado).find((a) => !("rever" in abertura) || a.id === abertura.rever);
+  const alvo = alvoDaCobranca(estado, "rever" in abertura ? abertura.rever : horariosDoCliente(estado)[0]?.id);
   const cobranca = estado.modulos.pagamento!.cobrancas.find((c) => c.agendamento === alvo?.id);
   const [tipo, setTipo] = useState<TipoCobranca>("sinal");
   const [refazer, setRefazer] = useState<string>();
@@ -38,24 +39,17 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
   const [recusa, setRecusa] = useState<string>();
   useConcluir(canal, cobranca, paguei ? 0 : FOLGA_CLIENTE_MS);
 
-  const item = alvo && agenda.itens[alvo.item];
-  if (conexao === "encerrada" || !alvo || !item?.valorCent) {
-    return (
-      <div className="apx-folha" data-curta="">
-        <TopoDaFolha titulo={textos.encerradaTitulo} ambientacao={ambientacao} aoFechar={aoFechar} />
-        <div className="apx-corpo">
-          <p>{textos.encerradaTexto}</p>
-        </div>
-      </div>
-    );
+  if (conexao === "encerrada" || !alvo) {
+    return <FolhaEncerrada ambientacao={ambientacao} aoFechar={aoFechar} />;
   }
 
   const hoje = diaDe(minutoLocal(agora, agenda.offsetMin));
-  const oQue = `${item.nome} · ${formatarQuando(alvo.inicio, hoje, idioma, textos)}`;
+  const quando = alvo.inicio === undefined ? undefined : formatarQuando(alvo.inicio, hoje, idioma, textos);
+  const oQue = [alvo.nome, quando].filter(Boolean).join(" · ");
   const mandar = async (oque: string, dados: Record<string, unknown>) => {
     setRecusa(undefined);
     const r = await canal.enviar("pagamento", oque, dados);
-    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos));
+    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos, idioma));
     return r.tipo !== "recusado";
   };
   const alerta = recusa && (
@@ -65,8 +59,8 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
   );
 
   if (!cobranca || cobranca.id === refazer) {
-    const valorDe = (t: TipoCobranca) => valorDaCobranca(item.valorCent!, t, config.percentual);
-    const opcoes: TipoCobranca[] = config.percentual < 100 ? ["sinal", "total"] : ["total"];
+    const valorDe = (t: TipoCobranca) => valorDaCobranca(alvo.valorCent, t, config.percentual);
+    const opcoes: readonly TipoCobranca[] = config.percentual < 100 ? alvo.tipos : ["total"];
     const escolhido = opcoes.includes(tipo) ? tipo : opcoes[0];
     const cobrar = async (metodo: Metodo) => {
       setPaguei(false);
@@ -82,7 +76,7 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
         <div className="apx-corpo">
           <Quadro f={f}>
             <Valor
-              rotulo={escolhido === "sinal" ? preencher(f.sinalDe, { pct: String(config.percentual) }) : item.nome}
+              rotulo={escolhido === "sinal" ? preencher(f.sinalDe, { pct: String(config.percentual) }) : alvo.tipos.length > 1 ? alvo.nome : f.totalDoPedido}
               valor={emDinheiro(valorDe(escolhido), config)}
               negocio={config.negocio}
               f={f}
@@ -145,7 +139,7 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
           <Situacao situacao={situacao} f={f} />
           {situacao === "aprovado" && <Aprovado />}
           <Valor
-            rotulo={cobranca.tipo === "sinal" ? preencher(f.sinalDe, { pct: String(config.percentual) }) : item.nome}
+            rotulo={cobranca.tipo === "sinal" ? preencher(f.sinalDe, { pct: String(config.percentual) }) : alvo.tipos.length > 1 ? alvo.nome : f.totalDoPedido}
             valor={emDinheiro(cobranca.valorCent, config)}
             negocio={config.negocio}
             f={f}
@@ -159,10 +153,10 @@ export function FolhaPagamento({ canal, ambientacao, abertura, aoFechar }: Props
           {cobranca.metodo === "cartao" && !acabou && situacao !== "aprovado" && <CartaoDemo f={f} />}
           {situacao === "aprovado" && (
             <p className="apx-det">
-              {f.garantido} · {oQue}
+              {quando ? `${f.garantido} · ${oQue}` : oQue}
             </p>
           )}
-          {acabou && <p>{situacao === "recusado" ? f.recusadoTexto : f.vencidoTexto}</p>}
+          {acabou && <p>{situacao === "vencido" ? f.vencidoTexto : quando ? f.recusadoTexto : f.recusado}</p>}
         </Quadro>
       </div>
       <div className="apx-pe">

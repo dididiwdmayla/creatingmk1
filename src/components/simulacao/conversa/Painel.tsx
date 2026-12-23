@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { minutoLocal } from "@/lib/simulacao/agenda";
+import { contextoDaSessao } from "@/lib/simulacao/atendente/atalhos";
 import { conversasDeExemplo } from "@/lib/simulacao/atendente/exemplos";
 import { respostasProntas } from "@/lib/simulacao/atendente/prontas";
 import { falasDe } from "@/lib/simulacao/falas";
@@ -97,7 +98,7 @@ function AppDoNegocio({
   const { idioma } = ambientacao;
   const nomeCliente = agenda?.cliente ?? ambientacao.textos.clienteTeste;
   const [exemplos] = useState(() =>
-    conversasDeExemplo({ config, agenda, lista: estado.modulos.agendamento?.lista ?? [] }, agora),
+    conversasDeExemplo(contextoDaSessao(estado), agora),
   );
 
   if (aberta === "cliente") {
@@ -292,12 +293,7 @@ function ConversaDoCliente({
         soAcompanha={!!estado.zap}
         prontas={(mandarTexto) => estado.zap ? <PlanoB canal={canal} /> : (
           <div className="msg-prontas" role="group" aria-label={equipe.prontas}>
-            {respostasProntas({
-              config,
-              agenda,
-              lista: estado.modulos.agendamento?.lista ?? [],
-              agora,
-            }).map((p) => (
+            {respostasProntas({ ...contextoDaSessao(estado), agora }).map((p) => (
               <button key={p.titulo} type="button" className="msg-pronta" onClick={() => mandarTexto(p.texto)}>
                 {p.titulo}
               </button>

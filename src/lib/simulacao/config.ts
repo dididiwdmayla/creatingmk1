@@ -74,11 +74,12 @@ export interface FonteSimulacao {
 
 /** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
 function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNicho, temPreco: boolean) {
-  const base = pedidos.filter((m) => !proibidos.includes(m) && (m !== "pagamento" || temPreco));
+  const comPreco: ModuloId[] = ["pagamento", "pedido"];
+  const base = pedidos.filter((m) => !proibidos.includes(m) && (temPreco || !comPreco.includes(m)));
   const tem = (m: ModuloId) => base.includes(m);
   return base.filter(
     (m) =>
-      (m !== "pagamento" || tem("agendamento")) &&
+      (m !== "pagamento" || tem("agendamento") || tem("pedido")) &&
       (m !== "tempo" || (tem("agendamento") && tem("conversa"))),
   );
 }
@@ -95,7 +96,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ? faixasDoLead(fonte.faixasReais)
     : faixasDoFuncionamento(simulacao.funcionamento ?? padrao.funcionamento);
   const { idioma, moeda, negocio, data, palavras } = fonte;
-  const itens = itensDaDemo(data, fonte);
+  const itens = itensDaDemo(data, { ...fonte, cardapio: padrao.cardapio });
   const modulos = modulosPossiveis(
     simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
     padrao,
@@ -130,6 +131,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
         negocio: textoSeguro(negocio, 60),
       },
     }),
+    ...(modulos.includes("pedido") && { pedido: { idioma, moeda } }),
     ...(modulos.includes("tempo") && { tempo: { idioma } }),
     agendamento: {
       vocabulario: padrao.vocabulario,

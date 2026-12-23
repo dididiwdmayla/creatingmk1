@@ -15,6 +15,8 @@ export interface PadraoNicho {
   vocabulario: Vocabulario;
   duracaoMin: number;
   funcionamento: FuncionamentoSimulacao;
+  /** O cardápio inclui o que está nas seções do site, não só nos serviços. */
+  cardapio?: true;
 }
 
 const COMERCIAL: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5, 6], abre: "09:00", fecha: "18:00" };
@@ -35,6 +37,8 @@ const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
   barbearia: { duracaoMin: 30, funcionamento: { ...COMERCIAL, fecha: "19:00" } },
   tatuagem: { funcionamento: { dias: [2, 3, 4, 5, 6], abre: "10:00", fecha: "19:00" } },
   lancheria: {
+    modulos: ["pedido", "conversa", "pagamento"],
+    cardapio: true,
     vocabulario: "retirada",
     duracaoMin: 30,
     funcionamento: { dias: [0, 2, 3, 4, 5, 6], abre: "18:00", fecha: "23:30" },

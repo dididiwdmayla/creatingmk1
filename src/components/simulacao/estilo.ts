@@ -198,6 +198,32 @@ export const ESTILO_SIMULACAO = `
 .apx-pagina .apx-miolo{gap:18px}
 .apx-avanca{flex-direction:column;gap:1px}
 .apx-avanca small{font-size:14px;font-weight:400}
+.apx-passo{flex:none;display:flex;align-items:center;gap:2px}
+.apx-passo button{width:44px;height:44px;display:grid;place-items:center;font-size:24px;line-height:1;border:1px solid var(--b);border-radius:min(var(--rb),22px)}
+.apx-passo button:disabled{color:var(--s);opacity:.45}
+.apx-passo b{min-width:30px;text-align:center;font-family:var(--medida);font-variant-numeric:tabular-nums lining-nums;font-size:18px}
+.apx-cardapio li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--b)}
+.apx-cardapio li:first-child{padding-top:0}
+.apx-cardapio li>div:first-child{min-width:0}
+.apx-soma{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:15px;color:var(--s)}
+.apx-soma b{font-family:var(--titulo);font-weight:var(--peso);font-size:26px;line-height:1.1;color:var(--t);font-variant-numeric:lining-nums}
+.apx-conta li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--b)}
+.apx-conta li:last-child{border-bottom:1px solid var(--b)}
+.apx-conta span{min-width:0;overflow-wrap:anywhere}
+.apx-conta b{font-weight:500;font-family:var(--medida);white-space:nowrap}
+.apx-conta small,.apx-comanda small{display:block;font-size:14px;color:var(--s)}
+.apx-comanda li{display:flex;gap:10px;padding:3px 0;font-size:18px;font-weight:500}
+.apx-comanda b{font-family:var(--medida);min-width:2ch}
+.apx-comanda span{min-width:0;overflow-wrap:anywhere}
+.apx-etapas{list-style:none;margin:0;padding:0}
+.apx-etapas li{position:relative;padding:0 0 18px 28px;color:var(--s)}
+.apx-etapas li:last-child{padding-bottom:0}
+.apx-etapas li::before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--b);background:var(--f)}
+.apx-etapas li:not(:last-child)::after{content:"";position:absolute;left:6px;top:21px;bottom:-1px;width:2px;background:var(--b)}
+.apx-etapas li[data-feita]{color:var(--t)}
+.apx-etapas li[data-feita]::before{background:var(--a);border-color:var(--a)}
+.apx-etapas li[aria-current]{font-weight:600}
+.apx-anuncio{position:fixed;left:0;right:0;top:0;z-index:2147483646;padding:calc(9px + env(safe-area-inset-top)) 18px 10px;text-align:center;font-size:15px;line-height:1.3;font-weight:500;background:var(--d);color:var(--i);border-bottom:1px solid var(--c);animation:apx-anuncia .28s ease-out both}
 .apx-fim{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 24px}
 .apx-aquece{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none}
 
@@ -206,6 +232,7 @@ export const ESTILO_SIMULACAO = `
 @keyframes apx-sobe{from{transform:translateY(100%)}}
 @keyframes apx-desce{to{transform:translateY(100%)}}
 @keyframes apx-cai{from{transform:translateY(-130%);opacity:0}}
+@keyframes apx-anuncia{from{transform:translateY(-100%)}}
 @keyframes apx-chega{from{transform:translateY(8px);opacity:0}}
 @keyframes apx-vira{from{transform:perspective(1200px) rotateY(82deg);opacity:0}}
 @keyframes apx-desvira{to{transform:perspective(1200px) rotateY(-82deg);opacity:0}}

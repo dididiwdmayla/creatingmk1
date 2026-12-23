@@ -11,6 +11,7 @@ import { INPUT_CLS, LABEL_CLS } from "./paineis";
 const NOMES_MODULOS: Record<ModuloId, string> = {
   conversa: "Mensagens com atendente automático",
   agendamento: "Agendamento",
+  pedido: "Pedido com cozinha (lanchonete)",
   pagamento: "Pagamento de demonstração (sinal)",
   tempo: "Lembrete e o dia seguinte",
 };
@@ -79,8 +80,8 @@ export function PainelSimulacao({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold text-foreground">O que a apresentação mostra</legend>
         <p className="text-xs text-ink-muted">
-          Os botões do site abrem as mensagens; sem elas, a agenda. Pagamento precisa da agenda e de
-          serviço com preço; lembrete precisa das mensagens e da agenda.
+          Os botões do site abrem o primeiro da lista. Pagamento precisa de serviço com preço, e da
+          agenda ou do pedido; lembrete precisa das mensagens e da agenda.
         </p>
         {MODULOS_IDS.map((id) => {
           const proibido = padrao.proibidos.includes(id);

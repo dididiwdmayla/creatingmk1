@@ -27,6 +27,7 @@ export interface ConfigPagamento {
 export interface Cobranca {
   /** Id do evento que a criou: é também a parte secreta do endereço do QR. */
   id: string;
+  /** O que está sendo pago: o id de um horário ou de um pedido. */
   agendamento: string;
   tipo: TipoCobranca;
   metodo: Metodo;
@@ -57,6 +58,34 @@ export function situacaoCobranca(cobranca: Cobranca, agora: number): SituacaoCob
 
 export function valorDaCobranca(valorCent: number, tipo: TipoCobranca, percentual: number): number {
   return tipo === "total" ? valorCent : Math.max(1, Math.round((valorCent * percentual) / 100));
+}
+
+export interface AlvoDaCobranca {
+  id: string;
+  /** O nome que a tela de pagamento mostra: o serviço, ou os itens do pedido. */
+  nome: string;
+  valorCent: number;
+  /** Pedido se paga inteiro; sinal é de quem reserva um horário. */
+  tipos: readonly TipoCobranca[];
+  /** Só no horário: quando é. */
+  inicio?: number;
+}
+
+/** O que dá para cobrar com este id. Exemplo, recusado e sem preço não entram. */
+export function alvoDaCobranca(
+  { config, modulos }: Pick<EstadoApresentacao, "config" | "modulos">,
+  id: unknown,
+): AlvoDaCobranca | undefined {
+  const horario = modulos.agendamento?.lista.find((a) => a.id === id);
+  if (horario) {
+    const item = config.agendamento?.itens[horario.item];
+    if (!item?.valorCent || horario.exemplo || !ocupaHorario(horario)) return undefined;
+    return { id: horario.id, nome: item.nome, valorCent: item.valorCent, tipos: TIPOS_COBRANCA, inicio: horario.inicio };
+  }
+  const pedido = modulos.pedido?.pedidos.find((p) => p.id === id);
+  if (!pedido || pedido.status === "recusado") return undefined;
+  const nome = pedido.linhas.map((l) => `${l.qtd}× ${l.nome}`).join(", ");
+  return { id: pedido.id, nome, valorCent: pedido.totalCent, tipos: ["total"] };
 }
 
 /** Quanto falta para garantir este horário; `undefined` = não há o que cobrar. */
@@ -97,18 +126,16 @@ function cobrar(
 ): Resultado {
   const { agendamento, tipo, metodo } = dados;
   if (Object.keys(dados).some((c) => !["agendamento", "tipo", "metodo"].includes(c))) return recusa("invalido");
-  if (!TIPOS_COBRANCA.some((t) => t === tipo) || !config.metodos.some((m) => m === metodo)) {
+  const alvo = alvoDaCobranca(sessao, agendamento);
+  if (!alvo?.tipos.some((t) => t === tipo) || !config.metodos.some((m) => m === metodo)) {
     return recusa("invalido");
   }
-  const alvo = sessao.modulos.agendamento?.lista.find((a) => a.id === agendamento);
-  const valor = alvo && sessao.config.agendamento?.itens[alvo.item]?.valorCent;
-  if (!alvo || !valor || alvo.exemplo || !ocupaHorario(alvo)) return recusa("invalido");
   if (cobrancaAprovada(sessao, alvo.id)) return recusa("invalido");
   return {
     ok: true,
     estado: {
       cobrancas: [
-        // Uma cobrança aberta por horário: trocar de Pix para cartão, ou
+        // Uma cobrança aberta por alvo: trocar de Pix para cartão, ou
         // tentar de novo, aposenta a anterior (e o QR dela).
         ...cobrancas.filter((c) => c.agendamento !== alvo.id),
         {
@@ -116,7 +143,7 @@ function cobrar(
           agendamento: alvo.id,
           tipo: tipo as TipoCobranca,
           metodo: metodo as Metodo,
-          valorCent: valorDaCobranca(valor, tipo as TipoCobranca, config.percentual),
+          valorCent: valorDaCobranca(alvo.valorCent, tipo as TipoCobranca, config.percentual),
           status: "aguardando",
           em,
           venceEm: em + VALIDADE_COBRANCA_MS,

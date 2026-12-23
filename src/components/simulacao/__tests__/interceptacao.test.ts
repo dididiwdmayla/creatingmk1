@@ -81,6 +81,15 @@ describe("formulários", () => {
     expect(passou).not.toHaveBeenCalled();
   });
 
+  it("leva o que estava marcado, e nada do que foi digitado", () => {
+    tocar(
+      '<form><input name="nome" value="Ana" /><input type="radio" name="r" value="retirada" />' +
+        '<input type="radio" name="r" value="entrega" checked /><button data-alvo>Enviar</button></form>',
+    );
+    expect(recebidos[0].marcados).toEqual(["entrega"]);
+    expect(JSON.stringify(recebidos)).not.toContain("Ana");
+  });
+
   it("botão fora do formulário, ligado por `form=`", () => {
     tocar('<form id="f">Pedido: X-Salada</form><button data-alvo form="f" type="submit">Confirmar</button>');
     expect(recebidos[0].mensagem).toBe("Pedido: X-Salada");

@@ -10,8 +10,11 @@ import { montarConfigSessao, type FonteSimulacao } from "../config";
 import { itemNaMensagem, itensDaDemo } from "../itens";
 import { padraoDoNicho } from "../nichos";
 import { preencher, textoSeguro } from "../texto";
-import { MODULOS_IDS } from "../tipos";
+import { MODULOS_IDS, type ModuloId } from "../tipos";
 import { AGORA } from "./apoio";
+
+/** O que cada ramo abre primeiro; os outros abrem a conversa. */
+const PRINCIPAL: Partial<Record<string, ModuloId>> = { lancheria: "pedido" };
 
 const barbearia = SKINS.find((s) => s.nicho === "barbearia")!;
 
@@ -42,9 +45,13 @@ describe("montarConfigSessao", () => {
           restrito: !!skin.regrasTexto?.length,
         }),
       );
-      expect(c.modulos.slice(0, 2)).toEqual(["conversa", "agendamento"]);
-      // Todo módulo ligado tem a sua configuração, e nenhum desligado tem.
-      expect(MODULOS_IDS.filter((id) => c[id])).toEqual(MODULOS_IDS.filter((id) => c.modulos.includes(id)));
+      expect(c.modulos[0]).toBe(PRINCIPAL[skin.nicho] ?? "conversa");
+      expect(c.modulos).toContain("conversa");
+      // Todo módulo ligado tem a sua configuração, e nenhum desligado tem. A da
+      // agenda existe sempre: é dela que saem os itens e o funcionamento.
+      expect(MODULOS_IDS.filter((id) => c[id])).toEqual(
+        MODULOS_IDS.filter((id) => id === "agendamento" || c.modulos.includes(id)),
+      );
       expect(c.agendamento!.itens.length).toBeGreaterThan(1);
       expect(c.agendamento!.cliente).toBe("Cliente teste");
       expect(diasAbertos(c.agendamento!, AGORA).length).toBeGreaterThan(3);

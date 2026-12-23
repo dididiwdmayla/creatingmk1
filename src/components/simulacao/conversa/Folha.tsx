@@ -40,6 +40,10 @@ export function FolhaConversa({ canal, ambientacao, abertura, visivel, aoAbrir, 
           aoAbrirAgenda={
             estado.modulos.agendamento && (() => aoAbrir("agendamento", { toque: { mensagem: "", entorno: "" } }))
           }
+          aoAbrirModulo={(modulo, item) => {
+            const mensagem = item === undefined ? "" : (estado.config.agendamento?.itens[item]?.nome ?? "");
+            aoAbrir(modulo, { toque: { mensagem, entorno: "" } });
+          }}
           aoPagar={(id) => aoAbrir("pagamento", { rever: id })}
         />
       )}

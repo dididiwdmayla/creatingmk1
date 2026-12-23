@@ -1,3 +1,4 @@
+import { contextoDaSessao } from "../atendente/atalhos";
 import {
   responderTexto,
   responderToque,
@@ -138,13 +139,11 @@ function atender(
   pergunta: { texto: string } | { opcao: Opcao },
 ): Resultado {
   const agenda = sessao.config.agendamento;
+  const daSessao = contextoDaSessao(sessao);
   let mudou: EstadoAgendamento | undefined;
-  const lista = () => (mudou ?? sessao.modulos.agendamento)?.lista ?? [];
   const contexto: ContextoAtendente = {
+    ...daSessao,
     config,
-    agenda: sessao.modulos.agendamento && agenda,
-    lista: lista(),
-    pagamento: sessao.modulos.pagamento && sessao.config.pagamento,
     agora: evento.em,
     assunto: estado.assunto,
     opcoes: opcoesVivas(estado),

@@ -17,7 +17,7 @@ import { falasDe } from "@/lib/simulacao/falas";
 import { formatarDia, formatarHora } from "@/lib/simulacao/formato";
 import { REACOES, type Mensagem } from "@/lib/simulacao/modulos/conversa";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
-import type { Fazendo, PapelApresentacao } from "@/lib/simulacao/tipos";
+import type { Fazendo, ModuloId, PapelApresentacao } from "@/lib/simulacao/tipos";
 
 import { textoDaRecusa, useCanal, type Ambientacao } from "../comum";
 import { Balao } from "./Balao";
@@ -50,6 +50,7 @@ export interface PropsConversa {
   /** Botões que abrem outra tela em vez de mandar mensagem. */
   aoAbrirAgenda?(): void;
   aoPagar?(agendamento: string): void;
+  aoAbrirModulo?(modulo: ModuloId, item?: number): void;
 }
 
 const MESMO_GRUPO_MS = 3 * 60_000;
@@ -93,7 +94,7 @@ export function Conversa(props: PropsConversa) {
 
   async function enviar(tipo: string, dados: Record<string, unknown>) {
     const r = await canal.enviar("conversa", tipo, dados);
-    if (r.tipo === "recusado") setTosta(r.motivo === "arquivo" ? f.arquivoFalhou : textoDaRecusa(r.motivo, textos));
+    if (r.tipo === "recusado") setTosta(r.motivo === "arquivo" ? f.arquivoFalhou : textoDaRecusa(r.motivo, textos, idioma));
   }
   function mandarTexto(texto: string) {
     void enviar("texto", { texto, ...(respondendo && { resposta: respondendo }) });
@@ -140,6 +141,7 @@ export function Conversa(props: PropsConversa) {
     setLista(undefined);
     if (acao.t === "avaliar") return setTosta(falas.tempo.soTela);
     if (acao.t === "pagar") return props.aoPagar?.(acao.id);
+    if (acao.t === "abrir") return props.aoAbrirModulo?.(acao.modulo, acao.item);
     void enviar("toque", { mensagem: m.id, opcao: indice });
     irAoFim();
   }

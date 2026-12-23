@@ -32,6 +32,8 @@
  *   --so=pesada   conversa de 100 mensagens, CPU 4×. PORTÕES: 45 quadros por
  *                 segundo e deslocamento de layout até 0,1.
  *
+ *   --so=pedido   lanchonete: cardápio, cozinha, pagamento e a pausa.
+ *
  * As demos dos passos antigos têm só o agendamento ligado; as dos novos
  * (`idCheio`) vêm com o padrão do nicho.
  *
@@ -50,6 +52,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
+import { criarPassosDosRamos } from "./qa-apresentacao-ramos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
 
 const args = process.argv.slice(2);
@@ -644,6 +647,22 @@ async function fps(browser) {
   }
 }
 
+const FERRAMENTAS = {
+  celular,
+  abrirSite,
+  abrirSessao,
+  tocarNoSite,
+  quando,
+  exigir,
+  emParalelo,
+  conferirLayout,
+  PASTA,
+  ALVOS,
+  idCheio,
+  CHAVE_APARELHO,
+  base: () => base,
+  cookie: () => cookie,
+};
 const PASSOS = {
   fluxo,
   disputa,
@@ -653,22 +672,8 @@ const PASSOS = {
   skins,
   cls,
   fps,
-  ...criarPassosDosModulos({
-    celular,
-    abrirSite,
-    abrirSessao,
-    tocarNoSite,
-    quando,
-    exigir,
-    emParalelo,
-    conferirLayout,
-    PASTA,
-    ALVOS,
-    idCheio,
-    CHAVE_APARELHO,
-    base: () => base,
-    cookie: () => cookie,
-  }),
+  ...criarPassosDosModulos(FERRAMENTAS),
+  ...criarPassosDosRamos(FERRAMENTAS),
 };
 
 semear();
