@@ -10,8 +10,17 @@ import { montarConfigSessao, type FonteSimulacao } from "../config";
 import { itemNaMensagem, itensDaDemo } from "../itens";
 import { padraoDoNicho } from "../nichos";
 import { preencher, textoSeguro } from "../texto";
-import { MODULOS_IDS } from "../tipos";
+import { MODULOS_IDS, type ModuloId } from "../tipos";
 import { AGORA } from "./apoio";
+
+/** O que cada ramo abre primeiro; os outros abrem a conversa. */
+const PRINCIPAL: Partial<Record<string, ModuloId>> = {
+  lancheria: "pedido",
+  imobiliaria: "proposta",
+  multimarcas: "proposta",
+  advocacia: "triagem",
+  "estetica automotiva": "orcamento",
+};
 
 const barbearia = SKINS.find((s) => s.nicho === "barbearia")!;
 
@@ -42,9 +51,13 @@ describe("montarConfigSessao", () => {
           restrito: !!skin.regrasTexto?.length,
         }),
       );
-      expect(c.modulos.slice(0, 2)).toEqual(["conversa", "agendamento"]);
-      // Todo módulo ligado tem a sua configuração, e nenhum desligado tem.
-      expect(MODULOS_IDS.filter((id) => c[id])).toEqual(MODULOS_IDS.filter((id) => c.modulos.includes(id)));
+      expect(c.modulos[0]).toBe(PRINCIPAL[skin.nicho] ?? "conversa");
+      expect(c.modulos).toContain("conversa");
+      // Todo módulo ligado tem a sua configuração, e nenhum desligado tem. A da
+      // agenda existe sempre: é dela que saem os itens e o funcionamento.
+      expect(MODULOS_IDS.filter((id) => c[id])).toEqual(
+        MODULOS_IDS.filter((id) => id === "agendamento" || c.modulos.includes(id)),
+      );
       expect(c.agendamento!.itens.length).toBeGreaterThan(1);
       expect(c.agendamento!.cliente).toBe("Cliente teste");
       expect(diasAbertos(c.agendamento!, AGORA).length).toBeGreaterThan(3);
@@ -74,8 +87,8 @@ describe("quais módulos entram", () => {
 
   it("pagamento precisa da agenda e de algum preço; lembrete, da conversa e da agenda", () => {
     expect(montarConfigSessao(fonte({ simulacao: todos })).modulos).toEqual(MODULOS_IDS);
-    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["conversa", "pagamento", "tempo"] } })).modulos).toEqual(["conversa"]);
-    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["agendamento", "tempo"] } })).modulos).toEqual(["agendamento"]);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["conversa", "pagamento", "tempo"] } })).modulos).toEqual(["conversa", "site"]);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["agendamento", "tempo"] } })).modulos).toEqual(["agendamento", "site"]);
     const semPreco = montarConfigSessao(fonte({ simulacao: todos, semPreco: true }));
     expect(semPreco.modulos).not.toContain("pagamento");
     expect(semPreco.agendamento!.itens.some((i) => i.preco || i.valorCent)).toBe(false);

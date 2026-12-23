@@ -9,7 +9,7 @@ import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { acessar, encerrada } from "@/lib/simulacao/servidor/repo";
 import { carregarDemo } from "@/lib/simulacao/servidor/sessao";
 
-import { dadosDaCamada } from "../../apresentacao";
+import { dadosDaCamada, rotulosSemErro } from "../../apresentacao";
 import { classeDeFontes, resolverDemo } from "../../comum";
 import { DemoIndisponivel, metadataIndisponivel, viewportIndisponivel } from "../../Indisponivel";
 
@@ -43,7 +43,7 @@ const abrir = cache(async (segredo: string) => {
     dados: dadosDaCamada(
       acesso,
       segredo,
-      { idioma: resolvida.fonte.idioma, data, theme },
+      { idioma: resolvida.fonte.idioma, data, theme, rotulos: await rotulosSemErro(db) },
       agora,
     ),
   };

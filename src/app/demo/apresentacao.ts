@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
@@ -8,8 +8,10 @@ import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
+import { carregarRotulos } from "@/lib/simulacao/servidor/rotulos";
 import { CAMINHO_PAGAR } from "@/lib/simulacao/enderecos";
-import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM } from "@/lib/simulacao/tipos";
+import { assinaturaDaPagina, cookieDoSite, dadosComEdicoes, lerAssinatura } from "@/lib/simulacao/site";
+import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM, type RotulosRecursos } from "@/lib/simulacao/tipos";
 
 import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
 
@@ -20,11 +22,16 @@ function fotoDoNegocio({ imagens }: DemoData): string | undefined {
   return imagens.hero || Object.values(imagens).find(Boolean);
 }
 
+/** Sem os rótulos, o resumo diz "a combinar": nunca é motivo para não abrir. */
+export async function rotulosSemErro(db: AppDb): Promise<RotulosRecursos> {
+  return carregarRotulos(db).catch(() => ({}));
+}
+
 /** O que a página da apresentação e o painel têm em comum. */
 export function dadosDaCamada(
   { apresentacao, papel }: AcessoApresentacao,
   segredo: string,
-  { idioma, data, theme }: { idioma: string; data: DemoData; theme: Theme },
+  { idioma, data, theme, rotulos }: { idioma: string; data: DemoData; theme: Theme; rotulos: RotulosRecursos },
   agora: number,
 ): DadosDaCamada {
   const foto = fotoDoNegocio(data);
@@ -39,6 +46,7 @@ export function dadosDaCamada(
     negocio: data.nome,
     ...(foto && { foto }),
     aparencia: aparenciaDoTema(theme),
+    rotulos,
     paginaPagar: `${CAMINHO_PAGAR}${apresentacao.id}`,
   };
 }
@@ -77,12 +85,22 @@ export async function abrirComoApresentacao(
     return undefined;
   }
 
-  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme }, agora);
   const um = parametros[UM_CELULAR_QUERY_PARAM] === "1";
+  // Só quem tem o painel dentro do próprio site lê os rótulos por aqui.
+  const rotulos = um ? await rotulosSemErro(db) : {};
+  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme, rotulos }, agora);
+  // "Meu site": o que o dono mudou entra por cima do que a demo diz, só nesta
+  // resposta. Em um celular a sessão mora no aparelho, e quem conta é ele.
+  const { site: configDoSite } = camada.estado.config;
+  const mudancas = um
+    ? lerAssinatura((await cookies()).get(cookieDoSite(segredo))?.value, configDoSite)
+    : camada.estado.modulos.site;
+  const editada = configDoSite && mudancas ? dadosComEdicoes(data, configDoSite, mudancas) : data;
   return {
     apresentacao: {
       ...camada,
       um,
+      sitePintado: assinaturaDaPagina(mudancas),
       // Um celular só tem agenda própria: começa limpa, e nada do que acontece
       // nele aparece para quem está com o painel de verdade.
       ...(um && {
@@ -98,7 +116,9 @@ export async function abrirComoApresentacao(
     // um dígito só, o bastante para o link existir (a camada o desvia) e
     // nenhum número inventado aparecer. Nada disto é gravado.
     resolvida: /\d/.test(data.whatsapp ?? "")
-      ? resolvida
-      : { ...resolvida, data: { ...data, whatsapp: camada.textos.semWhatsapp } },
+      ? editada === data
+        ? resolvida
+        : { ...resolvida, data: editada }
+      : { ...resolvida, data: { ...editada, whatsapp: camada.textos.semWhatsapp } },
   };
 }

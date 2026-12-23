@@ -382,7 +382,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
           <div className="ch-cardapio-lista mb-8">
             {data.servicos.map((servico, i) => (
               <BurgerCard
-                key={servico.nome}
+                key={i}
                 servico={servico}
                 index={i}
                 composicao={comp.cardapio}

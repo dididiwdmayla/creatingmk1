@@ -91,7 +91,7 @@ describe("pagamento de demonstração", () => {
   });
 
   it("advocacia não oferece pagamento, nem ligado à força", () => {
-    expect(padraoDoNicho("advocacia")).toMatchObject({ proibidos: ["pagamento"] });
+    expect(padraoDoNicho("advocacia").proibidos).toContain("pagamento");
     expect(padraoDoNicho("advocacia").modulos).not.toContain("pagamento");
     expect(padraoDoNicho("barbearia").modulos).toContain("pagamento");
   });

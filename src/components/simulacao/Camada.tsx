@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { atalhoPedido } from "@/lib/simulacao/atendente/atalhos";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
@@ -13,10 +14,13 @@ import {
 import type { ModuloId } from "@/lib/simulacao/tipos";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
-import { Janela, type Abertura, type Ambientacao, type Recado } from "./comum";
+import { Janela, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
 import { reveladorDo } from "./conversa/revelador";
+import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
 import { useRecados } from "./recados";
+import { useContarUsoLocal } from "./resumo/usoLocal";
+import { SiteNaPagina } from "./site/NaPagina";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
@@ -47,12 +51,13 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   const [resposta, setResposta] = useState<Notificacao>();
   const [meus, setMeus] = useState<readonly string[]>(() => lerMeus(dados.segredo));
 
+  useContarUsoLocal(cliente, dados.segredo, dados.um);
   useEffect(() => {
     // A espera do automático conta desde que a mensagem chega, mesmo com o
     // aplicativo fechado.
-    if (dados.estado.modulos.conversa) reveladorDo(cliente);
+    if (cliente.ler().estado.modulos.conversa) reveladorDo(cliente);
     return cliente.iniciar();
-  }, [cliente, dados]);
+  }, [cliente]);
 
   useEffect(() => {
     const tocou = () => {
@@ -79,7 +84,9 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
     if (pilha.length > 0) return;
     const { zap, config } = cliente.ler().estado;
-    if (zap && config.conversa) {
+    // O carrinho da skin já é um pedido montado: no aplicativo, ele se perderia.
+    const carrinho = toque.formulario && config.pedido;
+    if (zap && config.conversa && !carrinho) {
       abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
       void cliente.enviar("conversa", "zapAberto", {});
       return;
@@ -144,6 +151,8 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
 
   return (
     <>
+      <SiteAvisa canal={cliente} />
+      <SiteNaPagina canal={cliente} dados={dados} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
         const naFrente = i === pilha.length - 1;
@@ -199,6 +208,10 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   );
 }
 
+function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
+  return <FaixaDoSite avisos={avisosDoSite(useCanal(canal).estado)} />;
+}
+
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */
 function abrirAplicativo(url: string): void {
   const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
@@ -206,10 +219,16 @@ function abrirAplicativo(url: string): void {
   else window.location.assign(url);
 }
 
-/** Link de conversa abre o primeiro módulo; formulário é pedido de horário. */
-function moduloDoToque({ formulario }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
-  if (formulario && modulos.includes("agendamento")) return "agendamento";
-  return modulos.find((m) => m === "conversa" || m === "agendamento") ?? modulos[0];
+/** O que resolve o pedido de quem preenche um formulário, em ordem. */
+const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "triagem", "orcamento", "agendamento"];
+
+/**
+ * O módulo que um toque abre: o que o botão pede com todas as letras
+ * ("Pedir orçamento"), o que resolve um formulário, ou o principal do ramo.
+ */
+function moduloDoToque({ formulario, mensagem }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
+  const doFormulario = formulario && DE_FORMULARIO.find((m) => modulos.includes(m));
+  return doFormulario || atalhoPedido(mensagem, modulos) || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
 }
 
 /**

@@ -3,14 +3,18 @@
 import { MAX_NOME_PROFISSIONAL, MAX_PROFISSIONAIS } from "@/lib/simulacao/config";
 import { SINAL_PADRAO_PCT } from "@/lib/simulacao/modulos/pagamento";
 import { padraoDoNicho } from "@/lib/simulacao/nichos";
-import { MODULOS_IDS, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
+import { MODULOS_DE_ESCOLHA, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 import { INPUT_CLS, LABEL_CLS } from "./paineis";
 
 /** Nome de cada módulo para o time. O texto que o cliente vê é de microcopy.ts. */
-const NOMES_MODULOS: Record<ModuloId, string> = {
+const NOMES_MODULOS: Record<(typeof MODULOS_DE_ESCOLHA)[number], string> = {
   conversa: "Mensagens com atendente automático",
   agendamento: "Agendamento",
+  pedido: "Pedido com cozinha (lanchonete)",
+  proposta: "Proposta de valor",
+  triagem: "Triagem em três toques",
+  orcamento: "Orçamento com foto",
   pagamento: "Pagamento de demonstração (sinal)",
   tempo: "Lembrete e o dia seguinte",
 };
@@ -79,10 +83,10 @@ export function PainelSimulacao({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold text-foreground">O que a apresentação mostra</legend>
         <p className="text-xs text-ink-muted">
-          Os botões do site abrem as mensagens; sem elas, a agenda. Pagamento precisa da agenda e de
-          serviço com preço; lembrete precisa das mensagens e da agenda.
+          Os botões do site abrem o primeiro da lista. Pagamento precisa de serviço com preço, e da
+          agenda ou do pedido; lembrete precisa das mensagens e da agenda.
         </p>
-        {MODULOS_IDS.map((id) => {
+        {MODULOS_DE_ESCOLHA.map((id) => {
           const proibido = padrao.proibidos.includes(id);
           const ligado = !proibido && modulos.includes(id);
           return (

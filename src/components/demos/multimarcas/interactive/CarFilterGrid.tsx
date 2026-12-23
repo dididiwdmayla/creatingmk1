@@ -174,7 +174,7 @@ export function CarFilterGrid({
         <AnimatePresence initial={false}>
           {filtrados.map(({ servico, index }) => (
             <motion.div
-              key={servico.nome}
+              key={index}
               className="mm-carro-celula"
               layout
               initial={{ opacity: 0, scale: 0.86 }}

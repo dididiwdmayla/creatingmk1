@@ -44,6 +44,7 @@ export const IT: Falas = {
     pausar: "Pausa",
     fechar: "Chiudi",
     irParaFim: "Vai all'ultimo messaggio",
+    mudou: "È appena cambiato. Guarda com'è ora.",
   },
   equipe: {
     conversas: "Chat",
@@ -149,6 +150,7 @@ export const IT: Falas = {
     simularRecusa: "Mostra un rifiuto",
     sinalRecebido: "Acconto ricevuto. Il tuo orario è garantito: {quando}.",
     totalRecebido: "Pagamento ricevuto. Il tuo orario è garantito: {quando}.",
+    totalDoPedido: "Totale dell'ordine",
     pagaPara: "A {negocio}",
     fechePagina: "Puoi chiudere questa pagina.",
     linkPagar: "Paga l'acconto qui: {link}",

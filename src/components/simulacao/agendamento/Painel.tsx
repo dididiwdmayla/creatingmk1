@@ -5,9 +5,10 @@ import { useState } from "react";
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarDia, formatarHora, formatarQuando } from "@/lib/simulacao/formato";
-import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 
 import { textoDaRecusa, useCanal, type PropsPainelModulo } from "../comum";
+import { precoDoHorario } from "./preco";
 import { sinalDe } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
@@ -49,7 +50,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
       .filter(Boolean)
       .join(" · ");
   const detalhe = (a: Agendamento) =>
-    [config.itens[a.item].nome, a.profissional === undefined ? undefined : config.profissionais[a.profissional]]
+    [nomeDoHorario(config, a), a.profissional === undefined ? undefined : config.profissionais[a.profissional]]
       .filter(Boolean)
       .join(" · ");
 
@@ -73,7 +74,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
                 <p className="apx-quando">{formatarQuando(a.inicio, hoje, idioma, textos)}</p>
                 <p className="apx-oque">{detalhe(a)}</p>
                 <p className="apx-det">
-                  {[config.cliente, config.itens[a.item].preco, sinalDe(estado, a)?.rotulo].filter(Boolean).join(" · ")}
+                  {[config.cliente, precoDoHorario(estado, a), sinalDe(estado, a)?.rotulo].filter(Boolean).join(" · ")}
                 </p>
                 <Acoes agendamento={a} canal={canal} ambientacao={ambientacao} agora={agora} />
               </article>
@@ -134,7 +135,7 @@ function Acoes({
     setRecusa(null);
     setRemarcando(false);
     const r = await canal.enviar("agendamento", tipo, { id: agendamento.id, ...dados });
-    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos));
+    if (r.tipo === "recusado") setRecusa(textoDaRecusa(r.motivo, textos, idioma));
   }
 
   const alerta = recusa && (

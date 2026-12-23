@@ -1,9 +1,12 @@
 import { MODULOS } from "./modulos";
 import type { ModuloSimulacao } from "./modulos/contrato";
 import { ligar } from "./modulos/ligacoes";
+import { comSite } from "./modulos/site";
 import { agoraDaSessao } from "./relogio";
+import { contarToque } from "./uso";
 import {
   LIMITE_EVENTOS,
+  MAX_ESTADO_BYTES,
   type ConfigPorModulo,
   type ConfigSessao,
   type EstadoApresentacao,
@@ -42,12 +45,15 @@ export function eventoValido(valor: unknown): valor is EventoEntrada {
 }
 
 export function aplicarEvento(
-  estado: EstadoApresentacao,
+  cru: EstadoApresentacao,
   evento: EventoSimulacao,
 ): ResultadoEvento {
+  // As regras valem para o site como ele está agora ("Meu site"); o que se
+  // guarda continua sendo o original e a lista do que mudou.
+  const estado = comSite(cru);
   if (evento.em >= estado.expiraEm) return { ok: false, motivo: "encerrada" };
   // Antes do limite: reenviar o último evento permitido continua sendo sucesso.
-  if (estado.vistos.includes(evento.id)) return { ok: true, estado, repetido: true };
+  if (estado.vistos.includes(evento.id)) return { ok: true, estado: cru, repetido: true };
   if (estado.seq >= LIMITE_EVENTOS) return { ok: false, motivo: "limite" };
   if (!eventoValido({ id: evento.id, modulo: evento.modulo, tipo: evento.tipo, dados: evento.dados })) {
     return { ok: false, motivo: "invalido" };
@@ -65,9 +71,17 @@ export function aplicarEvento(
     ...estado,
     seq: estado.seq + 1,
     vistos: [...estado.vistos, evento.id],
+    uso: contarToque(estado.uso, evento),
     modulos: { ...estado.modulos, ...resultado.outros, [id]: resultado.estado },
   };
-  return { ok: true, estado: ligar(estado, depois, naSessao) };
+  const ligado = { ...ligar(estado, depois, naSessao), config: cru.config };
+  if (tamanhoDoEstado(ligado) > MAX_ESTADO_BYTES) return { ok: false, motivo: "limite" };
+  return { ok: true, estado: ligado };
+}
+
+/** Em bytes de verdade: letra com acento e emoji contam pelo que ocupam. */
+export function tamanhoDoEstado(estado: EstadoApresentacao): number {
+  return new TextEncoder().encode(JSON.stringify(estado)).length;
 }
 
 function aplicarNoModulo<Id extends ModuloId>(
@@ -106,7 +120,8 @@ export function iniciarEstado(
 
 /** O que sai na consulta: sem config (já foi com a página) e sem a lista de ids. */
 export function visaoPublica(estado: EstadoApresentacao): VisaoApresentacao {
-  return { seq: estado.seq, modulos: estado.modulos, ...(estado.zap && { zap: estado.zap }) };
+  const { seq, modulos, uso } = estado;
+  return { seq, modulos, ...(uso && { uso }), ...(estado.zap && { zap: estado.zap }) };
 }
 
 /** Id de evento gerado no aparelho — `getRandomValues` existe até fora de HTTPS. */

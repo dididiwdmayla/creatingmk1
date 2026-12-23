@@ -82,6 +82,7 @@ export async function proxy(request: NextRequest) {
   if (
     pathname === "/api/demo-apresentacao" ||
     pathname === "/api/demo-apresentacao/arquivo" ||
+    pathname === "/api/demo-apresentacao/uso" ||
     pathname === "/api/demo-apresentacao/pagamento"
   ) {
     return NextResponse.next();

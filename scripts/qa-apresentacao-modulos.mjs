@@ -69,9 +69,11 @@ export function criarPassosDosModulos(f) {
   async function mensagens(browser) {
     console.log("\n── Mensagens: dois lados, claro e escuro, 360/390/430 ──");
     const casos = [360, 390, 430].flatMap((largura) => ["light", "dark"].map((esquema) => ({ largura, esquema })));
+    // Os ramos em que o botão do site abre a conversa direto.
+    const comConversa = ALVOS.filter((a) => /barbearia|tatuagem|petshop|estetica/.test(a.skin));
     await emParalelo(casos.map((c, i) => ({ ...c, i })), async ({ largura, esquema, i }) => {
       const nome = `msg-${largura}-${esquema === "light" ? "claro" : "escuro"}`;
-      const urls = await abrirSessao(idCheio(ALVOS[(i * 4) % ALVOS.length]));
+      const urls = await abrirSessao(idCheio(comConversa[(i * 3) % comConversa.length]));
       const viewport = { width: largura, height: 780 };
       const a = await celular(browser, { viewport, colorScheme: esquema });
       const b = await celular(browser, { viewport, colorScheme: esquema });
@@ -324,21 +326,26 @@ export function criarPassosDosModulos(f) {
         const m = await marcarPelaApi(segredoDe(urls.cliente));
         if (ultimaDe(m).opcoes?.some((o) => o.acao.t === "pagar")) {
           await abrirSite(page, urls.cliente);
-          await tocarNoSite(page, ".msg-tela");
+          await tocarNoSite(page, ".apx-folha, .msg-tela");
+          if (!(await page.locator(".msg-tela").count())) {
+            await page.getByRole("button", { name: "Prefiro conversar" }).tap();
+            await page.waitForSelector(".msg-tela");
+          }
           await page.locator(".msg-opcao[data-cheia]").last().tap();
           await page.waitForSelector(".apx-paga");
           await passo("1-escolha");
           await page.getByRole("button", { name: "Pix", exact: true }).tap();
           await page.waitForSelector(".apx-qr svg path");
           await passo("2-qr");
-          await page.locator(".apx-pe .apx-botao").tap();
+          await page.locator(".apx-pe .apx-botao").last().tap();
           await page.waitForSelector(".apx-certo");
           await passo("3-aprovado");
         } else {
-          exigir(/imobiliaria|multimarcas|advocacia/.test(alvo.skin), `${nome}: sem pagamento`);
+          exigir(/imobiliaria|multimarcas|advocacia|lancheria/.test(alvo.skin), `${nome}: sem sinal na conversa`);
         }
         await page.goto(urls.painel, { waitUntil: "load" });
-        await page.locator(".apx-avanca").waitFor();
+        // A cozinha não tem lembrete: ali o painel é o próprio pedido.
+        if (!alvo.skin.startsWith("lancheria")) await page.locator(".apx-avanca").waitFor();
         await passo("4-painel", { fullPage: true });
       } catch (e) {
         exigir(false, `${nome}: ${e.message.split("\n")[0]}`);

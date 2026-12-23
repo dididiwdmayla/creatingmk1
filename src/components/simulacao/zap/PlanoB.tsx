@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { contextoDaSessao } from "@/lib/simulacao/atendente/atalhos";
 import { respostasProntas } from "@/lib/simulacao/atendente/prontas";
 import { emTextoPuro } from "@/lib/simulacao/atendente/responder";
 import { falasDe } from "@/lib/simulacao/falas";
@@ -23,7 +24,7 @@ export function PlanoB({ canal }: { canal: CanalSimulacao }) {
   const [copiado, setCopiado] = useState<number>();
   const config = estado.config.conversa!;
   const { zap, app } = falasDe(config.idioma);
-  const { conversa, agendamento } = estado.modulos;
+  const { conversa } = estado.modulos;
   const situacao = situacaoDoZap(estado, agora);
   const alerta = situacao === "naoChegou" || situacao === "semResposta" || situacao === "limite";
 
@@ -41,12 +42,7 @@ export function PlanoB({ canal }: { canal: CanalSimulacao }) {
     ...(pendente
       ? [{ titulo: app.automatico, texto: emTextoPuro({ texto: pendente.texto!, opcoes: pendente.opcoes }, config.idioma) }]
       : []),
-    ...respostasProntas({
-      config,
-      agenda: estado.config.agendamento,
-      lista: agendamento?.lista ?? [],
-      agora,
-    }),
+    ...respostasProntas({ ...contextoDaSessao(estado), agora }),
   ];
   const mostrar = aberto || alerta;
   return (

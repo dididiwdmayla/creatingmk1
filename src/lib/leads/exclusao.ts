@@ -5,6 +5,7 @@ import {
 } from "@/lib/demos/imagens";
 import { FILA_ENVIOS_COLLECTION } from "@/lib/fila/envios";
 import type { AppDb } from "@/lib/firestore-like";
+import { apagarHistorico } from "@/lib/simulacao/servidor/historico";
 
 import { LEADS_COLLECTION } from "./types";
 
@@ -102,6 +103,8 @@ export async function excluirLeadDefinitivo(
   for (const ciclo of ciclos.docs) {
     await db.collection(`${FILA_ENVIOS_COLLECTION}/${leadId}/ciclos`).doc(ciclo.id).delete();
   }
+
+  await apagarHistorico(db, leadId);
 
   let storageFalhou = false;
   try {

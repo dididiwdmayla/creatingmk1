@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { UnauthorizedError, ValidationError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
 import { handleRouteError, readJsonBody } from "@/lib/http";
-import { abrirApresentacao, encerrarApresentacao } from "@/lib/simulacao/servidor/repo";
+import { abrirApresentacao, apresentacoesDoLead, encerrarApresentacao } from "@/lib/simulacao/servidor/repo";
 import { alvoDoCorpo } from "@/lib/simulacao/servidor/corpo";
 import { configDaDemo, numeroParaApresentar } from "@/lib/simulacao/servidor/sessao";
 import { usuarioDaRequest } from "@/lib/usuarios";
@@ -18,6 +18,7 @@ import { usuarioDaRequest } from "@/lib/usuarios";
  *        Com uma aberta, devolve a mesma; `nova: true` encerra e recomeça.
  *        `zap` diz se o WhatsApp de verdade está disponível, ou por que não.
  * DELETE { demoId, avulsa }
+ * GET    ?demoId= → o que já foi apresentado a este lead (ficha do lead).
  *
  * Só Firestore: nenhuma chamada ao Google nem ao Gemini, nenhuma escrita no
  * lead, na demo ou em métrica.
@@ -55,6 +56,18 @@ export async function POST(req: Request) {
       canal: apresentacao.estado.zap ? "zap" : "site",
       zap,
     });
+  } catch (error) {
+    return handleRouteError(error);
+  }
+}
+
+/** As apresentações já feitas a um lead, para a ficha dele. */
+export async function GET(req: Request) {
+  try {
+    const db = getDb();
+    if (!(await usuarioDaRequest(db, req))) throw new UnauthorizedError();
+    const { demoId } = alvoDoCorpo({ demoId: new URL(req.url).searchParams.get("demoId"), avulsa: false });
+    return NextResponse.json({ apresentacoes: await apresentacoesDoLead(db, demoId) });
   } catch (error) {
     return handleRouteError(error);
   }

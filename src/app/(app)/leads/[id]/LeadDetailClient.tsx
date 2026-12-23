@@ -47,6 +47,8 @@ import {
   type MotivoFisico,
 } from "@/lib/fila/estado";
 
+import { ApresentacoesSecao } from "./ApresentacoesSecao";
+
 /**
  * Texto da confirmação da tradução: quantas chamadas e quanto custa, ANTES
  * do OK. Sem o uso do mês em mãos (falha do /api/usage), diz isso em vez de
@@ -941,6 +943,8 @@ export function LeadDetailClient({ id }: { id: string }) {
         temDemo={Boolean(lead.demo?.skinId)}
         capturasIniciais={lead.capturas}
       />
+
+      <ApresentacoesSecao leadId={lead.placeId} nomes={nomes} />
 
       {visitasExternas.length > 0 && (
         <section className="rounded-lg border border-line bg-surface p-4">

@@ -44,6 +44,7 @@ export const ES: Falas = {
     pausar: "Pausar",
     fechar: "Cerrar",
     irParaFim: "Ir al último mensaje",
+    mudou: "Esto cambió hace un momento. Mira cómo quedó.",
   },
   equipe: {
     conversas: "Chats",
@@ -149,6 +150,7 @@ export const ES: Falas = {
     simularRecusa: "Mostrar un rechazo",
     sinalRecebido: "Señal recibida. Tu hora está asegurada: {quando}.",
     totalRecebido: "Pago recibido. Tu hora está asegurada: {quando}.",
+    totalDoPedido: "Total del pedido",
     pagaPara: "Para {negocio}",
     fechePagina: "Ya puedes cerrar esta página.",
     linkPagar: "Paga la señal aquí: {link}",

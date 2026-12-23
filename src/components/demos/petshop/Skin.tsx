@@ -413,7 +413,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {data.servicos.map((servico, i) => (
                   <div
-                    key={servico.nome}
+                    key={i}
                     className="d-card-hover flex flex-col overflow-hidden rounded-[calc(var(--d-radius)*1.1)]"
                     style={{ backgroundColor: "var(--d-bg)" }}
                   >

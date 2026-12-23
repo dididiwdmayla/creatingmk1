@@ -3,12 +3,14 @@
 import { useState } from "react";
 
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
+import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
-import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
-import { TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { precoDoHorario } from "./preco";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
@@ -20,7 +22,6 @@ import { SeletorHorario } from "./SeletorHorario";
 export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao, pendentes } = useCanal(canal);
   const agora = useAgoraDaSessao(canal);
-  const { textos } = ambientacao;
   const config = estado.config.agendamento!;
   const { lista } = estado.modulos.agendamento!;
 
@@ -32,19 +33,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
 
   const meu = registro ? lista.find((a) => a.id === registro) : undefined;
   if (situacao === "encerrada") {
-    return (
-      <div className="apx-folha" data-curta="">
-        <TopoDaFolha titulo={textos.encerradaTitulo} ambientacao={ambientacao} aoFechar={aoFechar} />
-        <div className="apx-corpo">
-          <p>{textos.encerradaTexto}</p>
-        </div>
-        <div className="apx-pe">
-          <button type="button" className="apx-botao" onClick={aoFechar}>
-            {textos.voltarAoSite}
-          </button>
-        </div>
-      </div>
-    );
+    return <FolhaEncerrada ambientacao={ambientacao} aoFechar={aoFechar} />;
   }
   if (meu) {
     return (
@@ -55,6 +44,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
         ambientacao={ambientacao}
         config={config}
         sinal={sinalDe(estado, meu)}
+        preco={precoDoHorario(estado, meu)}
         aoPagar={() => aoAbrir("pagamento", { rever: meu.id })}
         aoFechar={aoFechar}
         aoRepetir={() => {
@@ -138,7 +128,7 @@ function Escolha({
     if (r.tipo !== "recusado") return aoAgendar(r.id);
     setNoToque(null);
     setEscolhida(null);
-    setRecusa(textoDaRecusa(r.motivo, textos));
+    setRecusa(textoDaRecusa(r.motivo, textos, idioma));
   }
 
   return (
@@ -156,12 +146,12 @@ function Escolha({
                     className="apx-item"
                     data-escolhido={item === i ? "" : undefined}
                     aria-pressed={item === i}
-                    disabled={itens.length === 1}
+                    disabled={itens.length === 1 || opcao.vendido}
                     // Escolhido, a lista se recolhe; tocar nele abre de novo.
                     onClick={() => setItem(item === i ? null : i)}
                   >
                     <b>{opcao.nome}</b>
-                    {opcao.preco && <span>{opcao.preco}</span>}
+                    {opcao.vendido ? <span>{falasDe(idioma).prop.vendido}</span> : opcao.preco && <span>{opcao.preco}</span>}
                   </button>
                 </li>
               ) : null,
@@ -239,6 +229,7 @@ function Confirmacao({
   ambientacao,
   config,
   sinal,
+  preco,
   aoPagar,
   aoFechar,
   aoRepetir,
@@ -248,6 +239,7 @@ function Confirmacao({
   agora: number;
   config: NonNullable<ReturnType<PropsFolha["canal"]["ler"]>["estado"]["config"]["agendamento"]>;
   sinal: SinalDoHorario | undefined;
+  preco: string | undefined;
   aoPagar(): void;
   aoRepetir(): void;
 }) {
@@ -258,7 +250,6 @@ function Confirmacao({
   const recusado = meu.status === "recusado";
   const perdido = !ocupaHorario(meu);
   const cobrar = sinal && !sinal.pago && !perdido && !guardado ? sinal : undefined;
-  const servico = config.itens[meu.item];
   const quem = meu.profissional === undefined ? undefined : config.profissionais[meu.profissional];
 
   return (
@@ -276,10 +267,10 @@ function Confirmacao({
               <p className="apx-det">{preencher(textos.painel.antes, { quando: quando(meu.antes) })}</p>
             )}
             <p className="apx-oque">
-              {[servico.nome, quem].filter(Boolean).join(" · ")}
+              {[nomeDoHorario(config, meu), quem].filter(Boolean).join(" · ")}
             </p>
             <p className="apx-det">
-              {[servico.preco, preencher(textos.emNomeDe, { nome: config.cliente })]
+              {[preco, preencher(textos.emNomeDe, { nome: config.cliente })]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

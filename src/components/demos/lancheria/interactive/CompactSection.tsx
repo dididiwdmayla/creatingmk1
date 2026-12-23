@@ -112,7 +112,7 @@ export function CompactSection({
       >
         {itens.map((item, i) => (
           <CompactCard
-            key={item.titulo}
+            key={i}
             item={item}
             imageSrc={imagens[`${slotPrefix}-${i + 1}`] ?? imagens.hero}
             imageAlt={alts?.[`${slotPrefix}-${i + 1}`] ?? ""}

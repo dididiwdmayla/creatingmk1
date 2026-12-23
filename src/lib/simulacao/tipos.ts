@@ -1,7 +1,12 @@
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
 import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
+import type { ConfigOrcamento, EstadoOrcamento } from "./modulos/orcamento";
 import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
+import type { ConfigPedido, EstadoPedido } from "./modulos/pedido";
+import type { ConfigProposta, EstadoProposta } from "./modulos/proposta";
+import type { ConfigSite, EstadoSite } from "./modulos/site";
 import type { ConfigTempo, EstadoTempo } from "./modulos/tempo";
+import type { ConfigTriagem, EstadoTriagem } from "./modulos/triagem";
 
 /**
  * MODO APRESENTAÇÃO — os tipos que atravessam servidor, rede e navegador.
@@ -18,8 +23,42 @@ export type PapelApresentacao = "cliente" | "painel";
  * Módulos de simulação. Entrar aqui é o primeiro passo de um módulo novo —
  * o compilador cobra os outros (registro em ./modulos, config, tela).
  */
-export const MODULOS_IDS = ["conversa", "agendamento", "pagamento", "tempo"] as const;
+export const MODULOS_IDS = [
+  "conversa",
+  "agendamento",
+  "pedido",
+  "proposta",
+  "triagem",
+  "orcamento",
+  "pagamento",
+  "tempo",
+  "site",
+] as const;
 export type ModuloId = (typeof MODULOS_IDS)[number];
+/** Os que o editor liga e desliga. "Meu site" está em toda apresentação. */
+export const MODULOS_DE_ESCOLHA = MODULOS_IDS.filter((id) => id !== "site");
+
+/** Um recurso que o cliente viu: os módulos, e o WhatsApp de verdade. */
+export type RecursoId = ModuloId | "zap";
+/** O que quem vende diz de um recurso. Sem definição: "a combinar". */
+export type RotuloRecurso = "incluido" | "proxima";
+export type RotulosRecursos = Partial<Record<RecursoId, RotuloRecurso>>;
+
+/** Quanto a apresentação foi usada (ver ./uso.ts). Relógio de verdade, não o da sessão. */
+export interface UsoDaSessao {
+  /** Primeiro e último toque (epoch ms). */
+  de: number;
+  ate: number;
+  toques: Partial<Record<RecursoId, number>>;
+}
+
+/** Uma apresentação que aconteceu, na ficha do lead. */
+export interface RegistroDeApresentacao extends UsoDaSessao {
+  /** `criadoEm` da sessão: a mesma não entra duas vezes. */
+  sessao: string;
+  /** Id de quem apresentou. */
+  por?: string;
+}
 
 /** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
 export interface EventoEntrada {
@@ -42,7 +81,7 @@ export interface EventoSimulacao extends EventoEntrada {
 export type MotivoRecusa =
   /** Sessão vencida ou encerrada. */
   | "encerrada"
-  /** Passou de LIMITE_EVENTOS. */
+  /** Passou de LIMITE_EVENTOS ou de MAX_ESTADO_BYTES. */
   | "limite"
   /** Tipo desconhecido, campo fora do contrato ou alvo inexistente. */
   | "invalido"
@@ -52,6 +91,12 @@ export type MotivoRecusa =
   | "ocupado"
   /** O horário já passou. */
   | "passou"
+  /** Cozinha cheia: o dono pausou os pedidos. */
+  | "pausado"
+  /** O dono marcou "fechado agora". */
+  | "fechado"
+  /** O outro lado agiu no mesmo instante, e o que estava na tela já não vale. */
+  | "mudou"
   /** Áudio ou foto além do permitido, ou sem sinal para subir. */
   | "arquivo";
 
@@ -59,16 +104,26 @@ export type MotivoRecusa =
 export interface ConfigPorModulo {
   conversa: ConfigConversa;
   agendamento: ConfigAgendamento;
+  pedido: ConfigPedido;
+  proposta: ConfigProposta;
+  triagem: ConfigTriagem;
+  orcamento: ConfigOrcamento;
   pagamento: ConfigPagamento;
   tempo: ConfigTempo;
+  site: ConfigSite;
 }
 
 /** O que cada módulo muda a cada evento. */
 export interface EstadoPorModulo {
   conversa: EstadoConversa;
   agendamento: EstadoAgendamento;
+  pedido: EstadoPedido;
+  proposta: EstadoProposta;
+  triagem: EstadoTriagem;
+  orcamento: EstadoOrcamento;
   pagamento: EstadoPagamento;
   tempo: EstadoTempo;
+  site: EstadoSite;
 }
 
 /** Decidido ao abrir a sessão e nunca mais alterado. */
@@ -86,6 +141,7 @@ export interface EstadoApresentacao {
   vistos: string[];
   config: ConfigSessao;
   modulos: Partial<EstadoPorModulo>;
+  uso?: UsoDaSessao;
   /** Ligado na tela "Apresentar": os botões do site abrem o WhatsApp de verdade. */
   zap?: CanalZap;
 }
@@ -112,7 +168,7 @@ export const FAZENDO = ["digitando", "gravando"] as const;
 export type Fazendo = (typeof FAZENDO)[number];
 
 /** O que muda e viaja na consulta. A config vai uma vez só, com a página. */
-export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos" | "zap">;
+export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos" | "uso" | "zap">;
 
 export type ResultadoEvento =
   | { ok: true; estado: EstadoApresentacao; repetido?: true }
@@ -121,6 +177,12 @@ export type ResultadoEvento =
 /** Vale 12 horas: cobre um dia de visitas sem deixar link vivo de um dia para o outro. */
 export const DURACAO_SESSAO_MS = 12 * 60 * 60 * 1000;
 export const LIMITE_EVENTOS = 400;
+/**
+ * Teto do estado em bytes, conferido a cada evento: 400 mensagens de mil
+ * letras passariam de 1 MB, e o documento do banco (com segredos e lista de
+ * arquivos em volta) tem de ficar abaixo de 200 KB.
+ */
+export const MAX_ESTADO_BYTES = 190 * 1024;
 
 /** Query param com o segredo do cliente na URL da demo. */
 export const AP_QUERY_PARAM = "ap";

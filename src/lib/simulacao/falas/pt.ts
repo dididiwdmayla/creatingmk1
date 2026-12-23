@@ -44,6 +44,7 @@ export const PT: Falas = {
     pausar: "Pausar",
     fechar: "Fechar",
     irParaFim: "Ir para a última mensagem",
+    mudou: "Isso mudou agora há pouco. Veja como ficou.",
   },
   equipe: {
     conversas: "Conversas",
@@ -149,6 +150,7 @@ export const PT: Falas = {
     simularRecusa: "Mostrar uma recusa",
     sinalRecebido: "Sinal recebido. Seu horário está garantido: {quando}.",
     totalRecebido: "Pagamento recebido. Seu horário está garantido: {quando}.",
+    totalDoPedido: "Total do pedido",
     pagaPara: "Para {negocio}",
     fechePagina: "Pode fechar esta página.",
     linkPagar: "Pague o sinal aqui: {link}",

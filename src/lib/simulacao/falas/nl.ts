@@ -44,6 +44,7 @@ export const NL: Falas = {
     pausar: "Pauze",
     fechar: "Sluiten",
     irParaFim: "Naar het laatste bericht",
+    mudou: "Dit is net veranderd. Kijk hoe het nu staat.",
   },
   equipe: {
     conversas: "Chats",
@@ -149,6 +150,7 @@ export const NL: Falas = {
     simularRecusa: "Een weigering tonen",
     sinalRecebido: "Aanbetaling ontvangen. Je tijd staat vast: {quando}.",
     totalRecebido: "Betaling ontvangen. Je tijd staat vast: {quando}.",
+    totalDoPedido: "Totaal van de bestelling",
     pagaPara: "Aan {negocio}",
     fechePagina: "Je kunt deze pagina sluiten.",
     linkPagar: "Betaal hier aan: {link}",

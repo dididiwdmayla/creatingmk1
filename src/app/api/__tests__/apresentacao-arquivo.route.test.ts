@@ -163,3 +163,61 @@ describe("recibos", () => {
     expect(await oQueOClienteVe()).not.toHaveProperty("fazendo");
   });
 });
+
+describe("orçamento com foto", () => {
+  const orcar = (segredo: string, foto: string) =>
+    EVENTO(
+      new Request("http://localhost/x", {
+        method: "POST",
+        body: JSON.stringify({
+          segredo,
+          evento: { id: novoIdEvento(), modulo: "orcamento", tipo: "pedir", dados: { servicos: [0], porte: 1, foto } },
+        }),
+      }),
+    );
+
+  beforeEach(async () => {
+    const { config } = sessaoCompleta();
+    const comOrcamento = {
+      ...config,
+      modulos: ["orcamento" as const, ...config.modulos],
+      orcamento: { idioma: "pt-BR", moeda: "BRL", medida: "carro" as const },
+    };
+    ({ apresentacao: ap } = await abrirApresentacao(db, { ...pedido, demoId: "O", config: comOrcamento }));
+  });
+
+  it("só cita foto que este celular subiu; áudio e id inventado não passam", async () => {
+    const [foto, audio] = [novoIdEvento(), novoIdEvento()];
+    await subir(ap.segredoCliente, JPEG(), foto);
+    await subir(ap.segredoCliente, WEBM, audio);
+    for (const id of [audio, novoIdEvento()]) {
+      expect(await (await orcar(ap.segredoCliente, id)).json()).toMatchObject({ motivo: "arquivo" });
+    }
+    expect((await orcar(ap.segredoCliente, foto)).status).toBe(200);
+    expect((await baixar(ap.segredoPainel, foto)).status).toBe(200);
+  });
+
+  it("a foto some com a sessão", async () => {
+    const foto = novoIdEvento();
+    await subir(ap.segredoCliente, JPEG(), foto);
+    await orcar(ap.segredoCliente, foto);
+    await encerrarApresentacao(db, "O", false);
+    expect((await baixar(ap.segredoPainel, foto)).status).toBe(404);
+    await limparApresentacoes(db);
+    expect(await guardados()).toBe(0);
+  });
+});
+
+it("o documento da sessão não passa de 200 KB no pior caso", async () => {
+  for (let i = 0; i < MAX_ARQUIVOS_SESSAO; i += 1) await subir(ap.segredoCliente, JPEG());
+  let recusado: unknown;
+  // Mil caracteres de três bytes por mensagem: bem mais que os 400 eventos permitiriam guardar.
+  for (let i = 0; i < 400 && !recusado; i += 1) {
+    const corpo = await (await mandar(ap.segredoCliente, "texto", { texto: "€".repeat(1_000) })).json();
+    recusado = corpo.motivo;
+  }
+  expect(recusado).toBe("limite");
+  const tamanho = new TextEncoder().encode(JSON.stringify(db.getDoc(`apresentacoes/${ap.id}`))).length;
+  expect(tamanho).toBeGreaterThan(150 * 1024);
+  expect(tamanho).toBeLessThan(200 * 1024);
+});

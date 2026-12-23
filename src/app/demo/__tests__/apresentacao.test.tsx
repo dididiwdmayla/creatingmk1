@@ -8,8 +8,15 @@ import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import { SKINS } from "@/lib/demos/registry";
 import { saveDemo } from "@/lib/leads/repo";
 import { SCRIPT_INTERCEPTACAO } from "@/components/simulacao/interceptacao";
-import { abrirApresentacao, encerrarApresentacao, type Apresentacao } from "@/lib/simulacao/servidor/repo";
+import { novoIdEvento } from "@/lib/simulacao/nucleo";
+import {
+  abrirApresentacao,
+  encerrarApresentacao,
+  registrarEvento,
+  type Apresentacao,
+} from "@/lib/simulacao/servidor/repo";
 import { configDaDemo } from "@/lib/simulacao/servidor/sessao";
+import { cookieDoSite } from "@/lib/simulacao/site";
 import { FakeFirestore } from "@/lib/testing/fake-firestore";
 import { cookieDeSessao } from "@/lib/testing/sessao";
 
@@ -206,5 +213,45 @@ describe("sem WhatsApp no lead", () => {
     for (const linha of novos) expect(linha.replace(/\D/g, "").length, linha).toBeLessThan(4);
     // E nada foi gravado no lead.
     expect(JSON.stringify(db.getDoc("leads/A"))).not.toContain("Agende em 1 minuto");
+  });
+});
+
+describe("Meu site: mudar ao vivo", () => {
+  const mudar = async (ap: Apresentacao, tipo: string, dados: Record<string, unknown>) => {
+    const evento = { id: novoIdEvento(), modulo: "site", tipo, dados };
+    expect(await registrarEvento(db, ap.segredoPainel, evento)).toMatchObject({ resultado: { ok: true } });
+  };
+
+  it.each([
+    ["lead", lead, "leads/A", false],
+    ["avulsa", avulsa, undefined, true],
+  ] as const)("%s: muda para quem está na sessão, e a demo não é tocada", async (_n, rota, doc, ehAvulsa) => {
+    const demoId = ehAvulsa ? avulsaId : "A";
+    const caminho = doc ?? `demosAvulsas/${avulsaId}`;
+    const documento = structuredClone(db.getDoc(caminho));
+    const comum = await html(rota());
+    const ap = await abrir(demoId, ehAvulsa);
+    const original = ap.estado.config.site!.itens[0];
+    await mudar(ap, "editar", { item: 0, nome: "Corte da Casa Nova", valorCent: 98_700 });
+    await mudar(ap, "aviso", { texto: "Hoje fechamos às 16h" });
+
+    const naSessao = await html(rota({ ap: ap.segredoCliente }));
+    expect(naSessao).toContain("Corte da Casa Nova");
+    expect(naSessao).toMatch(/987/);
+    // O link comum continua no original, e o banco também.
+    expect(await html(rota())).toBe(comum);
+    expect(comum).toContain(original.nome);
+    expect(db.getDoc(caminho)).toEqual(documento);
+
+    await mudar(ap, "desfazer", {});
+    expect(await html(rota({ ap: ap.segredoCliente }))).not.toContain("Corte da Casa Nova");
+  });
+
+  it("um celular: a mudança vem do cookie do aparelho, e só com o segredo certo", async () => {
+    const ap = await abrir("A", false);
+    jar[cookieDoSite(ap.segredoCliente)] = '[[0,"Corte da Casa Nova",0]]';
+    expect(await html(lead({ ap: ap.segredoCliente, um: "1" }))).toContain("Corte da Casa Nova");
+    expect(await html(lead({ ap: ap.segredoCliente }))).not.toContain("Corte da Casa Nova");
+    expect(await html(lead())).not.toContain("Corte da Casa Nova");
   });
 });

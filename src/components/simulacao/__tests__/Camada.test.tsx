@@ -11,6 +11,8 @@ import type { ToqueNoSite } from "@/lib/simulacao/itens";
 
 import Camada from "../Camada";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
+
 /**
  * O modo de UM CELULAR inteiro, tocando nos botões como a pessoa toca: do
  * site à folha, da folha à notificação, da notificação ao painel e de volta.
@@ -60,6 +62,7 @@ async function montar() {
           estado: sessao({ profissionais: ["Ana", "Beto"] }),
           outro: false,
           um: true,
+          sitePintado: "",
           textos,
           idioma: "pt-BR",
           negocio: "Barbearia do Zé",

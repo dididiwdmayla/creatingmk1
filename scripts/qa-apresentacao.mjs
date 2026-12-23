@@ -32,6 +32,15 @@
  *   --so=pesada   conversa de 100 mensagens, CPU 4×. PORTÕES: 45 quadros por
  *                 segundo e deslocamento de layout até 0,1.
  *
+ *   --so=pedido   lanchonete: cardápio, cozinha, pagamento e a pausa.
+ *   --so=proposta multimarcas e imobiliária: lance, contraproposta, visita.
+ *   --so=triagem  advocacia: três toques, a ficha e a conversa marcada.
+ *   --so=agenda   barbearia, pet shop e estética: conversa, agenda, sinal, lembrete.
+ *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
+ *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
+ *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
+ *   --so=orcamento  automotiva e tatuagem: foto reduzida no aparelho, valor e horário.
+ *
  * As demos dos passos antigos têm só o agendamento ligado; as dos novos
  * (`idCheio`) vêm com o padrão do nicho.
  *
@@ -50,6 +59,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
+import { criarPassosDosRamos } from "./qa-apresentacao-ramos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
 
 const args = process.argv.slice(2);
@@ -644,6 +654,24 @@ async function fps(browser) {
   }
 }
 
+const FERRAMENTAS = {
+  celular,
+  abrirSite,
+  abrirSessao,
+  tocarNoSite,
+  quando,
+  exigir,
+  emParalelo,
+  conferirLayout,
+  agendar,
+  PASTA,
+  ALVOS,
+  idDe,
+  idCheio,
+  CHAVE_APARELHO,
+  base: () => base,
+  cookie: () => cookie,
+};
 const PASSOS = {
   fluxo,
   disputa,
@@ -653,22 +681,8 @@ const PASSOS = {
   skins,
   cls,
   fps,
-  ...criarPassosDosModulos({
-    celular,
-    abrirSite,
-    abrirSessao,
-    tocarNoSite,
-    quando,
-    exigir,
-    emParalelo,
-    conferirLayout,
-    PASTA,
-    ALVOS,
-    idCheio,
-    CHAVE_APARELHO,
-    base: () => base,
-    cookie: () => cookie,
-  }),
+  ...criarPassosDosModulos(FERRAMENTAS),
+  ...criarPassosDosRamos(FERRAMENTAS),
 };
 
 semear();

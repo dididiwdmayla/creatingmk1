@@ -201,3 +201,102 @@ src/app/demo/pagar/[token]    página que o QR abre
     isso. Remarcou para longe, dá para lembrar de novo.
 26. **O lembrete não sai pelo WhatsApp de verdade**, porque ali o sistema nunca
     começa conversa. O painel mostra o texto com botão de copiar.
+
+---
+
+# Modo Apresentação — parte 3 de 3 (um recurso por ramo, site ao vivo, resumo)
+
+## Andamento
+
+- [x] 1. Pedido (lanchonete)
+- [x] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
+- [x] 3. Meu site: mudar ao vivo
+- [x] 4. Resumo final, rótulos em /config, ficha do lead
+- [x] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
+- [x] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+
+Linha de base: 299 arquivos, 4614 testes, 63 s; lint limpo.
+
+## Desenho
+
+```
+src/lib/simulacao/
+  modulos/pedido.ts       carrinho, cozinha, pausa
+  modulos/proposta.ts     lances dos dois lados, um de cada vez
+  modulos/triagem.ts      assunto, cidade, urgência
+  modulos/orcamento.ts    porte, serviços, foto; valor e horário de volta
+  modulos/site.ts         o que o dono mudou; comSite() aplica por cima
+  resumo.ts               o que aconteceu, tirado do estado (tela e ficha)
+  nichos.ts               o mapa único, com padrão para nicho desconhecido
+src/components/simulacao/
+  pedido/ proposta/ triagem/ orcamento/ site/ resumo/
+```
+
+## Decisões
+
+1. **O primeiro módulo da lista é o que o botão do site abre.** Vale para
+   qualquer botão de contato; se o botão cita um item, a folha já abre nele. Um
+   botão que pede outra coisa com todas as letras ("Pedir orçamento") abre o
+   módulo dela. Toda folha nova tem o caminho para a conversa.
+2. **O pedido não é um agendamento.** Na lanchonete a agenda sai do padrão e o
+   pagamento passa a aceitar um pedido como alvo, sempre pelo total.
+3. **Cada toque da cozinha diz para onde vai** (`para`), e não "avance": dois
+   toques seguidos, ou dois celulares, não pulam etapa.
+4. **O carrinho da skin é lido do que ela já escreve na tela** no fechamento.
+   Item que não existe na demo é ignorado. Nenhuma skin mudou.
+5. **Negociação com vez.** Só responde quem recebeu o último valor, e a resposta
+   diz a qual lance se refere: se o outro mudou no mesmo instante, a tela avisa
+   em vez de aceitar um valor que a pessoa não viu.
+6. **Edição ao vivo é uma camada (`comSite`) sobre os dados.** O servidor monta a
+   página com ela, e o celular do cliente pede a mesma página de novo, em
+   silêncio: o React troca só o texto que mudou. A demo nunca é escrita.
+7. **Teto de 190 KB no estado**, conferido a cada evento dentro das regras: o
+   evento que passaria é recusado. Com os campos de fora do estado, o documento
+   fica abaixo de 200 KB.
+8. **Toque = evento aceito.** É o que diz, no resumo e na ficha, o que chamou
+   mais atenção. Não há contador à parte no aparelho.
+9. **Orçamento aceito vira horário confirmado**, com o valor combinado: o sinal,
+   o lembrete e a agenda da parte 1 e 2 seguem dali sem saber de onde veio.
+10. **Dados vindos do celular são escolhas, não texto.** Triagem não tem campo
+    para escrever o caso: num escritório de advocacia, nem de brincadeira a
+    pessoa deve digitar um relato numa demonstração.
+11. **`proibidos` manda sobre o editor.** Advocacia, psicologia e contabilidade
+    não abrem pagamento, pedido, proposta nem orçamento mesmo ligados à mão, e
+    nenhum preço chega à sessão.
+12. **"Meu site" não é um módulo que se liga.** Entra em toda sessão e não aparece
+    no editor. Guarda só a diferença para o original: desfazer é apagar a
+    diferença, e o original congelado na abertura nunca muda.
+13. **A página só se atualiza com a rede comprovada.** Sem ela o Next trocaria o
+    pedido por um recarregamento inteiro, e o site sumiria na frente do cliente.
+    Com um celular só e sem rede, folhas, faixa e atendente mudam na hora, e o
+    texto da página espera a rede voltar.
+14. **Com um celular só, a mudança vai em um cookie da própria página**, lido só
+    com o segredo certo, porque nesse modo o servidor não guarda a sessão.
+15. **"Vendido" é um carimbo por cima do cartão**, posto pela camada, sem código
+    em cada skin. Item vendido recusa proposta e horário.
+16. **As chaves das listas nas skins passaram do nome para a posição**, senão
+    renomear refaria o cartão em vez de trocar o texto. A `lancheria-2` vem de um
+    pacote gerado em outro repositório que refaz a árvore quando os dados mudam:
+    não pisca, mas o carrinho aberto naquele instante recomeça vazio.
+17. **O histórico fica fora do lead**, em `/apresentacoesHistorico/{hash}`: quando,
+    por quem e toques por recurso. Entra ao encerrar, recomeçar ou vencer; a
+    sessão em curso aparece na ficha sem esperar. Avulsa não tem ficha, não grava.
+    Aberta e nunca tocada não conta como apresentação.
+18. **Com um celular só, a ficha recebe apenas a contagem**, quando o celular é
+    guardado e há rede. O que foi marcado ou escrito não sai do aparelho.
+19. **"Valor simulado" soma o que ficou de pé.** No catálogo, visita não vale o
+    preço do imóvel: só a proposta aceita entra. Sem preço na demo, a linha some.
+20. **Sem rótulo definido em /config aparece "A combinar"**, e recurso que ninguém
+    usou não aparece no resumo.
+
+## Verificação (última rodada, build de produção)
+
+- 304 arquivos, 4715 testes; lint, tipos e build limpos.
+- Dois navegadores, um roteiro inteiro por ramo, nas 24 variantes (clara e escura
+  de cada skin), em 390 px: `agenda`, `pedido`, `proposta`, `triagem`,
+  `orcamento`, cada um terminando no resumo. Imagens abertas e olhadas.
+- `site`: em toda skin o texto troca no lugar, sem piscar, com a rolagem parada e
+  deslocamento abaixo de 0,1; "Desfazer tudo" volta ao original.
+- `siteUm`, `radar`, e todos os passos das partes 1 e 2 de novo: `fluxo`,
+  `disputa`, `sinal`, `um`, `inicio`, `skins`, `tres`, `zap`, `telas`,
+  `mensagens`, `pagamento`, `pesada`, `cls`, `fps`.

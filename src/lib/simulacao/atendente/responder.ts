@@ -4,13 +4,16 @@ import { diaDe, MIN_DIA, minutoLocal } from "../agenda";
 import { falasDe, raizDasFalas, type Falas } from "../falas";
 import { formatarHora, formatarQuando, quandoNaFrase } from "../formato";
 import {
+  nomeDoHorario,
   ocupaHorario,
   type Agendamento,
   type ConfigAgendamento,
 } from "../modulos/agendamento";
 import { valorDaCobranca, type ConfigPagamento } from "../modulos/pagamento";
+import type { Pedido } from "../modulos/pedido";
 import { preencher } from "../texto";
 import type { MotivoRecusa } from "../tipos";
+import { atalhoPedido, textosDoAtalho, type ModuloDeAtalho } from "./atalhos";
 import { entender, itensCitadosNoTexto, numeroDaOpcao, type Entendido, type Intencao } from "./entender";
 import { janelasDoDia, semanaPorExtenso, situacaoAgora, textoDasJanelas } from "./funcionamento";
 import { normalizar } from "./texto";
@@ -48,6 +51,8 @@ export type Acao =
   | { t: "presenca" | "remarcar" | "cancelar"; id: string }
   /** Abre a folha de pagamento (no app) ou vira link (no WhatsApp). */
   | { t: "pagar"; id: string }
+  /** Abre a folha de outro módulo (no app) ou aponta para o site (no WhatsApp). */
+  | { t: "abrir"; modulo: ModuloDeAtalho; item?: number }
   | { t: "avaliar" };
 
 export interface Opcao {
@@ -79,7 +84,16 @@ export interface Assunto {
 
 export interface ContextoAtendente {
   config: ConfigConversa;
+  /** Serviços e funcionamento. Existe mesmo sem o módulo de agenda. */
   agenda?: ConfigAgendamento;
+  /** O negócio não marca horário: sem o módulo de agenda. */
+  semMarcar?: true;
+  /** Pedido, triagem e orçamento: o que se resolve numa folha, não por mensagem. */
+  atalhos?: readonly ModuloDeAtalho[];
+  /** O último pedido do cliente. */
+  pedido?: Pedido;
+  /** Cozinha cheia. */
+  pausado?: true;
   lista: readonly Agendamento[];
   pagamento?: ConfigPagamento;
   /** Hora da sessão. */
@@ -136,6 +150,11 @@ class Atendente {
     return nome.charAt(0).toUpperCase() + nome.slice(1);
   }
 
+  /** Os itens que ainda se pode pedir: vendido sai das listas. */
+  private get aVenda(): number[] {
+    return this.itens.flatMap(({ vendido }, i) => (vendido ? [] : [i]));
+  }
+
   private get itens() {
     return this.c.agenda?.itens ?? [];
   }
@@ -151,13 +170,35 @@ class Atendente {
       pessoa: auto.bPessoa,
     };
     return quais
-      .filter((q) => (q !== "agendar" || this.c.agenda) && (q !== "onde" || this.c.config.endereco))
+      .filter((q) => (q !== "agendar" || this.marca) && (q !== "onde" || this.c.config.endereco))
       .filter((q) => q !== "preco" || this.itens.some((i) => i.preco))
       .map((o) => ({ rotulo: rotulos[o], acao: { t: "perguntar", o } }));
   }
 
+  private get marca(): boolean {
+    return !!this.c.agenda && !this.c.semMarcar;
+  }
+
+  private atalhos(item?: number): Opcao[] {
+    return (this.c.atalhos ?? []).map((modulo) => ({
+      rotulo: textosDoAtalho(modulo, this.f).chamada,
+      acao: { t: "abrir", modulo, ...(item !== undefined && { item }) },
+    }));
+  }
+
+  /** O passo seguinte de uma resposta: o atalho do ramo, e marcar horário. */
+  private seguir(item?: number): Opcao[] {
+    const agendar = this.botoes("agendar").map(
+      (o): Opcao => (item === undefined ? o : { ...o, acao: { t: "perguntar", o: "agendar", item } }),
+    );
+    return [...this.atalhos(item), ...agendar];
+  }
+
   private ajuda(): Opcao[] {
-    return this.botoes("agendar", "preco", "servicos", "onde", "funcionamento").slice(0, MAX_BOTOES);
+    return [
+      ...this.atalhos(),
+      ...this.botoes("agendar", "preco", "servicos", "onde", "funcionamento"),
+    ].slice(0, MAX_BOTOES);
   }
 
   // --- respostas ---------------------------------------------------------
@@ -171,14 +212,14 @@ class Atendente {
 
   private preco(citados: readonly number[]): RespostaAtendente {
     const { auto } = this.f;
-    const agendar = this.botoes("agendar");
+    const agendar = this.seguir();
     if (!this.itens.some((i) => i.preco)) {
       const texto = this.c.config.restrito
         ? auto.precoRestrito
         : preencher(auto.semPreco, { item: this.itens[citados[0] ?? 0]?.nome ?? "" });
       return { falas: [{ texto, opcoes: [...agendar, ...this.botoes("pessoa")] }] };
     }
-    const quais = citados.length > 0 ? citados : this.itens.map((_, i) => i);
+    const quais = citados.length > 0 ? citados : this.aVenda;
     const linha = (i: number) => {
       const { nome, preco } = this.itens[i];
       return preco
@@ -187,11 +228,15 @@ class Atendente {
     };
     if (citados.length === 1) {
       const [item] = citados;
+      if (this.itens[item].vendido) {
+        const texto = `${this.itens[item].nome}: ${this.f.prop.vendido.toLowerCase()}.`;
+        return { falas: [{ texto, opcoes: this.seguir() }], resolveu: true };
+      }
       return {
         falas: [
           {
             texto: linha(item),
-            opcoes: agendar.map((o) => ({ ...o, acao: { t: "perguntar", o: "agendar", item } })),
+            opcoes: this.seguir(item),
           },
         ],
         assunto: { item },
@@ -211,15 +256,14 @@ class Atendente {
   }
 
   private servicos(): RespostaAtendente {
-    const itens = this.itens;
     return {
       falas: [
         {
           texto: this.f.auto.servicos,
           lista: true,
-          opcoes: itens.map(({ nome, preco }, item) => ({
-            rotulo: nome,
-            ...(preco && { detalhe: preco }),
+          opcoes: this.aVenda.map((item) => ({
+            rotulo: this.itens[item].nome,
+            ...(this.itens[item].preco && { detalhe: this.itens[item].preco }),
             acao: { t: "saber", item },
           })),
         },
@@ -241,9 +285,12 @@ class Atendente {
     const { auto } = this.f;
     const { agenda, config } = this.c;
     // O que a demo ESCREVE vence o que a simulação supõe.
+    // E o que o dono disse agora mesmo, em "Meu site", vence os dois.
+    const dito =
+      agenda?.aberto === undefined ? undefined : agenda.aberto ? `${this.f.site.abertoAgora}.` : auto.fechadoAgora;
     if (config.horariosTexto) {
       return {
-        falas: [{ texto: [auto.horarios, ...config.horariosTexto].join("\n"), opcoes: this.botoes("agendar") }],
+        falas: [{ texto: [...(dito ? [dito, ""] : []), auto.horarios, ...config.horariosTexto].join("\n"), opcoes: this.seguir() }],
         resolveu: true,
       };
     }
@@ -256,17 +303,18 @@ class Atendente {
           ? preencher(auto.diaAberto, { dia: this.nomeDoDia(d), faixas: textoDasJanelas(janelas, config.idioma) })
           : preencher(auto.diaFechado, { dia: this.nomeDoDia(d) });
       });
-      return { falas: [{ texto: linhas.join("\n"), opcoes: this.botoes("agendar") }], resolveu: true };
+      return { falas: [{ texto: linhas.join("\n"), opcoes: this.seguir() }], resolveu: true };
     }
     const situacao = situacaoAgora(agenda, this.c.agora);
-    const estado = situacao.aberto
+    const peloHorario = situacao.aberto
       ? preencher(auto.abertoAgora, { hora: formatarHora(situacao.ate, config.idioma) })
       : situacao.volta === undefined
         ? auto.fechadoAgora
         : preencher(auto.fechadoVolta, { quando: this.naFrase(situacao.volta) });
+    const estado = dito ?? peloHorario;
     const semana = semanaPorExtenso(agenda, config.idioma, auto.fechado).map((l) => `${l.dias}: ${l.horas}`);
     return {
-      falas: [{ texto: [estado, "", auto.horarios, ...semana].join("\n"), opcoes: this.botoes("agendar") }],
+      falas: [{ texto: [estado, "", auto.horarios, ...semana].join("\n"), opcoes: this.seguir() }],
       resolveu: true,
     };
   }
@@ -278,7 +326,7 @@ class Atendente {
   ): RespostaAtendente {
     const { auto } = this.f;
     const { agenda, lista, agora } = this.c;
-    if (!agenda) return this.pessoa(auto.naoEntendi);
+    if (!agenda || !this.marca) return this.peloAtalho(item);
     const { inicios, motivo, noDia } = escolherVagas(agenda, lista, agora, { ...pedido, ignorar: remarca });
     if (inicios.length === 0) return { falas: [{ texto: auto.semNenhum }], chamar: true };
 
@@ -336,7 +384,7 @@ class Atendente {
     }
     const unico = item ?? (this.itens.length === 1 ? 0 : undefined);
     if (unico !== undefined) return this.marcar(unico, inicio);
-    const quais = itens ?? this.itens.map((_, i) => i);
+    const quais = itens ?? this.aVenda;
     return {
       falas: [
         {
@@ -394,11 +442,40 @@ class Atendente {
   }
 
   private textoDoMeu(modelo: string, a: Agendamento): string {
-    return preencher(modelo, { item: this.itens[a.item]?.nome ?? "", quando: this.naFrase(a.inicio) });
+    return preencher(modelo, {
+      item: nomeDoHorario({ itens: this.itens }, a),
+      quando: this.naFrase(a.inicio),
+    });
+  }
+
+  /** Quem não marca horário resolve na folha do ramo; sem folha, uma pessoa. */
+  private peloAtalho(item?: number, pedido?: ModuloDeAtalho): RespostaAtendente {
+    const modulo = pedido ?? this.c.atalhos?.[0];
+    if (!modulo) return this.pessoa(this.f.auto.naoEntendi);
+    if (modulo === "pedido" && (this.c.pausado || this.c.agenda?.aberto === false)) {
+      const { pausadoTexto, fechadoTexto } = this.f.ped;
+      return { falas: [{ texto: this.c.pausado ? pausadoTexto : fechadoTexto }], resolveu: true };
+    }
+    return {
+      falas: [{ texto: textosDoAtalho(modulo, this.f).convite, opcoes: this.atalhos(item).filter((o) => o.acao.t === "abrir" && o.acao.modulo === modulo) }],
+      resolveu: true,
+    };
+  }
+
+  private meuPedido({ numero, status, modo }: Pedido): RespostaAtendente {
+    const { ped } = this.f;
+    const nome = status === "entregue" && modo === "retirada" ? ped.retirado : ped.status[status];
+    return {
+      falas: [
+        { texto: preencher(ped.situacao, { pedido: preencher(ped.numero, { n: numero }), status: nome }) },
+      ],
+      resolveu: true,
+    };
   }
 
   private meuHorario(): RespostaAtendente {
     const { auto, tempo } = this.f;
+    if (this.c.semMarcar && this.c.pedido) return this.meuPedido(this.c.pedido);
     const meu = this.meu;
     if (!meu) return this.horarios({}, { abertura: auto.semAgendamento });
     return {
@@ -449,6 +526,10 @@ class Atendente {
       case "pagar":
         // A tela abre a folha antes de chegar aqui; por texto, só lembra.
         return this.meuHorario();
+      case "abrir": {
+        // No aplicativo, a tela abre a folha antes de chegar aqui.
+        return { falas: [{ texto: textosDoAtalho(acao.modulo, this.f).peloSite }], resolveu: true };
+      }
       case "avaliar":
         return { falas: [{ texto: this.f.tempo.soTela }] };
     }
@@ -529,6 +610,11 @@ class Atendente {
       if (oferecido.length === 1) return this.tocar(oferecido[0].acao);
     }
 
+    const atalho = atalhoPedido(texto, this.c.atalhos ?? []);
+    if (atalho && !e.intencoes.some((i) => ["pessoa", "promessa", "onde", "funcionamento"].includes(i))) {
+      if (atalho === "pedido" && this.c.pedido) return this.meuPedido(this.c.pedido);
+      return this.peloAtalho(e.itens.length === 1 ? e.itens[0] : undefined, atalho);
+    }
     if (e.intencoes.length === 0) return this.pessoa(this.f.auto.naoEntendi);
     this.pediuTudo = /\bprecos|valores|tabela|prices|precios|tarifs|preise|prezzi|prijzen\b/.test(alvo);
     const respostas = e.intencoes.map((i) => this.uma(i, e));

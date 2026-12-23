@@ -468,7 +468,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
           <div className="pv-investimento-lista flex flex-col gap-3">
             {data.servicos.map((servico, i) => (
               <div
-                key={servico.nome}
+                key={i}
                 data-preco-sem-valor={servico.precoValor === undefined ? "true" : undefined}
                 className="pv-investimento-item flex flex-col items-start justify-between gap-2 border-b border-[var(--d-border)] py-5 sm:flex-row sm:items-baseline"
                 style={

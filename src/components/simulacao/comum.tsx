@@ -4,10 +4,11 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type
 
 import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
 import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
+import { falasDe } from "@/lib/simulacao/falas";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
-import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa } from "@/lib/simulacao/tipos";
+import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa, RotulosRecursos } from "@/lib/simulacao/tipos";
 
 /** O que toda tela da simulação precisa saber sobre o site em volta dela. */
 export interface Ambientacao {
@@ -17,6 +18,7 @@ export interface Ambientacao {
   /** Uma foto do site, para o negócio ter rosto como contato. */
   foto?: string;
   aparencia: AparenciaSimulacao;
+  rotulos?: RotulosRecursos;
   /** Começo do endereço da página que o QR de pagamento abre. Ausente: não há outro celular. */
   paginaPagar?: string;
 }
@@ -101,7 +103,12 @@ export function useAgoraDaSessao(canal: CanalSimulacao, aCadaMs?: number): numbe
   return agoraDaSessao(estado, useAgora(aCadaMs));
 }
 
-export function textoDaRecusa(motivo: MotivoRecusa, textos: MicrocopiaSimulacao): string {
+export function textoDaRecusa(motivo: MotivoRecusa, textos: MicrocopiaSimulacao, idioma: string): string {
+  const { ped, app } = falasDe(idioma);
+  if (motivo === "pausado") return ped.pausadoTexto;
+  if (motivo === "fechado") return ped.fechadoTexto;
+  if (motivo === "mudou") return app.mudou;
+  if (motivo === "arquivo" || motivo === "invalido") return app.arquivoFalhou;
   if (motivo === "passou") return textos.passou;
   if (motivo === "limite") return textos.limite;
   if (motivo === "encerrada") return textos.encerradaTexto;
@@ -208,5 +215,23 @@ export function TopoDaFolha({
         <p className="apx-negocio">{negocio}</p>
       </div>
     </header>
+  );
+}
+
+/** A apresentação acabou com a folha aberta: nada mais a fazer aqui. */
+export function FolhaEncerrada({ ambientacao, aoFechar }: { ambientacao: Ambientacao; aoFechar(): void }) {
+  const { textos } = ambientacao;
+  return (
+    <div className="apx-folha" data-curta="">
+      <TopoDaFolha titulo={textos.encerradaTitulo} ambientacao={ambientacao} aoFechar={aoFechar} />
+      <div className="apx-corpo">
+        <p>{textos.encerradaTexto}</p>
+      </div>
+      <div className="apx-pe">
+        <button type="button" className="apx-botao" onClick={aoFechar}>
+          {textos.voltarAoSite}
+        </button>
+      </div>
+    </div>
   );
 }

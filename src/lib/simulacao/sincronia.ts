@@ -1,6 +1,7 @@
 import { aplicarEvento, eventoValido, novoIdEvento } from "./nucleo";
 import { arquivosDaRota, arquivosNaMemoria, type ArquivosDoCanal } from "./arquivos";
 import { cobrancaAberta } from "./modulos/pagamento";
+import { comSite } from "./modulos/site";
 import type {
   EstadoApresentacao,
   EventoEntrada,
@@ -191,10 +192,10 @@ export function criarCanalRemoto({
 
   /** O que a tela mostra: o confirmado com as ações da fila por cima. */
   const montar = (): InstantaneoCanal => ({
-    estado: fila.reduce((estado, evento) => {
+    estado: comSite(fila.reduce((estado, evento) => {
       const r = aplicarEvento(estado, { ...evento, autor: papel, em: ambiente.agora() });
       return r.ok ? r.estado : estado;
-    }, confirmado),
+    }, confirmado)),
     situacao,
     outro: outroAqui,
     pendentes: fila.map((e) => e.id),
@@ -218,7 +219,7 @@ export function criarCanalRemoto({
     const novidade = visao.seq > confirmado.seq;
     // Resposta atrasada (a consulta que saiu antes do envio) não volta no tempo.
     if (novidade) {
-      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos, zap: visao.zap };
+      confirmado = { ...confirmado, seq: visao.seq, modulos: visao.modulos, uso: visao.uso, zap: visao.zap };
       ultimaAtividade = ambiente.agora();
     }
     const mudouOutro = visao.outro !== outroAqui;
@@ -431,7 +432,7 @@ export function criarCanalLocal({
   const chaveCheia = `radar-ap:um:${chave}`;
   const guardado = lerGuardado(ambiente.guarda, chaveCheia) as Pick<
     EstadoApresentacao,
-    "seq" | "vistos" | "modulos"
+    "seq" | "vistos" | "modulos" | "uso"
   > | null;
   const partida: EstadoApresentacao =
     guardado && typeof guardado === "object" && guardado.modulos ? { ...inicial, ...guardado } : inicial;
@@ -445,7 +446,7 @@ export function criarCanalLocal({
   const foto = (papel: PapelApresentacao, estado: EstadoApresentacao): InstantaneoCanal => {
     const outro = sinais[papel === "cliente" ? "painel" : "cliente"];
     return {
-      estado,
+      estado: comSite(estado),
       situacao: "ok",
       outro: true,
       pendentes: [],
@@ -484,8 +485,8 @@ export function criarCanalLocal({
         id, modulo, tipo, dados, autor, em: ambiente.agora(),
       });
       if (!r.ok) return { tipo: "recusado", motivo: r.motivo };
-      const { seq, vistos, modulos } = r.estado;
-      guardar(ambiente.guarda, chaveCheia, { seq, vistos, modulos });
+      const { seq, vistos, modulos, uso } = r.estado;
+      guardar(ambiente.guarda, chaveCheia, { seq, vistos, modulos, uso });
       publicar(r.estado);
       return { tipo: "aplicado", id };
     },
