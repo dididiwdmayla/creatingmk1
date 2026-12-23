@@ -8,7 +8,7 @@ trabalho: `claude/nice-ritchie-ium2uv`, a partir da padrão
 
 - [x] Plano
 - [x] Item 1: base nova, `cadeira` e `espelho`
-- [ ] Item 2: `espuma`, `rolo` e prova de identidade
+- [x] Item 2: `espuma`, `rolo` e prova de identidade
 - [ ] Item 3: textos, demos antigas, listas, testes e conferência visual
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
@@ -61,3 +61,19 @@ Ordem das seções:
 | `meia-noite` | `espelho` | escuro e azul |
 | `creme` | `espuma` | claro |
 | `vinho`, `oliva` | `cadeira` | escuro, bordô |
+
+## Prova de identidade (23/12/2026)
+
+Oito telas em 390 px, em cinza, com o nome "Barbearia Central": abertura,
+serviços e equipe. O avaliador só recebeu as imagens.
+
+- Resposta: **5 sites entre os 8**, igual nas três folhas. As quatro daqui são
+  quatro sites; os quatro temas da `barbearia2-sul` são um só, em quatro
+  acabamentos. Não houve confusão entre as duas skins (nota 1 de 10).
+- Par mais parecido entre as novas: `cadeira` e `rolo`, 4 de 10, pela ordem do
+  texto na abertura. O `rolo` ganhou menu de jeans, botão de ponta a ponta e
+  segundo botão como link.
+- Corrigido a partir do que ele apontou: recorte da segunda foto da equipe,
+  ponta do cordão de espuma e faixa vazia no pé da abertura da `espuma`.
+- Sem segunda rodada: o que se confundiu é a Sul, e mexer nela está fora deste
+  trabalho.

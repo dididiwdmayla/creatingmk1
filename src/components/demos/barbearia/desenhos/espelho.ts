@@ -53,8 +53,9 @@ export const ESPELHO_CSS = `
 .be .be-rapido .be-foto::before { content: ""; position: absolute; right: calc(100% + .4rem); top: calc(50% - .4rem); width: 100vw; height: .8rem; background: ${COBRE}; }
 .be .be-rapido .be-botao { margin-top: 1.25rem; }
 
-.be .be-servicos-topo { display: grid; gap: 1.5rem; }
-.be .be-servicos .be-foto { height: 10rem; border-radius: 8rem 8rem .5rem .5rem; border: .4rem solid var(--d-accent-3); }
+.be .be-servicos-topo { display: grid; grid-template-columns: 1fr 8rem; gap: 1rem; align-items: center; }
+.be .be-servicos .be-foto { height: 8rem; border-radius: 50%; border: .4rem solid transparent; background: ${MOLDURA}; }
+.be .be-servicos .be-foto img { object-position: 78% 50%; }
 .be .be-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .9rem; margin-top: 1rem; }
 .be .be-servico { position: relative; display: grid; margin-top: 4.6rem; padding: 1.4rem .55rem 1.15rem; border-radius: 1.9rem 1.9rem .5rem .5rem; background: linear-gradient(90deg, #ffffff55, #ffffff12 14%, #0000 60%, #00000040), var(--be-vidro, #9c4f22); }
 .be .be-servico:nth-child(4n + 2) { --be-vidro: #2f7466; }
@@ -121,8 +122,8 @@ export const ESPELHO_CSS = `
   .be .be-hero-texto { text-align: left !important; justify-items: start !important; }
   .be .be-rapido { grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
   .be .be-rapido .be-foto { width: 20rem; margin: 0 auto; }
-  .be .be-servicos-topo { grid-template-columns: 1fr 26rem; align-items: end; }
-  .be .be-servicos .be-foto { height: 14rem; border-radius: 13rem 13rem .5rem .5rem; }
+  .be .be-servicos-topo { grid-template-columns: 1fr 15rem; }
+  .be .be-servicos .be-foto { height: 15rem; }
   .be .be-lista { grid-template-columns: repeat(6, 1fr); }
   .be .be-servico:nth-child(3n + 1)::after { display: none; }
   .be .be-servico:nth-child(6n + 1)::after { display: block; right: calc(-500% - 5.4rem); }

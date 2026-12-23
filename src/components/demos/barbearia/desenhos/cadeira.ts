@@ -43,8 +43,11 @@ export const CADEIRA_CSS = `
 .be .be-hero .be-foto img { object-position: 50% 96%; }
 
 .be .be-servicos { background: var(--d-bg-alt); }
-.be .be-servicos-topo { display: grid; gap: 1.5rem; }
-.be .be-servicos .be-foto { height: 9rem; border-radius: 4.5rem; border: 3px solid var(--d-accent-3); }
+.be .be-servicos > .be-caixa { display: flex; flex-direction: column; align-items: flex-start; }
+.be .be-servicos-topo { display: contents; }
+.be .be-servicos .be-foto { order: 1; align-self: stretch; height: 8.5rem; margin-top: 1.5rem; border-radius: 4.25rem; border: 3px solid var(--d-accent-3); }
+.be .be-servicos .be-lista { align-self: stretch; }
+.be .be-servicos .be-caixa > .be-botao { order: 2; margin-top: 1.5rem; }
 .be .be-lista { margin: 1.75rem var(--be-fora) 0; padding-inline: .6rem; }
 .be .be-servico { padding: 1.05rem 1.5rem 1.2rem; border-radius: 2.4rem; background: ${COURO}; box-shadow: inset 0 0 0 1px #0005; }
 .be .be-servico + .be-servico { margin-top: .3rem; }
@@ -109,7 +112,7 @@ export const CADEIRA_CSS = `
   .be .be-hero-peca { grid-row: 1 / 3; }
   .be .be-hero-texto { padding-bottom: 1.5rem; }
   .be .be-hero .be-foto { height: 17rem; margin: 0; border: 4px solid var(--d-accent-3); border-radius: 5rem 5rem 1.2rem 1.2rem; }
-  .be .be-servicos-topo { grid-template-columns: 1fr 24rem; align-items: center; }
+  .be .be-servicos .be-foto { height: 13rem; border-radius: 6.5rem; }
   .be .be-lista { margin-inline: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
   .be .be-servico { padding: 1.6rem 2.2rem 1.8rem; border-radius: 3rem; }
   .be .be-servico + .be-servico { margin: 0; }

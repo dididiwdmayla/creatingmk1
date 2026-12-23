@@ -117,7 +117,7 @@ const DECLARACOES: readonly Declaracao[] = [
         ctaSecundaria: "Ver preços",
       },
       agendamentoRapido: {
-        titulo: "Dá para resolver hoje.",
+        titulo: "Dá para resolver agora.",
         texto: "Mande o serviço e o horário que você prefere. A confirmação vem na conversa.",
         cta: "Pedir um horário",
       },
