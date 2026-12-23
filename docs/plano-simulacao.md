@@ -91,7 +91,7 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 - [x] 1. Aplicativo de mensagens com atendente automático
 - [x] 2. WhatsApp de verdade
 - [x] 3. Pagamento
-- [ ] 4. Lembrete e o dia seguinte
+- [x] 4. Lembrete e o dia seguinte
 - [ ] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
 - [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 
@@ -178,3 +178,10 @@ src/app/demo/pagar/[token]    página que o QR abre
 22. **Imóveis e carros vêm sem pagamento ligado.** O preço ali é o do bem, e
     30% dele não é sinal de visita. Dá para ligar no editor. Na advocacia não.
 23. **No WhatsApp o sinal vai como link** da mesma página de demonstração.
+24. **O relógio anda, os aparelhos não.** "Avançar no tempo" soma um avanço à
+    hora de verdade, guardado na sessão. Agenda, cobrança e carimbo das
+    mensagens usam a mesma conta; só a validade de 12 h usa a hora real.
+25. **Horário a menos de um dia:** o lembrete sai uma hora antes, e o botão diz
+    isso. Remarcou para longe, dá para lembrar de novo.
+26. **O lembrete não sai pelo WhatsApp de verdade**, porque ali o sistema nunca
+    começa conversa. O painel mostra o texto com botão de copiar.

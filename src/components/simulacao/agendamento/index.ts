@@ -26,8 +26,15 @@ export const telaAgendamento: TelaModulo<"agendamento"> = {
   Painel: PainelAgendamento,
   chegou(antes, { config, estado }, contexto) {
     const conhecidos = new Set(antes.estado.lista.map((a) => a.id));
-    const novo = estado.lista.filter((a) => !conhecidos.has(a.id)).pop();
-    return novo && recado(config.cliente, novo, config, contexto);
+    const novo = estado.lista.filter((a) => !a.exemplo && !conhecidos.has(a.id)).pop();
+    if (novo) return recado(config.cliente, novo, config, contexto);
+    // Cancelar é só do cliente, e abre uma vaga: o dono precisa saber.
+    const desistiu = estado.lista.find(
+      (a) =>
+        a.status === "cancelado" &&
+        antes.estado.lista.some((v) => v.id === a.id && v.status !== "cancelado"),
+    );
+    return desistiu && recado(`${config.cliente}: ${contexto.textos.cancelado}`, desistiu, config, contexto);
   },
   respondeu(antes, { config, estado }, contexto) {
     const mudou = estado.lista

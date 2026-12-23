@@ -195,6 +195,8 @@ export const ESTILO_SIMULACAO = `
 .apx-plastico i{width:36px;height:26px;border-radius:5px;border:1.5px solid currentColor;opacity:.7}
 .apx-plastico b{font-family:var(--medida);font-weight:500;font-size:17px;letter-spacing:.06em;white-space:nowrap}
 .apx-pagina .apx-miolo{gap:18px}
+.apx-avanca{flex-direction:column;gap:1px}
+.apx-avanca small{font-size:14px;font-weight:400}
 .apx-fim{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 24px}
 .apx-aquece{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none}
 

@@ -21,7 +21,7 @@ const COMERCIAL: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5, 6], abre: "09:
 const ESCRITORIO: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5], abre: "09:00", fecha: "18:00" };
 
 export const PADRAO: PadraoNicho = {
-  modulos: ["conversa", "agendamento", "pagamento"],
+  modulos: ["conversa", "agendamento", "pagamento", "tempo"],
   proibidos: [],
   vocabulario: "horario",
   duracaoMin: 60,
@@ -29,7 +29,7 @@ export const PADRAO: PadraoNicho = {
 };
 
 /** O preço ali é o do imóvel ou do carro: 30% disso não é sinal de visita. */
-const SEM_PAGAMENTO: ModuloId[] = ["conversa", "agendamento"];
+const SEM_PAGAMENTO: ModuloId[] = ["conversa", "agendamento", "tempo"];
 
 const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
   barbearia: { duracaoMin: 30, funcionamento: { ...COMERCIAL, fecha: "19:00" } },
