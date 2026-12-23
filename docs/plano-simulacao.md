@@ -4,7 +4,7 @@ Ponto de retomada. Marque aqui o que fechou; em divergência, o código vence.
 
 ## Andamento
 
-- [ ] 1. Sessão: núcleo puro, segredos, repositório, rotas, proxy, cron
+- [x] 1. Sessão: núcleo puro, segredos, repositório, rotas, proxy, cron
 - [ ] 2. Lado do cliente: `?ap=`, camada, interceptação, folha de agendamento
 - [ ] 3. Painel do dono, som, um celular só
 - [ ] 4. Editor (aba Simulação), botão Apresentar, QR

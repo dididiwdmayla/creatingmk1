@@ -3,6 +3,8 @@ import { problemasLancheria } from "./lancheria/adapter";
 import { temaCalibrado } from "./variantes";
 import { ValidationError } from "@/lib/errors";
 import { IDIOMAS_SUPORTADOS } from "@/lib/idioma";
+import { validaSimulacao } from "@/lib/simulacao/config";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { barraModoValido } from "./barra/modos";
 import { modoValido } from "./cores/modos";
 import { fundoEfeitoAceito } from "./efeitos/registry";
@@ -566,13 +568,15 @@ export interface LeadDemoInput {
   tema?: TemaPatch;
   /** Idioma-alvo da IA (sobrescrita manual do editor) — ver LeadDemo.idioma. */
   idioma?: string;
+  /** Aba "Simulação" do editor — ver LeadDemo.simulacao. */
+  simulacao?: SimulacaoDemo;
 }
 
 export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoInput {
   const problemas: string[] = [];
 
   for (const chave of Object.keys(body)) {
-    if (!["skinId", "themeId", "dados", "tema", "idioma"].includes(chave)) {
+    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao"].includes(chave)) {
       problemas.push(`chave desconhecida: ${chave}`);
     }
   }
@@ -606,6 +610,8 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
 
   const dados = body.dados === undefined ? {} : validaDados(body.dados, problemas, skin);
   const tema = body.tema === undefined ? undefined : validaTema(body.tema, problemas);
+  const simulacao =
+    body.simulacao === undefined ? undefined : validaSimulacao(body.simulacao, problemas);
 
   // Skin com tema CALIBRADO (ver temaCalibrado): tipografia, raio,
   // densidade, animação e título hero vêm do pacote dela, e `aplicarTema`
@@ -632,5 +638,7 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
     dados,
     ...(tema && Object.keys(tema).length > 0 && { tema }),
     ...(typeof body.idioma === "string" && { idioma: body.idioma }),
+    // Objeto vazio é o mesmo que não ter: a demo segue o padrão do nicho.
+    ...(simulacao && Object.keys(simulacao).length > 0 && { simulacao }),
   };
 }

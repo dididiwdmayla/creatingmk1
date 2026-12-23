@@ -6,18 +6,17 @@ import { classificarVisitaInterna, DEVICE_COOKIE } from "@/lib/device";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
 import { barraModoEfetivo, corDaBarra } from "@/lib/demos/barra/modos";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
-import { montarDemoDataAvulsa } from "@/lib/demos/avulsas/identidade";
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import type { CapturaComposta } from "@/lib/demos/capturas/estado";
 import { PREVIA_ALTURA, PREVIA_LARGURA } from "@/lib/demos/capturas/previa.mjs";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
+import { dadosEfetivos } from "@/lib/demos/fonte";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
-import { montarDemoData } from "@/lib/demos/montar";
 import { getSkin, getTheme } from "@/lib/demos/registry";
 import { aplicarTema } from "@/lib/demos/tema";
-import { exemploDaSkin, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
+import { temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
 import type { LeadDemo } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
@@ -103,16 +102,8 @@ export async function resolverDemo(fonte: FonteDemo) {
   const theme = introSuprimidaPelaCaptura(h.get(CAPTURA_HEADER), process.env.CAPTURA_SECRET)
     ? { ...temaBase, intro: false }
     : temaBase;
-  // A ÚNICA bifurcação de conteúdo entre as duas famílias: com lead, a
-  // camada `dadosDoLead` entra no meio; sem ele, a identidade em branco
-  // toma o lugar dela (nada de texto de template se passando por dado do
-  // negócio numa página pública).
-  // Camada 1 da montagem: o exemplo da VARIANTE escolhida (skin sem
-  // variantes devolve o demoDataExemplo de sempre) — ver lib/demos/variantes.ts.
-  const exemplo = exemploDaSkin(skin, fonte.demo.themeId);
-  const data = fonte.lead
-    ? montarDemoData(exemplo, fonte.lead, fonte.demo.dados, skin.id)
-    : montarDemoDataAvulsa(exemplo, fonte.demo.dados, skin.id);
+  // Com lead ou sem lead: ver lib/demos/fonte.ts.
+  const data = dadosEfetivos(skin, fonte.demo, fonte.lead);
 
   // Só busca (import dinâmico) as fontes curadas que o editor de fato
   // escolheu — o resto da lista nunca chega a ser fetched pelo cliente.

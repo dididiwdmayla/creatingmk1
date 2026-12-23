@@ -1,0 +1,158 @@
+import type { DemoData } from "@/lib/demos/types";
+import type { FaixaHorario } from "@/lib/places/client";
+
+import { MIN_DIA, type FaixaSemana } from "./agenda";
+import { itensDaDemo } from "./itens";
+import { padraoDoNicho } from "./nichos";
+import { textoSeguro } from "./texto";
+import {
+  MODULOS_IDS,
+  type ConfigSessao,
+  type FuncionamentoSimulacao,
+  type SimulacaoDemo,
+} from "./tipos";
+
+/**
+ * Do que a demo diz para o que a sessão usa. Três fontes, nesta ordem:
+ * o dado real do lead, a aba "Simulação" do editor, o padrão do nicho.
+ */
+
+export const DURACAO_LIMITES = { min: 10, max: 240 };
+export const MAX_PROFISSIONAIS = 6;
+export const MAX_NOME_PROFISSIONAL = 30;
+
+const HORA_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+function minutosDe(hora: string): number {
+  const [, h, m] = HORA_RE.exec(hora) ?? [];
+  return Number(h) * 60 + Number(m);
+}
+
+/** As janelas da semana a partir dos dias e da hora digitados. */
+export function faixasDoFuncionamento({ dias, abre, fecha }: FuncionamentoSimulacao): FaixaSemana[] {
+  const inicio = minutosDe(abre);
+  const fim = minutosDe(fecha);
+  const duracao = fim > inicio ? fim - inicio : fim + MIN_DIA - inicio;
+  return [...new Set(dias)]
+    .sort((a, b) => a - b)
+    .map((dia) => ({ de: dia * MIN_DIA + inicio, ate: dia * MIN_DIA + inicio + duracao }));
+}
+
+/** As janelas da semana a partir do funcionamento real do lead (Google). */
+export function faixasDoLead(faixas: readonly FaixaHorario[]): FaixaSemana[] {
+  return faixas.map((f) => {
+    const de = f.diaAbre * MIN_DIA + f.horaAbre * 60 + f.minAbre;
+    const ate = f.diaFecha * MIN_DIA + f.horaFecha * 60 + f.minFecha;
+    return { de, ate: ate <= de ? ate + 7 * MIN_DIA : ate };
+  });
+}
+
+export interface FonteSimulacao {
+  /** Nicho da SKIN (`SkinDefinition.nicho`), não o texto livre do lead. */
+  nicho: string;
+  data: DemoData;
+  idioma: string;
+  moeda: string;
+  simulacao?: SimulacaoDemo;
+  /** Faixas reais do lead; ausente ou vazio cai no digitado, depois no nicho. */
+  faixasReais?: readonly FaixaHorario[];
+  offsetMin: number;
+  /** Textos no idioma da demo. */
+  generico: string;
+  cliente: string;
+}
+
+export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
+  const padrao = padraoDoNicho(fonte.nicho);
+  const { simulacao = {} } = fonte;
+  const faixas = fonte.faixasReais?.length
+    ? faixasDoLead(fonte.faixasReais)
+    : faixasDoFuncionamento(simulacao.funcionamento ?? padrao.funcionamento);
+  return {
+    modulos: simulacao.modulos?.length ? [...simulacao.modulos] : [...padrao.modulos],
+    agendamento: {
+      vocabulario: padrao.vocabulario,
+      itens: itensDaDemo(fonte.data, fonte),
+      profissionais: simulacao.profissionais ?? [],
+      duracaoMin: simulacao.duracaoMin ?? padrao.duracaoMin,
+      faixas,
+      offsetMin: fonte.offsetMin,
+      cliente: fonte.cliente,
+    },
+  };
+}
+
+/** Mesma regra do resto de validate.ts: chave desconhecida é erro, nunca silêncio. */
+export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoDemo | undefined {
+  if (typeof valor !== "object" || valor === null || Array.isArray(valor)) {
+    problemas.push("simulacao deve ser objeto");
+    return undefined;
+  }
+  const v = valor as Record<string, unknown>;
+  const antes = problemas.length;
+  for (const chave of Object.keys(v)) {
+    if (!["modulos", "duracaoMin", "profissionais", "funcionamento"].includes(chave)) {
+      problemas.push(`simulacao.${chave}: chave desconhecida`);
+    }
+  }
+
+  const saida: SimulacaoDemo = {};
+  if (v.modulos !== undefined) {
+    const lista = Array.isArray(v.modulos) ? v.modulos : [];
+    const validos = MODULOS_IDS.filter((id) => lista.includes(id));
+    if (lista.length === 0 || validos.length !== lista.length) {
+      problemas.push(`simulacao.modulos deve ter ao menos um de: ${MODULOS_IDS.join(", ")}`);
+    }
+    // A ordem escolhida é a prioridade; a validação não a troca.
+    saida.modulos = lista as SimulacaoDemo["modulos"];
+  }
+
+  if (v.duracaoMin !== undefined) {
+    const { min, max } = DURACAO_LIMITES;
+    if (!Number.isInteger(v.duracaoMin) || (v.duracaoMin as number) < min || (v.duracaoMin as number) > max) {
+      problemas.push(`simulacao.duracaoMin deve ser inteiro entre ${min} e ${max}`);
+    }
+    saida.duracaoMin = v.duracaoMin as number;
+  }
+
+  if (v.profissionais !== undefined) {
+    if (
+      !Array.isArray(v.profissionais) ||
+      v.profissionais.length > MAX_PROFISSIONAIS ||
+      v.profissionais.some((p) => typeof p !== "string")
+    ) {
+      problemas.push(`simulacao.profissionais deve ter até ${MAX_PROFISSIONAIS} nomes`);
+    } else {
+      const nomes = (v.profissionais as string[])
+        .map((p) => textoSeguro(p, MAX_NOME_PROFISSIONAL))
+        .filter(Boolean);
+      if (nomes.length > 0) saida.profissionais = [...new Set(nomes)];
+    }
+  }
+
+  if (v.funcionamento !== undefined) {
+    const f = v.funcionamento as Record<string, unknown>;
+    const ok =
+      typeof f === "object" &&
+      f !== null &&
+      Object.keys(f).every((chave) => ["dias", "abre", "fecha"].includes(chave)) &&
+      Array.isArray(f.dias) &&
+      f.dias.length > 0 &&
+      f.dias.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) &&
+      typeof f.abre === "string" &&
+      HORA_RE.test(f.abre) &&
+      typeof f.fecha === "string" &&
+      HORA_RE.test(f.fecha);
+    if (!ok) {
+      problemas.push("simulacao.funcionamento deve ter dias (0 a 6) e abre/fecha em HH:MM");
+    } else {
+      saida.funcionamento = {
+        dias: [...new Set(f.dias as number[])].sort((a, b) => a - b),
+        abre: f.abre as string,
+        fecha: f.fecha as string,
+      };
+    }
+  }
+
+  return problemas.length === antes ? saida : undefined;
+}

@@ -1,6 +1,8 @@
 import type { Tema as TemaLancheria, DadosLancheria, Casa } from "@radar/lancheria-rx/contrato";
 import type { ComponentType } from "react";
 
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+
 /**
  * Contratos centrais da Forja de Demos.
  *
@@ -1071,6 +1073,12 @@ export interface LeadDemo {
    * `IDIOMAS_SUPORTADOS` (`@/lib/idioma`).
    */
   idioma?: string;
+  /**
+   * Aba "Simulação" do editor: como a demo se comporta no modo Apresentação
+   * (ver lib/simulacao). Ausente = padrão do nicho; toda demo de antes desta
+   * feature continua válida sem o campo.
+   */
+  simulacao?: SimulacaoDemo;
   /** Primeiro save da demo — preservado entre edições (ver saveDemo em repo.ts). */
   criadoEm: string;
   /** Usuário do primeiro save — preservado entre edições (métricas por usuário). */
