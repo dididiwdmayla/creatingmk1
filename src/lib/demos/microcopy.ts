@@ -724,8 +724,9 @@ export interface MicrocopiaVocabulario {
   acao: string;
   /** Título da confirmação. */
   feito: string;
-  /** Legenda do número grande do painel. */
+  /** Legenda do número grande do painel, no plural e no singular. */
   novos: string;
+  novo: string;
 }
 
 export interface MicrocopiaSimulacao {
@@ -794,10 +795,10 @@ const SIM_PT: MicrocopiaSimulacao = {
   atendimento: "Atendimento",
   semWhatsapp: "Agende em 1 minuto",
   vocabulario: {
-    horario: { titulo: "Escolha seu horário", item: "Serviço", acao: "Agendar", feito: "Agendado", novos: "agendamentos novos" },
-    visita: { titulo: "Agende sua visita", item: "O que você quer ver", acao: "Marcar visita", feito: "Visita marcada", novos: "visitas novas" },
-    retirada: { titulo: "Agende sua retirada", item: "O que vai querer", acao: "Agendar retirada", feito: "Retirada agendada", novos: "retiradas novas" },
-    consulta: { titulo: "Agende sua consulta", item: "Assunto", acao: "Agendar consulta", feito: "Consulta agendada", novos: "consultas novas" },
+    horario: { titulo: "Escolha seu horário", item: "Serviço", acao: "Agendar", feito: "Agendado", novos: "agendamentos novos", novo: "agendamento novo" },
+    visita: { titulo: "Agende sua visita", item: "O que você quer ver", acao: "Marcar visita", feito: "Visita marcada", novos: "visitas novas", novo: "visita nova" },
+    retirada: { titulo: "Agende sua retirada", item: "O que vai querer", acao: "Agendar retirada", feito: "Retirada agendada", novos: "retiradas novas", novo: "retirada nova" },
+    consulta: { titulo: "Agende sua consulta", item: "Assunto", acao: "Agendar consulta", feito: "Consulta agendada", novos: "consultas novas", novo: "consulta nova" },
   },
   profissional: "Com quem",
   qualquerProfissional: "Quem estiver livre",
@@ -852,10 +853,10 @@ const SIM_EN: MicrocopiaSimulacao = {
   atendimento: "Appointment",
   semWhatsapp: "Book in 1 minute",
   vocabulario: {
-    horario: { titulo: "Pick your time", item: "Service", acao: "Book", feito: "Booked", novos: "new bookings" },
-    visita: { titulo: "Book your viewing", item: "What you want to see", acao: "Book viewing", feito: "Viewing booked", novos: "new viewings" },
-    retirada: { titulo: "Schedule your pickup", item: "What you'll have", acao: "Schedule pickup", feito: "Pickup scheduled", novos: "new pickups" },
-    consulta: { titulo: "Book your consultation", item: "Subject", acao: "Book consultation", feito: "Consultation booked", novos: "new consultations" },
+    horario: { titulo: "Pick your time", item: "Service", acao: "Book", feito: "Booked", novos: "new bookings", novo: "new booking" },
+    visita: { titulo: "Book your viewing", item: "What you want to see", acao: "Book viewing", feito: "Viewing booked", novos: "new viewings", novo: "new viewing" },
+    retirada: { titulo: "Schedule your pickup", item: "What you'll have", acao: "Schedule pickup", feito: "Pickup scheduled", novos: "new pickups", novo: "new pickup" },
+    consulta: { titulo: "Book your consultation", item: "Subject", acao: "Book consultation", feito: "Consultation booked", novos: "new consultations", novo: "new consultation" },
   },
   profissional: "With",
   qualquerProfissional: "Whoever is free",
@@ -910,10 +911,10 @@ const SIM_ES: MicrocopiaSimulacao = {
   atendimento: "Atención",
   semWhatsapp: "Reserva en 1 minuto",
   vocabulario: {
-    horario: { titulo: "Elige tu horario", item: "Servicio", acao: "Reservar", feito: "Reservado", novos: "reservas nuevas" },
-    visita: { titulo: "Reserva tu visita", item: "Qué quieres ver", acao: "Reservar visita", feito: "Visita reservada", novos: "visitas nuevas" },
-    retirada: { titulo: "Programa tu recogida", item: "Qué vas a pedir", acao: "Programar recogida", feito: "Recogida programada", novos: "recogidas nuevas" },
-    consulta: { titulo: "Reserva tu consulta", item: "Asunto", acao: "Reservar consulta", feito: "Consulta reservada", novos: "consultas nuevas" },
+    horario: { titulo: "Elige tu horario", item: "Servicio", acao: "Reservar", feito: "Reservado", novos: "reservas nuevas", novo: "reserva nueva" },
+    visita: { titulo: "Reserva tu visita", item: "Qué quieres ver", acao: "Reservar visita", feito: "Visita reservada", novos: "visitas nuevas", novo: "visita nueva" },
+    retirada: { titulo: "Programa tu recogida", item: "Qué vas a pedir", acao: "Programar recogida", feito: "Recogida programada", novos: "recogidas nuevas", novo: "recogida nueva" },
+    consulta: { titulo: "Reserva tu consulta", item: "Asunto", acao: "Reservar consulta", feito: "Consulta reservada", novos: "consultas nuevas", novo: "consulta nueva" },
   },
   profissional: "Con quién",
   qualquerProfissional: "Quien esté libre",
@@ -968,10 +969,10 @@ const SIM_FR: MicrocopiaSimulacao = {
   atendimento: "Rendez-vous",
   semWhatsapp: "Réservez en 1 minute",
   vocabulario: {
-    horario: { titulo: "Choisissez votre créneau", item: "Prestation", acao: "Réserver", feito: "C'est réservé", novos: "nouvelles réservations" },
-    visita: { titulo: "Réservez votre visite", item: "Ce que vous voulez voir", acao: "Réserver la visite", feito: "Visite réservée", novos: "nouvelles visites" },
-    retirada: { titulo: "Planifiez votre retrait", item: "Votre choix", acao: "Planifier le retrait", feito: "Retrait planifié", novos: "nouveaux retraits" },
-    consulta: { titulo: "Prenez rendez-vous", item: "Objet", acao: "Prendre rendez-vous", feito: "Rendez-vous pris", novos: "nouveaux rendez-vous" },
+    horario: { titulo: "Choisissez votre créneau", item: "Prestation", acao: "Réserver", feito: "C'est réservé", novos: "nouvelles réservations", novo: "nouvelle réservation" },
+    visita: { titulo: "Réservez votre visite", item: "Ce que vous voulez voir", acao: "Réserver la visite", feito: "Visite réservée", novos: "nouvelles visites", novo: "nouvelle visite" },
+    retirada: { titulo: "Planifiez votre retrait", item: "Votre choix", acao: "Planifier le retrait", feito: "Retrait planifié", novos: "nouveaux retraits", novo: "nouveau retrait" },
+    consulta: { titulo: "Prenez rendez-vous", item: "Objet", acao: "Prendre rendez-vous", feito: "Rendez-vous pris", novos: "nouveaux rendez-vous", novo: "nouveau rendez-vous" },
   },
   profissional: "Avec",
   qualquerProfissional: "La première personne libre",
@@ -1026,10 +1027,10 @@ const SIM_DE: MicrocopiaSimulacao = {
   atendimento: "Termin",
   semWhatsapp: "In 1 Minute buchen",
   vocabulario: {
-    horario: { titulo: "Wählen Sie Ihren Termin", item: "Leistung", acao: "Termin buchen", feito: "Gebucht", novos: "neue Termine" },
-    visita: { titulo: "Besichtigung buchen", item: "Was möchten Sie sehen", acao: "Besichtigung buchen", feito: "Besichtigung gebucht", novos: "neue Besichtigungen" },
-    retirada: { titulo: "Abholung planen", item: "Ihre Auswahl", acao: "Abholung planen", feito: "Abholung geplant", novos: "neue Abholungen" },
-    consulta: { titulo: "Beratung buchen", item: "Thema", acao: "Beratung buchen", feito: "Beratung gebucht", novos: "neue Beratungen" },
+    horario: { titulo: "Wählen Sie Ihren Termin", item: "Leistung", acao: "Termin buchen", feito: "Gebucht", novos: "neue Termine", novo: "neuer Termin" },
+    visita: { titulo: "Besichtigung buchen", item: "Was möchten Sie sehen", acao: "Besichtigung buchen", feito: "Besichtigung gebucht", novos: "neue Besichtigungen", novo: "neue Besichtigung" },
+    retirada: { titulo: "Abholung planen", item: "Ihre Auswahl", acao: "Abholung planen", feito: "Abholung geplant", novos: "neue Abholungen", novo: "neue Abholung" },
+    consulta: { titulo: "Beratung buchen", item: "Thema", acao: "Beratung buchen", feito: "Beratung gebucht", novos: "neue Beratungen", novo: "neue Beratung" },
   },
   profissional: "Bei wem",
   qualquerProfissional: "Wer gerade frei ist",
@@ -1084,10 +1085,10 @@ const SIM_IT: MicrocopiaSimulacao = {
   atendimento: "Appuntamento",
   semWhatsapp: "Prenota in 1 minuto",
   vocabulario: {
-    horario: { titulo: "Scegli il tuo orario", item: "Servizio", acao: "Prenota", feito: "Prenotato", novos: "nuove prenotazioni" },
-    visita: { titulo: "Prenota la tua visita", item: "Cosa vuoi vedere", acao: "Prenota visita", feito: "Visita prenotata", novos: "nuove visite" },
-    retirada: { titulo: "Programma il ritiro", item: "Cosa prendi", acao: "Programma il ritiro", feito: "Ritiro programmato", novos: "nuovi ritiri" },
-    consulta: { titulo: "Prenota la consulenza", item: "Argomento", acao: "Prenota consulenza", feito: "Consulenza prenotata", novos: "nuove consulenze" },
+    horario: { titulo: "Scegli il tuo orario", item: "Servizio", acao: "Prenota", feito: "Prenotato", novos: "nuove prenotazioni", novo: "nuova prenotazione" },
+    visita: { titulo: "Prenota la tua visita", item: "Cosa vuoi vedere", acao: "Prenota visita", feito: "Visita prenotata", novos: "nuove visite", novo: "nuova visita" },
+    retirada: { titulo: "Programma il ritiro", item: "Cosa prendi", acao: "Programma il ritiro", feito: "Ritiro programmato", novos: "nuovi ritiri", novo: "nuovo ritiro" },
+    consulta: { titulo: "Prenota la consulenza", item: "Argomento", acao: "Prenota consulenza", feito: "Consulenza prenotata", novos: "nuove consulenze", novo: "nuova consulenza" },
   },
   profissional: "Con chi",
   qualquerProfissional: "Chi è libero",
@@ -1142,10 +1143,10 @@ const SIM_NL: MicrocopiaSimulacao = {
   atendimento: "Afspraak",
   semWhatsapp: "Boek in 1 minuut",
   vocabulario: {
-    horario: { titulo: "Kies je tijd", item: "Dienst", acao: "Boeken", feito: "Geboekt", novos: "nieuwe afspraken" },
-    visita: { titulo: "Plan je bezichtiging", item: "Wat wil je zien", acao: "Bezichtiging plannen", feito: "Bezichtiging gepland", novos: "nieuwe bezichtigingen" },
-    retirada: { titulo: "Plan je afhaalmoment", item: "Wat wordt het", acao: "Afhalen plannen", feito: "Afhalen gepland", novos: "nieuwe afhaalmomenten" },
-    consulta: { titulo: "Plan je consult", item: "Onderwerp", acao: "Consult plannen", feito: "Consult gepland", novos: "nieuwe consulten" },
+    horario: { titulo: "Kies je tijd", item: "Dienst", acao: "Boeken", feito: "Geboekt", novos: "nieuwe afspraken", novo: "nieuwe afspraak" },
+    visita: { titulo: "Plan je bezichtiging", item: "Wat wil je zien", acao: "Bezichtiging plannen", feito: "Bezichtiging gepland", novos: "nieuwe bezichtigingen", novo: "nieuwe bezichtiging" },
+    retirada: { titulo: "Plan je afhaalmoment", item: "Wat wordt het", acao: "Afhalen plannen", feito: "Afhalen gepland", novos: "nieuwe afhaalmomenten", novo: "nieuw afhaalmoment" },
+    consulta: { titulo: "Plan je consult", item: "Onderwerp", acao: "Consult plannen", feito: "Consult gepland", novos: "nieuwe consulten", novo: "nieuw consult" },
   },
   profissional: "Bij wie",
   qualquerProfissional: "Wie er vrij is",

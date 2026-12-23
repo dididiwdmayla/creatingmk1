@@ -221,7 +221,7 @@ function Aviso({
 function Aquecimento() {
   return (
     <div className="apx-aquece" aria-hidden="true">
-      <span style={{ fontFamily: "var(--titulo)" }}>Aá0</span>
+      <span style={{ fontFamily: "var(--titulo)", fontWeight: "var(--peso)" }}>Aá0</span>
       <span style={{ fontFamily: "var(--medida)" }}>Aá0</span>
       {[400, 500, 600].map((peso) => (
         <span key={peso} style={{ fontWeight: peso }}>

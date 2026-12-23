@@ -40,7 +40,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
         <b key={deVerdade.length} className="apx-muda">
           {deVerdade.length}
         </b>
-        <span>{textos.vocabulario[config.vocabulario].novos}</span>
+        <span>{textos.vocabulario[config.vocabulario][deVerdade.length === 1 ? "novo" : "novos"]}</span>
       </p>
 
       <section aria-label={textos.painel.chegou}>
@@ -50,7 +50,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
         ) : (
           <div className="apx-pilha">
             {chegaram.map((a) => (
-              <article key={a.id} className="apx-cartao apx-novo">
+              <article key={a.id} className="apx-cartao apx-novo apx-pilha">
                 <p className="apx-quando">{formatarQuando(a.inicio, hoje, idioma, textos)}</p>
                 <p className="apx-oque">{detalhe(a)}</p>
                 <p className="apx-det">

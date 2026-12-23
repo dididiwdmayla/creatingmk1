@@ -44,6 +44,12 @@ export interface AparenciaSimulacao {
   fontes: { titulo: string; corpo: string; medida: string };
   /** Entre-letras do título, do próprio tema (`em`). */
   espacamento: number;
+  /**
+   * Peso do título. O tema não o declara (cada skin o fixa no próprio CSS),
+   * mas a família diz: letra sem serifa só vira título em peso alto; serifada
+   * de corte único já nasce pronta. O navegador nunca inventa o negrito.
+   */
+  pesoTitulo: 400 | 700;
   raio: string;
   escuro: boolean;
   animacao: Animacao;
@@ -120,6 +126,7 @@ export function aparenciaDoTema(theme: Theme): AparenciaSimulacao {
       acento: ajustar(destaque, plano, texto, AA),
     };
   };
+  const titulo = theme.heroTitulo.fonte || theme.fontes.display;
   const base = planos(fundo);
   const elevado = planos(cartao);
 
@@ -145,11 +152,12 @@ export function aparenciaDoTema(theme: Theme): AparenciaSimulacao {
       ],
     },
     fontes: {
-      titulo: theme.heroTitulo.fonte || theme.fontes.display,
+      titulo,
       corpo: theme.fontes.corpo,
       medida: theme.fontes.mono,
     },
     espacamento: theme.heroTitulo.espacamento ?? 0,
+    pesoTitulo: theme.lancheria || titulo.trim().endsWith("sans-serif") ? 700 : 400,
     raio: theme.raio,
     escuro: contrasteWcag(fundo, "#ffffff") > contrasteWcag(fundo, "#000000"),
     animacao: theme.animacao,

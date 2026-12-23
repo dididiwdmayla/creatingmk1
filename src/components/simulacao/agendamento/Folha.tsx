@@ -95,14 +95,17 @@ function Escolha({
   const { estado } = useCanal(canal);
   const { textos, idioma } = ambientacao;
   const config = estado.config.agendamento!;
-  const { lista } = estado.modulos.agendamento!;
+  // Enquanto envia, a agenda fica como estava no toque: o pedido já ocupa o
+  // horário no estado local, e ele sumiria da grade antes da resposta.
+  const [noToque, setNoToque] = useState<readonly Agendamento[] | null>(null);
+  const enviando = noToque !== null;
+  const lista = noToque ?? estado.modulos.agendamento!.lista;
   const { itens, profissionais, vocabulario } = config;
   const palavras = textos.vocabulario[vocabulario];
 
   const [pedido, setPedido] = useState<number | undefined>(undefined);
   const [dia, setDia] = useState<number | null>(null);
   const [escolhida, setEscolhida] = useState<number | null>(null);
-  const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState<string | null>(null);
 
   // O horário escolhido pode ser tomado no outro celular enquanto a pessoa
@@ -122,7 +125,7 @@ function Escolha({
 
   async function agendar() {
     if (item === null || hora === null || enviando) return;
-    setEnviando(true);
+    setNoToque(lista);
     setRecusa(null);
     const r = await canal.enviar("agendamento", "agendar", {
       item,
@@ -130,7 +133,7 @@ function Escolha({
       ...(pedido !== undefined && { profissional: pedido }),
     });
     if (r.tipo !== "recusado") return aoAgendar(r.id);
-    setEnviando(false);
+    setNoToque(null);
     setEscolhida(null);
     setRecusa(textoDaRecusa(r.motivo, textos));
   }

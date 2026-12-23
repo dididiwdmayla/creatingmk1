@@ -1,8 +1,8 @@
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 
+import { Ambiente } from "./Ambiente";
 import { CamadaSobDemanda } from "./CamadaSobDemanda";
-import { atributosDaAparencia, ESTILO_SIMULACAO, variaveisDaAparencia } from "./estilo";
-import { ATRIBUTO_CAMADA, SCRIPT_INTERCEPTACAO } from "./interceptacao";
+import { SCRIPT_INTERCEPTACAO } from "./interceptacao";
 
 /**
  * O que a página da apresentação tem a mais que a demo comum: o desvio dos
@@ -18,15 +18,9 @@ export function CamadaApresentacao({
   classeDeFontes: string;
 }) {
   return (
-    <div
-      className={`apx ${classeDeFontes}`}
-      {...{ [ATRIBUTO_CAMADA]: "" }}
-      {...atributosDaAparencia(dados.aparencia)}
-      style={variaveisDaAparencia(dados.aparencia)}
-    >
+    <Ambiente aparencia={dados.aparencia} classeDeFontes={classeDeFontes}>
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_INTERCEPTACAO }} />
-      <style dangerouslySetInnerHTML={{ __html: ESTILO_SIMULACAO }} />
       <CamadaSobDemanda dados={dados} />
-    </div>
+    </Ambiente>
   );
 }
