@@ -1,6 +1,6 @@
 "use client";
 
-import { useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 
 import type { Falas } from "@/lib/simulacao/falas";
 import { MAX_SEGUNDOS_AUDIO, MAX_TEXTO } from "@/lib/simulacao/modulos/conversa";
@@ -43,6 +43,11 @@ export interface PropsBarra {
 /** Quanto depois da última tecla ainda se está "digitando". */
 const DIGITANDO_MS = 3_000;
 
+function ajustarAltura(el: HTMLTextAreaElement): void {
+  el.style.height = "auto";
+  if (el.scrollHeight > 0) el.style.height = `${el.scrollHeight}px`;
+}
+
 /** A barra de escrever: texto, emoji, anexo, câmera e microfone. */
 export function Barra({
   falas,
@@ -70,11 +75,22 @@ export function Barra({
 
   // A altura segue o texto, até cinco linhas.
   useLayoutEffect(() => {
-    const el = campo.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    if (campo.current) ajustarAltura(campo.current);
   }, [texto, gravador.gravando]);
+  // Na abertura o `<dialog>` ainda está fechado e a altura medida é zero:
+  // vale medir de novo quando o campo ganha tamanho (e quando a tela gira).
+  useEffect(() => {
+    const el = campo.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let largura = 0;
+    const olho = new ResizeObserver(() => {
+      if (el.clientWidth === largura) return;
+      largura = el.clientWidth;
+      ajustarAltura(el);
+    });
+    olho.observe(el);
+    return () => olho.disconnect();
+  }, [gravador.gravando]);
 
   function escrever(novo: string) {
     setTexto(novo.slice(0, MAX_TEXTO));

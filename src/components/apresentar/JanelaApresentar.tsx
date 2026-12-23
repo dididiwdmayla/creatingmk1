@@ -221,10 +221,13 @@ export function JanelaApresentar({
             <details
               key={sessao.canal}
               open={sessao.canal === "zap"}
-              className="border-t border-line pt-3"
+              className="group border-t border-line pt-3"
             >
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
                 No celular do cliente: o site
+                <span className="text-xs font-normal text-ink-muted underline underline-offset-4 group-open:hidden">
+                  Mostrar QR
+                </span>
               </summary>
               <p className="mb-3 text-sm text-ink-muted">
                 Ele aponta a câmera e entra na mesma apresentação.

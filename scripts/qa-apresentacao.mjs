@@ -19,6 +19,21 @@
  *                 o Core Web Vital também não conta), medida à parte.
  *   --so=fps      quadros por segundo da rolagem da página com a camada
  *                 montada e da folha aberta, CPU 4×. PORTÃO: 45.
+ *   --so=mensagens  o aplicativo de mensagens nos dois lados, claro e escuro,
+ *                 360/390/430 px, com o teclado aberto. As imagens são para OLHAR.
+ *   --so=tres     TRÊS celulares: conversar, agendar, pagar pelo QR e receber
+ *                 o lembrete. PORTÕES: 90 s com pausa de gente em cada toque, e
+ *                 "aprovado" nos dois celulares com até 1 s de diferença.
+ *   --so=zap      WhatsApp de verdade com o aparelho simulado por requisições
+ *                 reais. PORTÃO: da mensagem ao campo `responder` em até 1 s.
+ *   --so=telas    a janela Apresentar nos dois canais, o plano B e o painel
+ *                 da /config. As imagens são para OLHAR.
+ *   --so=pagamento  pagamento e painel em toda skin, clara e escura.
+ *   --so=pesada   conversa de 100 mensagens, CPU 4×. PORTÕES: 45 quadros por
+ *                 segundo e deslocamento de layout até 0,1.
+ *
+ * As demos dos passos antigos têm só o agendamento ligado; as dos novos
+ * (`idCheio`) vêm com o padrão do nicho.
  *
  * ⚠️ PATCH TEMPORÁRIO, aplicado e revertido na MESMA sessão (nenhum caminho
  * de banco falso é commitado) — o mesmo de qa-cls.mjs: `RADAR_FAKE_DB` no
@@ -34,6 +49,7 @@ import path from "node:path";
 
 import { chromium } from "playwright-core";
 
+import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
 
 const args = process.argv.slice(2);
@@ -64,11 +80,14 @@ const ALVOS = SKINS.flatMap(([skin, clara, escura]) => [
   { skin, variante: escura },
 ]);
 const idDe = ({ skin, variante }) => `qa-${skin}-${variante}`;
+/** A mesma demo com todos os módulos do nicho. */
+const idCheio = (alvo) => `cheia-${idDe(alvo)}`;
+const CHAVE_APARELHO = "qa-aparelho";
 
 function semear() {
   const em = "2026-01-01T00:00:00.000Z";
   const banco = {
-    "usuarios/qa": { id: "qa", nome: "QA", papel: "admin", ativo: true, sessao: 1, criadoEm: em, atualizadoEm: em },
+    "usuarios/qa": { id: "qa", nome: "QA", papel: "admin", ativo: true, sessao: 1, numeroApresentacao: "5544999990000", criadoEm: em, atualizadoEm: em },
   };
   ALVOS.forEach((alvo, i) => {
     const id = idDe(alvo);
@@ -87,11 +106,14 @@ function semear() {
         themeId: alvo.variante,
         dados: {},
         tema: { intro: false },
-        ...(i % 4 === 0 && { simulacao: { profissionais: ["Marina", "Rafael"] } }),
+        simulacao: { modulos: ["agendamento"], ...(i % 4 === 0 && { profissionais: ["Marina", "Rafael"] }) },
         criadoEm: em,
         atualizadoEm: em,
       },
     };
+    const demo = { ...banco[`leads/${id}`].demo };
+    delete demo.simulacao;
+    banco[`leads/${idCheio(alvo)}`] = { ...banco[`leads/${id}`], placeId: idCheio(alvo), demo };
   });
   // A avulsa do mesmo laço: nome digitado, sem WhatsApp, sem lead.
   banco["demosAvulsas/qa-avulsa"] = {
@@ -100,6 +122,7 @@ function semear() {
       skinId: "petshop-focinho-feliz",
       themeId: "pastel",
       dados: { nome: "Casa Avulsa" },
+      simulacao: { modulos: ["agendamento"] },
       tema: { intro: false },
       criadoEm: em,
       atualizadoEm: em,
@@ -165,7 +188,7 @@ async function abrirSite(page, url) {
  * Toca no primeiro botão de WhatsApp que um dedo alcança. Há skin que guarda
  * links dentro de linha recolhida: existem, têm tamanho e estão cobertos.
  */
-async function tocarNoSite(page) {
+async function tocarNoSite(page, espera = ".apx-folha") {
   const indice = await page.evaluate(async () => {
     document.documentElement.style.scrollBehavior = "auto";
     const links = [...document.querySelectorAll('a[href*="wa.me"]')];
@@ -180,7 +203,7 @@ async function tocarNoSite(page) {
   });
   if (indice < 0) throw new Error("nenhum botão de WhatsApp ao alcance do dedo");
   await page.locator('a[href*="wa.me"]').nth(indice).tap();
-  await page.waitForSelector(".apx-folha");
+  if (espera) await page.waitForSelector(espera);
 }
 
 /** Três páginas por vez: não serve para `fps`, que precisa da máquina só para si. */
@@ -381,7 +404,7 @@ const conferirLayout = () => {
     if (el.closest(".apx-trilho, .apx-aquece") || !el.getClientRects().length) continue;
     const r = el.getBoundingClientRect();
     if (r.right > largura + 1 || r.left < -1) ruins.push(`estoura: ${el.className || el.tagName} ${Math.round(r.right)}`);
-    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && !el.matches(".apx-resumo")) {
+    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && !el.matches(".apx-resumo, .msg-previa")) {
       ruins.push(`cortado: ${el.className || el.tagName}`);
     }
   }
@@ -621,10 +644,36 @@ async function fps(browser) {
   }
 }
 
-const PASSOS = { fluxo, disputa, sinal, um: umCelular, inicio, skins, cls, fps };
+const PASSOS = {
+  fluxo,
+  disputa,
+  sinal,
+  um: umCelular,
+  inicio,
+  skins,
+  cls,
+  fps,
+  ...criarPassosDosModulos({
+    celular,
+    abrirSite,
+    abrirSessao,
+    tocarNoSite,
+    quando,
+    exigir,
+    emParalelo,
+    conferirLayout,
+    PASTA,
+    ALVOS,
+    idCheio,
+    CHAVE_APARELHO,
+    base: () => base,
+    cookie: () => cookie,
+  }),
+};
 
 semear();
 process.env.RADAR_FAKE_DB = "1";
+process.env.RADAR_DEVICE_KEY = CHAVE_APARELHO;
 process.env.RADAR_FAKE_DB_FILE = BANCO;
 await fs.mkdir(PASTA, { recursive: true });
 const servidor = await subirServidor({ build: !args.includes("--sem-build") });

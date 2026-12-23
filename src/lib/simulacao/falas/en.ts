@@ -151,7 +151,7 @@ export const EN: Falas = {
     totalRecebido: "Payment received. Your time is secured: {quando}.",
     pagaPara: "To {negocio}",
     fechePagina: "You can close this page.",
-    linkPagar: "To secure it, pay the deposit here: {link}",
+    linkPagar: "Pay the deposit here: {link}",
   },
   tempo: {
     titulo: "What the system does on its own",

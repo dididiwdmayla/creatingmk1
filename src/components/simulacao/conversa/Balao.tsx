@@ -11,6 +11,8 @@ import { Pausar, Tocar } from "./icones";
 
 export interface PropsBalao {
   mensagem: Mensagem;
+  /** Como saiu no aplicativo de verdade, com as opções numeradas. */
+  textoPuro?: string;
   meu: boolean;
   primeira: boolean;
   ultima: boolean;
@@ -40,6 +42,7 @@ const SEGURAR_MS = 420;
 /** Uma mensagem. `memo`: numa conversa de cem, só a nova desenha. */
 export const Balao = memo(function Balao({
   mensagem,
+  textoPuro,
   meu,
   primeira,
   ultima,
@@ -74,7 +77,7 @@ export const Balao = memo(function Balao({
     gesto.current = null;
   }
 
-  const { anexo, servico, local, texto, reacoes } = mensagem;
+  const { anexo, servico, local, texto = "", reacoes } = { ...mensagem, texto: textoPuro ?? mensagem.texto };
   const item = servico === undefined ? undefined : itens[servico];
   const marcadas = [reacoes?.cliente, reacoes?.painel].filter(Boolean);
   const temMidia = anexo?.tipo === "foto" || local || item;

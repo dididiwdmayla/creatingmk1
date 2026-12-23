@@ -30,7 +30,7 @@ export const ESTILO_CONVERSA = `
 .msg-faixa{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--m-leve);font-size:14px;line-height:1.3}
 .msg-faixa>span{flex:1;min-width:0}
 .msg-faixa[data-alerta]{background:var(--m-alerta-f);color:var(--m-alerta);font-weight:600}
-.msg-chapa{flex:none;min-height:38px;padding:0 14px;border-radius:11px;background:var(--m-meu);color:var(--m-meu-t);font-weight:600;font-size:14px}
+.msg-chapa{flex:none;min-height:44px;padding:0 14px;border-radius:11px;background:var(--m-meu);color:var(--m-meu-t);font-weight:600;font-size:14px}
 .msg-meio{position:relative;flex:1;min-height:0;background:var(--m-fundo)}
 .msg-rolo{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;padding:10px 12px 12px;display:flex;flex-direction:column}
 .msg-rolo>:first-child{margin-top:auto}
@@ -56,11 +56,11 @@ export const ESTILO_CONVERSA = `
 .msg-reacoes{display:flex;gap:3px;margin:-7px 8px 2px;position:relative;z-index:1;font-size:14px;line-height:1}
 .msg-reacoes span{background:var(--m-sup);border:1px solid var(--m-borda);border-radius:999px;padding:3px 6px}
 .msg-opcoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-width:92%}
-.msg-opcao{min-height:42px;padding:8px 15px;border-radius:14px;border:1.5px solid var(--m-acento);color:var(--m-acento);background:var(--m-sup);font-weight:600;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;gap:8px;text-align:center}
+.msg-opcao{min-height:44px;padding:8px 15px;border-radius:14px;border:1.5px solid var(--m-acento);color:var(--m-acento);background:var(--m-sup);font-weight:600;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;gap:8px;text-align:center}
 .msg-opcao:active{background:var(--m-leve)}
 .msg-opcao[data-cheia]{background:var(--m-meu);border-color:var(--m-meu);color:var(--m-meu-t)}
 .msg-opcao:disabled{border-color:var(--m-borda);color:var(--m-suave);background:transparent}
-.msg-solto{min-height:40px;padding:0 4px;color:var(--m-acento);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.msg-solto{min-height:44px;padding:0 4px;color:var(--m-acento);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .msg-imagem{display:block;width:230px;max-width:100%;max-height:300px;object-fit:cover;border-radius:15px;background:var(--m-leve)}
 .msg-espera{display:grid;place-items:center;width:230px;height:150px;border-radius:15px;background:var(--m-leve);color:var(--m-suave);font-size:13px;padding:12px;text-align:center}
 .msg-audio{display:flex;align-items:center;gap:8px;width:226px;padding:2px 6px 0 2px}
@@ -87,12 +87,13 @@ export const ESTILO_CONVERSA = `
 .msg-pe{flex:none;background:var(--m-sup);border-top:1px solid var(--m-borda);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .msg-prontas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 6px 8px;overscroll-behavior-x:contain}
 .msg-prontas::-webkit-scrollbar{display:none}
-.msg-pronta{flex:none;min-height:38px;padding:0 13px;border-radius:12px;background:var(--m-leve);color:var(--m-acento);font-weight:600;font-size:14px;white-space:nowrap}
+.msg-pronta{flex:none;min-height:44px;padding:0 13px;border-radius:12px;background:var(--m-leve);color:var(--m-acento);font-weight:600;font-size:14px;white-space:nowrap}
 .msg-respondendo{display:flex;align-items:center;gap:6px;margin:0 6px 6px;border-inline-start:3px solid var(--m-marca2);padding-inline-start:9px;font-size:14px}
 .msg-respondendo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m-suave)}
 .msg-barra{display:flex;align-items:flex-end;gap:2px}
 .msg-campo{flex:1;min-width:0;display:flex;align-items:flex-end;border:1px solid var(--m-borda);background:var(--m-fundo);border-radius:22px}
 .apx .msg textarea{flex:1;min-width:0;resize:none;border:0;background:none;color:inherit;font:inherit;font-size:16px;line-height:1.35;padding:11px 4px;margin:0;max-height:120px;outline:none;border-radius:0;appearance:none}
+.apx .msg textarea:focus-visible{outline:none}
 .apx .msg textarea::placeholder{color:var(--m-suave);opacity:1}
 .msg-campo:focus-within{border-color:var(--m-acento)}
 .msg-manda{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--m-meu);color:var(--m-meu-t)}

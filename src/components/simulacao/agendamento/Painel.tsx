@@ -11,6 +11,8 @@ import { textoDaRecusa, useCanal, type PropsPainelModulo } from "../comum";
 import { sinalDe } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
+const MAX_EXEMPLOS = 4;
+
 /** O agendamento no painel do dono: o número, o que chegou e o que vem aí. */
 export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModulo) {
   const { estado } = useCanal(canal);
@@ -22,13 +24,18 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
 
   const deVerdade = lista.filter((a) => !a.exemplo && ocupaHorario(a));
   const chegaram = deVerdade.filter((a) => a.status === "aguardando").reverse();
-  const proximos = lista
+  // Com o pagamento e o avanço no tempo embaixo, a agenda de exemplo encolhe:
+  // o que se toca durante a visita não pode ficar a três telas de distância.
+  const sobraEspaco = !estado.config.modulos.some((m) => m === "pagamento" || m === "tempo");
+  const futuros = lista
     .filter(
       (a) =>
         (a.status === "confirmado" || a.status === "remarcado") &&
         a.inicio + config.duracaoMin > corte,
     )
     .sort((a, b) => a.inicio - b.inicio);
+  const exemplos = futuros.filter((a) => a.exemplo && !a.nome).slice(0, sobraEspaco ? undefined : MAX_EXEMPLOS);
+  const proximos = futuros.filter((a) => !a.exemplo || a.nome || exemplos.includes(a));
   const dias = [...new Set(proximos.map((a) => diaDe(a.inicio)))];
 
   /** "Confirmado · Garantido", e o que mais se sabe deste horário. */

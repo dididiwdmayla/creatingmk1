@@ -196,7 +196,8 @@ function cobrarPorLink(
     em: agora,
   });
   if (!r.ok) return estado;
-  const link = preencher(falasDe(conversa.idioma).pag.linkPagar, { link: `${endereco}${cobranca}` });
+  const { linkPagar, aviso } = falasDe(conversa.idioma).pag;
+  const link = `${preencher(linkPagar, { link: `${endereco}${cobranca}` })}\n(${aviso})`;
   const atual = r.estado.modulos.conversa!;
   return {
     ...r.estado,

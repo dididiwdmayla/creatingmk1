@@ -151,7 +151,7 @@ export const NL: Falas = {
     totalRecebido: "Betaling ontvangen. Je tijd staat vast: {quando}.",
     pagaPara: "Aan {negocio}",
     fechePagina: "Je kunt deze pagina sluiten.",
-    linkPagar: "Om het vast te leggen, betaal hier aan: {link}",
+    linkPagar: "Betaal hier aan: {link}",
   },
   tempo: {
     titulo: "Wat het systeem vanzelf doet",

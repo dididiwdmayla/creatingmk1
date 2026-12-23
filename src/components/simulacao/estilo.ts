@@ -57,6 +57,7 @@ export const ESTILO_SIMULACAO = `
 .apx,.apx *,.apx *::before,.apx *::after{box-sizing:border-box}
 .apx{font-family:var(--corpo);font-synthesis:none;font-size:16px;font-weight:400;font-style:normal;line-height:1.4;letter-spacing:normal;text-align:start;text-transform:none;color:var(--t);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;--rc:min(var(--r),18px);--rb:var(--r)}
 .apx[data-forma=redonda]{--rb:999px}
+.apx :where(i){font-style:normal}
 .apx :where(p,h1,h2,h3,ul){margin:0;padding:0;list-style:none}
 .apx :where(h1,h2,h3){font:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
 .apx :where(button){font:inherit;color:inherit;letter-spacing:inherit;text-transform:none;text-align:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation}

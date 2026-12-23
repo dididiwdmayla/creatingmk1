@@ -12,7 +12,7 @@ import {
 } from "react";
 
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
-import type { Opcao } from "@/lib/simulacao/atendente/responder";
+import { emTextoPuro, type Opcao } from "@/lib/simulacao/atendente/responder";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarDia, formatarHora } from "@/lib/simulacao/formato";
 import { REACOES, type Mensagem } from "@/lib/simulacao/modulos/conversa";
@@ -210,6 +210,7 @@ export function Conversa(props: PropsConversa) {
                 {outroDia && <span className="msg-dia">{nomeDoDia(dia)}</span>}
                 <Balao
                   mensagem={m}
+                  textoPuro={m.via && m.opcoes && emTextoPuro({ texto: m.texto ?? "", opcoes: m.opcoes }, config.idioma)}
                   meu={ehMeu(m)}
                   primeira={primeira}
                   ultima={!depois || !junto(m, depois)}

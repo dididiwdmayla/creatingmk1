@@ -168,6 +168,7 @@ describe("com o código", () => {
     const { origin, pathname } = new URL(endereco);
     expect(origin).toBe("http://localhost");
     expect(pathname).toMatch(/^\/demo\/pagar\/[0-9a-f]{56}$/);
+    expect(responder).toContain("Demonstração, nenhum valor é cobrado");
     expect(responder).not.toMatch(/000201|bcb\.pix/i);
     const token = pathname.split("/").at(-1);
     await moverCobranca(db, token, "pagar");
