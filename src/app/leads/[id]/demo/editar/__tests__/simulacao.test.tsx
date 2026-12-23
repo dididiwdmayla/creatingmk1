@@ -54,6 +54,10 @@ async function preencher(el: HTMLInputElement | HTMLSelectElement, valor: string
   });
 }
 
+/** A lista de opções pelo rótulo dela. */
+const lista = (rotulo: string) =>
+  [...document.querySelectorAll("label")].find((l) => l.textContent!.startsWith(rotulo))!.querySelector("select")!;
+
 /** O que a rota aceitaria gravar, a partir do que está na tela. */
 function gravado(): SimulacaoDemo | undefined {
   const limpa = limparSimulacao(atual);
@@ -76,14 +80,14 @@ describe("aba Simulação", () => {
 
   it("o último módulo não desliga", async () => {
     await montar();
-    const caixa = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
-    expect(caixa.checked).toBe(true);
-    expect(caixa.disabled).toBe(true);
+    const ligadas = () => [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')];
+    while (ligadas().length > 1) await act(async () => ligadas()[0].click());
+    expect(ligadas()[0].disabled).toBe(true);
   });
 
   it("duração, profissionais e horário viram o campo da demo", async () => {
     await montar();
-    await preencher(document.querySelector("select")!, "45");
+    await preencher(lista("Duração do atendimento"), "45");
     await tocar("Adicionar profissional");
     await tocar("Adicionar profissional");
     await preencher(document.querySelector<HTMLInputElement>('[aria-label="Profissional 1"]')!, " Ana ");
@@ -104,10 +108,17 @@ describe("aba Simulação", () => {
     });
     // O único dia aberto não sai: agenda sem dia não existe.
     await tocar("Seg");
-    await preencher(document.querySelector("select")!, "");
+    await preencher(lista("Duração do atendimento"), "");
     await tocar("Remover Ana");
     await tocar("Voltar ao padrão do nicho");
     expect(gravado()).toBeUndefined();
+  });
+
+  it("a porcentagem do sinal: 30% de padrão, e o que se escolher fica gravado", async () => {
+    await montar();
+    expect(lista("Sinal para reservar").selectedOptions[0].textContent).toContain("30%");
+    await preencher(lista("Sinal para reservar"), "50");
+    expect(gravado()).toEqual({ sinalPct: 50 });
   });
 
   it("no máximo seis profissionais", async () => {

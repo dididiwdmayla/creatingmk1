@@ -44,6 +44,16 @@ export function tocarChegada(): void {
     .catch(() => {});
 }
 
+/** Uma nota só: chegou mensagem numa conversa que já está acontecendo. */
+export function tocarMensagem(): void {
+  const ctx = contexto;
+  if (!ctx) return;
+  void ctx
+    .resume()
+    .then(() => nota(ctx, 740, ctx.currentTime, 0.22))
+    .catch(() => {});
+}
+
 export function vibrar(): void {
   try {
     navigator.vibrate?.([90, 60, 140]);

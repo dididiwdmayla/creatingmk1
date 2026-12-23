@@ -3,7 +3,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/Button";
-import { ApiError, api, type ApresentacaoAberta } from "@/lib/api-client";
+import {
+  ApiError,
+  api,
+  type ApresentacaoAberta,
+  type CanalApresentacao,
+  type EnsaioApresentacao,
+  type MotivoSemZap,
+} from "@/lib/api-client";
 import { offsetUsuarioMinutos } from "@/lib/fusoUsuario";
 import { enderecosDaApresentacao } from "@/lib/simulacao/enderecos";
 
@@ -14,6 +21,12 @@ const ACAO =
 
 const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+const SEM_ZAP: Record<MotivoSemZap, string> = {
+  sem_numero: "Falta o número do WhatsApp da apresentação. O admin cadastra em Configuração.",
+  sem_conversa: "Ligue as mensagens na aba Simulação do editor para usar.",
+  numero_do_cliente: "O número cadastrado é o deste próprio cliente. Troque em Configuração.",
+};
 
 /**
  * A tela de início da apresentação: painel no outro celular (QR, link ou
@@ -47,13 +60,24 @@ export function JanelaApresentar({
       .catch((e) => setErro(e instanceof ApiError ? e.message : "Falha de rede."))
       .finally(() => setOcupado(false));
   }
+  const alvo = { demoId, avulsa };
   function pedirSessao(nova: boolean) {
     return concluir(
       api.abrirApresentacao({ demoId, avulsa, utcOffsetMinutes: offsetUsuarioMinutos(), nova }),
       (aberta) => {
+        const canal = sessao?.canal;
         setSessao(aberta);
         setEncerrada(false);
+        // Recomeçar no meio da visita não volta sozinho para o outro modo.
+        if (nova && canal === "zap" && aberta.canal !== canal) trocarCanal(canal);
       },
+    );
+  }
+  function trocarCanal(canal: CanalApresentacao) {
+    setOcupado(true);
+    setErro(null);
+    void concluir(api.trocarCanalApresentacao(alvo, canal), () =>
+      setSessao((atual) => atual && { ...atual, canal }),
     );
   }
   function abrir(nova: boolean) {
@@ -64,7 +88,7 @@ export function JanelaApresentar({
   function encerrar() {
     setOcupado(true);
     setErro(null);
-    void concluir(api.encerrarApresentacao({ demoId, avulsa }), () => {
+    void concluir(api.encerrarApresentacao(alvo), () => {
       setSessao(null);
       setEncerrada(true);
     });
@@ -98,6 +122,7 @@ export function JanelaApresentar({
     }
   }
 
+  const zap = sessao?.zap;
   return (
     <dialog
       ref={ref}
@@ -142,6 +167,28 @@ export function JanelaApresentar({
 
         {urls ? (
           <>
+            <fieldset className="flex flex-col gap-1" disabled={ocupado}>
+              <legend className="mb-1 text-sm font-semibold">Quem responde ao cliente</legend>
+              <Canal
+                titulo="Atendente do site"
+                detalhe="A conversa abre dentro do site."
+                marcado={sessao.canal === "site"}
+                aoMarcar={() => trocarCanal("site")}
+              />
+              <Canal
+                titulo="WhatsApp de verdade"
+                detalhe={
+                  zap && "motivo" in zap
+                    ? SEM_ZAP[zap.motivo]
+                    : `O site abre o WhatsApp no número ${zap?.numero}, e ele responde sozinho.`
+                }
+                marcado={sessao.canal === "zap"}
+                desligado={!!zap && "motivo" in zap && sessao.canal !== "zap"}
+                aoMarcar={() => trocarCanal("zap")}
+              />
+              {sessao.canal === "zap" && <Ensaio alvo={alvo} />}
+            </fieldset>
+
             <section className="flex flex-col gap-3">
               <div>
                 <h3 className="text-sm font-semibold">No outro celular: o painel do dono</h3>
@@ -170,6 +217,25 @@ export function JanelaApresentar({
                 </Button>
               </div>
             </section>
+
+            <details
+              key={sessao.canal}
+              open={sessao.canal === "zap"}
+              className="group border-t border-line pt-3"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                No celular do cliente: o site
+                <span className="text-xs font-normal text-ink-muted underline underline-offset-4 group-open:hidden">
+                  Mostrar QR
+                </span>
+              </summary>
+              <p className="mb-3 text-sm text-ink-muted">
+                Ele aponta a câmera e entra na mesma apresentação.
+              </p>
+              <div className="flex justify-center">
+                <QrCode texto={urls.site} rotulo="QR do site para o cliente" />
+              </div>
+            </details>
 
             <section className="flex flex-col gap-2 border-t border-line pt-4">
               <h3 className="text-sm font-semibold">Neste celular: o cliente no site</h3>
@@ -240,5 +306,95 @@ export function JanelaApresentar({
         )}
       </div>
     </dialog>
+  );
+}
+
+function Canal({
+  titulo,
+  detalhe,
+  marcado,
+  desligado,
+  aoMarcar,
+}: {
+  titulo: string;
+  detalhe: string;
+  marcado: boolean;
+  desligado?: boolean;
+  aoMarcar(): void;
+}) {
+  return (
+    <label className={`flex min-h-11 items-start gap-2.5 py-1.5 ${desligado ? "" : "cursor-pointer"}`}>
+      <input
+        type="radio"
+        name="canal-apresentacao"
+        checked={marcado}
+        disabled={desligado}
+        onChange={aoMarcar}
+        className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+      />
+      <span className="min-w-0">
+        <span className={`block text-sm ${desligado ? "text-ink-muted" : ""}`}>{titulo}</span>
+        <span className="block text-xs text-ink-muted">{detalhe}</span>
+      </span>
+    </label>
+  );
+}
+
+/** "Testar agora": confere do código à resposta, sem mexer na apresentação. */
+function Ensaio({ alvo }: { alvo: { demoId: string; avulsa: boolean } }) {
+  const [testando, setTestando] = useState(false);
+  const [resultado, setResultado] = useState<(EnsaioApresentacao & { total: number }) | string>();
+
+  async function testar() {
+    setTestando(true);
+    setResultado(undefined);
+    const inicio = performance.now();
+    try {
+      const ensaio = await api.testarApresentacao(alvo);
+      setResultado({ ...ensaio, total: Math.round(performance.now() - inicio) });
+    } catch (e) {
+      setResultado(e instanceof ApiError ? e.message : "Falha de rede.");
+    } finally {
+      setTestando(false);
+    }
+  }
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 rounded border border-line p-3">
+      <Button variant="secondary" className="min-h-11" disabled={testando} onClick={testar}>
+        {testando ? "Testando…" : "Testar agora"}
+      </Button>
+      {typeof resultado === "string" && (
+        <p role="alert" className="text-sm text-critical">
+          {resultado}
+        </p>
+      )}
+      {typeof resultado === "object" && (
+        <ul role="status" className="flex flex-col gap-1 text-sm">
+          <Etapa certo={resultado.codigo} texto="Código reconhecido" />
+          <Etapa certo={!!resultado.resposta} texto="Resposta devolvida" />
+          <Etapa certo={resultado.aparelho} texto="Chave do celular configurada no servidor" />
+          <Etapa certo={resultado.total < 6_000} texto={`Tempo total: ${resultado.total} ms`} />
+          {resultado.resposta && (
+            <li className="mt-1 whitespace-pre-wrap rounded bg-surface-2 p-2 text-xs text-ink-secondary">
+              {resultado.resposta}
+            </li>
+          )}
+        </ul>
+      )}
+      <p className="text-xs text-ink-muted">
+        O teste cobre o Radar. O celular com o MacroDroid só se confere mandando uma mensagem de
+        outro aparelho. Deixe a conversa fechada nele: aberta, não há notificação para responder.
+      </p>
+    </div>
+  );
+}
+
+function Etapa({ certo, texto }: { certo: boolean; texto: string }) {
+  return (
+    <li className={certo ? "" : "text-critical"}>
+      <span aria-hidden="true">{certo ? "✓" : "✕"}</span> {texto}
+      {!certo && <span className="sr-only">: falhou</span>}
+    </li>
   );
 }

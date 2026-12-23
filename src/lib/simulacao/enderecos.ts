@@ -2,6 +2,9 @@ import { caminhoDemo } from "@/lib/demos/envio";
 
 import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM } from "./tipos";
 
+/** A página de pagamento de demonstração: `<id da apresentação><id da cobrança>`. */
+export const CAMINHO_PAGAR = "/demo/pagar/";
+
 /** Os três endereços de uma apresentação aberta. */
 export function enderecosDaApresentacao(
   origem: string,

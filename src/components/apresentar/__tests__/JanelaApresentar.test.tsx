@@ -14,6 +14,8 @@ const SESSAO = {
   expiraEm: "2026-01-07T00:00:00.000Z",
   reaberta: false,
   mudou: false,
+  canal: "site",
+  zap: { motivo: "sem_numero" },
 };
 const PAINEL = `http://localhost:3000/demo/painel/${SESSAO.segredoPainel}`;
 
@@ -141,6 +143,55 @@ describe("janela Apresentar", () => {
     buscar.mockReset().mockImplementation(responder(SESSAO));
     await tocar("Tentar de novo");
     expect(texto()).toContain(PAINEL);
+  });
+});
+
+describe("WhatsApp de verdade", () => {
+  const NUMERO = "5516999990000";
+  const radio = (rotulo: string) =>
+    [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((r) =>
+      r.closest("label")!.textContent!.includes(rotulo),
+    )!;
+
+  it("sem número gravado, aparece desligada e diz o motivo", async () => {
+    await abrir();
+    expect(radio("Atendente do site").checked).toBe(true);
+    expect(radio("WhatsApp de verdade").disabled).toBe(true);
+    expect(texto()).toContain("Falta o número do WhatsApp da apresentação");
+  });
+
+  it("ligar mostra o QR do site para o cliente e o ensaio, etapa por etapa", async () => {
+    buscar.mockImplementation(responder({ ...SESSAO, zap: { numero: NUMERO } }));
+    await abrir();
+    buscar.mockImplementation(responder({ canal: "zap" }));
+    await act(async () => radio("WhatsApp de verdade").click());
+    expect(buscar.mock.calls[1][0]).toBe("/api/apresentacoes/canal");
+    expect(corpoDe(1)).toEqual({ demoId: "lead 1", avulsa: false, canal: "zap" });
+    expect(document.querySelector("details")!.open).toBe(true);
+    const site = `http://localhost:3000/demo/lead%201?ap=${SESSAO.segredoCliente}`;
+    expect(document.querySelector("details path")!.getAttribute("d")).toBe(
+      tracoDoQr(encode(site, { ecc: "M", border: 0 }).data),
+    );
+
+    buscar.mockImplementation(responder({ codigo: true, resposta: "1. Hoje, 10:00", aparelho: false, ms: 9 }));
+    await tocar("Testar agora");
+    expect(texto()).toContain("✓ Código reconhecido");
+    expect(texto()).toContain("✓ Resposta devolvida");
+    expect(texto()).toContain("✕ Chave do celular");
+    expect(texto()).toMatch(/Tempo total: \d+ ms/);
+  });
+
+  it("recomeçar do zero continua no mesmo modo", async () => {
+    buscar.mockImplementation(responder({ ...SESSAO, canal: "zap", zap: { numero: NUMERO } }));
+    await abrir();
+    buscar.mockImplementation(async (url: string) =>
+      Response.json(url.endsWith("/canal") ? { canal: "zap" } : { ...SESSAO, zap: { numero: NUMERO } }),
+    );
+    await tocar("Recomeçar do zero");
+    expect(buscar.mock.calls.map((c) => c[0])).toEqual([
+      "/api/apresentacoes", "/api/apresentacoes", "/api/apresentacoes/canal",
+    ]);
+    expect(radio("WhatsApp de verdade").checked).toBe(true);
   });
 });
 

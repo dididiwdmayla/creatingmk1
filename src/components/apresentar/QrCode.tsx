@@ -24,7 +24,15 @@ export function tracoDoQr(modulos: boolean[][]): string {
  * serviço nenhum. A biblioteca só é baixada quando a janela abre. Sempre
  * preto no branco, em qualquer tema: é o que câmera de celular lê.
  */
-export function QrCode({ texto, rotulo }: { texto: string; rotulo: string }) {
+export function QrCode({
+  texto,
+  rotulo,
+  className = "aspect-square w-full max-w-60 overflow-hidden rounded-lg bg-white",
+}: {
+  texto: string;
+  rotulo: string;
+  className?: string;
+}) {
   const [modulos, setModulos] = useState<boolean[][] | null>(null);
   const [falhou, setFalhou] = useState(false);
 
@@ -47,7 +55,7 @@ export function QrCode({ texto, rotulo }: { texto: string; rotulo: string }) {
   }
   const lado = (modulos?.length ?? 0) + 2 * MARGEM;
   return (
-    <div className="aspect-square w-full max-w-60 overflow-hidden rounded-lg bg-white">
+    <div className={className}>
       {modulos && (
         <svg
           role="img"

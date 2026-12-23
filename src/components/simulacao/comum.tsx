@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type
 import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
 import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
+import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
 import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa } from "@/lib/simulacao/tipos";
 
@@ -13,7 +14,11 @@ export interface Ambientacao {
   textos: MicrocopiaSimulacao;
   idioma: string;
   negocio: string;
+  /** Uma foto do site, para o negócio ter rosto como contato. */
+  foto?: string;
   aparencia: AparenciaSimulacao;
+  /** Começo do endereço da página que o QR de pagamento abre. Ausente: não há outro celular. */
+  paginaPagar?: string;
 }
 
 /** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */
@@ -22,6 +27,14 @@ export interface Recado {
   id: string;
   titulo: string;
   texto: string;
+  /** Vale para todo celular com o site aberto, não só para quem registrou. */
+  paraTodos?: boolean;
+  /** Toca no painel, mas não desce por cima do site no modo de um celular. */
+  discreto?: boolean;
+  /** É mensagem: som curto, e fica quieto com a conversa aberta. */
+  mensagem?: boolean;
+  /** Só aparece depois disto (o automático ainda está "digitando"). */
+  esperaMs?: number;
 }
 
 type Dados<Id extends ModuloId> = {
@@ -29,19 +42,26 @@ type Dados<Id extends ModuloId> = {
   estado: EstadoPorModulo[Id];
 };
 
+export type Abertura = { toque: ToqueNoSite } | { rever: string };
+
 export interface PropsFolha {
   canal: CanalSimulacao;
   ambientacao: Ambientacao;
   /** O que a pessoa tocou no site, ou o registro dela que vai rever. */
-  abertura: { toque: ToqueNoSite } | { rever: string };
+  abertura: Abertura;
+  /** Está na frente de tudo? Outra folha ou o painel podem cobri-la. */
+  visivel: boolean;
   /** A folha registrou algo em nome desta pessoa. */
   aoRegistrar(id: string): void;
+  /** Abre outro módulo por cima desta folha. */
+  aoAbrir(modulo: ModuloId, abertura: Abertura): void;
   aoFechar(): void;
 }
 
 export interface PropsPainelModulo {
   canal: CanalSimulacao;
   ambientacao: Ambientacao;
+  /** Hora da SESSÃO, já com o que se avançou no tempo. */
   agora: number;
 }
 
@@ -52,7 +72,8 @@ export interface PropsPainelModulo {
  * aviso, sem a base saber o que é um agendamento.
  */
 export interface TelaModulo<Id extends ModuloId> {
-  Folha: ComponentType<PropsFolha>;
+  /** Ausente: o módulo só existe do lado do negócio. */
+  Folha?: ComponentType<PropsFolha>;
   Painel: ComponentType<PropsPainelModulo>;
   chegou(antes: Dados<Id>, depois: Dados<Id>, contexto: ContextoRecado): Recado | undefined;
   respondeu(antes: Dados<Id>, depois: Dados<Id>, contexto: ContextoRecado): Recado | undefined;
@@ -72,6 +93,12 @@ export function useAgora(aCadaMs = 20_000): number {
     return () => clearInterval(id);
   }, [aCadaMs]);
   return agora;
+}
+
+/** A hora da sessão: o relógio da tela mais o que o painel avançou. */
+export function useAgoraDaSessao(canal: CanalSimulacao, aCadaMs?: number): number {
+  const { estado } = useCanal(canal);
+  return agoraDaSessao(estado, useAgora(aCadaMs));
 }
 
 export function textoDaRecusa(motivo: MotivoRecusa, textos: MicrocopiaSimulacao): string {

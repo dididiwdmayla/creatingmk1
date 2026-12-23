@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
@@ -10,65 +10,116 @@ import {
   criarCanalRemoto,
   type CanalSimulacao,
 } from "@/lib/simulacao/sincronia";
+import type { ModuloId } from "@/lib/simulacao/tipos";
+import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
-import { Janela, type Ambientacao, type Recado } from "./comum";
+import { Janela, type Abertura, type Ambientacao, type Recado } from "./comum";
+import { reveladorDo } from "./conversa/revelador";
 import { Painel } from "./Painel";
 import { useRecados } from "./recados";
-import { ativarSom, tocarChegada, vibrar } from "./som";
+import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
 /** Tempo para a pessoa ler "Agendado" antes de a notificação descer. */
 const NOTIFICA_APOS_MS = 1_100;
 const AVISO_SOME_MS = 7_000;
 
+interface FolhaAberta {
+  n: number;
+  modulo: ModuloId;
+  abertura: Abertura;
+}
+type Notificacao = Recado & { modulo: ModuloId };
+
 /**
  * A CAMADA por cima do site do cliente. Carregada sob demanda, e só quando a
  * página abriu com o segredo (ver ./CamadaApresentacao.tsx).
+ *
+ * As folhas se empilham: da conversa se abre a agenda, da agenda o
+ * pagamento, e fechar volta uma de cada vez até o site.
  */
 export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   const [canais] = useState(() => abrirCanais(dados));
   const { cliente, painel } = canais;
-  const [aberta, setAberta] = useState<{ n: number; toque: ToqueNoSite } | { n: number; rever: string }>();
+  const [pilha, setPilha] = useState<readonly FolhaAberta[]>([]);
   const [painelAberto, setPainelAberto] = useState(false);
   const [notificacao, setNotificacao] = useState<Recado>();
-  const [resposta, setResposta] = useState<Recado>();
+  const [resposta, setResposta] = useState<Notificacao>();
   const [meus, setMeus] = useState<readonly string[]>(() => lerMeus(dados.segredo));
 
-  useEffect(() => cliente.iniciar(), [cliente]);
+  useEffect(() => {
+    // A espera do automático conta desde que a mensagem chega, mesmo com o
+    // aplicativo fechado.
+    if (dados.estado.modulos.conversa) reveladorDo(cliente);
+    return cliente.iniciar();
+  }, [cliente, dados]);
 
   useEffect(() => {
-    const tocou = () => cliente.atividade();
+    const tocou = () => {
+      cliente.atividade();
+      // O som dos avisos precisa nascer de um toque; qualquer um serve.
+      void ativarSom();
+    };
+    const rolou = () => cliente.atividade();
     window.addEventListener("pointerdown", tocou, { passive: true });
-    window.addEventListener("scroll", tocou, { passive: true });
+    window.addEventListener("scroll", rolou, { passive: true });
     return () => {
       window.removeEventListener("pointerdown", tocou);
-      window.removeEventListener("scroll", tocou);
+      window.removeEventListener("scroll", rolou);
     };
   }, [cliente]);
+
+  const abrir = (modulo: ModuloId, abertura: Abertura) => {
+    setResposta(undefined);
+    setPilha((atual) =>
+      // O segundo toque num botão do site não empilha a mesma folha.
+      atual.some((f) => f.modulo === modulo) ? atual : [...atual, { n: Date.now(), modulo, abertura }],
+    );
+  };
+  const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
+    if (pilha.length > 0) return;
+    const { zap, config } = cliente.ler().estado;
+    if (zap && config.conversa) {
+      abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
+      void cliente.enviar("conversa", "zapAberto", {});
+      return;
+    }
+    abrir(moduloDoToque(toque, dados.estado.config.modulos), { toque });
+  });
 
   // Os toques do site chegam pelo script inline — inclusive o que veio antes
   // de a camada existir.
   useEffect(() => {
-    window.__radarAp?.((toque) => {
-      setResposta(undefined);
-      setAberta((atual) => atual ?? { n: Date.now(), toque });
-    });
+    window.__radarAp?.((toque) => aoTocarNoSite(toque));
     return () => window.__radarAp?.(null);
   }, []);
 
   useRecados(cliente, "chegou", dados, (recado) => {
-    if (!dados.um) return;
+    if (!dados.um || recado.discreto) return;
     setTimeout(() => {
       setNotificacao(recado);
       tocarChegada();
       vibrar();
     }, NOTIFICA_APOS_MS);
   });
-  useRecados(cliente, "respondeu", dados, (recado) => {
-    // Só o que é desta pessoa, e só com a folha fechada: aberta, ela já mostra.
-    if (aberta || !meus.includes(recado.id)) return;
+  // Quantas folhas há AGORA: a resposta pode chegar com atraso, e o que vale
+  // é a tela no instante em que ela aparece.
+  const abertas = useRef(0);
+  useEffect(() => {
+    abertas.current = pilha.length;
+  }, [pilha]);
+  const responderam = (recado: Notificacao) => {
+    // Com uma folha aberta, ela mesma já mostra.
+    if (abertas.current > 0) return;
     setResposta(recado);
+    if (recado.mensagem) tocarMensagem();
     vibrar();
+  };
+  useRecados(cliente, "respondeu", dados, (recado, modulo) => {
+    if (!recado.paraTodos && !meus.includes(recado.id)) return;
+    const novo = { ...recado, modulo };
+    if (recado.esperaMs) setTimeout(() => responderam(novo), recado.esperaMs);
+    else responderam(novo);
   });
 
   useEffect(() => {
@@ -78,9 +129,7 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
     return () => clearTimeout(id);
   }, [resposta, painelAberto]);
 
-  const Folha = TELAS[dados.estado.config.modulos[0]].Folha;
   const { textos } = dados;
-
   const avisoDoDono = notificacao && !painelAberto && (
     <Aviso
       recado={notificacao}
@@ -95,42 +144,45 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
 
   return (
     <>
-      {aberta && (
-        <Janela
-          key={aberta.n}
-          rotulo={textos.demonstracao}
-          aoFechar={() => setAberta(undefined)}
-        >
-          {(fechar) => (
-            <>
-              <div className="apx-veu" onClick={fechar} />
-              <Folha
-                canal={cliente}
-                ambientacao={dados}
-                abertura={aberta}
-                aoRegistrar={(id) => {
-                  const novos = [...meus, id];
-                  setMeus(novos);
-                  guardarMeus(dados.segredo, novos);
-                  // O som da notificação precisa nascer de um toque; é este.
-                  if (dados.um) void ativarSom();
-                }}
-                aoFechar={fechar}
-              />
-              {avisoDoDono}
-            </>
-          )}
-        </Janela>
-      )}
-      {!aberta && avisoDoDono}
-      {resposta && !aberta && !painelAberto && (
+      {pilha.map(({ n, modulo, abertura }, i) => {
+        const Folha = TELAS[modulo].Folha;
+        const naFrente = i === pilha.length - 1;
+        return (
+          Folha && (
+            <Janela
+              key={n}
+              rotulo={textos.demonstracao}
+              aoFechar={() => setPilha((atual) => atual.filter((f) => f.n !== n))}
+            >
+              {(fechar) => (
+                <>
+                  <div className="apx-veu" onClick={fechar} />
+                  <Folha
+                    canal={cliente}
+                    ambientacao={dados}
+                    abertura={abertura}
+                    visivel={naFrente && !painelAberto}
+                    aoRegistrar={(id) => {
+                      const novos = [...meus, id];
+                      setMeus(novos);
+                      guardarMeus(dados.segredo, novos);
+                    }}
+                    aoAbrir={abrir}
+                    aoFechar={fechar}
+                  />
+                  {naFrente && avisoDoDono}
+                </>
+              )}
+            </Janela>
+          )
+        );
+      })}
+      {pilha.length === 0 && avisoDoDono}
+      {resposta && pilha.length === 0 && !painelAberto && (
         <Aviso
           recado={resposta}
           quem={dados.negocio}
-          aoTocar={() => {
-            setResposta(undefined);
-            setAberta({ n: Date.now(), rever: resposta.id });
-          }}
+          aoTocar={() => abrir(resposta.modulo, { rever: resposta.id })}
         />
       )}
       {painelAberto && painel && (
@@ -145,6 +197,19 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
       <Aquecimento />
     </>
   );
+}
+
+/** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */
+function abrirAplicativo(url: string): void {
+  const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
+  if (aba) aba.opener = null;
+  else window.location.assign(url);
+}
+
+/** Link de conversa abre o primeiro módulo; formulário é pedido de horário. */
+function moduloDoToque({ formulario }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
+  if (formulario && modulos.includes("agendamento")) return "agendamento";
+  return modulos.find((m) => m === "conversa" || m === "agendamento") ?? modulos[0];
 }
 
 /**

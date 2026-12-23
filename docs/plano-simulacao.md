@@ -81,3 +81,123 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 | fps, CPU 4× | 60 com a camada e com a folha aberta |
 | CLS | dentro de 0,1; a lista que se recolhe no toque é medida à parte |
 | HTML da demo comum, antes × depois | 134 de 134 rotas iguais (48 variantes, lead e avulsa) |
+
+---
+
+# Modo Apresentação — parte 2 de 3 (mensagens, WhatsApp de verdade, pagamento, tempo)
+
+## Andamento
+
+- [x] 1. Aplicativo de mensagens com atendente automático
+- [x] 2. WhatsApp de verdade
+- [x] 3. Pagamento
+- [x] 4. Lembrete e o dia seguinte
+- [x] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
+- [x] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+
+Linha de base: 288 arquivos, 4315 testes, 42 s.
+
+## Verificação (última rodada, build de produção)
+
+| o quê | resultado |
+|---|---|
+| três celulares: site, conversa, agenda, sinal, lembrete | 29 s, com 1,5 s de pausa antes de cada toque |
+| aprovado no cliente e no painel | 267 ms de diferença |
+| WhatsApp, da mensagem ao `responder` | pior 15 ms, no servidor local |
+| mensagens, dois lados, claro e escuro, 360/390/430, com teclado | nada coberto nem cortado, imagens olhadas |
+| pagamento e painel, 24 variantes, 390 px | nada estoura, imagens olhadas |
+| 100 mensagens, CPU 4× | 58 a 60 quadros por segundo; letra na tela em 21 ms |
+| CLS, com a conversa | dentro de 0,1 |
+| passos da parte 1 | todos passam |
+
+O teclado foi simulado encolhendo a tela com o campo em foco. O de um aparelho
+real, o microfone, a câmera e a macro do MacroDroid não foram testados aqui.
+
+## Desenho
+
+```
+src/lib/simulacao/
+  relogio.ts                  a hora da sessão (relógio real + avanço)
+  falas/                      textos das partes novas, nas sete línguas
+  atendente/                  entender (texto → intenção) e responder; puro
+  modulos/conversa.ts         mensagens, atendente, assumir e devolver
+  modulos/pagamento.ts        cobranças do sinal e do total
+  modulos/tempo.ts            avanço do relógio, lembrete, dia seguinte
+  modulos/ligacoes.ts         o que um módulo provoca no outro
+  servidor/arquivos.ts        áudio e foto, fora do documento da sessão
+  servidor/zap.ts             código, remetente e resposta do WhatsApp
+src/components/simulacao/
+  conversa/                   o aplicativo (identidade própria)
+  pagamento/  tempo/          herdam a aparência do site
+src/app/demo/pagar/[token]    página que o QR abre
+```
+
+## Decisões
+
+1. **O que os botões abrem.** Link de WhatsApp do site abre a conversa, com a
+   mensagem do link já escrita na barra; formulário continua abrindo a folha.
+   Sem o módulo de conversa, tudo abre a folha, como na parte 1.
+2. **O atendente roda dentro das regras puras**, no mesmo evento da mensagem:
+   a resposta existe no servidor no instante em que ele recebe. A espera de
+   0,6 a 1,5 s é de quem mostra, contada da primeira vez que a tela a viu, para
+   relógio diferente entre celulares não importar.
+3. **Agendar pela conversa chama a função da folha.** Um registro só, uma
+   disputa só. Se o serviço não foi dito, os três horários vêm primeiro e a
+   pergunta do serviço depois do toque: assumir o primeiro da lista erraria.
+4. **Botão de resposta viaja como número da opção**, nunca como ação: o
+   servidor só executa o que ele mesmo ofereceu.
+5. **Sinais fora do diário de eventos.** Entregue = o outro celular confirmou o
+   número de sequência na consulta; lido = confirmou com a conversa aberta.
+   "Digitando" e "gravando" vão na consulta e valem 6 s. Nada disso gasta os
+   400 eventos.
+6. **Texto livre passa a viajar**, limpo e com 1000 caracteres, só no documento
+   da sessão. A regra da parte 1 ("nenhum texto livre") vale para o resto.
+7. **O cliente não manda a própria localização:** guardaria onde uma pessoa de
+   verdade está. A localização é a do negócio, mandada por ele.
+8. **Áudio e foto em documento próprio no Firestore** (até 200 KB), lidos com o
+   segredo no cabeçalho, sem endereço público. Somem com a sessão.
+9. **Terceiro celular sem terceiro segredo.** O endereço do QR é o id da sessão
+   mais o id da cobrança, 80 bits sorteados no aparelho. Ele só abre aquela
+   cobrança, e a rota dele não devolve conversa nem agenda.
+10. **Pagamento desligado por padrão em imóveis e carros:** o preço ali é o do
+    bem, e 30% de um apartamento como sinal de visita não faz sentido. Dá para
+    ligar no editor. Advocacia não tem o módulo, nem ligando.
+11. **Um dia antes** de um horário que é daqui a menos de 24 h não existe: o
+    avanço vai para pouco antes dele, e o lembrete diz a hora certa.
+12. **Convite de avaliação não aparece na advocacia:** a regra de texto dela
+    proíbe citar avaliações do Google.
+13. **WhatsApp de verdade: o código é o elo.** `cod-XXXX` e `rem-<hash>` na
+    coleção `apresentacoesZap` só apontam para a sessão. O hash leva a chave do
+    aparelho: sem ela, os celulares de um DDD seriam testados um a um. Contato
+    salvo chega com o nome no lugar do número, e o hash é do nome.
+14. **A apresentação é conferida antes de toda a fila**, inclusive do despacho
+    de rascunhos de outros leads. Falhou ao conferir: segue o caminho de sempre.
+    Falhou depois de reconhecer: silêncio, nunca o caminho de lead.
+15. **Os 6 segundos do plano B** contam da mensagem que chegou e ficou sem
+    resposta. Se ela nem chega, o Radar só sabe do toque no botão: o aviso sai
+    20 s depois dele, porque ainda falta a pessoa apertar enviar.
+16. **O eco não conversa sozinho:** a notificação da própria resposta, se
+    disparar a macro, é reconhecida e ignorada.
+17. **"Testar agora" não alcança o celular.** Ele percorre código, atendente e
+    resposta numa cópia da sessão, sem gravar. O aparelho se confere mandando
+    uma mensagem, como está em `docs/macrodroid-apresentacao.md`.
+18. **O número é gravado pelo admin**, por integrante: a `/config` é só dele.
+19. **O endereço de quem paga** é o id da apresentação mais o id da cobrança.
+    Só anda aquela cobrança: não lê conversa nem agenda, e deixa de valer
+    quando a cobrança é trocada ou a sessão acaba.
+20. **Quem vê "Processando" conclui.** Primeiro a página que pagou; 1,2 s
+    depois o celular do cliente; por último o painel. Fechar a página no meio
+    não prende ninguém.
+21. **"Pagar aqui" aparece também com dois celulares**, discreto, embaixo do
+    QR: se o site estiver no celular do dono, ele não tem como fotografar a
+    própria tela.
+22. **Imóveis e carros vêm sem pagamento ligado.** O preço ali é o do bem, e
+    30% dele não é sinal de visita. Dá para ligar no editor. Na advocacia não.
+23. **No WhatsApp o sinal vai como link** da mesma página de demonstração.
+24. **O relógio anda, os aparelhos não.** "Avançar no tempo" soma um avanço à
+    hora de verdade, guardado na sessão. Agenda, cobrança e carimbo das
+    mensagens usam a mesma conta; só a validade de 12 h usa a hora real.
+25. **Horário a menos de um dia:** o lembrete sai uma hora antes, e o botão diz
+    isso. Remarcou para longe, dá para lembrar de novo.
+26. **O lembrete não sai pelo WhatsApp de verdade**, porque ali o sistema nunca
+    começa conversa. O painel mostra o texto com botão de copiar.

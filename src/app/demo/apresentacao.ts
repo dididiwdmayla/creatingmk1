@@ -2,25 +2,32 @@ import { headers } from "next/headers";
 
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
-import type { Theme } from "@/lib/demos/types";
+import type { DemoData, Theme } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
+import { CAMINHO_PAGAR } from "@/lib/simulacao/enderecos";
 import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM } from "@/lib/simulacao/tipos";
 
 import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
 
 type Parametros = { [key: string]: string | string[] | undefined };
 
+/** O rosto do negócio na conversa: a foto de abertura do site, ou a primeira que houver. */
+function fotoDoNegocio({ imagens }: DemoData): string | undefined {
+  return imagens.hero || Object.values(imagens).find(Boolean);
+}
+
 /** O que a página da apresentação e o painel têm em comum. */
 export function dadosDaCamada(
   { apresentacao, papel }: AcessoApresentacao,
   segredo: string,
-  { idioma, negocio, theme }: { idioma: string; negocio: string; theme: Theme },
+  { idioma, data, theme }: { idioma: string; data: DemoData; theme: Theme },
   agora: number,
 ): DadosDaCamada {
+  const foto = fotoDoNegocio(data);
   const visto = papel === "cliente" ? apresentacao.vistoPainel : apresentacao.vistoCliente;
   return {
     segredo,
@@ -29,8 +36,10 @@ export function dadosDaCamada(
     outro: visto !== undefined && agora - visto < PRESENCA_VALE_MS,
     textos: microcopiaSimulacao(idioma),
     idioma,
-    negocio,
+    negocio: data.nome,
+    ...(foto && { foto }),
     aparencia: aparenciaDoTema(theme),
+    paginaPagar: `${CAMINHO_PAGAR}${apresentacao.id}`,
   };
 }
 
@@ -68,7 +77,7 @@ export async function abrirComoApresentacao(
     return undefined;
   }
 
-  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, negocio: data.nome, theme }, agora);
+  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme }, agora);
   const um = parametros[UM_CELULAR_QUERY_PARAM] === "1";
   return {
     apresentacao: {
@@ -77,6 +86,7 @@ export async function abrirComoApresentacao(
       // Um celular só tem agenda própria: começa limpa, e nada do que acontece
       // nele aparece para quem está com o painel de verdade.
       ...(um && {
+        paginaPagar: undefined,
         estado: iniciarEstado(camada.estado.config, {
           agora,
           expiraEm: camada.estado.expiraEm,

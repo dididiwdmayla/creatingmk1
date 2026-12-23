@@ -10,6 +10,7 @@ import { montarConfigSessao, type FonteSimulacao } from "../config";
 import { itemNaMensagem, itensDaDemo } from "../itens";
 import { padraoDoNicho } from "../nichos";
 import { preencher, textoSeguro } from "../texto";
+import { MODULOS_IDS } from "../tipos";
 import { AGORA } from "./apoio";
 
 const barbearia = SKINS.find((s) => s.nicho === "barbearia")!;
@@ -23,6 +24,8 @@ function fonte(extra: Partial<FonteSimulacao> = {}): FonteSimulacao {
     offsetMin: -180,
     generico: "Atendimento",
     cliente: "Cliente teste",
+    palavras: { hoje: "Hoje", amanha: "Amanhã" },
+    negocio: "Barbearia do Teste",
     ...extra,
   };
 }
@@ -32,9 +35,16 @@ describe("montarConfigSessao", () => {
     "%s já funciona sem configurar nada",
     (_id, skin) => {
       const c = montarConfigSessao(
-        fonte({ nicho: skin.nicho, data: exemploDaSkin(skin, skin.themeDefault.id) }),
+        fonte({
+          nicho: skin.nicho,
+          data: exemploDaSkin(skin, skin.themeDefault.id),
+          semPreco: skin.semPreco,
+          restrito: !!skin.regrasTexto?.length,
+        }),
       );
-      expect(c.modulos[0]).toBe("agendamento");
+      expect(c.modulos.slice(0, 2)).toEqual(["conversa", "agendamento"]);
+      // Todo módulo ligado tem a sua configuração, e nenhum desligado tem.
+      expect(MODULOS_IDS.filter((id) => c[id])).toEqual(MODULOS_IDS.filter((id) => c.modulos.includes(id)));
       expect(c.agendamento!.itens.length).toBeGreaterThan(1);
       expect(c.agendamento!.cliente).toBe("Cliente teste");
       expect(diasAbertos(c.agendamento!, AGORA).length).toBeGreaterThan(3);
@@ -42,7 +52,7 @@ describe("montarConfigSessao", () => {
   );
 
   it("nicho sem regra própria usa agendamento", () => {
-    expect(padraoDoNicho("borracharia").modulos).toEqual(["agendamento"]);
+    expect(padraoDoNicho("borracharia").modulos).toContain("agendamento");
     expect(padraoDoNicho("constructor").vocabulario).toBe("horario");
   });
 
@@ -56,6 +66,45 @@ describe("montarConfigSessao", () => {
       montarConfigSessao(fonte({ simulacao: { funcionamento: digitado }, faixasReais: [] })).agendamento!.faixas,
     ).toEqual([{ de: 3 * 1_440 + 840, ate: 3 * 1_440 + 960 }]);
     expect(montarConfigSessao(fonte()).agendamento!.faixas).toHaveLength(6);
+  });
+});
+
+describe("quais módulos entram", () => {
+  const todos = { modulos: [...MODULOS_IDS] };
+
+  it("pagamento precisa da agenda e de algum preço; lembrete, da conversa e da agenda", () => {
+    expect(montarConfigSessao(fonte({ simulacao: todos })).modulos).toEqual(MODULOS_IDS);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["conversa", "pagamento", "tempo"] } })).modulos).toEqual(["conversa"]);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["agendamento", "tempo"] } })).modulos).toEqual(["agendamento"]);
+    const semPreco = montarConfigSessao(fonte({ simulacao: todos, semPreco: true }));
+    expect(semPreco.modulos).not.toContain("pagamento");
+    expect(semPreco.agendamento!.itens.some((i) => i.preco || i.valorCent)).toBe(false);
+  });
+
+  it("advocacia não oferece pagamento, nem quando ligado à mão", () => {
+    expect(padraoDoNicho("advocacia").modulos).not.toContain("pagamento");
+    const c = montarConfigSessao(fonte({ nicho: "advocacia", simulacao: todos }));
+    expect(c.modulos).not.toContain("pagamento");
+    expect(c.pagamento).toBeUndefined();
+  });
+
+  it("Pix só quando a demo cobra em real; sinal de 30% até mudar", () => {
+    expect(montarConfigSessao(fonte({ simulacao: todos })).pagamento).toMatchObject({
+      metodos: ["pix", "cartao"],
+      percentual: 30,
+    });
+    const fora = montarConfigSessao(fonte({ moeda: "CHF", simulacao: { ...todos, sinalPct: 50 } }));
+    expect(fora.pagamento).toMatchObject({ metodos: ["cartao"], percentual: 50 });
+  });
+
+  it("o horário escrito no site só fala mais alto quando não há o do Google", () => {
+    const data = { ...fonte().data, horarios: "Seg a sex, 8h às 17h\nSáb, 8h às 12h" };
+    expect(montarConfigSessao(fonte({ data })).conversa!.horariosTexto).toEqual([
+      "Seg a sex, 8h às 17h",
+      "Sáb, 8h às 12h",
+    ]);
+    const real = [{ diaAbre: 1, horaAbre: 8, minAbre: 0, diaFecha: 1, horaFecha: 12, minFecha: 0 }];
+    expect(montarConfigSessao(fonte({ data, faixasReais: real })).conversa!.horariosTexto).toBeUndefined();
   });
 });
 
@@ -118,7 +167,9 @@ describe("validação do campo simulacao", () => {
   it.each([
     ["não é objeto", "sim"],
     ["chave desconhecida", { telefone: "44" }],
-    ["módulo que não existe", { modulos: ["pagamento"] }],
+    ["módulo que não existe", { modulos: ["fidelidade"] }],
+    ["sinal fora da faixa", { sinalPct: 0 }],
+    ["sinal quebrado", { sinalPct: 12.5 }],
     ["nenhum módulo", { modulos: [] }],
     ["duração quebrada", { duracaoMin: 3 }],
     ["profissionais demais", { profissionais: Array(7).fill("x") }],

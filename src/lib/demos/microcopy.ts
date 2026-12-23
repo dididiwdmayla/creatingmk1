@@ -759,6 +759,7 @@ export interface MicrocopiaSimulacao {
   confirmado: string;
   remarcado: string;
   recusado: string;
+  cancelado: string;
   recusadoTexto: string;
   escolherOutro: string;
   agendarOutro: string;
@@ -817,6 +818,7 @@ const SIM_PT: MicrocopiaSimulacao = {
   confirmado: "Confirmado",
   remarcado: "Remarcado",
   recusado: "Horário recusado",
+  cancelado: "Cancelado",
   recusadoTexto: "Não dá para atender nesse horário. Escolha outro.",
   escolherOutro: "Escolher outro horário",
   agendarOutro: "Agendar mais um",
@@ -875,6 +877,7 @@ const SIM_EN: MicrocopiaSimulacao = {
   confirmado: "Confirmed",
   remarcado: "Rescheduled",
   recusado: "Time declined",
+  cancelado: "Cancelled",
   recusadoTexto: "We can't take you at that time. Pick another.",
   escolherOutro: "Pick another time",
   agendarOutro: "Book another",
@@ -933,6 +936,7 @@ const SIM_ES: MicrocopiaSimulacao = {
   confirmado: "Confirmado",
   remarcado: "Reprogramado",
   recusado: "Horario rechazado",
+  cancelado: "Cancelado",
   recusadoTexto: "No podemos atenderte a esa hora. Elige otra.",
   escolherOutro: "Elegir otra hora",
   agendarOutro: "Reservar otro",
@@ -991,6 +995,7 @@ const SIM_FR: MicrocopiaSimulacao = {
   confirmado: "Confirmé",
   remarcado: "Reporté",
   recusado: "Créneau refusé",
+  cancelado: "Annulé",
   recusadoTexto: "Impossible de vous recevoir à cette heure. Choisissez-en une autre.",
   escolherOutro: "Choisir un autre créneau",
   agendarOutro: "Réserver à nouveau",
@@ -1049,6 +1054,7 @@ const SIM_DE: MicrocopiaSimulacao = {
   confirmado: "Bestätigt",
   remarcado: "Verschoben",
   recusado: "Termin abgelehnt",
+  cancelado: "Storniert",
   recusadoTexto: "Zu dieser Zeit geht es leider nicht. Bitte wählen Sie eine andere.",
   escolherOutro: "Anderen Termin wählen",
   agendarOutro: "Noch einen buchen",
@@ -1107,6 +1113,7 @@ const SIM_IT: MicrocopiaSimulacao = {
   confirmado: "Confermato",
   remarcado: "Spostato",
   recusado: "Orario rifiutato",
+  cancelado: "Annullato",
   recusadoTexto: "A quell'ora non possiamo riceverti. Scegline un'altra.",
   escolherOutro: "Scegli un altro orario",
   agendarOutro: "Prenota ancora",
@@ -1165,6 +1172,7 @@ const SIM_NL: MicrocopiaSimulacao = {
   confirmado: "Bevestigd",
   remarcado: "Verplaatst",
   recusado: "Tijd geweigerd",
+  cancelado: "Geannuleerd",
   recusadoTexto: "Op dat moment lukt het niet. Kies een andere tijd.",
   escolherOutro: "Andere tijd kiezen",
   agendarOutro: "Nog een boeken",

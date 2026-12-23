@@ -39,6 +39,17 @@ export function formatarDia(dia: number, hoje: number, idioma: string, palavras:
   return `${palavra}, ${formatar(dia * MIN_DIA, idioma, { day: "numeric", month: "long" })}`;
 }
 
+/** O mesmo, no meio de uma frase: "hoje, 14:30" (só a palavra do dia baixa). */
+export function quandoNaFrase(
+  minuto: number,
+  hoje: number,
+  idioma: string,
+  palavras: Palavras,
+): string {
+  const texto = formatarQuando(minuto, hoje, idioma, palavras);
+  return palavraDoDia(diaDe(minuto), hoje, palavras) ? texto.charAt(0).toLowerCase() + texto.slice(1) : texto;
+}
+
 /** "Hoje, 14:30" / "qui., 8 de jan., 14:30" — cabe numa linha de cartão. */
 export function formatarQuando(
   minuto: number,

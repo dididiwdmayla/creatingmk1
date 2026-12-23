@@ -1,4 +1,4 @@
-import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
+import { formatarPrecoServico, formatarValorMoeda, migrarPrecoServico } from "@/lib/demos/precos";
 import type { DemoData } from "@/lib/demos/types";
 
 import type { ItemAgenda } from "./modulos/agendamento";
@@ -14,23 +14,40 @@ export const MAX_ITENS = 24;
  */
 export function itensDaDemo(
   data: Pick<DemoData, "servicos" | "lancheria">,
-  { idioma, moeda, generico }: { idioma: string; moeda: string; generico: string },
+  {
+    idioma,
+    moeda,
+    generico,
+    semPreco,
+  }: { idioma: string; moeda: string; generico: string; /** A skin não mostra preço: a sessão também não. */ semPreco?: boolean },
 ): ItemAgenda[] {
   const crus = data.lancheria
     ? [...data.lancheria.lanches, ...data.lancheria.extras].map((p) => ({
         nome: p.nome,
         preco: formatarValorMoeda(p.precoCent / 100, idioma, moeda),
+        valorCent: p.precoCent,
       }))
-    : data.servicos.map((s) => ({ nome: s.nome, preco: formatarPrecoServico(s, idioma, moeda) }));
+    : data.servicos.map((s) => {
+        const { precoValor } = migrarPrecoServico(s);
+        return {
+          nome: s.nome,
+          preco: formatarPrecoServico(s, idioma, moeda),
+          valorCent: precoValor === undefined ? undefined : Math.round(precoValor * 100),
+        };
+      });
 
   const vistos = new Set<string>();
   const itens: ItemAgenda[] = [];
-  for (const { nome, preco } of crus) {
+  for (const { nome, preco, valorCent } of crus) {
     const limpo = textoSeguro(nome ?? "", 80);
     if (!limpo || vistos.has(limpo) || itens.length >= MAX_ITENS) continue;
     vistos.add(limpo);
-    const precoLimpo = textoSeguro(preco ?? "", 40);
-    itens.push({ nome: limpo, ...(precoLimpo && { preco: precoLimpo }) });
+    const precoLimpo = semPreco ? "" : textoSeguro(preco ?? "", 40);
+    itens.push({
+      nome: limpo,
+      ...(precoLimpo && { preco: precoLimpo }),
+      ...(precoLimpo && valorCent && valorCent > 0 && { valorCent }),
+    });
   }
   return itens.length > 0 ? itens : [{ nome: generico }];
 }
@@ -70,6 +87,10 @@ export function itemNaMensagem(
 export interface ToqueNoSite {
   mensagem: string;
   entorno: string;
+  /** Só o texto que o link do WhatsApp já levava escrito. */
+  pronta?: string;
+  /** Veio de um formulário do site, não de um link de conversa. */
+  formulario?: true;
 }
 
 /**

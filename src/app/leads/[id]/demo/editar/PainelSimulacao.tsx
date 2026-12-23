@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_NOME_PROFISSIONAL, MAX_PROFISSIONAIS } from "@/lib/simulacao/config";
+import { SINAL_PADRAO_PCT } from "@/lib/simulacao/modulos/pagamento";
 import { padraoDoNicho } from "@/lib/simulacao/nichos";
 import { MODULOS_IDS, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
 
@@ -8,10 +9,14 @@ import { INPUT_CLS, LABEL_CLS } from "./paineis";
 
 /** Nome de cada módulo para o time. O texto que o cliente vê é de microcopy.ts. */
 const NOMES_MODULOS: Record<ModuloId, string> = {
+  conversa: "Mensagens com atendente automático",
   agendamento: "Agendamento",
+  pagamento: "Pagamento de demonstração (sinal)",
+  tempo: "Lembrete e o dia seguinte",
 };
 
 const DURACOES = [15, 20, 30, 40, 45, 60, 90, 120, 180, 240];
+const PERCENTUAIS = [10, 20, 30, 40, 50, 100];
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 function formatarDuracao(min: number): string {
@@ -61,6 +66,10 @@ export function PainelSimulacao({
     (a, b) => a - b,
   );
 
+  const percentuais = [...new Set([...PERCENTUAIS, simulacao.sinalPct ?? SINAL_PADRAO_PCT])].sort(
+    (a, b) => a - b,
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <p className="text-xs text-ink-muted">
@@ -68,20 +77,26 @@ export function PainelSimulacao({
       </p>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-semibold text-foreground">O que os botões abrem</legend>
+        <legend className="mb-2 text-sm font-semibold text-foreground">O que a apresentação mostra</legend>
+        <p className="text-xs text-ink-muted">
+          Os botões do site abrem as mensagens; sem elas, a agenda. Pagamento precisa da agenda e de
+          serviço com preço; lembrete precisa das mensagens e da agenda.
+        </p>
         {MODULOS_IDS.map((id) => {
-          const ligado = modulos.includes(id);
+          const proibido = padrao.proibidos.includes(id);
+          const ligado = !proibido && modulos.includes(id);
           return (
             <label key={id} className="flex min-h-11 items-center gap-2.5 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={ligado}
                 // Sem módulo nenhum não há apresentação: o último não sai.
-                disabled={ligado && modulos.length === 1}
+                disabled={proibido || (ligado && modulos.length === 1)}
                 onChange={() => alternarModulo(id)}
                 className="h-4 w-4 accent-[var(--accent)]"
               />
               {NOMES_MODULOS[id]}
+              {proibido && <span className="text-xs text-ink-muted">não vale neste nicho</span>}
               {padrao.modulos.includes(id) && (
                 <span className="text-xs text-ink-muted">padrão do nicho</span>
               )}
@@ -89,6 +104,24 @@ export function PainelSimulacao({
           );
         })}
       </fieldset>
+
+      {modulos.includes("pagamento") && !padrao.proibidos.includes("pagamento") && (
+        <label className={LABEL_CLS}>
+          <span className="text-sm font-semibold text-foreground">Sinal para reservar</span>
+          <select
+            value={simulacao.sinalPct ?? ""}
+            onChange={(e) => mudar({ sinalPct: Number(e.target.value) || undefined })}
+            className={`${INPUT_CLS} min-h-11`}
+          >
+            <option value="">{SINAL_PADRAO_PCT}% do preço (padrão)</option>
+            {percentuais.map((pct) => (
+              <option key={pct} value={pct}>
+                {pct}% do preço
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <label className={LABEL_CLS}>
         <span className="text-sm font-semibold text-foreground">Duração do atendimento</span>

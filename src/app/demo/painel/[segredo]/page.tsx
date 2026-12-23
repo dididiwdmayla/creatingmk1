@@ -43,7 +43,7 @@ const abrir = cache(async (segredo: string) => {
     dados: dadosDaCamada(
       acesso,
       segredo,
-      { idioma: resolvida.fonte.idioma, negocio: data.nome, theme },
+      { idioma: resolvida.fonte.idioma, data, theme },
       agora,
     ),
   };

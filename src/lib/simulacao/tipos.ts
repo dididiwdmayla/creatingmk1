@@ -1,4 +1,7 @@
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
+import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
+import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
+import type { ConfigTempo, EstadoTempo } from "./modulos/tempo";
 
 /**
  * MODO APRESENTAÇÃO — os tipos que atravessam servidor, rede e navegador.
@@ -15,7 +18,7 @@ export type PapelApresentacao = "cliente" | "painel";
  * Módulos de simulação. Entrar aqui é o primeiro passo de um módulo novo —
  * o compilador cobra os outros (registro em ./modulos, config, tela).
  */
-export const MODULOS_IDS = ["agendamento"] as const;
+export const MODULOS_IDS = ["conversa", "agendamento", "pagamento", "tempo"] as const;
 export type ModuloId = (typeof MODULOS_IDS)[number];
 
 /** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
@@ -31,6 +34,8 @@ export interface EventoSimulacao extends EventoEntrada {
   autor: PapelApresentacao;
   /** Epoch em ms — relógio do servidor, ou do aparelho no modo de um celular. */
   em: number;
+  /** Veio do WhatsApp de verdade. Só o servidor preenche; o corpo não tem como. */
+  via?: "zap";
 }
 
 /** Por que um evento não entrou. Vira texto só na tela, no idioma da demo. */
@@ -46,16 +51,24 @@ export type MotivoRecusa =
   /** O horário já é de outra pessoa. */
   | "ocupado"
   /** O horário já passou. */
-  | "passou";
+  | "passou"
+  /** Áudio ou foto além do permitido, ou sem sinal para subir. */
+  | "arquivo";
 
 /** O que cada módulo guarda de fixo durante a sessão. */
 export interface ConfigPorModulo {
+  conversa: ConfigConversa;
   agendamento: ConfigAgendamento;
+  pagamento: ConfigPagamento;
+  tempo: ConfigTempo;
 }
 
 /** O que cada módulo muda a cada evento. */
 export interface EstadoPorModulo {
+  conversa: EstadoConversa;
   agendamento: EstadoAgendamento;
+  pagamento: EstadoPagamento;
+  tempo: EstadoTempo;
 }
 
 /** Decidido ao abrir a sessão e nunca mais alterado. */
@@ -73,10 +86,33 @@ export interface EstadoApresentacao {
   vistos: string[];
   config: ConfigSessao;
   modulos: Partial<EstadoPorModulo>;
+  /** Ligado na tela "Apresentar": os botões do site abrem o WhatsApp de verdade. */
+  zap?: CanalZap;
 }
 
+/** Para onde os botões do site levam no modo "WhatsApp de verdade". */
+export interface CanalZap {
+  /** Número do WhatsApp Business da apresentação, só dígitos. Nunca o do lead. */
+  numero: string;
+  /** Vai no fim da mensagem; é o que liga o remetente a esta sessão. */
+  codigo: string;
+  /** Quantas o automático já mandou para o aplicativo. */
+  respostas?: number;
+}
+
+/** O que se sabe do OUTRO celular, fora do diário de eventos. */
+export interface SinaisDoOutro {
+  /** Até que `seq` ele já buscou. */
+  recebido: number;
+  /** Até que `seq` ele já viu com a conversa aberta. */
+  lido: number;
+  fazendo?: Fazendo;
+}
+export const FAZENDO = ["digitando", "gravando"] as const;
+export type Fazendo = (typeof FAZENDO)[number];
+
 /** O que muda e viaja na consulta. A config vai uma vez só, com a página. */
-export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos">;
+export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos" | "zap">;
 
 export type ResultadoEvento =
   | { ok: true; estado: EstadoApresentacao; repetido?: true }
@@ -110,4 +146,6 @@ export interface SimulacaoDemo {
   duracaoMin?: number;
   profissionais?: string[];
   funcionamento?: FuncionamentoSimulacao;
+  /** Quanto do preço é o sinal, em %. */
+  sinalPct?: number;
 }

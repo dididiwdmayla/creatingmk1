@@ -16,7 +16,10 @@ export interface DadosDaCamada {
   textos: MicrocopiaSimulacao;
   idioma: string;
   negocio: string;
+  foto?: string;
   aparencia: AparenciaSimulacao;
+  /** Falta o id da cobrança no fim. Ausente no modo de um celular. */
+  paginaPagar?: string;
 }
 
 export interface DadosDaApresentacao extends DadosDaCamada {

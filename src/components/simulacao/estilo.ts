@@ -57,6 +57,7 @@ export const ESTILO_SIMULACAO = `
 .apx,.apx *,.apx *::before,.apx *::after{box-sizing:border-box}
 .apx{font-family:var(--corpo);font-synthesis:none;font-size:16px;font-weight:400;font-style:normal;line-height:1.4;letter-spacing:normal;text-align:start;text-transform:none;color:var(--t);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;--rc:min(var(--r),18px);--rb:var(--r)}
 .apx[data-forma=redonda]{--rb:999px}
+.apx :where(i){font-style:normal}
 .apx :where(p,h1,h2,h3,ul){margin:0;padding:0;list-style:none}
 .apx :where(h1,h2,h3){font:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
 .apx :where(button){font:inherit;color:inherit;letter-spacing:inherit;text-transform:none;text-align:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -182,6 +183,21 @@ export const ESTILO_SIMULACAO = `
 .apx-linha[data-exemplo]{color:var(--s)}
 .apx-links{display:flex;gap:20px;margin-top:2px}
 .apx-links button{min-height:44px;font-size:15px;color:var(--a);text-decoration:underline;text-underline-offset:4px}
+.apx-paga{display:flex;flex-direction:column;gap:14px}
+.apx-paga-aviso{font-size:14px;font-weight:600;line-height:1.3;border-top:1px solid var(--b);padding-top:12px}
+.apx-valor{font-family:var(--titulo);font-weight:var(--peso);font-size:42px;line-height:1.1;letter-spacing:var(--espaco);overflow-wrap:anywhere;font-variant-numeric:lining-nums;margin:2px 0}
+.apx-paga-linha{border-top:1px solid var(--b);padding-top:14px}
+.apx-metade{flex:1 1 0;min-width:0;padding:8px 12px;white-space:normal;text-align:center;font-size:15px;line-height:1.25}
+.apx-qr{align-self:center;width:min(100%,232px);aspect-ratio:1;background:#fff;border-radius:min(var(--rc),12px);overflow:hidden}
+.apx-qr svg{display:block;width:100%;height:100%}
+.apx-qr+p{text-align:center}
+.apx-certo{width:64px;height:64px;animation:apx-marca .4s cubic-bezier(.2,.9,.25,1.2) both}
+.apx-plastico{display:flex;flex-direction:column;justify-content:space-between;width:min(100%,290px);aspect-ratio:1.586;padding:16px 18px;border-radius:14px;background:var(--d);color:var(--i);border:1px solid var(--c);font-size:14px}
+.apx-plastico i{width:36px;height:26px;border-radius:5px;border:1.5px solid currentColor;opacity:.7}
+.apx-plastico b{font-family:var(--medida);font-weight:500;font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.apx-pagina .apx-miolo{gap:18px}
+.apx-avanca{flex-direction:column;gap:1px}
+.apx-avanca small{font-size:14px;font-weight:400}
 .apx-fim{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 24px}
 .apx-aquece{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none}
 
@@ -193,6 +209,7 @@ export const ESTILO_SIMULACAO = `
 @keyframes apx-chega{from{transform:translateY(8px);opacity:0}}
 @keyframes apx-vira{from{transform:perspective(1200px) rotateY(82deg);opacity:0}}
 @keyframes apx-desvira{to{transform:perspective(1200px) rotateY(-82deg);opacity:0}}
+@keyframes apx-marca{from{transform:scale(.5);opacity:0}}
 @keyframes apx-pulsa{50%{opacity:.25}}
 .apx[data-parado] *{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.apx *{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}}

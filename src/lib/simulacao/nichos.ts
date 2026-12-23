@@ -10,6 +10,8 @@ import type { FuncionamentoSimulacao, ModuloId } from "./tipos";
 export interface PadraoNicho {
   /** O primeiro é o principal. */
   modulos: ModuloId[];
+  /** Não entram nem quando ligados no editor. */
+  proibidos: ModuloId[];
   vocabulario: Vocabulario;
   duracaoMin: number;
   funcionamento: FuncionamentoSimulacao;
@@ -19,11 +21,15 @@ const COMERCIAL: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5, 6], abre: "09:
 const ESCRITORIO: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5], abre: "09:00", fecha: "18:00" };
 
 export const PADRAO: PadraoNicho = {
-  modulos: ["agendamento"],
+  modulos: ["conversa", "agendamento", "pagamento", "tempo"],
+  proibidos: [],
   vocabulario: "horario",
   duracaoMin: 60,
   funcionamento: COMERCIAL,
 };
+
+/** O preço ali é o do imóvel ou do carro: 30% disso não é sinal de visita. */
+const SEM_PAGAMENTO: ModuloId[] = ["conversa", "agendamento", "tempo"];
 
 const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
   barbearia: { duracaoMin: 30, funcionamento: { ...COMERCIAL, fecha: "19:00" } },
@@ -33,9 +39,9 @@ const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
     duracaoMin: 30,
     funcionamento: { dias: [0, 2, 3, 4, 5, 6], abre: "18:00", fecha: "23:30" },
   },
-  imobiliaria: { vocabulario: "visita" },
-  multimarcas: { vocabulario: "visita" },
-  advocacia: { vocabulario: "consulta", funcionamento: ESCRITORIO },
+  imobiliaria: { modulos: SEM_PAGAMENTO, vocabulario: "visita" },
+  multimarcas: { modulos: SEM_PAGAMENTO, vocabulario: "visita" },
+  advocacia: { modulos: SEM_PAGAMENTO, vocabulario: "consulta", funcionamento: ESCRITORIO, proibidos: ["pagamento"] },
 };
 
 export function padraoDoNicho(nicho: string): PadraoNicho {

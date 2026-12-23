@@ -1,6 +1,10 @@
 import { MODULOS } from "./modulos";
+import type { ModuloSimulacao } from "./modulos/contrato";
+import { ligar } from "./modulos/ligacoes";
+import { agoraDaSessao } from "./relogio";
 import {
   LIMITE_EVENTOS,
+  type ConfigPorModulo,
   type ConfigSessao,
   type EstadoApresentacao,
   type EstadoPorModulo,
@@ -51,18 +55,19 @@ export function aplicarEvento(
 
   const id = estado.config.modulos.find((m) => m === evento.modulo);
   if (!id) return { ok: false, motivo: "invalido" };
-  const resultado = aplicarNoModulo(id, estado, evento);
+  // Daqui para dentro a hora é a da sessão: quem avança o tempo no painel
+  // avança também a agenda, a cobrança e o carimbo das mensagens.
+  const naSessao = { ...evento, em: agoraDaSessao(estado, evento.em) };
+  const resultado = aplicarNoModulo(id, estado, naSessao);
   if (!resultado.ok) return resultado;
 
-  return {
-    ok: true,
-    estado: {
-      ...estado,
-      seq: estado.seq + 1,
-      vistos: [...estado.vistos, evento.id],
-      modulos: { ...estado.modulos, [id]: resultado.estado },
-    },
+  const depois: EstadoApresentacao = {
+    ...estado,
+    seq: estado.seq + 1,
+    vistos: [...estado.vistos, evento.id],
+    modulos: { ...estado.modulos, ...resultado.outros, [id]: resultado.estado },
   };
+  return { ok: true, estado: ligar(estado, depois, naSessao) };
 }
 
 function aplicarNoModulo<Id extends ModuloId>(
@@ -70,9 +75,9 @@ function aplicarNoModulo<Id extends ModuloId>(
   estado: EstadoApresentacao,
   evento: EventoSimulacao,
 ) {
-  const modulo = MODULOS[id];
-  const config = estado.config[id];
-  const atual = estado.modulos[id];
+  const modulo: ModuloSimulacao<ConfigPorModulo[Id], EstadoPorModulo[Id]> = MODULOS[id];
+  const config = estado.config[id] as ConfigPorModulo[Id] | undefined;
+  const atual = estado.modulos[id] as EstadoPorModulo[Id] | undefined;
   if (!config || !atual) return { ok: false, motivo: "invalido" } as const;
   // `hasOwn`: "constructor" não é um tipo de evento.
   if (!Object.hasOwn(modulo.eventos, evento.tipo)) {
@@ -81,7 +86,7 @@ function aplicarNoModulo<Id extends ModuloId>(
   if (!modulo.eventos[evento.tipo].includes(evento.autor)) {
     return { ok: false, motivo: "proibido" } as const;
   }
-  return modulo.aplicar(config, atual, evento);
+  return modulo.aplicar(config, atual, evento, estado);
 }
 
 /** Estado zero de uma sessão: cada módulo ligado monta o seu. */
@@ -90,16 +95,18 @@ export function iniciarEstado(
   { agora, expiraEm, semente }: { agora: number; expiraEm: number; semente: string },
 ): EstadoApresentacao {
   const modulos: Partial<EstadoPorModulo> = {};
-  for (const id of config.modulos) {
-    const configModulo = config[id];
-    if (configModulo) modulos[id] = MODULOS[id].iniciar(configModulo, agora, semente);
-  }
+  const ligarModulo = <Id extends ModuloId>(id: Id) => {
+    const modulo: ModuloSimulacao<ConfigPorModulo[Id], EstadoPorModulo[Id]> = MODULOS[id];
+    const configModulo = config[id] as ConfigPorModulo[Id] | undefined;
+    if (configModulo) modulos[id] = modulo.iniciar(configModulo, agora, semente) as (typeof modulos)[Id];
+  };
+  config.modulos.forEach((id) => ligarModulo(id));
   return { expiraEm, seq: 0, vistos: [], config, modulos };
 }
 
 /** O que sai na consulta: sem config (já foi com a página) e sem a lista de ids. */
 export function visaoPublica(estado: EstadoApresentacao): VisaoApresentacao {
-  return { seq: estado.seq, modulos: estado.modulos };
+  return { seq: estado.seq, modulos: estado.modulos, ...(estado.zap && { zap: estado.zap }) };
 }
 
 /** Id de evento gerado no aparelho — `getRandomValues` existe até fora de HTTPS. */

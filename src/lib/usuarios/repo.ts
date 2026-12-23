@@ -262,6 +262,8 @@ export interface UsuarioPatch {
   limites?: LimitesPatch;
   /** Meta de prospecção (dia/semana) — nunca vem de sessão do próprio usuário. */
   metas?: MetasPatch;
+  /** Dígitos com DDI; vazio apaga. */
+  numeroApresentacao?: string;
 }
 
 /** Aplica um patch genérico (number seta, null limpa) sobre o objeto atual. */
@@ -334,6 +336,11 @@ export async function atualizarUsuario(
     problemas.push(`senha deve ter ao menos ${SENHA_MIN} caracteres`);
   }
 
+  const numero = patch.numeroApresentacao?.replace(/[\s()+.-]/g, "");
+  if (numero && !/^\d{10,15}$/.test(numero)) {
+    problemas.push("numeroApresentacao deve ter DDI e de 10 a 15 dígitos, ou vazio");
+  }
+
   const perdeAdmin =
     usuario.papel === "admin" &&
     usuario.ativo &&
@@ -361,6 +368,7 @@ export async function atualizarUsuario(
     ...(patch.senha !== undefined && { senhaHash: await hashSenha(patch.senha) }),
     limites,
     metas,
+    ...(numero !== undefined && { numeroApresentacao: numero || undefined }),
     sessao: revoga ? usuario.sessao + 1 : usuario.sessao,
     atualizadoEm: now.toISOString(),
   };

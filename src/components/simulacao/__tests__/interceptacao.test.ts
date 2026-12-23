@@ -50,7 +50,7 @@ describe("links", () => {
 
   it("sem mensagem no link, leva o texto do cartão em volta", () => {
     tocar('<ul><li>Barba <b>R$ 40</b> <a data-alvo href="https://wa.me/1">Reservar</a></li><li>Corte</li></ul>');
-    expect(recebidos).toEqual([{ mensagem: " Reservar", entorno: "Barba R$ 40 Reservar" }]);
+    expect(recebidos).toEqual([{ mensagem: " Reservar", entorno: "Barba R$ 40 Reservar", pronta: "" }]);
   });
 
   it.each([
@@ -77,7 +77,7 @@ describe("formulários", () => {
 
   it("o botão abre a folha sem exigir preenchimento, e a skin não vê o envio", () => {
     tocar(FORM);
-    expect(recebidos).toEqual([{ mensagem: "Avaliar meu usadoEnviar", entorno: "" }]);
+    expect(recebidos).toEqual([{ mensagem: "Avaliar meu usadoEnviar", entorno: "", formulario: true }]);
     expect(passou).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("formulários", () => {
 describe("window.open", () => {
   it("para o WhatsApp vira toque; para o resto, abre", () => {
     window.open("https://wa.me/1?text=Barba", "_blank");
-    expect(recebidos).toEqual([{ mensagem: "Barba", entorno: "" }]);
+    expect(recebidos).toEqual([{ mensagem: "Barba", entorno: "", pronta: "Barba" }]);
     expect(abrirOriginal).not.toHaveBeenCalled();
     window.open("https://instagram.com/x", "_blank");
     expect(abrirOriginal).toHaveBeenCalledWith("https://instagram.com/x", "_blank");
