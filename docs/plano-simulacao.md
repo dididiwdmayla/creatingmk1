@@ -209,7 +209,7 @@ src/app/demo/pagar/[token]    página que o QR abre
 ## Andamento
 
 - [x] 1. Pedido (lanchonete)
-- [ ] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
+- [x] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
 - [ ] 3. Meu site: mudar ao vivo
 - [ ] 4. Resumo final, rótulos em /config, ficha do lead
 - [ ] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
@@ -234,9 +234,10 @@ src/components/simulacao/
 
 ## Decisões
 
-1. **O primeiro módulo da lista é o que o botão do site abre.** Pedido, triagem
-   e orçamento abrem em qualquer botão de contato; proposta, só quando o botão
-   fala de um item. Toda folha nova tem o caminho para a conversa.
+1. **O primeiro módulo da lista é o que o botão do site abre.** Vale para
+   qualquer botão de contato; se o botão cita um item, a folha já abre nele. Um
+   botão que pede outra coisa com todas as letras ("Pedir orçamento") abre o
+   módulo dela. Toda folha nova tem o caminho para a conversa.
 2. **O pedido não é um agendamento.** Na lanchonete a agenda sai do padrão e o
    pagamento passa a aceitar um pedido como alvo, sempre pelo total.
 3. **Cada toque da cozinha diz para onde vai** (`para`), e não "avance": dois
@@ -254,3 +255,11 @@ src/components/simulacao/
    fica abaixo de 200 KB.
 8. **Toque = evento aceito.** É o que diz, no resumo e na ficha, o que chamou
    mais atenção. Não há contador à parte no aparelho.
+9. **Orçamento aceito vira horário confirmado**, com o valor combinado: o sinal,
+   o lembrete e a agenda da parte 1 e 2 seguem dali sem saber de onde veio.
+10. **Dados vindos do celular são escolhas, não texto.** Triagem não tem campo
+    para escrever o caso: num escritório de advocacia, nem de brincadeira a
+    pessoa deve digitar um relato numa demonstração.
+11. **`proibidos` manda sobre o editor.** Advocacia, psicologia e contabilidade
+    não abrem pagamento, pedido, proposta nem orçamento mesmo ligados à mão, e
+    nenhum preço chega à sessão.

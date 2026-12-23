@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 
 import type { Falas } from "@/lib/simulacao/falas";
 import type { ItemAgenda } from "@/lib/simulacao/modulos/agendamento";
 import type { Mensagem } from "@/lib/simulacao/modulos/conversa";
 import type { ArquivosDoCanal } from "@/lib/simulacao/arquivos";
 
+import { useArquivo } from "./arquivo";
 import { Pausar, Tocar } from "./icones";
 
 export interface PropsBalao {
@@ -179,19 +180,6 @@ function Imagem({ id, arquivos, falas }: { id: string; arquivos: ArquivosDoCanal
   if (!url) return <span className="msg-espera" />;
   // eslint-disable-next-line @next/next/no-img-element -- endereço local (blob:), sem otimizador
   return <img className="msg-imagem" src={url} alt={falas.foto} draggable={false} />;
-}
-
-/** `undefined` = buscando; `null` = não existe mais. */
-function useArquivo(id: string, arquivos: ArquivosDoCanal): string | null | undefined {
-  const [url, setUrl] = useState<string | null>();
-  useEffect(() => {
-    let vivo = true;
-    void arquivos.abrir(id).then((u) => vivo && setUrl(u ?? null));
-    return () => {
-      vivo = false;
-    };
-  }, [id, arquivos]);
-  return url;
 }
 
 const relogio = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, "0")}`;

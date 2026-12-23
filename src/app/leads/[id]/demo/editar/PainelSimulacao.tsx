@@ -12,6 +12,9 @@ const NOMES_MODULOS: Record<ModuloId, string> = {
   conversa: "Mensagens com atendente automático",
   agendamento: "Agendamento",
   pedido: "Pedido com cozinha (lanchonete)",
+  proposta: "Proposta de valor",
+  triagem: "Triagem em três toques",
+  orcamento: "Orçamento com foto",
   pagamento: "Pagamento de demonstração (sinal)",
   tempo: "Lembrete e o dia seguinte",
 };

@@ -1,6 +1,6 @@
 import { agoraDaSessao } from "../relogio";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
-import { ocupaHorario, type Agendamento } from "./agendamento";
+import { nomeDoHorario, ocupaHorario, valorDoHorario, type Agendamento } from "./agendamento";
 import type { ModuloSimulacao } from "./contrato";
 
 /**
@@ -78,9 +78,9 @@ export function alvoDaCobranca(
 ): AlvoDaCobranca | undefined {
   const horario = modulos.agendamento?.lista.find((a) => a.id === id);
   if (horario) {
-    const item = config.agendamento?.itens[horario.item];
-    if (!item?.valorCent || horario.exemplo || !ocupaHorario(horario)) return undefined;
-    return { id: horario.id, nome: item.nome, valorCent: item.valorCent, tipos: TIPOS_COBRANCA, inicio: horario.inicio };
+    const valorCent = config.agendamento && valorDoHorario(config.agendamento, horario);
+    if (!valorCent || horario.exemplo || !ocupaHorario(horario)) return undefined;
+    return { id: horario.id, nome: nomeDoHorario(config.agendamento!, horario), valorCent, tipos: TIPOS_COBRANCA, inicio: horario.inicio };
   }
   const pedido = modulos.pedido?.pedidos.find((p) => p.id === id);
   if (!pedido || pedido.status === "recusado") return undefined;
@@ -91,9 +91,9 @@ export function alvoDaCobranca(
 /** Quanto falta para garantir este horário; `undefined` = não há o que cobrar. */
 export function valorDoSinal(
   { config }: Pick<EstadoApresentacao, "config">,
-  agendamento: Pick<Agendamento, "item" | "exemplo">,
+  agendamento: Pick<Agendamento, "item" | "valorCent" | "exemplo">,
 ): number | undefined {
-  const valor = config.agendamento?.itens[agendamento.item]?.valorCent;
+  const valor = config.agendamento && valorDoHorario(config.agendamento, agendamento);
   if (!config.pagamento || !valor || agendamento.exemplo) return undefined;
   return valorDaCobranca(valor, "sinal", config.pagamento.percentual);
 }

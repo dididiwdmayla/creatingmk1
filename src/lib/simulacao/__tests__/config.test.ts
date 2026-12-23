@@ -14,7 +14,13 @@ import { MODULOS_IDS, type ModuloId } from "../tipos";
 import { AGORA } from "./apoio";
 
 /** O que cada ramo abre primeiro; os outros abrem a conversa. */
-const PRINCIPAL: Partial<Record<string, ModuloId>> = { lancheria: "pedido" };
+const PRINCIPAL: Partial<Record<string, ModuloId>> = {
+  lancheria: "pedido",
+  imobiliaria: "proposta",
+  multimarcas: "proposta",
+  advocacia: "triagem",
+  "estetica automotiva": "orcamento",
+};
 
 const barbearia = SKINS.find((s) => s.nicho === "barbearia")!;
 

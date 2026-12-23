@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { atalhoPedido } from "@/lib/simulacao/atendente/atalhos";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
@@ -80,7 +81,9 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
     if (pilha.length > 0) return;
     const { zap, config } = cliente.ler().estado;
-    if (zap && config.conversa) {
+    // O carrinho da skin já é um pedido montado: no aplicativo, ele se perderia.
+    const carrinho = toque.formulario && config.pedido;
+    if (zap && config.conversa && !carrinho) {
       abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
       void cliente.enviar("conversa", "zapAberto", {});
       return;
@@ -213,12 +216,15 @@ function abrirAplicativo(url: string): void {
 }
 
 /** O que resolve o pedido de quem preenche um formulário, em ordem. */
-const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "agendamento"];
+const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "triagem", "orcamento", "agendamento"];
 
-/** Link de conversa abre o primeiro módulo com folha; formulário nunca é só conversa. */
-function moduloDoToque({ formulario }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
+/**
+ * O módulo que um toque abre: o que o botão pede com todas as letras
+ * ("Pedir orçamento"), o que resolve um formulário, ou o principal do ramo.
+ */
+function moduloDoToque({ formulario, mensagem }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
   const doFormulario = formulario && DE_FORMULARIO.find((m) => modulos.includes(m));
-  return doFormulario || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
+  return doFormulario || atalhoPedido(mensagem, modulos) || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
 }
 
 /**

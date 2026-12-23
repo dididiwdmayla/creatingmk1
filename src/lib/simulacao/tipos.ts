@@ -1,8 +1,11 @@
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
 import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
+import type { ConfigOrcamento, EstadoOrcamento } from "./modulos/orcamento";
 import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
 import type { ConfigPedido, EstadoPedido } from "./modulos/pedido";
+import type { ConfigProposta, EstadoProposta } from "./modulos/proposta";
 import type { ConfigTempo, EstadoTempo } from "./modulos/tempo";
+import type { ConfigTriagem, EstadoTriagem } from "./modulos/triagem";
 
 /**
  * MODO APRESENTAÇÃO — os tipos que atravessam servidor, rede e navegador.
@@ -23,6 +26,9 @@ export const MODULOS_IDS = [
   "conversa",
   "agendamento",
   "pedido",
+  "proposta",
+  "triagem",
+  "orcamento",
   "pagamento",
   "tempo",
 ] as const;
@@ -49,7 +55,7 @@ export interface EventoSimulacao extends EventoEntrada {
 export type MotivoRecusa =
   /** Sessão vencida ou encerrada. */
   | "encerrada"
-  /** Passou de LIMITE_EVENTOS. */
+  /** Passou de LIMITE_EVENTOS ou de MAX_ESTADO_BYTES. */
   | "limite"
   /** Tipo desconhecido, campo fora do contrato ou alvo inexistente. */
   | "invalido"
@@ -73,6 +79,9 @@ export interface ConfigPorModulo {
   conversa: ConfigConversa;
   agendamento: ConfigAgendamento;
   pedido: ConfigPedido;
+  proposta: ConfigProposta;
+  triagem: ConfigTriagem;
+  orcamento: ConfigOrcamento;
   pagamento: ConfigPagamento;
   tempo: ConfigTempo;
 }
@@ -82,6 +91,9 @@ export interface EstadoPorModulo {
   conversa: EstadoConversa;
   agendamento: EstadoAgendamento;
   pedido: EstadoPedido;
+  proposta: EstadoProposta;
+  triagem: EstadoTriagem;
+  orcamento: EstadoOrcamento;
   pagamento: EstadoPagamento;
   tempo: EstadoTempo;
 }
@@ -136,6 +148,12 @@ export type ResultadoEvento =
 /** Vale 12 horas: cobre um dia de visitas sem deixar link vivo de um dia para o outro. */
 export const DURACAO_SESSAO_MS = 12 * 60 * 60 * 1000;
 export const LIMITE_EVENTOS = 400;
+/**
+ * Teto do estado em bytes, conferido a cada evento: 400 mensagens de mil
+ * letras passariam de 1 MB, e o documento do banco (com segredos e lista de
+ * arquivos em volta) tem de ficar abaixo de 200 KB.
+ */
+export const MAX_ESTADO_BYTES = 190 * 1024;
 
 /** Query param com o segredo do cliente na URL da demo. */
 export const AP_QUERY_PARAM = "ap";

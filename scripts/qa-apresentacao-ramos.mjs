@@ -91,5 +91,128 @@ export function criarPassosDosRamos(f) {
     });
   }
 
-  return { pedido };
+  /** Abre a folha de um item citado no site (o cartão do carro, do imóvel). */
+  async function proposta(browser) {
+    console.log("\n── Multimarcas e imobiliária: proposta, contraproposta, visita ──");
+    await deRamo(browser, ["multimarcas", "imobiliaria"], async ({ a, b, foto }) => {
+      await tocarNoSite(a);
+      if (await a.locator(".apx-ajuste").count() === 0) {
+        await foto(a, "1-itens");
+        await a.locator(".apx-item:enabled").first().tap();
+      }
+      await a.locator(".apx-trilho .apx-opcao", { hasText: "10%" }).tap();
+      await foto(a, "2-valor");
+      await botao(a, "Enviar proposta").tap();
+      await leia(a, "Proposta enviada");
+      await b.locator(".apx-lances").waitFor();
+      await foto(b, "3-painel");
+      await botao(b, "Mudar o valor").tap();
+      await b.locator(".apx-ajuste button").last().tap();
+      await b.locator(".apx-ajuste button").last().tap();
+      await foto(b, "4-contra");
+      await botao(b, "Enviar contraproposta").tap();
+      await a.locator(".apx-titulo", { hasText: "Contraproposta" }).waitFor({ timeout: 4000 });
+      await foto(a, "5-contraproposta");
+      await botao(a, "Aceitar R$").tap();
+      await b.locator(".apx-linha", { hasText: "Proposta aceita" }).waitFor({ timeout: 4000 });
+      await foto(a, "6-aceita");
+      await a.locator(".apx-pe .apx-botao").first().tap();
+      await a.locator(".apx-hora").nth(1).tap();
+      await a.locator(".apx-pe .apx-botao").last().tap();
+      await a.locator(".apx-bilhete").waitFor();
+      await foto(a, "7-agendado");
+      await b.locator(".apx-cartao.apx-novo").waitFor({ timeout: 4000 });
+      await foto(b, "8-painel-fim");
+    });
+  }
+
+  async function triagem(browser) {
+    console.log("\n── Advocacia: três toques, ficha, conversa marcada ──");
+    await deRamo(browser, ["advocacia"], async ({ a, b, foto, nome }) => {
+      await tocarNoSite(a);
+      const passos = [];
+      for (let i = 0; (await a.locator(".apx-passos").count()) > 0 && i < 4; i += 1) {
+        await foto(a, `${i + 1}-passo`);
+        passos.push(await a.locator(".apx-titulo").last().innerText());
+        await a.locator(".apx-item").first().tap();
+        await a.waitForTimeout(500);
+      }
+      exigir(passos.length <= 3, `${nome}: no máximo três toques (${passos.length})`);
+      await leia(a, "Recebemos seu contato");
+      await b.locator(".apx-novo").waitFor({ timeout: 4000 });
+      await foto(a, "4-enviado");
+      await foto(b, "5-ficha");
+      await botao(b, "Marcar como lida").tap();
+      await leia(a, "A equipe já leu");
+      await botao(a, "Agendar conversa").tap();
+      if ((await a.locator(".apx-item[data-escolhido]").count()) === 0) await a.locator(".apx-item").last().tap();
+      await a.locator(".apx-hora").nth(1).tap();
+      await a.locator(".apx-pe .apx-botao").last().tap();
+      await a.locator(".apx-bilhete").waitFor();
+      await foto(a, "6-agendado");
+      for (const [onde, page] of [["cliente", a], ["painel", b]]) {
+        const texto = (await page.locator(".apx").allInnerTexts()).join(" ");
+        exigir(!/R\$|sinal|Pix/.test(texto), `${nome}: nenhum preço nem pagamento no ${onde}`);
+      }
+    });
+  }
+
+  async function orcamento(browser) {
+    console.log("\n── Estética automotiva e tatuagem: orçamento com foto ──");
+    await deRamo(browser, ["automotiva", "tatuagem"], async ({ a, b, foto, nome, alvo }) => {
+      if (alvo.skin.startsWith("tatuagem")) {
+        // Ali o orçamento é o segundo caminho: um toque dentro da conversa.
+        await tocarNoSite(a, ".apx-folha, .msg-tela");
+        if (await a.locator(".msg-tela").count()) {
+          await a.locator(".msg-barra textarea").fill("quero um orçamento");
+          await a.locator(".msg-manda").tap();
+          await a.locator(".msg-opcao:enabled", { hasText: "Pedir orçamento" }).last().tap();
+          await a.locator(".apx-folha").waitFor();
+        }
+      } else await tocarNoSite(a);
+      await a.locator(".apx-tres .apx-opcao").nth(2).tap();
+      // Uma foto de câmera de verdade: grande, e tem de sair reduzida.
+      const grande = await a.evaluate(async () => {
+        const c = document.createElement("canvas");
+        c.width = 3000;
+        c.height = 2250;
+        const g = c.getContext("2d");
+        for (let i = 0; i < 30000; i += 1) {
+          g.fillStyle = `hsl(${(i * 47) % 360} 60% ${20 + (i % 60)}%)`;
+          g.fillRect((i * 331) % 3000, (i * 173) % 2250, 30 + (i % 50), 24 + (i % 37));
+        }
+        return c.toDataURL("image/jpeg", 0.95).split(",")[1];
+      });
+      const bytes = Buffer.from(grande, "base64");
+      const subiu = a.waitForRequest((r) => r.url().includes("/arquivo") && r.method() === "POST");
+      await a.locator('.apx-corpo input[type="file"]').setInputFiles({ name: "carro.jpg", mimeType: "image/jpeg", buffer: bytes });
+      const enviados = Number(await (await subiu).headerValue("content-length"));
+      exigir(bytes.length > 400_000 && enviados <= 200 * 1024, `${nome}: foto de ${Math.round(bytes.length / 1024)} KB sai com ${Math.round(enviados / 1024)} KB`);
+      await a.locator(".apx-foto img").waitFor();
+      if ((await a.locator(".apx-item[data-escolhido]").count()) === 0) await a.locator(".apx-item").first().tap();
+      await a.locator(".apx-item").nth(1).tap();
+      await a.locator(".apx-corpo").last().evaluate((e) => e.scrollTo(0, 0));
+      await foto(a, "1-pedido");
+      await botao(a, "Enviar pedido").tap();
+      await leia(a, "Pedido enviado");
+      await b.locator(".apx-foto img").waitFor({ timeout: 5000 });
+      await b.locator(".apx-foto").scrollIntoViewIfNeeded();
+      await foto(b, "2-painel");
+      await b.locator(".apx-ajuste button").last().tap();
+      await b.locator(".apx-hora").nth(2).tap();
+      await b.locator(".apx-ajuste").scrollIntoViewIfNeeded();
+      await foto(b, "3-responder");
+      await botao(b, "Responder com").tap();
+      await a.locator(".apx-titulo", { hasText: "Seu orçamento" }).waitFor({ timeout: 4000 });
+      await foto(a, "4-resposta");
+      await botao(a, "Aceitar e agendar").tap();
+      await leia(a, "Orçamento aceito");
+      await botao(a, "Ver agendamento").tap();
+      await a.locator(".apx-bilhete").waitFor();
+      await foto(a, "5-agendado");
+      await foto(b, "6-painel-fim");
+    });
+  }
+
+  return { pedido, proposta, triagem, orcamento };
 }

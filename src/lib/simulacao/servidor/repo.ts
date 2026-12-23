@@ -345,14 +345,19 @@ export async function registrarEvento(
   });
 }
 
-/** A mensagem só cita arquivo que ESTE celular subiu, nesta sessão. */
+/** Mensagem e orçamento só citam arquivo que ESTE celular subiu, nesta sessão. */
 function arquivoConfere(
   { arquivos = [] }: Apresentacao,
   papel: PapelApresentacao,
   { modulo, tipo, dados }: EventoEntrada,
 ): boolean {
-  if (modulo !== "conversa" || tipo !== "anexo") return true;
-  return arquivos.some((a) => a.id === dados.arquivo && a.papel === papel && a.tipo === dados.tipo);
+  const citado =
+    modulo === "conversa" && tipo === "anexo"
+      ? { id: dados.arquivo, tipo: dados.tipo }
+      : modulo === "orcamento" && dados.foto !== undefined
+        ? { id: dados.foto, tipo: "foto" }
+        : undefined;
+  return !citado || arquivos.some((a) => a.id === citado.id && a.papel === papel && a.tipo === citado.tipo);
 }
 
 /** Cron diário: apaga o que venceu ou foi encerrado. Devolve quantas. */

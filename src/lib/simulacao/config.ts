@@ -74,12 +74,13 @@ export interface FonteSimulacao {
 
 /** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
 function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNicho, temPreco: boolean) {
-  const comPreco: ModuloId[] = ["pagamento", "pedido"];
+  const comPreco: ModuloId[] = ["pagamento", "pedido", "proposta"];
   const base = pedidos.filter((m) => !proibidos.includes(m) && (temPreco || !comPreco.includes(m)));
   const tem = (m: ModuloId) => base.includes(m);
   return base.filter(
     (m) =>
       (m !== "pagamento" || tem("agendamento") || tem("pedido")) &&
+      (m !== "orcamento" || tem("agendamento")) &&
       (m !== "tempo" || (tem("agendamento") && tem("conversa"))),
   );
 }
@@ -96,12 +97,17 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ? faixasDoLead(fonte.faixasReais)
     : faixasDoFuncionamento(simulacao.funcionamento ?? padrao.funcionamento);
   const { idioma, moeda, negocio, data, palavras } = fonte;
-  const itens = itensDaDemo(data, { ...fonte, cardapio: padrao.cardapio });
+  const itens = itensDaDemo(data, {
+    ...fonte,
+    semPreco: fonte.semPreco || padrao.semPreco,
+    cardapio: padrao.cardapio,
+  });
   const modulos = modulosPossiveis(
     simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
     padrao,
     itens.some((i) => i.valorCent),
   );
+  const cidade = textoSeguro((data.cidade ?? "").split(/\s+-\s+|,/)[0], 40);
   const endereco = textoSeguro(data.endereco ?? "", 160);
   // O horário escrito na página vence o suposto; o do Google já é o real.
   const escritos =
@@ -118,8 +124,8 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
         palavras,
         ...(endereco && { endereco }),
         ...(escritos.length > 0 && { horariosTexto: escritos }),
-        ...(fonte.restrito && { restrito: true as const }),
-        ...(fonte.nicho === "advocacia" && { semAvaliacao: true as const }),
+        ...((fonte.restrito || padrao.semPreco) && { restrito: true as const }),
+        ...(padrao.semAvaliacao && { semAvaliacao: true as const }),
       },
     }),
     ...(modulos.includes("pagamento") && {
@@ -132,6 +138,9 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       },
     }),
     ...(modulos.includes("pedido") && { pedido: { idioma, moeda } }),
+    ...(modulos.includes("proposta") && { proposta: { idioma, moeda } }),
+    ...(modulos.includes("triagem") && { triagem: { idioma, ...(cidade && { cidade }) } }),
+    ...(modulos.includes("orcamento") && { orcamento: { idioma, moeda, medida: padrao.medida } }),
     ...(modulos.includes("tempo") && { tempo: { idioma } }),
     agendamento: {
       vocabulario: padrao.vocabulario,

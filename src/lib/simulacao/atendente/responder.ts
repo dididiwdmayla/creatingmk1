@@ -4,6 +4,7 @@ import { diaDe, MIN_DIA, minutoLocal } from "../agenda";
 import { falasDe, raizDasFalas, type Falas } from "../falas";
 import { formatarHora, formatarQuando, quandoNaFrase } from "../formato";
 import {
+  nomeDoHorario,
   ocupaHorario,
   type Agendamento,
   type ConfigAgendamento,
@@ -12,7 +13,7 @@ import { valorDaCobranca, type ConfigPagamento } from "../modulos/pagamento";
 import type { Pedido } from "../modulos/pedido";
 import { preencher } from "../texto";
 import type { MotivoRecusa } from "../tipos";
-import { textosDoAtalho, type ModuloDeAtalho } from "./atalhos";
+import { atalhoPedido, textosDoAtalho, type ModuloDeAtalho } from "./atalhos";
 import { entender, itensCitadosNoTexto, numeroDaOpcao, type Entendido, type Intencao } from "./entender";
 import { janelasDoDia, semanaPorExtenso, situacaoAgora, textoDasJanelas } from "./funcionamento";
 import { normalizar } from "./texto";
@@ -429,19 +430,22 @@ class Atendente {
   }
 
   private textoDoMeu(modelo: string, a: Agendamento): string {
-    return preencher(modelo, { item: this.itens[a.item]?.nome ?? "", quando: this.naFrase(a.inicio) });
+    return preencher(modelo, {
+      item: nomeDoHorario({ itens: this.itens }, a),
+      quando: this.naFrase(a.inicio),
+    });
   }
 
   /** Quem não marca horário resolve na folha do ramo; sem folha, uma pessoa. */
-  private peloAtalho(item?: number): RespostaAtendente {
-    const [modulo] = this.c.atalhos ?? [];
+  private peloAtalho(item?: number, pedido?: ModuloDeAtalho): RespostaAtendente {
+    const modulo = pedido ?? this.c.atalhos?.[0];
     if (!modulo) return this.pessoa(this.f.auto.naoEntendi);
     if (modulo === "pedido" && (this.c.pausado || this.c.agenda?.aberto === false)) {
       const { pausadoTexto, fechadoTexto } = this.f.ped;
       return { falas: [{ texto: this.c.pausado ? pausadoTexto : fechadoTexto }], resolveu: true };
     }
     return {
-      falas: [{ texto: textosDoAtalho(modulo, this.f).convite, opcoes: this.atalhos(item).slice(0, 1) }],
+      falas: [{ texto: textosDoAtalho(modulo, this.f).convite, opcoes: this.atalhos(item).filter((o) => o.acao.t === "abrir" && o.acao.modulo === modulo) }],
       resolveu: true,
     };
   }
@@ -594,6 +598,11 @@ class Atendente {
       if (oferecido.length === 1) return this.tocar(oferecido[0].acao);
     }
 
+    const atalho = atalhoPedido(texto, this.c.atalhos ?? []);
+    if (atalho && !e.intencoes.some((i) => ["pessoa", "promessa", "onde", "funcionamento"].includes(i))) {
+      if (atalho === "pedido" && this.c.pedido) return this.meuPedido(this.c.pedido);
+      return this.peloAtalho(e.itens.length === 1 ? e.itens[0] : undefined, atalho);
+    }
     if (e.intencoes.length === 0) return this.pessoa(this.f.auto.naoEntendi);
     this.pediuTudo = /\bprecos|valores|tabela|prices|precios|tarifs|preise|prezzi|prijzen\b/.test(alvo);
     const respostas = e.intencoes.map((i) => this.uma(i, e));

@@ -1,6 +1,7 @@
 import { agendaDeExemplo, situacaoDoHorario, vagaEm, type FaixaSemana } from "../agenda";
 import type { EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ModuloSimulacao } from "./contrato";
+import { indiceDe, recusa, soTemChaves } from "./dados";
 
 /**
  * MÓDULO DE AGENDAMENTO — as regras. A agenda é uma lista só; "livre" é
@@ -8,7 +9,7 @@ import type { ModuloSimulacao } from "./contrato";
  */
 
 /** Como o nicho chama o que está sendo marcado — muda os textos, não a regra. */
-export const VOCABULARIOS = ["horario", "visita", "retirada", "consulta"] as const;
+export const VOCABULARIOS = ["horario", "visita", "testdrive", "retirada", "consulta"] as const;
 export type Vocabulario = (typeof VOCABULARIOS)[number];
 
 export interface ItemAgenda {
@@ -56,6 +57,10 @@ export interface Agendamento {
   id: string;
   /** Índice em `ConfigAgendamento.itens`. */
   item: number;
+  /** Os outros serviços do mesmo horário, quando nasceu de um orçamento. */
+  tambem?: number[];
+  /** O valor combinado no orçamento, no lugar do preço de tabela. */
+  valorCent?: number;
   /** Índice em `ConfigAgendamento.profissionais`. */
   profissional?: number;
   /** Minuto local (ver ../agenda.ts). */
@@ -73,21 +78,24 @@ export interface Agendamento {
   exemplo?: true;
 }
 
+/** "Polimento + Higienização": tudo o que este horário inclui. */
+export function nomeDoHorario({ itens }: Pick<ConfigAgendamento, "itens">, a: Pick<Agendamento, "item" | "tambem">): string {
+  return [a.item, ...(a.tambem ?? [])].map((i) => itens[i]?.nome).filter(Boolean).join(" + ");
+}
+
+/** Quanto este horário vale: o combinado, ou o da tabela. */
+export function valorDoHorario(
+  { itens }: Pick<ConfigAgendamento, "itens">,
+  a: Pick<Agendamento, "item" | "valorCent">,
+): number | undefined {
+  return a.valorCent ?? itens[a.item]?.valorCent;
+}
+
 export interface EstadoAgendamento {
   lista: Agendamento[];
 }
 
 type Resultado = { ok: true; estado: EstadoAgendamento } | { ok: false; motivo: MotivoRecusa };
-
-const recusa = (motivo: MotivoRecusa): Resultado => ({ ok: false, motivo });
-
-function soTemChaves(dados: Record<string, unknown>, chaves: readonly string[]): boolean {
-  return Object.keys(dados).every((chave) => chaves.includes(chave));
-}
-
-function indiceDe(valor: unknown, tamanho: number): valor is number {
-  return Number.isInteger(valor) && (valor as number) >= 0 && (valor as number) < tamanho;
-}
 
 function agendar(
   config: ConfigAgendamento,

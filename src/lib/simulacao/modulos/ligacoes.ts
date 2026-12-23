@@ -1,11 +1,11 @@
-import { diaDe, minutoLocal } from "../agenda";
+import { diaDe, minutoLocal, vagaEm } from "../agenda";
 import { escolherVagas } from "../atendente/vagas";
 import type { Assunto, Fala, Opcao } from "../atendente/responder";
 import { falasDe } from "../falas";
 import { formatarQuando, quandoNaFrase } from "../formato";
 import { preencher } from "../texto";
 import type { EstadoApresentacao, EventoSimulacao } from "../tipos";
-import type { Agendamento } from "./agendamento";
+import { nomeDoHorario, type Agendamento } from "./agendamento";
 import { comFalas } from "./conversa";
 
 /**
@@ -18,7 +18,7 @@ export function ligar(
   depois: EstadoApresentacao,
   evento: EventoSimulacao,
 ): EstadoApresentacao {
-  return avisarNaConversa(antes, garantirHorario(antes, depois), evento);
+  return avisarNaConversa(antes, agendarOrcamento(antes, garantirHorario(antes, depois), evento), evento);
 }
 
 function aprovadaAgora(antes: EstadoApresentacao, depois: EstadoApresentacao) {
@@ -50,6 +50,32 @@ function garantirHorario(antes: EstadoApresentacao, depois: EstadoApresentacao):
   };
 }
 
+/** Orçamento aceito é horário marcado: já nasce confirmado, com o valor combinado. */
+function agendarOrcamento(
+  antes: EstadoApresentacao,
+  depois: EstadoApresentacao,
+  evento: EventoSimulacao,
+): EstadoApresentacao {
+  const agenda = depois.config.agendamento;
+  const lista = depois.modulos.agendamento?.lista;
+  if (antes.modulos.orcamento === depois.modulos.orcamento || !agenda || !lista) return depois;
+  const aceito = depois.modulos.orcamento?.orcamentos.find((o) => o.agendamento === evento.id);
+  if (!aceito) return depois;
+  const [item, ...tambem] = aceito.servicos;
+  const inicio = aceito.inicio!;
+  const novo: Agendamento = {
+    id: evento.id,
+    item,
+    ...(tambem.length > 0 && { tambem }),
+    valorCent: aceito.valorCent!,
+    ...(agenda.profissionais.length > 0 && { profissional: vagaEm(agenda, lista, inicio) ?? 0 }),
+    inicio,
+    status: "confirmado",
+    em: evento.em,
+  };
+  return { ...depois, modulos: { ...depois.modulos, agendamento: { lista: [...lista, novo] } } };
+}
+
 function avisarNaConversa(
   antes: EstadoApresentacao,
   depois: EstadoApresentacao,
@@ -69,7 +95,7 @@ function avisarNaConversa(
   const hoje = diaDe(minutoLocal(agora, agenda.offsetMin));
   const dizer = (modelo: string, a: Agendamento) =>
     preencher(modelo, {
-      item: agenda.itens[a.item].nome,
+      item: nomeDoHorario(agenda, a),
       quando: quandoNaFrase(a.inicio, hoje, config.idioma, config.palavras),
     });
 

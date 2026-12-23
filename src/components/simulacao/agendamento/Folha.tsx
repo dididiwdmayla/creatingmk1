@@ -5,10 +5,11 @@ import { useState } from "react";
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
-import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { precoDoHorario } from "./preco";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
@@ -42,6 +43,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
         ambientacao={ambientacao}
         config={config}
         sinal={sinalDe(estado, meu)}
+        preco={precoDoHorario(estado, meu)}
         aoPagar={() => aoAbrir("pagamento", { rever: meu.id })}
         aoFechar={aoFechar}
         aoRepetir={() => {
@@ -226,6 +228,7 @@ function Confirmacao({
   ambientacao,
   config,
   sinal,
+  preco,
   aoPagar,
   aoFechar,
   aoRepetir,
@@ -235,6 +238,7 @@ function Confirmacao({
   agora: number;
   config: NonNullable<ReturnType<PropsFolha["canal"]["ler"]>["estado"]["config"]["agendamento"]>;
   sinal: SinalDoHorario | undefined;
+  preco: string | undefined;
   aoPagar(): void;
   aoRepetir(): void;
 }) {
@@ -245,7 +249,6 @@ function Confirmacao({
   const recusado = meu.status === "recusado";
   const perdido = !ocupaHorario(meu);
   const cobrar = sinal && !sinal.pago && !perdido && !guardado ? sinal : undefined;
-  const servico = config.itens[meu.item];
   const quem = meu.profissional === undefined ? undefined : config.profissionais[meu.profissional];
 
   return (
@@ -263,10 +266,10 @@ function Confirmacao({
               <p className="apx-det">{preencher(textos.painel.antes, { quando: quando(meu.antes) })}</p>
             )}
             <p className="apx-oque">
-              {[servico.nome, quem].filter(Boolean).join(" · ")}
+              {[nomeDoHorario(config, meu), quem].filter(Boolean).join(" · ")}
             </p>
             <p className="apx-det">
-              {[servico.preco, preencher(textos.emNomeDe, { nome: config.cliente })]
+              {[preco, preencher(textos.emNomeDe, { nome: config.cliente })]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

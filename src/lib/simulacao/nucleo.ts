@@ -4,6 +4,7 @@ import { ligar } from "./modulos/ligacoes";
 import { agoraDaSessao } from "./relogio";
 import {
   LIMITE_EVENTOS,
+  MAX_ESTADO_BYTES,
   type ConfigPorModulo,
   type ConfigSessao,
   type EstadoApresentacao,
@@ -67,7 +68,14 @@ export function aplicarEvento(
     vistos: [...estado.vistos, evento.id],
     modulos: { ...estado.modulos, ...resultado.outros, [id]: resultado.estado },
   };
-  return { ok: true, estado: ligar(estado, depois, naSessao) };
+  const ligado = ligar(estado, depois, naSessao);
+  if (tamanhoDoEstado(ligado) > MAX_ESTADO_BYTES) return { ok: false, motivo: "limite" };
+  return { ok: true, estado: ligado };
+}
+
+/** Em bytes de verdade: letra com acento e emoji contam pelo que ocupam. */
+export function tamanhoDoEstado(estado: EstadoApresentacao): number {
+  return new TextEncoder().encode(JSON.stringify(estado)).length;
 }
 
 function aplicarNoModulo<Id extends ModuloId>(

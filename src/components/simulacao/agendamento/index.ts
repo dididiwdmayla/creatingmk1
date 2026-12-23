@@ -1,6 +1,6 @@
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { formatarQuando } from "@/lib/simulacao/formato";
-import type { Agendamento, ConfigAgendamento } from "@/lib/simulacao/modulos/agendamento";
+import { nomeDoHorario, type Agendamento, type ConfigAgendamento } from "@/lib/simulacao/modulos/agendamento";
 
 import type { ContextoRecado, Recado, TelaModulo } from "../comum";
 import { FolhaAgendamento } from "./Folha";
@@ -8,15 +8,16 @@ import { PainelAgendamento } from "./Painel";
 
 function recado(
   titulo: string,
-  { id, item, inicio }: Agendamento,
+  agendamento: Agendamento,
   config: ConfigAgendamento,
   { textos, idioma, agora }: ContextoRecado,
 ): Recado {
+  const { id, inicio } = agendamento;
   const hoje = diaDe(minutoLocal(agora, config.offsetMin));
   return {
     id,
     titulo,
-    texto: `${config.itens[item].nome} · ${formatarQuando(inicio, hoje, idioma, textos)}`,
+    texto: `${nomeDoHorario(config, agendamento)} · ${formatarQuando(inicio, hoje, idioma, textos)}`,
   };
 }
 

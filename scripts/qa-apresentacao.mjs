@@ -33,6 +33,9 @@
  *                 segundo e deslocamento de layout até 0,1.
  *
  *   --so=pedido   lanchonete: cardápio, cozinha, pagamento e a pausa.
+ *   --so=proposta multimarcas e imobiliária: lance, contraproposta, visita.
+ *   --so=triagem  advocacia: três toques, a ficha e a conversa marcada.
+ *   --so=orcamento  automotiva e tatuagem: foto reduzida no aparelho, valor e horário.
  *
  * As demos dos passos antigos têm só o agendamento ligado; as dos novos
  * (`idCheio`) vêm com o padrão do nicho.

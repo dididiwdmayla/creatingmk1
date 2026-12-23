@@ -1,4 +1,6 @@
+import { normalizar } from "./atendente/texto";
 import type { Vocabulario } from "./modulos/agendamento";
+import type { Medida } from "./modulos/orcamento";
 import type { FuncionamentoSimulacao, ModuloId } from "./tipos";
 
 /**
@@ -17,6 +19,12 @@ export interface PadraoNicho {
   funcionamento: FuncionamentoSimulacao;
   /** O cardápio inclui o que está nas seções do site, não só nos serviços. */
   cardapio?: true;
+  /** Nenhum preço em lugar nenhum da sessão, nem que a demo o escreva. */
+  semPreco?: true;
+  /** Pedir nota depois do atendimento não cabe nesta profissão. */
+  semAvaliacao?: true;
+  /** O que o orçamento mede. */
+  medida: Medida;
 }
 
 const COMERCIAL: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5, 6], abre: "09:00", fecha: "18:00" };
@@ -28,14 +36,49 @@ export const PADRAO: PadraoNicho = {
   vocabulario: "horario",
   duracaoMin: 60,
   funcionamento: COMERCIAL,
+  medida: "tamanho",
 };
 
-/** O preço ali é o do imóvel ou do carro: 30% disso não é sinal de visita. */
-const SEM_PAGAMENTO: ModuloId[] = ["conversa", "agendamento", "tempo"];
+const AGENDA: ModuloId[] = PADRAO.modulos;
+/** Orçamento primeiro; o valor combinado é que vira sinal. */
+const ORCAMENTO: ModuloId[] = ["orcamento", "conversa", "agendamento", "pagamento", "tempo"];
 
+/** O preço ali é o do imóvel ou do carro: negocia-se, e 30% disso não é sinal de visita. */
+const A_VENDA: Partial<PadraoNicho> = {
+  modulos: ["proposta", "agendamento", "conversa", "tempo"],
+};
+
+/** Profissão que atende por assunto: nenhum preço, nenhuma cobrança, nenhuma promessa. */
+const POR_ASSUNTO: Partial<PadraoNicho> = {
+  modulos: ["triagem", "agendamento", "conversa", "tempo"],
+  proibidos: ["pagamento", "pedido", "proposta", "orcamento"],
+  semPreco: true,
+  vocabulario: "consulta",
+  funcionamento: ESCRITORIO,
+};
+
+const OBRA: Partial<PadraoNicho> = {
+  modulos: ORCAMENTO,
+  medida: "lugar",
+  vocabulario: "visita",
+  funcionamento: { ...COMERCIAL, abre: "08:00" },
+};
+
+/**
+ * O MAPA, um só. Skin nova de um nicho listado já nasce com o módulo certo;
+ * nicho que não está aqui cai em PADRAO. A chave não tem acento nem caixa.
+ */
 const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
   barbearia: { duracaoMin: 30, funcionamento: { ...COMERCIAL, fecha: "19:00" } },
-  tatuagem: { funcionamento: { dias: [2, 3, 4, 5, 6], abre: "10:00", fecha: "19:00" } },
+  tatuagem: {
+    modulos: ["conversa", "agendamento", "orcamento", "pagamento", "tempo"],
+    funcionamento: { dias: [2, 3, 4, 5, 6], abre: "10:00", fecha: "19:00" },
+  },
+  petshop: { modulos: AGENDA },
+  estetica: { modulos: AGENDA },
+  salao: { modulos: AGENDA, funcionamento: { ...COMERCIAL, fecha: "19:00" } },
+  academia: { modulos: AGENDA, funcionamento: { ...COMERCIAL, abre: "06:00", fecha: "22:00" } },
+  personal: { modulos: AGENDA, funcionamento: { ...COMERCIAL, abre: "06:00", fecha: "21:00" } },
   lancheria: {
     modulos: ["pedido", "conversa", "pagamento"],
     cardapio: true,
@@ -43,11 +86,19 @@ const POR_NICHO: Record<string, Partial<PadraoNicho>> = {
     duracaoMin: 30,
     funcionamento: { dias: [0, 2, 3, 4, 5, 6], abre: "18:00", fecha: "23:30" },
   },
-  imobiliaria: { modulos: SEM_PAGAMENTO, vocabulario: "visita" },
-  multimarcas: { modulos: SEM_PAGAMENTO, vocabulario: "visita" },
-  advocacia: { modulos: SEM_PAGAMENTO, vocabulario: "consulta", funcionamento: ESCRITORIO, proibidos: ["pagamento"] },
+  imobiliaria: { ...A_VENDA, vocabulario: "visita" },
+  multimarcas: { ...A_VENDA, vocabulario: "testdrive" },
+  "estetica automotiva": { modulos: ORCAMENTO, medida: "carro" },
+  construcao: OBRA,
+  eletricista: OBRA,
+  advocacia: { ...POR_ASSUNTO, semAvaliacao: true },
+  psicologia: { ...POR_ASSUNTO, semAvaliacao: true },
+  contabilidade: POR_ASSUNTO,
 };
 
+export const NICHOS_MAPEADOS = Object.keys(POR_NICHO);
+
 export function padraoDoNicho(nicho: string): PadraoNicho {
-  return { ...PADRAO, ...(Object.hasOwn(POR_NICHO, nicho) ? POR_NICHO[nicho] : undefined) };
+  const chave = normalizar(nicho);
+  return { ...PADRAO, ...(Object.hasOwn(POR_NICHO, chave) ? POR_NICHO[chave] : undefined) };
 }
