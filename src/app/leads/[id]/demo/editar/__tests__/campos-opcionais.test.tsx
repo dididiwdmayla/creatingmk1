@@ -29,12 +29,15 @@ describe("controles opcionais do editor", () => {
     expect(html).toMatch(/Já [^<]*Registro profissional[^<]*esvaziados/);
   });
 
-  it("semPreco tira o preço; exemplo sem depoimentos tira o grupo", () => {
+  it("semPreco tira o preço; sem depoimento no exemplo e sem a seção, o grupo sai", () => {
     expect(painel(base)).toContain('id="campo-servicos.0.preco"');
+    // A barbearia nasce sem depoimento: a seção no contrato mantém o grupo.
+    expect(base.demoDataExemplo.depoimentos).toEqual([]);
     expect(painel(base)).toContain("Adicionar depoimento");
     const html = painel({
       ...base,
       semPreco: true,
+      secoes: base.secoes.filter((secao) => secao.id !== "depoimentos"),
       demoDataExemplo: { ...base.demoDataExemplo, depoimentos: [] },
     });
     expect(html).not.toContain("campo-servicos.0.preco");

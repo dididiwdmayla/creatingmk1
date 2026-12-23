@@ -1,1067 +1,561 @@
-import { BARBEARIA_COMPOSICAO_CSS } from "./composicao";
 import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { contrasteWcag, HEX_RE } from "@/lib/demos/contraste";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
+import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
-import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
-import { AnimatedScissors } from "./interactive/AnimatedScissors";
-import { IntroExperience } from "./interactive/IntroExperience";
+import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
+
+import { BARBEARIA_DESENHOS } from "./desenhos";
 import { LedEdges } from "./interactive/LedEdges";
-import { ScrollHeader } from "./interactive/ScrollHeader";
+import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
-import { BARBEARIA_SECOES } from "./secoes";
-import { TeamCard } from "./interactive/TeamCard";
 import { TypewriterText } from "./interactive/TypewriterText";
+import { Encosto } from "./pecas/Encosto";
+import { Ferramenta } from "./pecas/Ferramentas";
+import { linhasDoNome } from "./pecas/linhas";
+import { Navalha } from "./pecas/Navalha";
+import { NomeFundido } from "./pecas/NomeFundido";
+import { BARBEARIA_SECOES } from "./secoes";
 
 /**
- * Skin "Barbearia Editorial" — conversão fiel do material bruto
- * (skins-raw/barbearia): editorial escuro com seções numeradas, etiquetas
- * mono, headlines display condensadas, lista de serviços com preço, equipe,
- * citação-ritual, passos de agendamento e contato.
+ * Skin "Barbearia Editorial": a barbearia de ofício, com matéria e calma.
  *
- * Componente PURO: todo texto/imagem vem de `data`, toda cor/fonte/raio/
- * densidade vem de `theme` (aplicado como CSS vars no wrapper). Nenhuma
- * chamada externa — imagens são placeholders locais por slot e o "mapa" é
- * decorativo (o botão de rota é um link comum para o Google Maps).
+ * Componente PURO e com um só caminho de render: os slots e as seções são os
+ * mesmos nas quatro variantes, e `theme.barbearia.desenho` escolhe a folha de
+ * estilo (./desenhos/) e as peças próprias (./pecas/). Só a folha ativa vai
+ * para o HTML.
  *
- * Estrutura editável: as seções renderizam na ordem efetiva de
- * DemoData.ordemSecoes (ver lib/demos/estrutura.ts), respeitam
- * DemoSecao.oculta e alinhamento (onde BARBEARIA_SECOES declara
- * alignOptions). A numeração das seções numeradas ("01 / FILOSOFIA") é
- * recalculada pela ordem visível — reordenar nunca deixa número furado.
- *
- * Os atributos `data-demo-slot` marcam cada texto com o caminho do slot em
- * DemoData — o editor visual usa isso para focar o campo certo ao clicar
- * no preview. São atributos inertes na demo pública.
+ * O que some inteiro sem o dado: linha de contato, botão de agendamento (sem
+ * WhatsApp nem telefone), botão de rota (sem endereço) e a seção de
+ * depoimentos enquanto não há nenhum cadastrado.
  */
 
 const SECTION_PAD: Record<Densidade, string> = {
-  compacta: "4.5rem",
-  confortavel: "7rem",
-  arejada: "9rem",
+  compacta: "clamp(2.25rem, 7vw, 5.5rem)",
+  confortavel: "clamp(3rem, 9vw, 7.5rem)",
+  arejada: "clamp(3.75rem, 11vw, 9.5rem)",
 };
 
-/**
- * Intensidade de hover/transição por nível de animação — consumida como
- * CSS vars (`--d-anim-*`) por qualquer elemento com transição na skin
- * (CTA, cards, linhas de serviço). "nenhuma" zera duração e deslocamento:
- * o hover ainda funciona (cor/borda mudam), só não anima.
- */
-const ANIM_DURATION: Record<Animacao, string> = {
-  nenhuma: "0ms",
-  sutil: "200ms",
-  marcante: "450ms",
+/** Altura/largura dos arquivos de produção (public/demos/barbearia/foto). */
+const MEDIDAS: Record<string, readonly [number, number]> = {
+  hero: [1600, 2000],
+  "agendamento-rapido": [1600, 1600],
+  mapa: [1600, 2000],
 };
-const ANIM_HOVER_SCALE: Record<Animacao, string> = {
-  nenhuma: "1",
-  sutil: "1.02",
-  marcante: "1.06",
-};
-const ANIM_HOVER_LIFT: Record<Animacao, string> = {
-  nenhuma: "0px",
-  sutil: "-2px",
-  marcante: "-8px",
-};
+const RETRATO = [1600, 2133] as const;
 
-/** Seções que carregam número na etiqueta, na ordem visível. */
-const SECOES_NUMERADAS = new Set(["filosofia", "servicos", "equipe", "ritual", "contato"]);
-
-/**
- * Seções cujo título (ou citação, no Ritual) usa máquina de escrever POR
- * DEFAULT — fiel ao material bruto. O override por seção
- * (DemoSecao.animacaoEntrada) liga/desliga isso por cima.
- */
-const TYPEWRITER_DEFAULT = new Set(["filosofia", "servicos", "equipe", "ritual", "contato"]);
-
-/** Link wa.me a partir do número exibido; sem número, âncora pro contato. */
-function waHref(whatsapp: string | undefined): string {
-  const digitos = (whatsapp ?? "").replace(/\D/g, "");
-  return digitos ? `https://wa.me/${digitos}` : "#contato";
+/** A primeira cor que se lê sobre todos os fundos; a última é o recurso garantido. */
+function legivel(cor: string, fundos: readonly string[], reserva: string): string {
+  if (!HEX_RE.test(cor)) return reserva;
+  return fundos.every((fundo) => !HEX_RE.test(fundo) || contrasteWcag(cor, fundo) >= 4.5) ? cor : reserva;
 }
 
-/**
- * Etiqueta de seção. O original alterna dois estilos: "caixa" (borda +
- * fundo com blur — Filosofia/Ritual/Booking/Contato) e texto solto sem
- * caixa (Serviços/Equipe/QuickBooking).
- */
-function Etiqueta({
-  numero,
-  texto,
-  caixa,
-  slot,
-  className = "mb-6",
-}: {
-  numero?: string;
-  texto?: string;
-  caixa?: boolean;
-  slot?: string;
-  className?: string;
-}) {
-  if (!texto) return null;
-  const label = numero ? `${numero} / ${texto}` : texto;
-  if (caixa) {
-    return (
-      <span
-        data-demo-slot={slot}
-        className={`${className} inline-block border border-[var(--d-accent)]/25 bg-[var(--d-bg)]/40 px-4 py-1.5 font-[family-name:var(--d-mono)] text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--d-accent)] backdrop-blur-sm md:text-xs`}
-      >
-        {label}
-      </span>
-    );
-  }
+function telefoneHref(telefone: string | undefined): string | undefined {
+  const limpo = (telefone ?? "").replace(/[^\d+]/g, "");
+  return limpo ? `tel:${limpo}` : undefined;
+}
+
+/** WhatsApp com mensagem pronta → telefone → nada (o botão não existe). */
+function canalDeAgendamento(data: SkinProps["data"], mensagem: string): string | undefined {
+  const digitos = (data.whatsapp ?? "").replace(/\D/g, "");
+  if (digitos) return `https://wa.me/${digitos}?text=${encodeURIComponent(mensagem)}`;
+  return telefoneHref(data.telefone);
+}
+
+function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
+  if (!href || !texto) return null;
   return (
-    <span
+    <a
+      href={href}
       data-demo-slot={slot}
-      className={`${className} block font-[family-name:var(--d-mono)] text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--d-accent)] md:text-xs`}
+      className={linha ? "be-botao be-botao-linha" : "be-botao"}
+      {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
-      {label}
-    </span>
+      {texto}
+    </a>
   );
 }
 
-/** `animado` reproduz a máquina de escrever do original (só nas seções que a usavam). */
-function Headline({ texto, animado, slot }: { texto?: string; animado?: boolean; slot?: string }) {
-  if (!texto) return null;
+/** Slot de foto. O recorte é da folha de cada desenho, nunca do arquivo. */
+function Foto({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
+  const src = data.imagens[slot];
+  if (!src) return null;
+  const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
-    <h2
-      data-demo-slot={slot}
-      className="font-[family-name:var(--d-display)] text-4xl uppercase leading-tight tracking-tight text-[var(--d-text)] md:text-5xl"
-    >
-      {animado ? <TypewriterText text={texto} triggerOnInView speed={40} /> : texto}
-    </h2>
+    <div className="be-foto" data-be-foto={slot}>
+      <Image
+        src={src}
+        alt={data.imagensAlt?.[slot] ?? ""}
+        width={largura}
+        height={altura}
+        unoptimized
+        loading={eager ? "eager" : "lazy"}
+        data-demo-slot={`imagens.${slot}`}
+      />
+    </div>
   );
 }
 
-/** Ícone do WhatsApp usado no CTA de agendamento rápido (chrome fixo, não dado do lead). */
-function WhatsAppIcon() {
-  return (
-    <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.51 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.717-1.458L0 24zm6.59-4.846c1.6.95 3.1 1.455 4.7 1.456 5.483 0 9.94-4.444 9.943-9.914.002-2.651-1.023-5.143-2.884-7.009C16.486 1.82 14.004.792 11.4.792 5.92.792 1.463 5.235 1.461 10.704c-.001 1.71.463 3.38 1.341 4.904l-.991 3.619 3.731-.975c1.51.82 3.1 1.25 4.8 1.25v-.01zM17.43 14.8c-.3-.15-.1.45-.75-.45-.65-.9-1.15-1.1-1.35-1.15-.2-.05-.35-.05-.5.15-.15.2-.6.75-.75.9-.15.15-.3.15-.6 0-.3-.15-1.25-.45-2.38-1.45-.9-.8-1.5-1.8-1.7-2.1-.2-.3-.02-.45.13-.6.13-.13.3-.35.45-.5.15-.15.2-.25.3-.45.1-.2.05-.35-.02-.5-.07-.15-.65-1.55-.9-2.1-.23-.6-.5-.5-.7-.5h-.6c-.2 0-.5.05-.75.3-.25.25-1 1-1 2.4s1 2.8 1.15 3c.15.2 2 3.05 4.85 4.25.7.3 1.2.5 1.6.65.7.2 1.35.2 1.85.15.55-.08 1.7-.7 1.95-1.35.25-.65.25-1.2.15-1.35-.1-.15-.3-.25-.6-.4z" />
-    </svg>
-  );
+/**
+ * A última frase de um texto, separada para o desenho poder dar outro peso a
+ * ela. Texto de uma frase só volta inteiro em `resto`.
+ */
+function separarFim(texto: string): { inicio: string; resto: string } {
+  const corte = /^([\s\S]*[.!?])\s+(\S[\s\S]*)$/.exec(texto.trim());
+  return corte ? { inicio: corte[1], resto: corte[2] } : { inicio: "", resto: texto.trim() };
 }
 
-function Placeholder({
-  src,
-  alt,
-  sizes,
-  priority,
-  slot,
-}: {
-  src: string;
-  alt: string;
-  sizes: string;
-  priority?: boolean;
-  slot?: string;
-}) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      unoptimized
-      data-demo-slot={slot}
-      className="object-cover"
-      sizes={sizes}
-      priority={priority}
-    />
-  );
-}
+/** `subtitulo` "01"/"02" de demo antiga era numeração decorativa: não volta à página. */
+const soNumero = (texto: string | undefined) => /^\s*\d+\s*$/.test(texto ?? "");
 
 export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
-  const { paleta, fontes } = theme;
-  const composicao = theme.barbearia;
+  const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
+  const desenho = theme.barbearia?.desenho ?? "cadeira";
+  const s = data.secoes;
+  const nome = data.nome.trim();
+  const maiorPalavra = Math.max(4, ...nome.split(/\s+/).map((p) => p.length));
+  const linhas = linhasDoNome(nome);
+  const porte = nome.length <= 10 ? "curto" : nome.length <= 24 ? "medio" : "longo";
+  const fonteDoNome = heroTitulo.fonte || fontes.display;
+
   const vars = {
-    "--be-sombra": `${composicao?.sombra ?? 24}%`,
-    "--be-saturacao": composicao?.saturacao ?? .8,
     "--d-bg": paleta.fundo,
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
     "--d-accent-ink": paleta.destaqueInk,
+    "--d-accent-2": paleta.acentoSecundario,
+    "--d-accent-3": paleta.acentoTerciario,
     "--d-text": paleta.texto,
     "--d-muted": paleta.textoSuave,
     "--d-border": paleta.borda,
-    "--d-accent-2": paleta.acentoSecundario,
-    "--d-accent-3": paleta.acentoTerciario,
     "--d-radius": theme.raio,
     "--d-display": fontes.display,
     "--d-corpo": fontes.corpo,
-    "--d-mono": fontes.mono,
-    "--d-serif": fontes.serif,
-    "--d-deco": fontes.decorativa,
-    "--d-citacao": fontes.citacao,
-    "--d-destaque": fontes.destaque,
-    // Título hero: controles próprios do editor (aba Tema) — "" em
-    // heroTitulo.fonte herda fontes.display.
-    "--d-hero-font": theme.heroTitulo.fonte || fontes.display,
-    "--d-hero-escala": theme.heroTitulo.escala,
+    "--d-hero-font": fonteDoNome,
+    "--d-hero-escala": heroTitulo.escala,
+    "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
-    "--d-anim-duration": ANIM_DURATION[theme.animacao],
-    "--d-anim-ease": "cubic-bezier(0.16, 1, 0.3, 1)",
-    "--d-hover-scale": ANIM_HOVER_SCALE[theme.animacao],
-    "--d-hover-lift": ANIM_HOVER_LIFT[theme.animacao],
+    // Destaque como LETRA: a cor escolhida no editor só entra se passar 4,5:1.
+    "--be-realce": legivel(paleta.destaque, [paleta.fundo, paleta.fundoAlt, paleta.fundoElevado], paleta.texto),
+    "--be-palavra": maiorPalavra,
+    "--be-linha": Math.max(4, ...linhas.map((l) => l.length)),
+    "--be-linhas": linhas.length,
+    // Largura média da letra, em em. Fonte trocada no editor entra com a
+    // medida mais larga da lista curada: encolhe, mas não passa da borda.
+    ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),
+    ...(desenho === "espelho" && data.imagens.hero && { "--be-loja": `url("${data.imagens.hero}")` }),
   } as CSSProperties;
-  const HERO_ALINHAMENTO_SELF: Record<string, string> = {
-    esquerda: "self-start text-left",
-    centro: "self-center text-center",
-    direita: "self-end text-right",
-  };
 
-  const s = data.secoes;
-  const agendar = waHref(data.whatsapp);
-
-  // Estrutura efetiva: ordem + ocultas resolvidas; números pela ordem visível.
+  const agendar = canalDeAgendamento(data, m.horarioMensagem(nome));
+  const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
   const visiveis = secoesVisiveis(BARBEARIA_SECOES, data);
-  const numeros = new Map<string, string>();
-  for (const id of visiveis) {
-    if (SECOES_NUMERADAS.has(id)) {
-      numeros.set(id, String(numeros.size + 1).padStart(2, "0"));
-    }
-  }
-  const centro = (id: string): boolean => s[id]?.alinhamento === "centro";
+  const apoio = linhaDeApoio(s.hero?.titulo, nome);
+  const temDepoimentos = data.depoimentos.length > 0;
 
-  /**
-   * Animação de entrada resolvida por seção: o override do editor
-   * (DemoSecao.animacaoEntrada) vence; sem override vale o default do
-   * template. O nível global "nenhuma" desliga tudo (o SectionReveal já
-   * se retira sozinho; o typewriter é desligado aqui).
-   */
-  const entradaDe = (id: string) => s[id]?.animacaoEntrada;
-  const typewriter = (id: string): boolean => {
-    if (theme.animacao === "nenhuma") return false;
-    // Animação desligada NESTA seção (aba Estrutura) desliga a máquina de
-    // escrever junto — é a mesma coisa que o nível global "nenhuma" faz.
-    if (!secaoAnimada(data, id)) return false;
-    const entrada = entradaDe(id);
-    return entrada === undefined ? TYPEWRITER_DEFAULT.has(id) : entrada === "typewriter";
-  };
-  // null = sem wrapper. "servicos" sem override fica sem wrapper (sticky
-  // interno — ver SectionReveal); com "fade"/"typewriter" o wrapper é só
-  // opacidade, que não cria containing block.
-  const wrapperTipo = (id: string): RevealTipo | null => {
-    const entrada = entradaDe(id);
-    if (entrada === undefined) return id === "servicos" ? null : "padrao";
+  const revealDe = (id: string): RevealTipo | null => {
+    if (id === "hero" || !secaoAnimada(data, id)) return null;
+    const entrada = s[id]?.animacaoEntrada;
     if (entrada === "nenhuma") return null;
     if (entrada === "deslizar-esquerda") return "esquerda";
     if (entrada === "deslizar-direita") return "direita";
-    return "fade"; // "fade" e "typewriter" (typewriter ganha fade no bloco)
+    return entrada === undefined ? "padrao" : "fade";
+  };
+  /** Máquina de escrever: só quando o operador pediu nesta seção. */
+  const texto = (id: string, valor: string) =>
+    s[id]?.animacaoEntrada === "typewriter" && theme.animacao !== "nenhuma" && secaoAnimada(data, id) ? (
+      <TypewriterText text={valor} triggerOnInView speed={40} />
+    ) : (
+      valor
+    );
+
+  const secao = (id: string, conteudo: ReactNode) => (
+    <section
+      id={id}
+      className={`be-secao be-${id}`}
+      data-be-centro={s[id]?.alinhamento === "centro" ? "" : undefined}
+    >
+      <div className="be-caixa">{conteudo}</div>
+    </section>
+  );
+
+  const cabeca = (id: string) =>
+    (s[id]?.titulo || s[id]?.texto) && (
+      <div className="be-cabeca">
+        {s[id]?.titulo && (
+          <h2 data-demo-slot={`secoes.${id}.titulo`} className="be-titulo">
+            {texto(id, s[id].titulo)}
+          </h2>
+        )}
+        {s[id]?.texto && (
+          <p data-demo-slot={`secoes.${id}.texto`} className="be-lide">
+            {s[id].texto}
+          </p>
+        )}
+      </div>
+    );
+
+  /** Endereço, horário, telefone e Instagram: cada linha só existe com o dado. */
+  const dados = [
+    data.endereco && { slot: "endereco", rotulo: m.endereco, valor: data.endereco },
+    data.horarios && { slot: "horarios", rotulo: m.horario, valor: data.horarios },
+    data.telefone && { slot: "telefone", rotulo: m.telefone, valor: data.telefone, href: telefoneHref(data.telefone) },
+    data.instagram && {
+      slot: "instagram",
+      rotulo: "Instagram",
+      valor: data.instagram,
+      href: `https://instagram.com/${data.instagram.trim().replace(/^@/, "")}`,
+    },
+  ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
+
+  const servico = (item: DemoServico, i: number) => {
+    const preco = formatarPrecoServico(item, idioma, moeda);
+    return (
+      <li key={i} className="be-servico" style={{ "--i": i } as CSSProperties}>
+        {desenho === "rolo" && (
+          <div className="be-elastico" aria-hidden="true">
+            <Ferramenta indice={i} />
+          </div>
+        )}
+        <div className="be-servico-corpo">
+          <div className="be-servico-topo">
+            <h3 data-demo-slot={`servicos.${i}.nome`}>{item.nome}</h3>
+            {preco && (
+              <p data-demo-slot={`servicos.${i}.preco`} className="be-preco">
+                {preco}
+              </p>
+            )}
+          </div>
+          {item.descricao && (
+            <p data-demo-slot={`servicos.${i}.descricao`} className="be-servico-texto">
+              {item.descricao}
+            </p>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  /** O nome do negócio, na matéria de cada desenho. O texto é sempre o nome inteiro. */
+  const nomeDoHero = () => {
+    if (desenho === "cadeira") return <NomeFundido nome={nome} />;
+    if (desenho === "espuma")
+      return linhas.map((linha, i) => (
+        <span key={i} className="be-passada" style={{ "--i": i } as CSSProperties}>
+          {i > 0 && " "}
+          <span>{linha}</span>
+          {i === linhas.length - 1 && <Navalha />}
+        </span>
+      ));
+    return (
+      <span className="be-nome-texto">
+        {nome}
+        {desenho === "espelho" && (
+          <span className="be-gotas" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </span>
+    );
   };
 
   const secoes: Record<string, () => ReactNode> = {
-    /* ── Hero (fixa) ─────────────────────────────────────────── */
     hero: () => (
-      <section id="topo" className="be-hero relative flex min-h-screen items-center overflow-hidden pt-24">
-        <div className="be-hero-grid relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 md:grid-cols-[55%_45%]">
-          <div className="be-hero-copy mt-12 flex flex-col items-start gap-8 md:mt-0">
-            <div>
-              {data.slogan && (
-                <h2
-                  data-demo-slot="slogan"
-                  className="mb-4 font-[family-name:var(--d-destaque)] text-xl italic text-[var(--d-muted)] md:text-2xl"
-                >
-                  {data.slogan}
-                </h2>
-              )}
-              <h1
-                data-demo-slot="secoes.hero.titulo"
-                className={`w-full whitespace-pre-line font-[family-name:var(--d-hero-font)] uppercase leading-[0.9] tracking-tight text-[var(--d-text)] drop-shadow-2xl ${HERO_ALINHAMENTO_SELF[theme.heroTitulo.alinhamento]}`}
-                style={{ fontSize: "calc(var(--be-title-size) * var(--d-hero-escala))" }}
-              >
-                {theme.animacao === "nenhuma" || !secaoAnimada(data, "hero") ? (s.hero?.titulo ?? data.nome) : <TypewriterText text={s.hero?.titulo ?? data.nome} delay={1800} speed={80} />}
-              </h1>
-            </div>
-
+      <section id="topo" className="be-hero">
+        <div className="be-caixa be-hero-grade">
+          <div className="be-hero-peca">
+            {desenho === "cadeira" && <Encosto />}
+            {desenho === "rolo" && (
+              <div className="be-bolsos" aria-hidden="true">
+                {[2, 0, 1, 3, 4].map((indice, i) => (
+                  <i key={indice} style={{ "--i": i } as CSSProperties}>
+                    <Ferramenta indice={indice} />
+                  </i>
+                ))}
+              </div>
+            )}
+            {desenho !== "cadeira" && <Foto slot="hero" data={data} eager />}
+            <h1 data-demo-slot="nome" data-be-porte={porte} className="be-nome">
+              {nomeDoHero()}
+            </h1>
+          </div>
+          <div className="be-hero-texto">
+            {apoio && (
+              <p data-demo-slot="secoes.hero.titulo" className="be-hero-apoio">
+                {apoio}
+              </p>
+            )}
+            {data.slogan && (
+              <p data-demo-slot="slogan" className="be-hero-slogan">
+                {data.slogan}
+              </p>
+            )}
             {s.hero?.texto && (
-              <p
-                data-demo-slot="secoes.hero.texto"
-                className="max-w-[480px] text-base leading-[1.7] text-[var(--d-text)] md:text-[17px]"
-              >
+              <p data-demo-slot="secoes.hero.texto" className="be-hero-p">
                 {s.hero.texto}
               </p>
             )}
-
-            <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row">
-              {s.hero?.cta && (
-                <a
-                  href={agendar}
-                  data-demo-slot="secoes.hero.cta"
-                  data-cursor="open-scissors"
-                  data-cursor-text={s.hero?.cta}
-                  className="w-full rounded-[var(--d-radius)] bg-[var(--d-accent)] px-8 py-4 text-center font-[family-name:var(--d-display)] text-xs font-bold uppercase tracking-[0.2em] text-[var(--d-accent-ink)] transition-opacity hover:opacity-85 sm:w-auto"
-                >
-                  {s.hero.cta}
-                </a>
-              )}
-              {s.hero?.ctaSecundaria && (
-                <a
-                  href="#servicos"
-                  data-demo-slot="secoes.hero.ctaSecundaria"
-                  className="border-b border-transparent pb-1 font-[family-name:var(--d-mono)] text-xs uppercase tracking-[0.18em] text-[var(--d-text)] transition-colors hover:border-[var(--d-accent)] hover:text-[var(--d-accent)]"
-                >
-                  {s.hero.ctaSecundaria} →
+            <div className="be-acoes">
+              <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+              {visiveis.includes("servicos") && s.hero?.ctaSecundaria && (
+                <a href="#servicos" data-demo-slot="secoes.hero.ctaSecundaria" className="be-botao be-botao-linha">
+                  {s.hero.ctaSecundaria}
                 </a>
               )}
             </div>
-
-            <div className="be-hero-stars mt-8 flex gap-4 text-[var(--d-accent)] opacity-80" aria-hidden>
-              <span>★</span>
-              <span>★</span>
-              <span>★</span>
-            </div>
+            {data.cidade && (
+              <p data-demo-slot="cidade" className="be-hero-cidade">
+                {data.cidade}
+              </p>
+            )}
           </div>
-
-          <div
-            data-be-foto className="be-hero-photo relative h-[60vh] w-full overflow-hidden rounded-[var(--d-radius)] md:h-[80vh]"
-          >
-            <Placeholder
-              src={data.imagens.hero}
-              alt={data.imagensAlt?.hero ?? ""}
-              sizes="(max-width: 768px) 100vw, 45vw"
-              priority
-              slot="imagens.hero"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--d-bg)]/80 to-transparent" />
-          </div>
+          {desenho === "cadeira" && <Foto slot="hero" data={data} eager />}
         </div>
       </section>
     ),
 
-    /* ── Agendamento rápido (QuickBooking) ──────────────────── */
     agendamentoRapido: () =>
-      s.agendamentoRapido && (
-        <section className="be-quick relative border-b border-[var(--d-border)] bg-[var(--d-bg-elev)] py-[60px] md:py-[80px]">
-          <div className="be-quick-grid mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 md:grid-cols-[60%_40%]">
-            <div className="flex flex-col items-start gap-5">
-              <Etiqueta
-                texto={s.agendamentoRapido.rotulo}
-                slot="secoes.agendamentoRapido.rotulo"
-                className="mb-0"
-              />
-              <div className="space-y-2">
-                <h2
-                  data-demo-slot="secoes.agendamentoRapido.titulo"
-                  className="font-[family-name:var(--d-display)] uppercase leading-[0.95] tracking-tight text-[var(--d-text)]"
-                  style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)" }}
-                >
-                  {s.agendamentoRapido.titulo}
-                </h2>
-                {s.agendamentoRapido.texto && (
-                  <p
-                    data-demo-slot="secoes.agendamentoRapido.texto"
-                    className="font-[family-name:var(--d-citacao)] text-base italic text-[var(--d-muted)] md:text-lg"
-                  >
-                    {s.agendamentoRapido.texto}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-2 flex flex-col gap-2">
-                {data.endereco && (
-                  <p
-                    data-demo-slot="endereco"
-                    className="text-[17px] font-medium leading-relaxed text-[var(--d-text)]"
-                  >
-                    {data.endereco}
-                  </p>
-                )}
-                {data.horarios && (
-                  <p
-                    data-demo-slot="horarios"
-                    className="font-[family-name:var(--d-mono)] text-xs uppercase tracking-wider text-[var(--d-accent)]"
-                  >
-                    {data.horarios}
-                  </p>
-                )}
-              </div>
-
-              {s.agendamentoRapido.cta && (
-                <div className="mt-4 w-full sm:w-auto">
-                  <a
-                    href={agendar}
-                    data-demo-slot="secoes.agendamentoRapido.cta"
-                    data-cursor="open-scissors"
-                    data-cursor-text={s.hero?.cta}
-                    className="d-cta inline-flex w-full items-center justify-center gap-3 sm:w-auto"
-                  >
-                    <WhatsAppIcon />
-                    <span>{s.agendamentoRapido.cta} →</span>
-                  </a>
-                </div>
-              )}
-            </div>
-
-            <div
-              data-be-foto className="be-quick-photo relative aspect-square w-full overflow-hidden border border-[var(--d-accent)]/25 md:aspect-[4/3]"
-            >
-              <Placeholder
-                src={data.imagens["agendamento-rapido"] ?? data.imagens.hero}
-                alt={data.imagensAlt?.["agendamento-rapido"] ?? ""}
-                sizes="(max-width: 768px) 100vw, 40vw"
-                slot="imagens.agendamento-rapido"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--d-bg)]/70 to-transparent" />
-            </div>
+      s.agendamentoRapido &&
+      secao(
+        "agendamentoRapido",
+        <div className="be-rapido">
+          <Foto slot="agendamento-rapido" data={data} />
+          <div>
+            {cabeca("agendamentoRapido")}
+            <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
           </div>
-        </section>
+        </div>,
       ),
 
-    /* ── Filosofia ──────────────────────────────────────────── */
     filosofia: () =>
-      s.filosofia && (
-        <section className="border-b border-[var(--d-border)] py-[var(--d-sec-y)]">
-          <div className={`mx-auto max-w-7xl px-6 ${centro("filosofia") ? "text-center" : ""}`}>
-            <Etiqueta
-              numero={numeros.get("filosofia")}
-              texto={s.filosofia.rotulo}
-              slot="secoes.filosofia.rotulo"
-              caixa
-              className="mb-8"
-            />
-            <div className="mb-16">
-              <Headline
-                texto={s.filosofia.titulo}
-                slot="secoes.filosofia.titulo"
-                animado={typewriter("filosofia")}
-              />
-            </div>
-            <div className="be-pillars grid gap-12 md:grid-cols-3">
-              {(s.filosofia.itens ?? []).map((pilar, i) => (
-                <div
-                  key={pilar.titulo}
-                  className={`flex flex-col gap-4 ${centro("filosofia") ? "items-center" : ""}`}
-                >
-                  {pilar.subtitulo && (
-                    <span
-                      data-demo-slot={`secoes.filosofia.itens.${i}.subtitulo`}
-                      className="font-[family-name:var(--d-mono)] text-sm text-[var(--d-accent)]"
-                    >
-                      {pilar.subtitulo}
-                    </span>
-                  )}
-                  <h3
-                    data-demo-slot={`secoes.filosofia.itens.${i}.titulo`}
-                    className="font-[family-name:var(--d-display)] text-2xl uppercase tracking-tight text-[var(--d-text)] md:text-3xl"
-                  >
-                    {pilar.titulo}
-                  </h3>
-                  {pilar.texto && (
-                    <p
-                      data-demo-slot={`secoes.filosofia.itens.${i}.texto`}
-                      className="text-sm leading-[1.7] text-[var(--d-muted)] md:text-base"
-                    >
-                      {pilar.texto}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      s.filosofia &&
+      secao(
+        "filosofia",
+        <>
+          {cabeca("filosofia")}
+          <ul className="be-principios">
+            {(s.filosofia.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <h3 data-demo-slot={`secoes.filosofia.itens.${i}.titulo`}>{it.titulo}</h3>
+                {it.subtitulo && !soNumero(it.subtitulo) && (
+                  <p data-demo-slot={`secoes.filosofia.itens.${i}.subtitulo`} className="be-sub">
+                    {it.subtitulo}
+                  </p>
+                )}
+                {it.texto && <p data-demo-slot={`secoes.filosofia.itens.${i}.texto`}>{it.texto}</p>}
+              </li>
+            ))}
+          </ul>
+        </>,
       ),
 
-    /* ── Serviços ───────────────────────────────────────────── */
-    servicos: () => (
-      <section
-        id="servicos"
-        className="relative border-b border-[var(--d-border)] bg-[var(--d-bg)] py-[var(--d-sec-y)]"
-      >
-        <div className="be-services-grid mx-auto grid max-w-7xl gap-12 px-6 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <div className="be-services-heading sticky top-32 flex flex-col gap-6">
-              <div>
-                <Etiqueta
-                  numero={numeros.get("servicos")}
-                  texto={s.servicos?.rotulo}
-                  slot="secoes.servicos.rotulo"
-                />
-                <div className="mb-8">
-                  <Headline
-                    texto={s.servicos?.titulo}
-                    slot="secoes.servicos.titulo"
-                    animado={typewriter("servicos")}
-                  />
-                </div>
-              </div>
-              <div
-                data-be-foto className="be-services-photo relative aspect-[4/3] w-full overflow-hidden rounded-[var(--d-radius)] border border-[var(--d-border)] md:aspect-[3/4]"
-              >
-                <Placeholder
-                  src={data.imagens.servicos}
-                  alt={data.imagensAlt?.servicos ?? ""}
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  slot="imagens.servicos"
-                />
-              </div>
-            </div>
+    servicos: () =>
+      s.servicos &&
+      secao(
+        "servicos",
+        <>
+          <div className="be-servicos-topo">
+            {cabeca("servicos")}
+            <Foto slot="servicos" data={data} />
           </div>
+          <ul className="be-lista">{data.servicos.map(servico)}</ul>
+          <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
+        </>,
+      ),
 
-          <div className="md:col-span-8">
-            <div className="be-service-list flex flex-col border-t border-[var(--d-border)]">
-              {data.servicos.map((servico, i) => (
-                <div
-                  key={servico.nome}
-                  data-cursor="comb"
-                  data-cursor-text={s.servicos?.cta}
-                  className="be-service-row group flex flex-col border-b border-[var(--d-border)] py-8 transition-[color,border-color] duration-[var(--d-anim-duration)] hover:border-[var(--d-accent)]/60"
-                >
-                  <div className="mb-3 flex items-baseline justify-between gap-4">
-                    <h3
-                      data-demo-slot={`servicos.${i}.nome`}
-                      className="font-[family-name:var(--d-display)] text-2xl uppercase tracking-tight text-[var(--d-text)] transition-colors duration-[var(--d-anim-duration)] group-hover:text-[var(--d-accent)] md:text-3xl"
-                    >
-                      {servico.nome}
-                    </h3>
-                    <span
-                      data-demo-slot={`servicos.${i}.preco`}
-                      className="font-[family-name:var(--d-mono)] text-sm font-medium tracking-wider text-[var(--d-accent)]"
-                    >
-                      {formatarPrecoServico(servico, idioma, moeda)}
-                    </span>
-                  </div>
-                  {servico.descricao && (
-                    <p
-                      data-demo-slot={`servicos.${i}.descricao`}
-                      className="max-w-xl text-sm leading-[1.7] text-[var(--d-muted)] md:text-base"
-                    >
-                      {servico.descricao}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    ),
-
-    /* ── Equipe ─────────────────────────────────────────────── */
     equipe: () =>
       s.equipe &&
-      (s.equipe.itens?.length ?? 0) > 0 && (
-        <section id="equipe" className="bg-[var(--d-bg-alt)] py-[var(--d-sec-y)]">
-          <div className="mx-auto max-w-7xl px-6">
-            <div
-              className={`mb-20 flex items-start ${
-                centro("equipe") ? "justify-center text-center" : "justify-between"
-              }`}
-            >
-              <div>
-                <Etiqueta
-                  numero={numeros.get("equipe")}
-                  texto={s.equipe.rotulo}
-                  slot="secoes.equipe.rotulo"
-                />
-                <Headline
-                  texto={s.equipe.titulo}
-                  slot="secoes.equipe.titulo"
-                  animado={typewriter("equipe")}
-                />
-              </div>
-              {!centro("equipe") && (
-                <div className="hidden md:block">
-                  <AnimatedScissors />
-                </div>
-              )}
-            </div>
-            <div className="be-team-grid grid grid-cols-1 gap-8 md:grid-cols-3">
-              {(s.equipe.itens ?? []).map((membro, i) => (
-                <div key={membro.titulo} data-demo-slot={`secoes.equipe.itens.${i}.titulo`}>
-                  <TeamCard
-                    imageSrc={data.imagens[`equipe-${i + 1}`] ?? data.imagens.hero}
-                    alt={data.imagensAlt?.[`equipe-${i + 1}`] ?? ""}
-                    indice={i}
-                    cursorTexto={s.equipe.cta}
-                    nome={membro.titulo}
-                    subtitulo={membro.subtitulo}
-                    detalhe={membro.detalhe}
-                    bio={membro.texto}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ),
-
-    /* ── Ritual (citação) ───────────────────────────────────── */
-    ritual: () =>
-      s.ritual?.texto && (
-        <section className="be-ritual border-y border-[var(--d-border)] bg-[var(--d-bg)] py-[var(--d-sec-y)] text-center">
-          <div className="mx-auto flex max-w-4xl flex-col items-center px-6">
-            <Etiqueta
-              numero={numeros.get("ritual")}
-              texto={s.ritual.rotulo}
-              slot="secoes.ritual.rotulo"
-              caixa
-              className="mb-12"
-            />
-            <p
-              data-demo-slot="secoes.ritual.texto"
-              className="mb-12 font-[family-name:var(--d-citacao)] text-3xl italic leading-snug text-[var(--d-text)] md:text-4xl"
-            >
-              &ldquo;
-              {typewriter("ritual") ? (
-                <TypewriterText text={s.ritual.texto} triggerOnInView speed={50} />
-              ) : (
-                s.ritual.texto
-              )}
-              &rdquo;
-            </p>
-            {/* Acento raro (accent-3 = forest no original) — a única linha decorativa fora da paleta principal. */}
-            <div className="mb-12 h-px w-20 bg-[var(--d-accent-3)]" />
-            {s.ritual.ctaSecundaria && (
-              <span
-                data-demo-slot="secoes.ritual.ctaSecundaria"
-                className="font-[family-name:var(--d-mono)] text-[11px] uppercase tracking-[0.2em] text-[var(--d-muted)]"
-              >
-                {s.ritual.ctaSecundaria}
-              </span>
-            )}
-          </div>
-        </section>
-      ),
-
-    /* ── Depoimentos ────────────────────────────────────────── */
-    depoimentos: () =>
-      data.depoimentos.length > 0 && (
-        <section className="bg-[var(--d-bg-alt)] py-[var(--d-sec-y)]">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className={`mb-16 ${centro("depoimentos") ? "text-center" : ""}`}>
-              {/* Sem número de seção: seção adicional, não existe no material bruto original. */}
-              <Etiqueta texto={s.depoimentos?.rotulo} slot="secoes.depoimentos.rotulo" />
-              <Headline
-                texto={s.depoimentos?.titulo}
-                slot="secoes.depoimentos.titulo"
-                animado={typewriter("depoimentos")}
-              />
-            </div>
-            <div className="grid gap-8 md:grid-cols-3">
-              {data.depoimentos.map((dep, i) => (
-                <figure
-                  key={dep.autor}
-                  className="d-card-hover flex h-full flex-col justify-between gap-6 rounded-[var(--d-radius)] border border-[var(--d-border)] bg-[var(--d-bg)] p-8"
-                >
-                  <div>
-                    {dep.nota !== undefined && (
-                      <div
-                        className="mb-4 tracking-[0.3em] text-[var(--d-accent)]"
-                        aria-label={m.avaliacaoEstrelas(dep.nota)}
-                      >
-                        {"★".repeat(Math.max(0, Math.min(5, Math.round(dep.nota))))}
-                      </div>
-                    )}
-                    <blockquote
-                      data-demo-slot={`depoimentos.${i}.texto`}
-                      className="font-[family-name:var(--d-serif)] text-lg italic leading-relaxed text-[var(--d-text)]"
-                    >
-                      &ldquo;{dep.texto}&rdquo;
-                    </blockquote>
-                  </div>
-                  <figcaption
-                    data-demo-slot={`depoimentos.${i}.autor`}
-                    className="font-[family-name:var(--d-mono)] text-[11px] uppercase tracking-[0.18em] text-[var(--d-muted)]"
-                  >
-                    — {dep.autor}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      ),
-
-    /* ── Agendamento ────────────────────────────────────────── */
-    agendamento: () =>
-      s.agendamento && (
-        <section
-          id="agendar"
-          className="border-y border-[var(--d-border)] bg-[var(--d-bg)] py-[var(--d-sec-y)]"
-        >
-          <div className={`mx-auto max-w-7xl px-6 ${centro("agendamento") ? "text-center" : ""}`}>
-            <div className="mb-16">
-              {/* Sem número: "COMO FUNCIONA" também é sem número no original. */}
-              <Etiqueta texto={s.agendamento.rotulo} slot="secoes.agendamento.rotulo" caixa />
-              <Headline
-                texto={s.agendamento.titulo}
-                slot="secoes.agendamento.titulo"
-                animado={typewriter("agendamento")}
-              />
-            </div>
-            <div className="mb-16 grid gap-12 md:grid-cols-3">
-              {(s.agendamento.itens ?? []).map((passo, i) => (
-                <div
-                  key={passo.titulo}
-                  className={`flex flex-col gap-3 ${centro("agendamento") ? "items-center" : ""}`}
-                >
-                  {passo.subtitulo && (
-                    <span
-                      data-demo-slot={`secoes.agendamento.itens.${i}.subtitulo`}
-                      className="font-[family-name:var(--d-mono)] text-sm text-[var(--d-accent)]"
-                    >
-                      {passo.subtitulo}
-                    </span>
-                  )}
-                  <h3
-                    data-demo-slot={`secoes.agendamento.itens.${i}.titulo`}
-                    className="font-[family-name:var(--d-display)] text-2xl uppercase tracking-tight text-[var(--d-text)]"
-                  >
-                    {passo.titulo}
-                  </h3>
-                  {passo.texto && (
-                    <p
-                      data-demo-slot={`secoes.agendamento.itens.${i}.texto`}
-                      className="text-sm leading-[1.7] text-[var(--d-muted)] md:text-base"
-                    >
-                      {passo.texto}
+      secao(
+        "equipe",
+        <>
+          {cabeca("equipe")}
+          <ul className="be-equipe-lista">
+            {(s.equipe.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <Foto slot={`equipe-${i + 1}`} data={data} />
+                <div className="be-equipe-texto">
+                  <h3 data-demo-slot={`secoes.equipe.itens.${i}.titulo`}>{it.titulo}</h3>
+                  {it.subtitulo && (
+                    <p data-demo-slot={`secoes.equipe.itens.${i}.subtitulo`} className="be-sub">
+                      {it.subtitulo}
                     </p>
                   )}
+                  {it.detalhe && (
+                    <p data-demo-slot={`secoes.equipe.itens.${i}.detalhe`} className="be-sub">
+                      {it.detalhe}
+                    </p>
+                  )}
+                  {it.texto && <p data-demo-slot={`secoes.equipe.itens.${i}.texto`}>{it.texto}</p>}
                 </div>
-              ))}
-            </div>
-            {s.agendamento.cta && (
-              <div className="flex justify-center">
-                <a
-                  href={agendar}
-                  data-demo-slot="secoes.agendamento.cta"
-                  data-cursor="open-scissors"
-                  data-cursor-text={s.hero?.cta}
-                  className="d-cta inline-flex items-center justify-center gap-3"
-                >
-                  <span>{s.agendamento.cta}</span>
-                  <span>→</span>
-                </a>
-              </div>
-            )}
-          </div>
-        </section>
+              </li>
+            ))}
+          </ul>
+          <Botao href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
+        </>,
       ),
 
-    /* ── Contato ────────────────────────────────────────────── */
-    contato: () => (
-      <section
-        id="contato"
-        data-cursor="shaving-machine"
-        data-cursor-text={s.contato?.ctaSecundaria}
-        className="bg-[var(--d-bg-elev)] py-[var(--d-sec-y)]"
-      >
-        <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 md:grid-cols-2 md:gap-24">
-          <div className="flex flex-col items-start">
-            <Etiqueta
-              numero={numeros.get("contato")}
-              texto={s.contato?.rotulo}
-              slot="secoes.contato.rotulo"
-              caixa
-              className="mb-8"
-            />
-            <div className="mb-12">
-              <Headline
-                texto={s.contato?.titulo}
-                slot="secoes.contato.titulo"
-                animado={typewriter("contato")}
-              />
-            </div>
-
-            <div className="flex w-full flex-col gap-8">
-              {data.endereco && (
-                <div className="flex w-full flex-col border-b border-[var(--d-border)] pb-6">
-                  <span className="mb-2 font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-accent)]">
-                    {m.endereco.toUpperCase()}
-                  </span>
-                  <p
-                    data-demo-slot="endereco"
-                    className="font-[family-name:var(--d-display)] text-2xl tracking-wide text-[var(--d-text)] md:text-3xl"
-                  >
-                    {data.endereco}
-                  </p>
-                </div>
-              )}
-              {data.horarios && (
-                <div className="flex w-full flex-col border-b border-[var(--d-border)] pb-6">
-                  <span className="mb-2 font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-accent)]">
-                    {m.horario.toUpperCase()}
-                  </span>
-                  <p
-                    data-demo-slot="horarios"
-                    className="font-[family-name:var(--d-display)] text-2xl tracking-wide text-[var(--d-text)] md:text-3xl"
-                  >
-                    {data.horarios}
-                  </p>
-                </div>
-              )}
-              {data.whatsapp && (
-                <div className="flex w-full flex-col border-b border-[var(--d-border)] pb-6">
-                  <span className="mb-2 font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-accent)]">
-                    WHATSAPP
-                  </span>
-                  <a
-                    href={agendar}
-                    data-demo-slot="whatsapp"
-                    className="font-[family-name:var(--d-mono)] text-lg text-[var(--d-text)] hover:text-[var(--d-accent)] md:text-xl"
-                  >
-                    {data.whatsapp}
-                  </a>
-                </div>
-              )}
-              {data.telefone && data.telefone !== data.whatsapp && (
-                <div className="flex w-full flex-col border-b border-[var(--d-border)] pb-6">
-                  <span className="mb-2 font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-accent)]">
-                    {m.telefone.toUpperCase()}
-                  </span>
-                  <p
-                    data-demo-slot="telefone"
-                    className="font-[family-name:var(--d-mono)] text-lg text-[var(--d-text)] md:text-xl"
-                  >
-                    {data.telefone}
-                  </p>
-                </div>
-              )}
-              {data.instagram && (
-                <div className="flex w-full flex-col">
-                  <span className="mb-2 font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-accent)]">
-                    INSTAGRAM
-                  </span>
-                  <p
-                    data-demo-slot="instagram"
-                    className="font-[family-name:var(--d-mono)] text-lg text-[var(--d-text)] md:text-xl"
-                  >
-                    {data.instagram}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Mapa decorativo (placeholder local — nenhum embed externo). */}
-          <div className="group relative aspect-square w-full overflow-hidden rounded-[var(--d-radius)] border border-[var(--d-border)] bg-[var(--d-bg)] p-2 shadow-2xl md:aspect-[4/5]">
-            <div className="relative h-full w-full opacity-80 transition-opacity group-hover:opacity-100">
-              <Placeholder
-                src={data.imagens.mapa}
-                alt={data.imagensAlt?.mapa ?? ""}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                slot="imagens.mapa"
-              />
-            </div>
-            {data.endereco && s.contato?.cta && (
-              <div className="absolute inset-x-8 bottom-8 z-30">
-                <a
-                  href={`https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-demo-slot="secoes.contato.cta"
-                  data-cursor="open-scissors"
-                  data-cursor-text={s.contato?.cta}
-                  className="block w-full rounded-[var(--d-radius)] border border-[var(--d-accent)]/30 bg-[var(--d-bg-alt)]/90 px-6 py-4 text-center font-[family-name:var(--d-mono)] text-[11px] font-medium tracking-widest text-[var(--d-text)] backdrop-blur-sm transition-colors hover:bg-[var(--d-accent)] hover:text-[var(--d-accent-ink)]"
-                >
-                  {s.contato.cta} →
-                </a>
-              </div>
+    ritual: () => {
+      if (!s.ritual?.texto) return null;
+      const { inicio, resto } = separarFim(s.ritual.texto);
+      return secao(
+        "ritual",
+        <div className="be-ritual-peca">
+          <p data-demo-slot="secoes.ritual.texto" className="be-frase">
+            {s.ritual.animacaoEntrada === "typewriter" ? (
+              texto("ritual", s.ritual.texto)
+            ) : (
+              <>
+                {inicio && <span>{inicio} </span>}
+                <span className="be-frase-fim">{resto}</span>
+              </>
             )}
+          </p>
+          {s.ritual.ctaSecundaria && (
+            <p data-demo-slot="secoes.ritual.ctaSecundaria" className="be-frase-nota">
+              {s.ritual.ctaSecundaria}
+            </p>
+          )}
+        </div>,
+      );
+    },
+
+    // Nasce vazia: depoimento só existe quando o operador cadastra um real.
+    depoimentos: () =>
+      temDepoimentos &&
+      secao(
+        "depoimentos",
+        <>
+          {cabeca("depoimentos")}
+          <ul className="be-falas">
+            {data.depoimentos.map((d, i) => (
+              <li key={i}>
+                <blockquote data-demo-slot={`depoimentos.${i}.texto`}>{d.texto}</blockquote>
+                <p>
+                  <strong data-demo-slot={`depoimentos.${i}.autor`}>{d.autor}</strong>
+                  {d.nota ? <span>{m.avaliacaoEstrelas(d.nota)}</span> : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>,
+      ),
+
+    agendamento: () =>
+      s.agendamento &&
+      secao(
+        "agendamento",
+        <>
+          {cabeca("agendamento")}
+          <ol className="be-passos">
+            {(s.agendamento.itens ?? []).map((it, i) => (
+              <li key={i} style={{ "--i": i } as CSSProperties}>
+                <span className="be-passo-numero" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 data-demo-slot={`secoes.agendamento.itens.${i}.titulo`}>{it.titulo}</h3>
+                  {it.subtitulo && !soNumero(it.subtitulo) && (
+                    <p data-demo-slot={`secoes.agendamento.itens.${i}.subtitulo`} className="be-sub">
+                      {it.subtitulo}
+                    </p>
+                  )}
+                  {it.texto && <p data-demo-slot={`secoes.agendamento.itens.${i}.texto`}>{it.texto}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Botao href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
+        </>,
+      ),
+
+    contato: () =>
+      s.contato && (
+        <section id="contato" className="be-secao be-contato">
+          <div className="be-caixa be-contato-grade">
+            <Foto slot="mapa" data={data} />
+            <div className="be-contato-corpo">
+              {s.contato.titulo && (
+                <h2 data-demo-slot="secoes.contato.titulo" className="be-titulo">
+                  {texto("contato", s.contato.titulo)}
+                </h2>
+              )}
+              {dados.length > 0 && (
+                <dl className="be-dados">
+                  {dados.map((d) => (
+                    <div key={d.slot}>
+                      <dt>{d.rotulo}</dt>
+                      <dd>
+                        {d.href ? (
+                          <a href={d.href} data-demo-slot={d.slot}>
+                            {d.valor}
+                          </a>
+                        ) : (
+                          <span data-demo-slot={d.slot}>{d.valor}</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <div className="be-acoes">
+                <Botao href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
+                <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-    ),
+          <footer className="be-rodape">
+            <div className="be-caixa">
+              <p className="be-rodape-nome">{nome}</p>
+              <p>
+                © {new Date().getFullYear()} {nome}.{" "}
+                <span data-demo-slot="secoes.contato.texto">{s.contato.texto ?? m.direitosReservados}</span>
+              </p>
+            </div>
+          </footer>
+        </section>
+      ),
   };
+
+  const links = visiveis
+    .filter((id) => id !== "hero" && s[id]?.rotulo && (id !== "depoimentos" || temDepoimentos))
+    .map((id) => ({ href: `#${id}`, label: s[id].rotulo!, slot: `secoes.${id}.rotulo` }));
 
   return (
     <div
       style={vars}
-      data-be-abertura={composicao?.abertura}
-      data-be-textura={composicao?.textura}
-      data-be-servicos={composicao?.servicos}
-      data-be-equipe={composicao?.equipe}
-      data-be-filosofia={composicao?.filosofia}
-      data-be-moldura={composicao?.moldura}
+      data-be-desenho={desenho}
+      data-be-alinha={heroTitulo.alinhamento}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
-      className="be min-h-screen overflow-x-clip bg-[var(--d-bg)] font-[family-name:var(--d-corpo)] text-[var(--d-text)]"
+      className="be"
     >
-      <style>{BARBEARIA_COMPOSICAO_CSS}</style>
-      {/* Keyframes do poste de barbeiro — escopo próprio da skin. */}
-      <style>{`
-        @keyframes d-pole { 0% { background-position: 0 0; } 100% { background-position: 40px 0; } }
-        .d-pole {
-          animation: d-pole 2s linear infinite;
-          background-image: linear-gradient(45deg,
-            var(--d-accent-2) 25%, var(--d-text) 25%, var(--d-text) 50%,
-            var(--d-accent-3) 50%, var(--d-accent-3) 75%, var(--d-accent-2) 75%);
-          background-size: 40px 4px;
-          background-repeat: repeat-x;
-        }
-        @media (prefers-reduced-motion: reduce) { .d-pole { animation: none; } }
-
-        /* Pílula de CTA do WhatsApp (QuickBooking + Agendamento). */
-        .d-cta {
-          font-family: var(--d-display);
-          font-size: 18px;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-          color: var(--d-accent-ink);
-          background: var(--d-accent);
-          padding: 20px 40px;
-          box-shadow: 0 8px 24px color-mix(in srgb, var(--d-accent) 30%, transparent);
-          transition: transform var(--d-anim-duration) var(--d-anim-ease),
-            box-shadow var(--d-anim-duration) var(--d-anim-ease);
-        }
-        .d-cta:hover {
-          transform: scale(var(--d-hover-scale)) translateY(var(--d-hover-lift));
-          box-shadow: 0 8px 24px color-mix(in srgb, var(--d-accent) 40%, transparent);
-        }
-        @media (prefers-reduced-motion: reduce) { .d-cta:hover { transform: none; } }
-
-        /* Lift genérico de card (depoimentos) — intensidade por --d-hover-*. */
-        .d-card-hover {
-          transition: transform var(--d-anim-duration) var(--d-anim-ease),
-            box-shadow var(--d-anim-duration) var(--d-anim-ease),
-            border-color var(--d-anim-duration) var(--d-anim-ease);
-        }
-        .d-card-hover:hover {
-          transform: translateY(var(--d-hover-lift));
-        }
-        @media (prefers-reduced-motion: reduce) { .d-card-hover:hover { transform: none; } }
-
-        /* ── Hover do tema (Theme.hover) ─────────────────────────
-           "lift" é o default acima; "zoom" e "brilho" sobrescrevem.
-           A intensidade continua vindo de --d-hover-* (nível global):
-           em "nenhuma" scale=1/lift=0 neutralizam o movimento. */
-        [data-d-hover="zoom"] .d-cta:hover {
-          transform: scale(var(--d-hover-scale));
-        }
-        [data-d-hover="zoom"] .d-card-hover:hover {
-          transform: scale(var(--d-hover-scale));
-        }
-        [data-d-hover="brilho"] .d-cta:hover {
-          transform: none;
-          box-shadow: 0 0 32px color-mix(in srgb, var(--d-accent) 55%, transparent);
-        }
-        [data-d-hover="brilho"] .d-card-hover:hover {
-          transform: none;
-          box-shadow: 0 0 24px color-mix(in srgb, var(--d-accent) 30%, transparent);
-          border-color: color-mix(in srgb, var(--d-accent) 45%, transparent);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [data-d-hover] .d-cta:hover, [data-d-hover] .d-card-hover:hover { transform: none; }
-        }
-
-        /* ── Animação de clique (Theme.clique) ───────────────────
-           Só transform, custo zero; desligada no nível global "nenhuma"
-           e em prefers-reduced-motion. */
-        [data-d-clique="pressao"]:not([data-d-anim="nenhuma"]) a:active,
-        [data-d-clique="pressao"]:not([data-d-anim="nenhuma"]) button:active {
-          transform: scale(0.96);
-          transition-duration: 90ms;
-        }
-        @keyframes d-clique-pulso {
-          0% { transform: scale(1); }
-          40% { transform: scale(1.05); }
-          100% { transform: scale(1); }
-        }
-        [data-d-clique="pulso"]:not([data-d-anim="nenhuma"]) a:active,
-        [data-d-clique="pulso"]:not([data-d-anim="nenhuma"]) button:active {
-          animation: d-clique-pulso 280ms var(--d-anim-ease);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [data-d-clique] a:active, [data-d-clique] button:active {
-            transform: none;
-            animation: none;
-          }
-        }
-
-      `}</style>
-
-      <LedEdges
-        preset={theme.led}
-        estilo={theme.ledEstilo}
-        cores={theme.ledCores}
-        corBase={paleta.destaque}
-      />
-
-      <IntroExperience
-        nome={data.nome}
-        cidade={data.cidade}
-        accent={paleta.destaque}
-        ativa={theme.intro !== false}
-        pularTexto={m.pular}
-      >
-      {/* ── Header ─────────────────────────────────────────────── */}
-      <ScrollHeader
-        nome={data.nome}
-        ctaHref="#agendar"
-        ctaTexto={s.hero?.cta}
-        links={[
-          s.servicos?.rotulo && { href: "#servicos", label: s.servicos.rotulo },
-          s.equipe?.rotulo && { href: "#equipe", label: s.equipe.rotulo },
-          s.contato?.rotulo && { href: "#contato", label: s.contato.rotulo },
-        ].filter((link): link is { href: string; label: string } => Boolean(link))}
-      />
-
-      {/* Seções na ordem efetiva (DemoData.ordemSecoes), sem as ocultas,
-          cada uma com a animação de entrada resolvida (override do editor
-          ← default do template). "servicos" sem override fica sem wrapper:
-          tem sidebar `position: sticky` por dentro, que um wrapper com
-          transform quebraria — só "fade"/"typewriter" (sem transform) são
-          oferecidos para ela (ver secoes.ts e SectionReveal.tsx). */}
-      {visiveis.map((id) => {
-        const animada = secaoAnimada(data, id);
-        // Animação desligada nesta seção (aba Estrutura): sem wrapper de
-        // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
-        const tipo = animada ? wrapperTipo(id) : null;
-        return (
-          <SecaoMarcada key={id} id={id} animada={animada}>
-            {tipo === null ? (
-              secoes[id]?.()
-            ) : (
-              <SectionReveal animacao={theme.animacao} tipo={tipo}>
-                {secoes[id]?.()}
-              </SectionReveal>
-            )}
-          </SecaoMarcada>
-        );
-      })}
-
-      {/* ── Footer ─────────────────────────────────────────────── */}
-      <footer className="relative overflow-hidden border-t border-[var(--d-border)] bg-[var(--d-bg)] py-24 text-center md:py-32">
-        <div className="d-pole absolute inset-x-0 top-0 h-1 opacity-60 md:h-1.5" aria-hidden />
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-6">
-          <h2
-            data-demo-slot="nome"
-            className="mb-6 font-[family-name:var(--d-deco)] leading-none text-[var(--d-accent)]"
-            style={{ fontSize: "clamp(3rem, 6vw, 5rem)", letterSpacing: "0.08em" }}
-          >
-            {data.nome}
-          </h2>
-          {(data.cidade || data.endereco) && (
-            <p
-              data-demo-slot={data.cidade ? "cidade" : "endereco"}
-              className="mb-12 font-[family-name:var(--d-mono)] text-xs font-medium uppercase tracking-[0.2em] text-[var(--d-muted)] md:text-sm"
-            >
-              {data.cidade ?? data.endereco}
-            </p>
-          )}
-          {data.slogan && (
-            <p
-              data-demo-slot="slogan"
-              className="mb-24 font-[family-name:var(--d-citacao)] text-lg italic text-[var(--d-muted)] md:text-xl"
-            >
-              &ldquo;{data.slogan}&rdquo;
-            </p>
-          )}
-          <div className="flex w-full flex-col items-center justify-center border-t border-[var(--d-border)] pt-8 font-[family-name:var(--d-mono)] text-[10px] font-medium tracking-widest text-[var(--d-muted)]">
-            <span>
-              © {new Date().getFullYear()} {data.nome}.{" "}
-              <span data-demo-slot="secoes.contato.texto">
-                {s.contato?.texto ?? m.direitosReservados.toUpperCase()}
-              </span>
-            </span>
-          </div>
-        </div>
-      </footer>
-      </IntroExperience>
+      <style>{BARBEARIA_DESENHOS[desenho]}</style>
+      <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
+      <Nav nome={nome} links={links} menuTexto={m.menu} />
+      <main>
+        {visiveis.map((id) => {
+          const tipo = revealDe(id);
+          return (
+            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+              {tipo === null ? (
+                secoes[id]?.()
+              ) : (
+                <SectionReveal animacao={theme.animacao} tipo={tipo}>
+                  {secoes[id]?.()}
+                </SectionReveal>
+              )}
+            </SecaoMarcada>
+          );
+        })}
+      </main>
     </div>
   );
 }

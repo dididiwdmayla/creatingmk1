@@ -12,7 +12,7 @@ import { montarDemoDataAvulsa, patchIdentidadeAvulsa } from "@/lib/demos/avulsas
 import { montarDemoData } from "@/lib/demos/montar";
 import { getSkin, getTheme } from "@/lib/demos/registry";
 import { aplicarTema } from "@/lib/demos/tema";
-import { exemploDaSkin, varianteEfetiva } from "@/lib/demos/variantes";
+import { exemploDaSkin, idThemeAtual, varianteEfetiva } from "@/lib/demos/variantes";
 import type { EfeitoIntensidade } from "@/lib/demos/efeitos/types";
 import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
@@ -281,7 +281,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
   // variante pedida na query, sem o que o laço mediria fallback do sistema
   // como se fosse a fonte da variante.
   const varianteFontClassName = skin.fontesVariante
-    ? await skin.fontesVariante(texto(query.preset))
+    ? await skin.fontesVariante(idThemeAtual(skin, texto(query.preset)))
     : "";
 
   // `await` antes de montar o elemento — mesmo motivo de resolverDemo em
