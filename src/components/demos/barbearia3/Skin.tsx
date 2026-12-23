@@ -10,7 +10,6 @@ import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 
 import { BARBEARIA3_DESENHOS } from "./desenhos";
-import { Cabeca } from "./Cabeca";
 import { diaCivil, FUSO_DA_FOLHA } from "./calendario";
 import { Escolha } from "./interactive/Escolha";
 import { LedEdges } from "./interactive/LedEdges";
@@ -173,11 +172,12 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
   const digitos = digitosDe(data.whatsapp);
   const agendar = canalDeAgendamento(data, mensagem);
   const visiveis = secoesVisiveis(BARBEARIA3_SECOES, data);
+  // Sem depoimento cadastrado a seção é só uma âncora: não entra no menu nem na contagem do corte.
+  const comConteudo = visiveis.filter((id) => id !== "depoimentos" || data.depoimentos.length > 0);
   const lingua = idioma ?? IDIOMA_PADRAO;
   const hoje = diaCivil(new Date(), FUSO_DA_FOLHA);
-  const niveis = desenho === "degrade" ? niveisDoCorte(paleta, visiveis.length) : undefined;
+  const niveis = desenho === "degrade" ? niveisDoCorte(paleta, comConteudo.length) : undefined;
   /** O segundo botão da abertura leva ao que a identidade tem de próprio. */
-  const aoLado = desenho === "degrade" ? "agendamentoRapido" : "servicos";
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
   const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
 
@@ -199,7 +199,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
   /** Atributos comuns de toda seção: âncora, classe e o alinhamento pedido no editor. */
   const secao = (id: string, classe: string) => ({
     id,
-    style: niveis && estiloDoNivel(niveis, visiveis.indexOf(id)),
+    style: niveis && estiloDoNivel(niveis, comConteudo.indexOf(id)),
     className: `bb-secao bb-${classe}`,
     "data-bb-centro": s[id]?.alinhamento === "centro" ? "" : undefined,
   });
@@ -278,7 +278,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
         <Nav
           cidade={data.cidade}
           menuTexto={m.menu}
-          links={visiveis
+          links={comConteudo
             .filter((id) => id !== "hero" && s[id]?.rotulo)
             .map((id) => ({ href: `#${id}`, label: s[id].rotulo! }))}
         />
@@ -320,8 +320,8 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
           )}
           <div className="bb-acoes">
             <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
-            {visiveis.includes(aoLado) && (
-              <Botao href={`#${aoLado}`} texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
+            {visiveis.includes("servicos") && (
+              <Botao href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
             )}
           </div>
         </div>
@@ -340,18 +340,17 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                   {s.agendamentoRapido.texto}
                 </p>
               )}
-              {desenho === "degrade" || digitos ? (
+              {digitos ? (
                 <Escolha
                   titulo={s.agendamentoRapido.titulo ?? ""}
                   opcoes={(s.agendamentoRapido.itens ?? []).map((it) => ({ titulo: it.titulo, texto: it.texto }))}
                   digitos={digitos}
                   mensagem={mensagem}
                   cta={s.agendamentoRapido.cta}
-                >
-                  {desenho === "degrade" && <Cabeca />}
-                </Escolha>
-              ) : null}
-              {!digitos && <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />}
+                />
+              ) : (
+                <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
+              )}
             </div>
           </div>
         </section>

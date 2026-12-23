@@ -170,7 +170,7 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Brasileira",
     descricao:
-      "Quatro barbearias, cada uma com um objeto que trabalha: a tira de couro, a folhinha de parede em que se toca no dia, o pente em que cada dente é um serviço e o degradê que o cliente escolhe num desenho.",
+      "Quatro barbearias, cada uma saída de uma ideia do ofício: a tira de couro, a folhinha de parede em que se toca no dia, o pente em que cada dente é um serviço e a página que clareia como um degradê.",
     componente: () => import("@/components/demos/barbearia3/Skin").then((m) => m.BarbeariaBrasileira),
     variantes: BARBEARIA3_VARIANTES,
     themeDefault: BARBEARIA3_VARIANTES[0].theme,

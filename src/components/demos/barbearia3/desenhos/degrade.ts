@@ -43,25 +43,11 @@ export const DEGRADE_CSS = `
 .bb .bb-slogan { font-size: clamp(2.2rem, 10vw, 4rem); line-height: .94; text-wrap: balance; }
 .bb .bb-hero-p { max-width: 38ch; }
 
-/* A escolha da altura */
-.bb .bb-lide { max-width: 30ch; margin: 1rem 0 0; font-size: 1.12rem; }
+/* O período, com a foto do degradê inteira embaixo. */
+.bb .bb-lide { max-width: 30ch; margin: 1rem 0 1.4rem; font-size: 1.12rem; }
 .bb .bb-rapido .bb-caixa { display: flex; flex-direction: column; }
-.bb .bb-rapido .bb-quadro { order: 1; height: 13rem; margin: 2.4rem calc(-1 * var(--goteira)) calc(-1 * var(--d-sec-y)); }
-.bb .bb-cabeca { display: block; width: min(100%, 25rem); margin: 1rem auto 0; }
-.bb .bb-pele { fill: #b97d57; }
-.bb .bb-nuca { fill: none; stroke: #8a5638; stroke-width: 4; stroke-linecap: round; }
-.bb .bb-pelo { fill: #0c0908; }
-.bb .bb-fio { fill: none; stroke: #3d2f27; stroke-width: 1.6; stroke-linecap: round; }
-.bb .bb-capa { fill: var(--d-accent); }
-.bb .bb-regua { fill: none; stroke: var(--n-tinta); stroke-width: 2.5; stroke-dasharray: 3 9; stroke-linecap: round; }
-.bb :is(.bb-corte, .bb-regua) { transform: translateY(var(--altura, 0)); transition: transform .55s cubic-bezier(.3, 0, .2, 1); }
-.bb .bb-escolha:has(.bb-opcao:nth-of-type(1) input:checked) { --altura: 42px; }
-.bb .bb-escolha:has(.bb-opcao:nth-of-type(3) input:checked) { --altura: -78px; }
-.bb .bb-escolha fieldset { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
-.bb .bb-opcao > span { height: 100%; padding: .7rem .35rem; border-width: 2px; }
-.bb .bb-opcao + .bb-opcao > span { border-left: 0; }
+.bb .bb-rapido .bb-quadro { order: 1; height: 20rem; margin: 2.4rem calc(-1 * var(--goteira)) calc(-1 * var(--d-sec-y)); }
 .bb .bb-opcao b { font-weight: 800; }
-.bb .bb-opcao small { margin-top: .2rem; }
 .bb .bb-opcao input:checked + span { background: var(--n-tinta); color: var(--n-fundo); }
 .bb .bb-escolha .bb-botao { width: 100%; }
 
@@ -117,11 +103,10 @@ export const DEGRADE_CSS = `
   .bb .bb-hero > .bb-quadro { grid-area: 1 / 2 / 3 / 3; height: calc(100% + 10.5rem); margin: -5.5rem 0 -5rem; }
   .bb .bb-hero-texto { grid-template-columns: 1fr 1fr; gap: .8rem 2.5rem; align-items: start; padding: 2rem 0 0; }
   .bb .bb-hero-texto .bb-slogan { grid-row: 1 / 4; }
-  .bb .bb-topo { color: #fff; text-shadow: 0 0 .5rem #000; }
-  .bb .bb-menu nav { text-shadow: none; }
+  .bb .bb-menu summary { padding-inline: 1.1rem; background: var(--d-bg); }
   .bb .bb-titulo { max-width: 60rem; }
-  .bb .bb-rapido .bb-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-  .bb .bb-rapido .bb-quadro { order: 0; height: 100%; min-height: 40rem; margin: 0; }
+  .bb .bb-rapido .bb-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .bb .bb-rapido .bb-quadro { order: 0; height: 34rem; margin: 0; }
   .bb .bb-servicos .bb-caixa { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem 4rem; }
   .bb .bb-servicos .bb-quadro { grid-area: 2 / 1 / 4 / 2; height: 100%; margin: 0; }
   .bb .bb-servicos .bb-titulo { grid-column: 1 / 3; }
@@ -144,5 +129,4 @@ export const DEGRADE_CSS = `
   @keyframes bb-apara { from { clip-path: inset(0 0 0 0); transform: translateX(-104%); } to { transform: none; clip-path: inset(0 0 0 0); } }
   .bb:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bb-passadas > span { animation: bb-apara .6s calc(.15s + var(--i) * .11s) cubic-bezier(.2, .7, .2, 1) backwards; }
 }
-@media (prefers-reduced-motion: reduce) { .bb :is(.bb-corte, .bb-regua) { transition: none; } }
 `;

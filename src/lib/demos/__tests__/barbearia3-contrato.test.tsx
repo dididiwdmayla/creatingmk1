@@ -76,12 +76,9 @@ it.each([false, true])("mesmo contrato de slots no HTML servido nas quatro varia
     const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, {
       data, theme: getTheme(skin, id),
     }))).window.document;
-    // Sem WhatsApp, escolher o período não leva a nada e as opções somem; no
-    // `degrade` elas ficam, porque movem o desenho.
     // O multiconjunto captura também um slot duplicado/perdido em um arranjo.
     return [...doc.querySelectorAll('[data-demo-slot]')]
-      .map(el => el.getAttribute('data-demo-slot')!)
-      .filter(slot => preenchida || !slot.startsWith('secoes.agendamentoRapido.itens.')).sort();
+      .map(el => el.getAttribute('data-demo-slot')).sort();
   });
   for (const contrato of contratos) expect(contrato).toEqual(contratos[0]);
 });
@@ -259,10 +256,22 @@ it("cada passada do degradê tem tinta legível, em qualquer número de seções
   expect(niveisDoCorte(paleta, 9)[8].fundo).toBe(paleta.acentoTerciario);
 });
 
-it("a altura do degradê se escolhe sem JS, num grupo de rádios com nome", () => {
-  const data = montarDemoData(exemploDaSkin(skin, "degrade"), lead, undefined, skin.id);
-  const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, { data, theme: getTheme(skin, "degrade") }))).window.document;
-  expect(doc.querySelectorAll('.bb-escolha fieldset legend')).toHaveLength(1);
-  expect(new Set([...doc.querySelectorAll<HTMLInputElement>('.bb-escolha input[type="radio"]')].map((r) => r.name)).size).toBe(1);
-  expect(doc.querySelectorAll('.bb-escolha input[type="radio"]')).toHaveLength(3);
+it.each(alvos)("%s: o período é um grupo de rádios com nome, no HTML servido", (id) => {
+  const data = montarDemoData(exemploDaSkin(skin, id), lead, { whatsapp: "5544999990000" }, skin.id);
+  const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, { data, theme: getTheme(skin, id) }))).window.document;
+  const radios = [...doc.querySelectorAll<HTMLInputElement>('.bb-escolha input[type="radio"]')];
+  expect(doc.querySelectorAll(".bb-escolha fieldset legend")).toHaveLength(1);
+  expect(radios).toHaveLength(3);
+  expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+});
+
+it("sem depoimento, a seção não vai ao menu nem pula número no degradê; com um, entra nos dois", () => {
+  const abrir = (depoimentos: { autor: string; texto: string; nota: number }[]) => {
+    const data = montarDemoData(exemploDaSkin(skin, "degrade"), lead, { depoimentos }, skin.id);
+    const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, { data, theme: getTheme(skin, "degrade") }))).window.document;
+    const numeros = [...doc.querySelectorAll(".bb-secao")].map((e) => Number(/--n-numero:"(\d)"/.exec(e.getAttribute("style") ?? "")?.[1]));
+    return { numeros, menu: doc.querySelectorAll('.bb-menu a[href="#depoimentos"]').length };
+  };
+  expect(abrir([])).toEqual({ numeros: [6, 5, 4, 3, 2, 1, 0], menu: 0 });
+  expect(abrir([{ autor: "Cliente", texto: "Bom corte.", nota: 5 }])).toEqual({ numeros: [7, 6, 5, 4, 3, 2, 1, 0], menu: 1 });
 });

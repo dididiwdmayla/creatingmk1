@@ -94,7 +94,7 @@ export const PENTE: Theme = {
   barbearia3: { desenho: "pente" },
 };
 
-/** Degradê (escuro): do cabelo preto à pele morena, uma passada por seção; limão só na capa e no botão. */
+/** Degradê (escuro): do cabelo preto à pele morena, uma passada por seção; limão só no botão. */
 export const DEGRADE: Theme = {
   id: "degrade",
   nome: "Degradê (do cabelo preto à pele)",

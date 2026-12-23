@@ -368,6 +368,7 @@ src/
           OrderCta.tsx                # ✅ CTA de pedido neutro: WhatsApp (data.whatsapp) ou toast "disponível na versão completa"
           IntroExperience.tsx        # splash opcional (Theme.intro; o material bruto não tinha uma) + sessionStorage
           LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
+      barbearia3/                   # barbearia-brasileira: Skin.tsx, desenhos/ (uma folha por identidade), calendario.ts, lua.ts, niveis.ts
       barbearia2/
         Skin.tsx                    # composição { data, theme }, sem hooks próprios
         secoes.ts                   # contrato SkinSecaoDef[]
@@ -458,6 +459,7 @@ public/
   demos/barbearia/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/tatuagem/*.svg              # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/lancheria/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
+  demos/barbearia3/*.svg             # ✅ placeholders por slot + thumb.svg; fotos em barbearia3/foto/
   demos/barbearia2/*.svg            # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/tatuagem2/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/imobiliaria/*.svg           # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
@@ -1200,6 +1202,42 @@ contrato: nove seções (`hero`, `agendamentoRapido`, `filosofia`, `servicos`,
   registro da versão anterior.
 - **Teste próprio**: `barbearia-contrato.test.tsx`. Harness:
   `/interno/demo-qa?skin=barbearia-editorial&preset=<variante>`.
+
+### Barbearia Brasileira (`barbearia-brasileira`) — parede, folhinha, pente e corte
+
+Terceira skin do nicho, na pasta `barbearia3/` (prefixo `.bb-`), ao lado da
+Editorial e da Sul. Mesmas nove seções; os slots são os da Editorial, com `casa`
+no lugar de `mapa`. Cada identidade nasce de uma ideia do ofício:
+
+| Variante | Ideia | Como o nome aparece | O que faz | Fundo |
+|---|---|---|---|---|
+| `couro` | a tira de afiar, preta, numa parede de cal | estampado em pé na tira | período do dia vai na mensagem | rosa, claro |
+| `folhinha` | o calendário de parede que o comércio dá | impresso onde vai o nome da loja | tocar num dia pede horário nele | verde-água, claro |
+| `pente` | o pente de dente largo e dente fino | gravado no corpo do pente | cada dente é um serviço | azul, escuro |
+| `degrade` | a página é o corte: preta em cima, na pele embaixo | a última linha repetida em faixas mais curtas | a cor desce uma passada por seção, do 6 ao 0 | preto a pele, escuro |
+
+- **Um HTML, quatro folhas** (`barbearia3/desenhos/`), como na Editorial. O nome
+  é quebrado e medido em `nome.ts` (`--linhas`, `--maior`), e a folha divide o
+  espaço pela linha mais larga.
+- **A escolha vai na mensagem** (`mensagem.ts`): serviço, dia ou período
+  entram no fim do texto do WhatsApp. Serviço e dia são links comuns; o período
+  são rádios, e sem JavaScript o link leva a mensagem geral.
+- **A folhinha é de verdade** (`calendario.ts`, `lua.ts`): o mês, o dia de hoje e as
+  mudanças de lua são calculados, sem rede nem biblioteca. O servidor escreve a
+  folha no fuso `America/Sao_Paulo` e o navegador corrige para o do cliente. Sempre seis
+  semanas, então a altura não muda. A semana começa no domingo, ou na segunda
+  em alemão, francês, italiano e holandês.
+- **O degradê vale em qualquer ordem** (`niveis.ts`): o tom de cada seção sai da
+  posição dela entre as que têm conteúdo, e a tinta é a primeira que passa de 4,5:1 ali.
+  O número da máquina desce junto e termina sempre em 0.
+- **`depoimentos` nasce vazia**, como na Editorial: âncora sem altura, fora do
+  menu e da contagem do degradê.
+- **Movimento**: só `transform`, `opacity` e `stroke-dashoffset`; nada existe com
+  `prefers-reduced-motion` e nada esconde conteúdo no HTML.
+- **Teste próprio**: `barbearia3-contrato.test.tsx`. Portões e medidas em
+  [qa/barbearia-brasileira/STATUS.md](qa/barbearia-brasileira/STATUS.md); no navegador,
+  `node scripts/qa-barbearia.mjs --skin=barbearia-brasileira`. Harness:
+  `/interno/demo-qa?skin=barbearia-brasileira&preset=<variante>`.
 
 O diff de ordem compara com a BASE da variante, não com o contrato neutro:
 abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.

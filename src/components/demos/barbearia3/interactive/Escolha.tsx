@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { linkDoWhatsapp } from "../mensagem";
 
 /**
- * Três opções e um botão: a escolhida vai escrita na mensagem. São botões de
- * rádio de verdade, então o desenho responde por CSS mesmo sem JavaScript; aí
- * o link leva a mensagem geral, sem a escolha.
+ * Três períodos do dia e um botão: o escolhido vai escrito na mensagem. São
+ * botões de rádio de verdade; sem JavaScript o link leva a mensagem geral.
  */
 export function Escolha({
   titulo,
@@ -15,19 +14,16 @@ export function Escolha({
   digitos,
   mensagem,
   cta,
-  children,
 }: {
   titulo: string;
   opcoes: { titulo: string; texto?: string }[];
   digitos: string;
   mensagem: string;
   cta?: string;
-  children?: ReactNode;
 }) {
   const [escolhida, setEscolhida] = useState<number>();
   return (
     <div className="bb-escolha">
-      {children}
       <fieldset>
         <legend className="bb-so-leitor">{titulo}</legend>
         {opcoes.map((opcao, i) => (

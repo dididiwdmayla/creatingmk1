@@ -157,7 +157,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: DEGRADE,
     nome: "Degradê — Do Oito ao Zero",
     descricao:
-      "A página é o corte: começa escura no topo e clareia uma passada por seção até a pele. O nome vai sendo aparado, e o cliente escolhe a altura do degradê num desenho. Escura, atual e precisa.",
+      "A página é o corte: começa escura no topo e clareia uma passada por seção até a pele. O nome vai sendo aparado junto. Escura, atual e precisa.",
     fundo: "escuro",
     ordem: ["hero", "agendamentoRapido", "servicos", "equipe", "depoimentos", "filosofia", "ritual", "agendamento", "contato"],
     slogan: "Do oito ao zero, sem degrau.",
@@ -173,18 +173,13 @@ const DECLARACOES: readonly Declaracao[] = [
       hero: {
         texto: "Pente alto em cima, máquina baixando, pele na nuca. Desça a página e veja o corte acontecer.",
         cta: "Marcar horário",
-        ctaSecundaria: "Escolher o degradê",
+        ctaSecundaria: "Ver preços",
       },
       agendamentoRapido: {
-        rotulo: "Escolher a altura",
-        titulo: "Até onde sobe?",
-        texto: "Toque na altura e veja no desenho. Ela vai escrita na mensagem.",
-        cta: "Pedir este corte",
-        itens: [
-          { titulo: "Degradê baixo", texto: "Perto da orelha" },
-          { titulo: "Degradê médio", texto: "Na têmpora" },
-          { titulo: "Degradê alto", texto: "Quase no topo" },
-        ],
+        rotulo: "Agendar",
+        titulo: "Passa quando?",
+        texto: "Escolha o período. O resto se combina na conversa.",
+        cta: "Pedir horário",
       },
       filosofia: {
         titulo: "O corte, de cima para baixo",
@@ -210,7 +205,7 @@ const DECLARACOES: readonly Declaracao[] = [
         titulo: "Marcar é rápido",
         cta: "Marcar horário",
         itens: [
-          { titulo: "Escolha a altura", texto: "Baixo, médio ou alto." },
+          { titulo: "Escolha o corte", texto: "Está tudo na lista, com preço." },
           { titulo: "Combine a hora", texto: "Dia e horário saem na conversa." },
           { titulo: "Sente", texto: "E incline a cabeça para a frente." },
         ],

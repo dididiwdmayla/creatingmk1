@@ -25,7 +25,7 @@ export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
   "lancheria-2": ["hero", "cardapio", "contato"],
   "barbearia-editorial": ["hero", "servicos", "equipe"],
   "barbearia2-sul": ["hero", "servicos", "galeria"],
-  // A escolha é o que esta skin tem de próprio; `depoimentos` nasce vazia.
+  // `depoimentos` nasce vazia.
   "barbearia-brasileira": ["hero", "servicos", "agendamentoRapido"],
   "imobiliaria-curada": ["hero", "imoveis", "depoimento"],
   "lancheria-chapa-burger": ["hero", "cardapio", "contato"],
