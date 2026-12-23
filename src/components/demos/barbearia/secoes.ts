@@ -1,21 +1,13 @@
 import type { AnimacaoEntrada, SkinSecaoDef } from "@/lib/demos/types";
 
 /**
- * Contrato de seções da skin de barbearia, na ordem default de render.
- * O editor usa esta lista para reordenar/ocultar e oferecer alinhamento;
- * a skin renderiza pela ordem efetiva (ver lib/demos/estrutura.ts).
+ * Contrato de seções da skin de barbearia, na ordem default do editor (a
+ * ordem de cada variante está em ./variantes.ts). `hero` é fixa; as demais
+ * são reordenáveis e ocultáveis. `alignOptions` só onde o texto pode ir ao
+ * centro sem quebrar o desenho.
  *
- * `hero` é fixa (é a tela de abertura, com o header por cima). As demais
- * são reordenáveis e ocultáveis. `alignOptions` só onde o layout aguenta
- * trocar o alinhamento sem quebrar (grades de itens e blocos de texto) —
- * nada de posicionamento livre: o template continua responsivo.
- *
- * `entradaOptions`: animações de entrada no scroll que cada seção aceita
- * (override do comportamento default do template — ver Skin.tsx).
- * "typewriter" só onde a seção tem título/citação que a skin sabe animar.
- * A seção Serviços tem sidebar `position: sticky` por dentro — um wrapper
- * com transform quebraria o sticky (ver SectionReveal), então ela só
- * declara opções SEM transform (fade/typewriter).
+ * `entradaOptions`: overrides da entrada no scroll. "typewriter" só onde há
+ * título ou frase para digitar (o texto inteiro já vem no HTML).
  */
 const ENTRADAS: readonly AnimacaoEntrada[] = [
   "nenhuma",
@@ -41,7 +33,7 @@ export const BARBEARIA_SECOES: SkinSecaoDef[] = [
     alignOptions: ["esquerda", "centro"],
     entradaOptions: ENTRADAS,
   },
-  { id: "servicos", nome: "Serviços", entradaOptions: ["nenhuma", "fade", "typewriter"] },
+  { id: "servicos", nome: "Serviços", entradaOptions: ENTRADAS },
   {
     id: "equipe",
     nome: "Equipe",

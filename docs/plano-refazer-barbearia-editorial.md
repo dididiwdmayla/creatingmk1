@@ -7,7 +7,7 @@ trabalho: `claude/nice-ritchie-ium2uv`, a partir da padrão
 ## Andamento
 
 - [x] Plano
-- [ ] Item 1: base nova, `cadeira` e `espelho`
+- [x] Item 1: base nova, `cadeira` e `espelho`
 - [ ] Item 2: `espuma`, `rolo` e prova de identidade
 - [ ] Item 3: textos, demos antigas, listas, testes e conferência visual
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
