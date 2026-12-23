@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+import { act, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { limparSimulacao, validaSimulacao } from "@/lib/simulacao/config";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+
+import { PainelSimulacao } from "../PainelSimulacao";
+
+let raiz: Root;
+let atual: SimulacaoDemo;
+
+function Editor({ inicial, horarioReal }: { inicial: SimulacaoDemo; horarioReal?: string }) {
+  const [simulacao, setSimulacao] = useState(inicial);
+  return (
+    <PainelSimulacao
+      nicho="barbearia"
+      simulacao={simulacao}
+      horarioReal={horarioReal}
+      onChange={(nova) => {
+        atual = nova;
+        setSimulacao(nova);
+      }}
+    />
+  );
+}
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  document.body.innerHTML = "<div></div>";
+  raiz = createRoot(document.body.firstElementChild!);
+  atual = {};
+});
+afterEach(async () => {
+  await act(async () => raiz.unmount());
+  vi.unstubAllGlobals();
+});
+
+const montar = (inicial: SimulacaoDemo = {}, horarioReal?: string) =>
+  act(async () => raiz.render(<Editor inicial={inicial} horarioReal={horarioReal} />));
+async function tocar(rotulo: string) {
+  const botao = [...document.querySelectorAll("button")].find(
+    (b) => b.textContent === rotulo || b.getAttribute("aria-label") === rotulo,
+  );
+  if (!botao) throw new Error(`sem botão "${rotulo}"`);
+  await act(async () => botao.click());
+}
+async function preencher(el: HTMLInputElement | HTMLSelectElement, valor: string) {
+  const classe = el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(classe.prototype, "value")!.set!.call(el, valor);
+    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+  });
+}
+
+/** O que a rota aceitaria gravar, a partir do que está na tela. */
+function gravado(): SimulacaoDemo | undefined {
+  const limpa = limparSimulacao(atual);
+  if (!limpa) return undefined;
+  const problemas: string[] = [];
+  const saida = validaSimulacao(JSON.parse(JSON.stringify(limpa)), problemas);
+  expect(problemas).toEqual([]);
+  return saida;
+}
+
+describe("aba Simulação", () => {
+  it("sem mexer em nada mostra o padrão do nicho e não grava campo nenhum", async () => {
+    await montar();
+    const texto = document.body.textContent!;
+    expect(texto).toContain("Automático (30 min)");
+    expect(texto).toContain("padrão do nicho");
+    expect(document.querySelector<HTMLInputElement>('input[type="time"]')!.value).toBe("09:00");
+    expect(gravado()).toBeUndefined();
+  });
+
+  it("o último módulo não desliga", async () => {
+    await montar();
+    const caixa = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(caixa.checked).toBe(true);
+    expect(caixa.disabled).toBe(true);
+  });
+
+  it("duração, profissionais e horário viram o campo da demo", async () => {
+    await montar();
+    await preencher(document.querySelector("select")!, "45");
+    await tocar("Adicionar profissional");
+    await tocar("Adicionar profissional");
+    await preencher(document.querySelector<HTMLInputElement>('[aria-label="Profissional 1"]')!, " Ana ");
+    await tocar("Sáb");
+    await preencher(document.querySelectorAll<HTMLInputElement>('input[type="time"]')[1], "20:00");
+    expect(gravado()).toEqual({
+      duracaoMin: 45,
+      profissionais: ["Ana"],
+      funcionamento: { dias: [1, 2, 3, 4, 5], abre: "09:00", fecha: "20:00" },
+    });
+  });
+
+  it("tudo volta ao automático", async () => {
+    await montar({
+      duracaoMin: 45,
+      profissionais: ["Ana"],
+      funcionamento: { dias: [1], abre: "08:00", fecha: "12:00" },
+    });
+    // O único dia aberto não sai: agenda sem dia não existe.
+    await tocar("Seg");
+    await preencher(document.querySelector("select")!, "");
+    await tocar("Remover Ana");
+    await tocar("Voltar ao padrão do nicho");
+    expect(gravado()).toBeUndefined();
+  });
+
+  it("no máximo seis profissionais", async () => {
+    await montar({ profissionais: ["A", "B", "C", "D", "E", "F"] });
+    expect(document.body.textContent).not.toContain("Adicionar profissional");
+  });
+
+  it("lead com horário real: a aba mostra qual é e não pergunta outro", async () => {
+    await montar({}, "SEG-SEX 9h-18h · SÁB 9h-13h");
+    expect(document.body.textContent).toContain("SEG-SEX 9h-18h · SÁB 9h-13h");
+    expect(document.querySelector('input[type="time"]')).toBeNull();
+  });
+});

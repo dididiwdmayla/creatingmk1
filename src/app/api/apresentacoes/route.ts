@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     }
 
     const config = await configDaDemo(db, { demoId, avulsa, offsetAparelho: offset as number });
-    const { apresentacao, reaberta } = await abrirApresentacao(db, {
+    const { apresentacao, reaberta, mudou } = await abrirApresentacao(db, {
       demoId,
       avulsa,
       config,
@@ -59,6 +59,7 @@ export async function POST(req: Request) {
       criadoEm: apresentacao.criadoEm,
       expiraEm: new Date(apresentacao.estado.expiraEm).toISOString(),
       reaberta,
+      mudou,
     });
   } catch (error) {
     return handleRouteError(error);

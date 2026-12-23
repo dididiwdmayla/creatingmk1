@@ -266,6 +266,7 @@ export function GerarDemosLoteDialog({
           dados: patch,
           ...(lead.demo?.tema && { tema: lead.demo.tema }),
           ...(lead.demo?.idioma && { idioma: lead.demo.idioma }),
+          ...(lead.demo?.simulacao && { simulacao: lead.demo.simulacao }),
         });
         relatorioAtual.sucessos.push({ placeId: lead.placeId, nome: lead.nome, ok: true });
         registrarLead(atualizado);

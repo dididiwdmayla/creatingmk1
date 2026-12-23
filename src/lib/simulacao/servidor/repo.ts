@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 import type { AppDb } from "@/lib/firestore-like";
 import { compararEmTempoConstante } from "@/lib/seguranca";
 
@@ -91,6 +93,10 @@ export async function acessar(db: AppDb, segredo: unknown): Promise<AcessoAprese
  * mesma — é o que deixa a tela "Apresentar" ser reaberta sem derrubar o
  * painel que já está no celular do dono. Transação: dois toques seguidos no
  * botão não criam dois pares de segredos.
+ *
+ * `mudou`: a viva começou com outra configuração (serviço, preço, horário…
+ * editados depois). Ela segue como estava; trocar as regras no meio apagaria
+ * o que já foi marcado.
  */
 export async function abrirApresentacao(
   db: AppDb,
@@ -102,13 +108,16 @@ export async function abrirApresentacao(
     criadoPor?: string;
   },
   agora: number = Date.now(),
-): Promise<{ apresentacao: Apresentacao; reaberta: boolean }> {
+): Promise<{ apresentacao: Apresentacao; reaberta: boolean; mudou: boolean }> {
   const id = idDaApresentacao(pedido.demoId, pedido.avulsa);
   const ref = docRef(db, id);
   return db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
     if (atual && !pedido.nova && !encerrada(atual, agora)) {
-      return { apresentacao: atual, reaberta: true };
+      // O banco não guarda `undefined`: compara o que de fato seria gravado.
+      const gravavel: unknown = JSON.parse(JSON.stringify(pedido.config));
+      const mudou = !isDeepStrictEqual(gravavel, atual.estado.config);
+      return { apresentacao: atual, reaberta: true, mudou };
     }
     const segredoCliente = gerarSegredo(id);
     const apresentacao: Apresentacao = {
@@ -126,7 +135,7 @@ export async function abrirApresentacao(
       }),
     };
     tx.set(ref, paraDoc(apresentacao));
-    return { apresentacao, reaberta: false };
+    return { apresentacao, reaberta: false, mudou: false };
   });
 }
 

@@ -11,6 +11,8 @@
  *   --so=skins    a folha, a confirmação e o painel em toda skin, uma variante
  *                 clara e uma escura, em 390 px. PORTÃO: nada estoura a
  *                 largura, nenhum texto cortado. As imagens são para OLHAR.
+ *   --so=inicio   do Radar: a aba "Simulação" salva, e o botão "Apresentar" da
+ *                 ficha, de /demos e do editor leva aos dois celulares.
  *   --so=cls      deslocamento de layout ao carregar, abrir, escolher, agendar
  *                 e no painel. PORTÃO: 0,1 somando tudo, com UMA exceção: a
  *                 lista de serviços que se recolhe no toque (é o desenho, e
@@ -91,6 +93,20 @@ function semear() {
       },
     };
   });
+  // A avulsa do mesmo laço: nome digitado, sem WhatsApp, sem lead.
+  banco["demosAvulsas/qa-avulsa"] = {
+    id: "qa-avulsa",
+    demo: {
+      skinId: "petshop-focinho-feliz",
+      themeId: "pastel",
+      dados: { nome: "Casa Avulsa" },
+      tema: { intro: false },
+      criadoEm: em,
+      atualizadoEm: em,
+    },
+    criadoEm: em,
+    atualizadoEm: em,
+  };
   const comVersao = Object.fromEntries(Object.entries(banco).map(([k, d]) => [k, { v: 1, d }]));
   fsSync.writeFileSync(BANCO, JSON.stringify(comVersao));
 }
@@ -376,6 +392,85 @@ const conferirLayout = () => {
   return [...new Set(ruins)];
 };
 
+async function inicio(browser) {
+  console.log("\n── Do Radar ao celular: aba Simulação e botão Apresentar ──");
+  // O lead do alvo NÃO tem faixas reais: é o caso em que a aba pergunta o horário.
+  await Promise.all([
+    inicioDe(browser, "lead", idDe(ALVOS[1] ?? ALVOS[0]), "/leads/"),
+    inicioDe(browser, "avulsa", "qa-avulsa", "/demos-avulsas/"),
+  ]);
+}
+
+async function inicioDe(browser, tipo, id, raizDoEditor) {
+  const { ctx, page } = await celular(browser, { deviceScaleFactor: 2 });
+  await ctx.addCookies([{ ...cookie, url: base }]);
+  const foto = (nome) => page.screenshot({ path: path.join(PASTA, `inicio-${tipo}-${nome}.png`) });
+  const cabe = async (onde, seletor) => {
+    const sobra = await page.evaluate((s) => {
+      const el = s ? document.querySelector(s) : document.documentElement;
+      return el.scrollWidth - el.clientWidth;
+    }, seletor);
+    exigir(sobra <= 0, `${tipo}, ${onde}: nada estoura a largura (${sobra} px)`);
+  };
+  const editor = `${raizDoEditor}${id}${tipo === "lead" ? "/demo" : ""}/editar`;
+
+  await page.goto(base + editor, { waitUntil: "load" });
+  await page.getByRole("button", { name: "Editar", exact: true }).tap();
+  await page.waitForTimeout(400);
+  await cabe("abas do editor", 'nav[aria-label="Abas do editor"]');
+  await page.getByRole("button", { name: "Simulação", exact: true }).tap();
+  await page.waitForTimeout(300);
+  await foto("aba");
+  await page.locator("select").last().selectOption("45");
+  for (const [i, nome] of ["Ana", "Beto"].entries()) {
+    await page.getByRole("button", { name: "Adicionar profissional" }).tap();
+    await page.getByLabel(`Profissional ${i + 1}`, { exact: true }).fill(nome);
+  }
+  await page.locator('input[type="time"]').last().fill("21:00");
+  await foto("aba-preenchida");
+  await cabe("aba Simulação");
+  const salvo = page.waitForResponse((r) => r.request().method() === "PUT");
+  await page.getByRole("button", { name: "Salvar", exact: true }).tap();
+  exigir((await salvo).ok(), `${tipo}: a aba salva`);
+
+  const enderecos = [];
+  for (const [onde, url] of [["editor"], ...(tipo === "lead" ? [["ficha", `/leads/${id}`]] : []), ["demos", "/demos"]]) {
+    if (url) await page.goto(base + url, { waitUntil: "load" });
+    const linha = page.locator("li", { has: page.locator(`a[href*="${id}"]`) });
+    const botao = (onde === "demos" ? linha : page).getByRole("button", { name: "Apresentar", exact: true }).first();
+    await botao.scrollIntoViewIfNeeded();
+    await foto(`${onde}-botao`);
+    await botao.tap();
+    await page.waitForSelector("dialog svg[role=img] path", { state: "attached" });
+    await foto(onde);
+    await cabe(`janela em ${onde}`, "dialog");
+    enderecos.push({
+      painel: await page.locator("dialog p.font-mono").innerText(),
+      site: await page.getByRole("link", { name: "Abrir o site aqui" }).getAttribute("href"),
+    });
+  }
+  exigir(new Set(enderecos.map((e) => e.painel)).size === 1, `${tipo}: todo botão leva à MESMA apresentação`);
+  await page.locator("dialog").evaluate((d) => d.scrollTo(0, d.scrollHeight));
+  await foto("janela-fim");
+
+  const a = await celular(browser);
+  const b = await celular(browser);
+  await Promise.all([abrirSite(a.page, enderecos[0].site), b.page.goto(enderecos[0].painel, { waitUntil: "load" })]);
+  await tocarNoSite(a.page);
+  await escolherServico(a.page);
+  const folha = await a.page.locator(".apx-corpo").innerText();
+  exigir(folha.includes("Ana") && folha.includes("Beto"), `${tipo}: os profissionais da aba estão na folha`);
+  await agendar(a.page);
+  const chegou = await b.page.waitForSelector(".apx-novo", { timeout: 4000 }).catch(() => null);
+  exigir(chegou, `${tipo}: agendado no site aparece no painel aberto pelo link da janela`);
+
+  await page.getByRole("button", { name: "Encerrar apresentação" }).tap();
+  await b.page.waitForFunction(() => !document.querySelector(".apx-novo"), null, { timeout: 8000 });
+  await b.page.goto(enderecos[0].painel);
+  exigir(!(await b.page.locator(".apx-painel").count()), `${tipo}: encerrada, o link do painel não vale mais`);
+  await Promise.all([ctx.close(), a.ctx.close(), b.ctx.close()]);
+}
+
 async function skins(browser) {
   console.log("\n── Folha, confirmação e painel em todas as skins ──");
   const fila = [...ALVOS];
@@ -526,7 +621,7 @@ async function fps(browser) {
   }
 }
 
-const PASSOS = { fluxo, disputa, sinal, um: umCelular, skins, cls, fps };
+const PASSOS = { fluxo, disputa, sinal, um: umCelular, inicio, skins, cls, fps };
 
 semear();
 process.env.RADAR_FAKE_DB = "1";

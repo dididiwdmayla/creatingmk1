@@ -64,6 +64,7 @@ interface Aberta {
   segredoCliente: string;
   segredoPainel: string;
   reaberta: boolean;
+  mudou: boolean;
 }
 
 async function abrir(extra: Record<string, unknown> = {}): Promise<Aberta> {
@@ -118,13 +119,25 @@ describe("abrir", () => {
   it("reabrir a tela devolve a MESMA; `nova` encerra a anterior", async () => {
     const primeira = await abrir();
     const mesma = await abrir();
-    expect(mesma).toMatchObject({ segredoPainel: primeira.segredoPainel, reaberta: true });
+    expect(mesma).toMatchObject({ segredoPainel: primeira.segredoPainel, reaberta: true, mudou: false });
 
     const outra = await abrir({ nova: true });
     expect(outra.reaberta).toBe(false);
     expect((await consultar(primeira.segredoCliente)).status).toBe(404);
     expect((await consultar(primeira.segredoPainel)).status).toBe(404);
     expect((await consultar(outra.segredoPainel)).status).toBe(200);
+  });
+
+  it("editada no meio, a aberta avisa que a demo mudou; recomeçar traz a versão nova", async () => {
+    const primeira = await abrir();
+    await saveDemo(db, "A", { ...CONFIG, dados: {}, simulacao: { profissionais: ["Ana"] } }, MANHA, "u1");
+    expect(await abrir()).toMatchObject({
+      segredoPainel: primeira.segredoPainel,
+      reaberta: true,
+      mudou: true,
+    });
+    expect(await abrir({ nova: true })).toMatchObject({ reaberta: false, mudou: false });
+    expect(await abrir()).toMatchObject({ reaberta: true, mudou: false });
   });
 
   it("demo avulsa também, com o fuso do aparelho", async () => {

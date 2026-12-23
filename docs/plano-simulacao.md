@@ -7,7 +7,7 @@ Ponto de retomada. Marque aqui o que fechou; em divergência, o código vence.
 - [x] 1. Sessão: núcleo puro, segredos, repositório, rotas, proxy, cron
 - [x] 2. Lado do cliente: `?ap=`, camada, interceptação, folha de agendamento
 - [x] 3. Painel do dono, som, um celular só
-- [ ] 4. Editor (aba Simulação), botão Apresentar, QR
+- [x] 4. Editor (aba Simulação), botão Apresentar, QR
 - [ ] 5. Verificação com dois navegadores, todas as skins, fps e CLS
 - [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 

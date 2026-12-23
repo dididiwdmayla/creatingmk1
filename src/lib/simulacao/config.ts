@@ -82,6 +82,19 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
   };
 }
 
+/** O que a aba do editor manda gravar: sem linha em branco e sem campo vazio. */
+export function limparSimulacao(simulacao: SimulacaoDemo): SimulacaoDemo | undefined {
+  const { modulos, duracaoMin, funcionamento } = simulacao;
+  const profissionais = simulacao.profissionais?.map((p) => p.trim()).filter(Boolean) ?? [];
+  const limpa: SimulacaoDemo = {
+    ...(modulos && { modulos }),
+    ...(duracaoMin && { duracaoMin }),
+    ...(profissionais.length > 0 && { profissionais }),
+    ...(funcionamento && { funcionamento }),
+  };
+  return Object.keys(limpa).length > 0 ? limpa : undefined;
+}
+
 /** Mesma regra do resto de validate.ts: chave desconhecida é erro, nunca silêncio. */
 export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoDemo | undefined {
   if (typeof valor !== "object" || valor === null || Array.isArray(valor)) {
