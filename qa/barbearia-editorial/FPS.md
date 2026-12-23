@@ -10,24 +10,25 @@ Mediana de 5 cargas independentes por célula; rolagem contínua a 1800 px/s at�
 
 | variante | tema | fixa | transicao | iridescente | arco-iris |
 |---|---|---|---|---|---|
-| `nenhum` | 59.6 | 59.8 | 59.6 | 59.4 | 59.8 |
-| `norte` | 59.8 | 59.4 | 59.6 | 59.1 | 59.8 |
-| `meia-noite` | 59.6 | 60.0 | 60.0 | 58.6 | 52.4 |
-| `creme` | 59.7 | 59.7 | 59.5 | 58.1 | 60.0 |
-| `vinho` | 59.0 | 53.7 | 59.1 | 59.3 | 58.4 |
+| `nenhum` | 60.0 | 60.0 | 60.0 | 60.0 | 60.0 |
+| `couro` | 60.0 | 60.0 | 60.0 | 60.0 | 60.0 |
+| `vapor` | 56.2 | 55.9 | 56.6 | 57.0 | 57.0 |
+| `pente` | 60.0 | 60.0 | 60.0 | 59.6 | 60.0 |
+| `frasco` | 60.0 | 60.0 | 60.0 | 60.0 | 60.0 |
 
 ## superfície repintada (Mpx/s, rolando)
 
 | variante | tema | fixa | transicao | iridescente | arco-iris |
 |---|---|---|---|---|---|
 | `nenhum` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| `norte` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| `meia-noite` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| `creme` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
-| `vinho` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| `couro` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| `vapor` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| `pente` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| `frasco` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 
 ## veredito
 
 Todas as células passam o piso de 45 fps.
 
 **Limite da instrumentação:** LayerTree não retornou eventos de pintura nesta execução. Os zeros de Mpx/s não demonstram ausência de repintura. O veredito usa somente FPS durante rolagem ativa.
+

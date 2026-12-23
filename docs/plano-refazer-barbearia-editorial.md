@@ -9,8 +9,8 @@ principal deste repositório, `claude/radar-architecture-setup-49czui`.
 - [x] Item 1: contrato, `couro` e `vapor`
 - [x] Item 2: `pente`, `frasco` e prova de identidade
 - [x] Item 3: textos, demos salvas, listas, testes e miniaturas
-- [ ] Verificação visual e portões
-- [ ] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Verificação visual e portões
+- [ ] Fechamento (parado: o PR #139 já refez esta skin na branch padrão): principal na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
