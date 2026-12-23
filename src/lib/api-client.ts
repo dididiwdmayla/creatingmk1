@@ -1,3 +1,4 @@
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import type { NivelIA } from "@/lib/ai/nivel";
 import type { SugestaoDemo } from "@/lib/ai/sugestao";
 import type { ConteudoTraduzivel } from "@/lib/ai/traducaoDemo";
@@ -95,6 +96,22 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
   return body as T;
+}
+
+export interface AlvoApresentacao {
+  demoId: string;
+  avulsa: boolean;
+}
+
+export interface ApresentacaoAberta {
+  segredoCliente: string;
+  segredoPainel: string;
+  criadoEm: string;
+  expiraEm: string;
+  /** Já havia uma aberta: os segredos são os mesmos de antes. */
+  reaberta: boolean;
+  /** A demo foi editada depois que esta apresentação começou. */
+  mudou: boolean;
 }
 
 export interface UsageResponse {
@@ -959,6 +976,7 @@ export const api = {
       dados: DemoDataPatch;
       tema?: TemaPatch;
       idioma?: string;
+      simulacao?: SimulacaoDemo;
     },
   ) =>
     request<{ lead: Lead }>(`/api/leads/${id}/demo`, {
@@ -1087,12 +1105,21 @@ export const api = {
       dados: DemoDataPatch;
       tema?: TemaPatch;
       idioma?: string;
+      simulacao?: SimulacaoDemo;
     },
   ) =>
     request<{ avulsa: DemoAvulsa }>(`/api/demos-avulsas/${id}/demo`, {
       method: "PUT",
       body: JSON.stringify(demo),
     }),
+  /** Abre (ou reabre) a apresentação da demo. Ver /api/apresentacoes. */
+  abrirApresentacao: (corpo: AlvoApresentacao & { utcOffsetMinutes: number; nova?: boolean }) =>
+    request<ApresentacaoAberta>("/api/apresentacoes", {
+      method: "POST",
+      body: JSON.stringify(corpo),
+    }),
+  encerrarApresentacao: (alvo: AlvoApresentacao) =>
+    request<{ ok: true }>("/api/apresentacoes", { method: "DELETE", body: JSON.stringify(alvo) }),
   uploadImagemAvulsa: (id: string, slot: string, arquivo: File, skinId?: string) => {
     const form = new FormData();
     form.set("slot", slot);

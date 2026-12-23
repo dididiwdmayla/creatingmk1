@@ -7,6 +7,7 @@ import { getDemoAvulsa, registrarVisitaAvulsa } from "@/lib/demos/avulsas/repo";
 import { TOKEN_QUERY_PARAM } from "@/lib/demos/envio";
 import { getDb } from "@/lib/firebase/admin";
 
+import { abrirComoApresentacao } from "../../apresentacao";
 import {
   PaginaDemo,
   geoDaVisita,
@@ -70,9 +71,16 @@ export default async function DemoAvulsaPage({ params, searchParams }: Props) {
   if (!resolvida) notFound();
 
   const db = getDb();
+  const parametros = await searchParams;
+
+  // Modo Apresentação: não é visita de ninguém. Nada se registra, nem com
+  // token de envio na mesma URL, e o selo de membro não aparece.
+  const aberta = await abrirComoApresentacao(db, resolvida, parametros);
+  if (aberta) return <PaginaDemo {...aberta} visitante={{ interna: false }} />;
+
   const visitante = await visitanteInterno(db);
 
-  const tokenParam = (await searchParams)[TOKEN_QUERY_PARAM];
+  const tokenParam = parametros[TOKEN_QUERY_PARAM];
   const token = typeof tokenParam === "string" ? tokenParam : undefined;
   let visitaId: string | undefined;
   if (token) {

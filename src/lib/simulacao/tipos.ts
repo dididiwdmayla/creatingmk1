@@ -1,0 +1,113 @@
+import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
+
+/**
+ * MODO APRESENTAÇÃO — os tipos que atravessam servidor, rede e navegador.
+ * Módulo sem dependência de runtime: pode ser importado de qualquer lado.
+ *
+ * Desenho e decisões em docs/plano-simulacao.md; a visão do sistema em
+ * "Modo Apresentação" no ARCHITECTURE.md.
+ */
+
+/** Quem está com o celular. Sai SEMPRE do segredo apresentado, nunca do corpo. */
+export type PapelApresentacao = "cliente" | "painel";
+
+/**
+ * Módulos de simulação. Entrar aqui é o primeiro passo de um módulo novo —
+ * o compilador cobra os outros (registro em ./modulos, config, tela).
+ */
+export const MODULOS_IDS = ["agendamento"] as const;
+export type ModuloId = (typeof MODULOS_IDS)[number];
+
+/** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
+export interface EventoEntrada {
+  id: string;
+  modulo: string;
+  tipo: string;
+  dados: Record<string, unknown>;
+}
+
+/** O evento já carimbado por quem o aplica: papel de quem mandou e relógio. */
+export interface EventoSimulacao extends EventoEntrada {
+  autor: PapelApresentacao;
+  /** Epoch em ms — relógio do servidor, ou do aparelho no modo de um celular. */
+  em: number;
+}
+
+/** Por que um evento não entrou. Vira texto só na tela, no idioma da demo. */
+export type MotivoRecusa =
+  /** Sessão vencida ou encerrada. */
+  | "encerrada"
+  /** Passou de LIMITE_EVENTOS. */
+  | "limite"
+  /** Tipo desconhecido, campo fora do contrato ou alvo inexistente. */
+  | "invalido"
+  /** O papel não pode mandar este evento. */
+  | "proibido"
+  /** O horário já é de outra pessoa. */
+  | "ocupado"
+  /** O horário já passou. */
+  | "passou";
+
+/** O que cada módulo guarda de fixo durante a sessão. */
+export interface ConfigPorModulo {
+  agendamento: ConfigAgendamento;
+}
+
+/** O que cada módulo muda a cada evento. */
+export interface EstadoPorModulo {
+  agendamento: EstadoAgendamento;
+}
+
+/** Decidido ao abrir a sessão e nunca mais alterado. */
+export interface ConfigSessao extends Partial<ConfigPorModulo> {
+  /** Ordem = prioridade: o primeiro é o que os botões do site abrem. */
+  modulos: ModuloId[];
+}
+
+export interface EstadoApresentacao {
+  /** Epoch em ms. Depois disto nenhum evento entra. */
+  expiraEm: number;
+  /** Quantos eventos já entraram — o "último número visto" da consulta. */
+  seq: number;
+  /** Ids dos eventos aplicados: o mesmo evento duas vezes conta uma. */
+  vistos: string[];
+  config: ConfigSessao;
+  modulos: Partial<EstadoPorModulo>;
+}
+
+/** O que muda e viaja na consulta. A config vai uma vez só, com a página. */
+export type VisaoApresentacao = Pick<EstadoApresentacao, "seq" | "modulos">;
+
+export type ResultadoEvento =
+  | { ok: true; estado: EstadoApresentacao; repetido?: true }
+  | { ok: false; motivo: MotivoRecusa };
+
+/** Vale 12 horas: cobre um dia de visitas sem deixar link vivo de um dia para o outro. */
+export const DURACAO_SESSAO_MS = 12 * 60 * 60 * 1000;
+export const LIMITE_EVENTOS = 400;
+
+/** Query param com o segredo do cliente na URL da demo. */
+export const AP_QUERY_PARAM = "ap";
+/** Query param do modo de um celular só (`?ap=…&um=1`). */
+export const UM_CELULAR_QUERY_PARAM = "um";
+
+/** Funcionamento digitado no editor — só vale quando o lead não tem faixas reais. */
+export interface FuncionamentoSimulacao {
+  /** 0 = domingo … 6 = sábado. */
+  dias: number[];
+  /** "HH:MM" — `fecha` menor ou igual a `abre` cruza a meia-noite. */
+  abre: string;
+  fecha: string;
+}
+
+/**
+ * Aba "Simulação" do editor (`LeadDemo.simulacao`). Tudo opcional: campo
+ * ausente segue o padrão do nicho, e demo sem o campo inteiro já funciona.
+ */
+export interface SimulacaoDemo {
+  modulos?: ModuloId[];
+  /** Duração padrão do atendimento, em minutos. */
+  duracaoMin?: number;
+  profissionais?: string[];
+  funcionamento?: FuncionamentoSimulacao;
+}

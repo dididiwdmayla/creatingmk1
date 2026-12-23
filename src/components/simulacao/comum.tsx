@@ -1,0 +1,185 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
+
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
+import type { ToqueNoSite } from "@/lib/simulacao/itens";
+import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
+import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa } from "@/lib/simulacao/tipos";
+
+/** O que toda tela da simulação precisa saber sobre o site em volta dela. */
+export interface Ambientacao {
+  textos: MicrocopiaSimulacao;
+  idioma: string;
+  negocio: string;
+  aparencia: AparenciaSimulacao;
+}
+
+/** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */
+export interface Recado {
+  /** De qual agendamento (ou pedido, ou conversa) ele fala. */
+  id: string;
+  titulo: string;
+  texto: string;
+}
+
+type Dados<Id extends ModuloId> = {
+  config: ConfigPorModulo[Id];
+  estado: EstadoPorModulo[Id];
+};
+
+export interface PropsFolha {
+  canal: CanalSimulacao;
+  ambientacao: Ambientacao;
+  /** O que a pessoa tocou no site, ou o registro dela que vai rever. */
+  abertura: { toque: ToqueNoSite } | { rever: string };
+  /** A folha registrou algo em nome desta pessoa. */
+  aoRegistrar(id: string): void;
+  aoFechar(): void;
+}
+
+export interface PropsPainelModulo {
+  canal: CanalSimulacao;
+  ambientacao: Ambientacao;
+  agora: number;
+}
+
+/**
+ * A metade visual de um módulo (as regras moram em lib/simulacao/modulos).
+ * `chegou` e `respondeu` comparam duas fotografias e dizem o que há de novo
+ * para o dono e para o cliente: é daí que saem o som, a notificação e o
+ * aviso, sem a base saber o que é um agendamento.
+ */
+export interface TelaModulo<Id extends ModuloId> {
+  Folha: ComponentType<PropsFolha>;
+  Painel: ComponentType<PropsPainelModulo>;
+  chegou(antes: Dados<Id>, depois: Dados<Id>, contexto: ContextoRecado): Recado | undefined;
+  respondeu(antes: Dados<Id>, depois: Dados<Id>, contexto: ContextoRecado): Recado | undefined;
+}
+
+export type ContextoRecado = Pick<Ambientacao, "textos" | "idioma"> & { agora: number };
+
+export function useCanal(canal: CanalSimulacao): InstantaneoCanal {
+  return useSyncExternalStore(canal.assinar, canal.ler, canal.ler);
+}
+
+/** Relógio da tela: horário que passou some sozinho, sem ninguém tocar. */
+export function useAgora(aCadaMs = 20_000): number {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), aCadaMs);
+    return () => clearInterval(id);
+  }, [aCadaMs]);
+  return agora;
+}
+
+export function textoDaRecusa(motivo: MotivoRecusa, textos: MicrocopiaSimulacao): string {
+  if (motivo === "passou") return textos.passou;
+  if (motivo === "limite") return textos.limite;
+  if (motivo === "encerrada") return textos.encerradaTexto;
+  return textos.preenchido;
+}
+
+/** As três cores do tema em uma linha: a assinatura do site no alto da camada. */
+export function Tarja() {
+  return (
+    <div className="apx-tarja" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
+/** Quanto dura a saída — igual à das animações de `[data-saindo]` em estilo.ts. */
+const SAIDA_MS = 170;
+
+/**
+ * `<dialog>` modal nativo: entra na camada de cima do navegador (nenhum
+ * z-index de skin alcança), prende o foco e fecha com Esc e com o "voltar"
+ * do Android. Montar abre; `children` recebe quem fecha, com a saída animada.
+ */
+export function Janela({
+  rotulo,
+  aoFechar,
+  children,
+}: {
+  rotulo: string;
+  aoFechar(): void;
+  children(fechar: () => void): ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [saindo, setSaindo] = useState(false);
+  const terminar = useEffectEvent(aoFechar);
+
+  useEffect(() => {
+    const janela = ref.current;
+    if (!janela) return;
+    if (!janela.open) janela.showModal();
+    // Tecla da folha não chega aos atalhos da skin (Esc fecharia os dois).
+    const segurar = (e: KeyboardEvent) => e.stopPropagation();
+    janela.addEventListener("keydown", segurar);
+    return () => {
+      janela.removeEventListener("keydown", segurar);
+      janela.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!saindo) return;
+    const id = setTimeout(() => terminar(), SAIDA_MS);
+    return () => clearTimeout(id);
+  }, [saindo]);
+
+  const fechar = () => setSaindo(true);
+  return (
+    <dialog
+      ref={ref}
+      className="apx-dialogo"
+      data-saindo={saindo ? "" : undefined}
+      aria-label={rotulo}
+      onCancel={(e) => {
+        e.preventDefault();
+        fechar();
+      }}
+    >
+      {children(fechar)}
+    </dialog>
+  );
+}
+
+export function IconeFechar() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M4 4l12 12M16 4L4 16" />
+    </svg>
+  );
+}
+
+/** Topo da folha: a etiqueta fica sempre à vista, em qualquer tela dela. */
+export function TopoDaFolha({
+  titulo,
+  ambientacao: { textos, negocio },
+  aoFechar,
+}: {
+  titulo: string;
+  ambientacao: Ambientacao;
+  aoFechar(): void;
+}) {
+  return (
+    <header>
+      <Tarja />
+      <div className="apx-topo">
+        <div className="apx-barra">
+          <span className="apx-etiqueta">{textos.demonstracao}</span>
+          <button type="button" className="apx-x" aria-label={textos.fechar} onClick={aoFechar}>
+            <IconeFechar />
+          </button>
+        </div>
+        <h2 className="apx-titulo">{titulo}</h2>
+        <p className="apx-negocio">{negocio}</p>
+      </div>
+    </header>
+  );
+}

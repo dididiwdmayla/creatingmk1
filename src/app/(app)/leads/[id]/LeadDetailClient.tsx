@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { BotaoApresentar } from "@/components/apresentar/BotaoApresentar";
 import { Button } from "@/components/Button";
 import { CapturasSecao } from "@/components/capturas/CapturasSecao";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -907,6 +908,7 @@ export function LeadDetailClient({ id }: { id: string }) {
               >
                 Editar demo
               </Link>
+              <BotaoApresentar demoId={lead.placeId} avulsa={false} nome={lead.nome} />
               <Button variant="secondary" onClick={handleCopyDemoLink}>
                 Copiar link
               </Button>
