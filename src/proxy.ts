@@ -74,6 +74,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Modo Apresentação: os dois celulares (cliente e painel do dono) falam
+  // com esta rota sem cookie — o segundo pode ser o do próprio dono. A rota
+  // confere o segredo dela mesma (ver lib/simulacao/servidor/repo.ts). Match
+  // EXATO: ABRIR e encerrar uma apresentação é /api/apresentacoes, que
+  // continua atrás da sessão.
+  if (pathname === "/api/demo-apresentacao") {
+    return NextResponse.next();
+  }
+
   // Fila de envio (MacroDroid no celular): /api/fila/* chama com Bearer
   // RADAR_DEVICE_KEY, sem cookie — cada rota valida o segredo ela mesma
   // (ver lib/fila/auth.ts). Segredo PRÓPRIO, nunca o CRON_SECRET (raios de

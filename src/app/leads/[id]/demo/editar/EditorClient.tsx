@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { BotaoApresentar } from "@/components/apresentar/BotaoApresentar";
 import { Button } from "@/components/Button";
 import { CapturasSecao } from "@/components/capturas/CapturasSecao";
 import { NIVEIS_IA, NIVEL_IA_PADRAO, nivelIaValido, type NivelIA } from "@/lib/ai/nivel";
@@ -25,6 +26,8 @@ import type { DemoData, ImagensModo, TemaPatch } from "@/lib/demos/types";
 import { formatBRL } from "@/lib/format";
 import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
 import { MOEDA_PADRAO } from "@/lib/moeda";
+import { limparSimulacao } from "@/lib/simulacao/config";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { clienteDaDemo, type ClienteDemo, type RegistroDemo, type TipoDemo } from "./cliente";
 import { prepararImagem } from "./comprimir";
 import {
@@ -34,6 +37,7 @@ import {
   PainelTema,
   type Aba,
 } from "./paineis";
+import { PainelSimulacao } from "./PainelSimulacao";
 
 /**
  * Editor visual de demos: preview ao vivo (iframe /demo-preview, estado
@@ -108,6 +112,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   const [tema, setTema] = useState<TemaPatch>({});
   const [dados, setDados] = useState<DemoData | null>(null);
   const [idioma, setIdioma] = useState<string>(IDIOMA_PADRAO);
+  // Fora de `estadoInicial`: a simulação é do negócio, não da skin, e
+  // trocar de skin não a desfaz.
+  const [simulacao, setSimulacao] = useState<SimulacaoDemo>({});
   const [sujo, setSujo] = useState(false);
 
   const [aba, setAba] = useState<Aba>("conteudo");
@@ -190,6 +197,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         setTema(inicial.tema);
         setDados(inicial.dados);
         setIdioma(inicial.idioma);
+        setSimulacao(carregado.demo?.simulacao ?? {});
         // Só demo NOVA começa com sugestões de IA — nunca por cima de algo salvo.
         if (!carregado.demo && searchParams.get("ia") === "1") setIaAuto(true);
       })
@@ -362,12 +370,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       const temaLimpo = Object.fromEntries(
         Object.entries(tema).filter(([, v]) => v !== undefined && v !== ""),
       ) as TemaPatch;
+      const simulacaoLimpa = limparSimulacao(simulacao);
       const atualizado = await cliente.salvar(id, {
         skinId: skin.id,
         themeId,
         dados: montarPatch(base, dados, skin),
         ...(Object.keys(temaLimpo).length > 0 && { tema: temaLimpo }),
         ...(idioma !== idiomaPadrao && { idioma }),
+        ...(simulacaoLimpa && { simulacao: simulacaoLimpa }),
       });
       setRegistro(atualizado);
       setSujo(false);
@@ -682,6 +692,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     { id: "imagens", rotulo: "Imagens" },
     { id: "tema", rotulo: "Tema" },
     { id: "estrutura", rotulo: "Estrutura" },
+    { id: "simulacao", rotulo: "Simulação" },
     ...(tipo === "avulsa" ? [{ id: "capturas" as Aba, rotulo: "Capturas" }] : []),
   ];
 
@@ -785,14 +796,17 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
             </button>
           </div>
 
-          <nav className="flex shrink-0 border-b border-line" aria-label="Abas do editor">
+          <nav
+            className="flex shrink-0 overflow-x-auto border-b border-line [scrollbar-width:none]"
+            aria-label="Abas do editor"
+          >
             {abas.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setAba(tab.id)}
                 aria-current={aba === tab.id}
-                className={`flex-1 border-b-2 px-2 py-2.5 text-xs font-medium transition-colors ${
+                className={`flex-1 border-b-2 px-1.5 py-2.5 text-xs font-medium transition-colors ${
                   aba === tab.id
                     ? "border-accent text-foreground"
                     : "border-transparent text-ink-muted hover:text-foreground"
@@ -872,6 +886,17 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
             {aba === "estrutura" && (
               <PainelEstrutura dados={dados} skin={skin} atualizar={atualizar} />
             )}
+            {aba === "simulacao" && (
+              <PainelSimulacao
+                nicho={skin.nicho}
+                simulacao={simulacao}
+                horarioReal={registro.horarioReal}
+                onChange={(nova) => {
+                  setSimulacao(nova);
+                  setSujo(true);
+                }}
+              />
+            )}
             {aba === "capturas" && (
               // Só a demo avulsa mostra esta aba: a de lead já tem a seção
               // de capturas na ficha, que é de onde o operador trabalha.
@@ -902,6 +927,17 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
             >
               Copiar link
             </button>
+            <BotaoApresentar
+              demoId={id}
+              avulsa={tipo === "avulsa"}
+              nome={registro.nome}
+              disabled={!registro.demo}
+              title={registro.demo ? undefined : "Salve a demo primeiro"}
+              aviso={
+                sujo ? "Há alterações não salvas: a apresentação usa a última versão salva." : undefined
+              }
+              className="text-xs text-accent hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            />
             <span className="ml-auto" />
             {confirmaExcluir && (
               <span className="text-[11px] text-critical">
