@@ -403,54 +403,13 @@ export interface BarbeariaComposicao {
 }
 
 /**
- * Composição editorial da tatuagem: knobs do DESENHO, nunca conteúdo do
- * lead. Cada knob troca o layout de UMA seção — é o que faz as quatro
- * variantes serem quatro tipos de estúdio e não quatro paletas.
- *
- * Existe como parâmetro tipado, e não como quatro caminhos de render, pela
- * mesma razão da barbearia: o contrato de seções é da SKIN. A variante
- * move, redimensiona e retexturiza; não renomeia, não remove, não inventa.
- * O CSS derivado daqui sai NO SERVIDOR (ver composicao.ts) — aplicar
- * layout depois da hidratação seria deslocamento de layout, que é o que o
- * portão de CLS pega.
+ * Composição da `tatuagem-editorial`: uma IDENTIDADE por variante, cada uma
+ * com a própria marcação e a própria folha
+ * (`src/components/demos/tatuagem/identidades/`). Um knob só, e não um por
+ * seção: as quatro não trocam peças entre si.
  */
 export interface TatuagemComposicao {
-  /** Abertura: tela cheia / dividida com foto / ficha de catálogo / só tipografia. */
-  abertura: "monolito" | "cisao" | "ficha" | "cartaz";
-  /** Galeria: mosaico irregular / mural denso / carrossel horizontal / lista editorial. */
-  galeria: "mosaico" | "mural" | "tira" | "lista";
-  /** O artista: retrato 3/4 / índice de estilos sem retrato / faixa sangrada / dossiê longo. */
-  artista: "retrato" | "indice" | "faixa" | "dossie";
-  /** Investimento: lista com descrição / tabela densa / cartões / prosa sem fios. */
-  precos: "lista" | "tabela" | "cartoes" | "prosa";
-  /** Depoimentos: cartões / tira horizontal / linhas autor-fala / citação gigante. */
-  provas: "cartoes" | "tira" | "empilhado" | "citacao";
-  /** Fecho: centralizado / três colunas / tarja de dados / cartaz de CTA. */
-  fecho: "centralizado" | "colunas" | "tarja" | "cartaz";
-  /** Manifesto: pesos alternados / bloco sólido / marca à esquerda / sussurro em mono. */
-  manifesto: "alternado" | "bloco" | "marca" | "sussurro";
-  /** Protocolo: linhas / quatro colunas / escada / número dominante. */
-  protocolo: "linhas" | "colunas" | "escada" | "numerado";
-  /** A faixa corre ou fica parada. */
-  faixa: "rolante" | "estatica";
-  /** Tratamento das fotos: contraste duro / cinza chapado / suave. */
-  foto: "duro" | "cinza" | "suave";
-  /**
-   * Preenchimento das letras do título quando não há mídia por dentro:
-   * `vazada` pinta na cor do FUNDO (a letra recortada do material bruto,
-   * legível só pelo contorno) e `solida` pinta na cor do TEXTO.
-   *
-   * Não é gosto: `useNivelMidia` começa em `nenhum` quando há vídeo, então
-   * o HTML DO SERVIDOR sai com este preenchimento. Numa paleta clara,
-   * `vazada` é creme sobre creme — título invisível para quem lê o
-   * documento servido, que é exatamente o que a trava e a captura de
-   * prospecção leem.
-   */
-  letra: "vazada" | "solida";
-  /** Opacidade das letras góticas de fundo, 0–100 (0 desliga a camada). */
-  letras: number;
-  /** Força do véu sobre a foto da abertura, 0–100. */
-  veu: number;
+  identidade: "vitral" | "decalque" | "botica" | "xilogravura";
 }
 
 /**

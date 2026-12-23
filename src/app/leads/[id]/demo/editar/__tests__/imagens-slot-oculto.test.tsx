@@ -13,10 +13,8 @@ import { PainelImagens } from "../paineis";
  *
  * Uma variante decide EXIBIR, nunca se o slot existe — as quatro
  * compartilham o mesmo contrato de slots, e é isso que a trava garante.
- * Mas duas composições da tatuagem não desenham uma das fotos (a abertura
- * `cartaz` não tem foto de fundo; o artista `indice` não tem retrato), e
- * sem aviso o operador sobe a imagem, não vê nada mudar e conclui que
- * está quebrado.
+ * Mas a composição de algumas não desenha uma das fotos, e sem aviso o
+ * operador sobe a imagem, não vê nada mudar e conclui que está quebrado.
  *
  * O aviso é por VARIANTE: a mesma foto que some numa aparece na outra, e
  * dizer "não aparece" onde ela aparece seria pior que não dizer nada.
@@ -44,26 +42,29 @@ const avisoDe = (markup: string, slot: string) =>
   markup.match(new RegExp(`data-editor-aviso="imagens\\.${slot}"[^>]*>([^<]*)<`))?.[1];
 
 describe("aviso de slot não exibido na variante", () => {
-  it("Vesperal avisa que o hero só preenche as letras do título", () => {
-    // A abertura `cartaz` não desenha a foto de fundo — mas `imagens.hero`
-    // continua sendo o que entra DENTRO das letras (ver Wordmark), então o
-    // aviso não pode ser "não aparece".
-    const aviso = avisoDe(html(skin, "vesperal"), "hero");
+  /** A skin com uma declaração postiça: hoje nenhuma variante real usa `so-titulo`. */
+  const comOcultas = (id: string, imagensOcultas: Record<string, "nenhum" | "so-titulo">) => ({
+    ...skin,
+    variantes: skin.variantes!.map((v) => (v.id === id ? { ...v, imagensOcultas } : v)),
+  });
+
+  it("`so-titulo` avisa que a foto só preenche as letras, não que ela some", () => {
+    const aviso = avisoDe(html(comOcultas("vitral", { hero: "so-titulo" }), "vitral"), "hero");
     expect(aviso).toContain("letras do título");
     expect(aviso).not.toContain("Não aparece");
   });
 
-  it("Cripta avisa que o retrato do artista não aparece", () => {
-    expect(avisoDe(html(skin, "cripta"), "sobre")).toContain("Não aparece nesta variante");
+  it("o aviso é da variante aberta, não da skin", () => {
+    const alterada = comOcultas("botica", { sobre: "nenhum" });
+    expect(avisoDe(html(alterada, "botica"), "sobre")).toContain("Não aparece nesta variante");
+    for (const id of ["vitral", "decalque", "xilogravura"]) {
+      expect(avisoDe(html(alterada, id), "sobre"), id).toBeUndefined();
+    }
   });
 
-  it("o aviso é da variante aberta, não da skin", () => {
-    // O mesmo slot, nas outras três: nenhum aviso.
-    for (const id of ["sangue", "cripta", "marfim"]) {
-      expect(avisoDe(html(skin, id), "hero"), `hero em ${id}`).toBeUndefined();
-    }
-    for (const id of ["sangue", "vesperal", "marfim"]) {
-      expect(avisoDe(html(skin, id), "sobre"), `sobre em ${id}`).toBeUndefined();
+  it("as quatro da tatuagem desenham todas as fotos: nenhum aviso", () => {
+    for (const { id } of skin.variantes!) {
+      expect(html(skin, id), id).not.toContain("data-editor-aviso=\"imagens");
     }
   });
 
@@ -91,10 +92,8 @@ describe("aviso de slot não exibido na variante", () => {
 });
 
 /**
- * A chapa burger não tem uma composição "sem foto de fundo" como a
- * `cartaz` da tatuagem — as três oculta são sempre `nenhum` (comida
- * flutuante fora de lugar, ou uma carta tipográfica). Por isso não há um
- * "Vesperal" aqui: as duas variantes que escondem slot têm a MESMA frase,
+ * Na chapa burger as ocultas são sempre `nenhum` (comida
+ * flutuante fora de lugar, ou uma carta tipográfica). As duas variantes que escondem slot têm a MESMA frase,
  * e o que precisa provar é a lista COMPLETA de slots por variante, não uma
  * frase especial.
  */

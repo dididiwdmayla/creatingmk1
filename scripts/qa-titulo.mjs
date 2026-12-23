@@ -21,21 +21,28 @@
  *      roda uma vez deixa as duas camadas deslocadas (ver "A medição tem
  *      de ser viva" em ARCHITECTURE.md);
  *   6. a FAIXA ACIMA do título depois do repique da rolagem, contra a
- *      mesma faixa no nível `imagem` — o que o vídeo acrescenta ali é o
+ *      mesma faixa no nível `solido` — o que o vídeo acrescenta ali é o
  *      "rastro claro na borda superior" do relato.
  *
- * PORTÃO: reprova (código ≠ 0) se qualquer caso tiver mais de UM
- * preenchimento de glifo (duas cópias do título na tela), se a máscara da
+ * O preenchimento sólido fica DE PÉ embaixo do vídeo, de propósito: é ele
+ * que garante o nome no primeiro quadro e quando o vídeo não toca. As duas
+ * superfícies só são aceitas porque a máscara é medida da mesma caixa.
+ *
+ * PORTÃO: reprova (código ≠ 0) se qualquer caso tiver mais de um
+ * preenchimento de texto (duas cópias do título na tela), se a máscara da
  * mídia divergir da caixa de texto em linhas/posição, se as camadas
- * mostrarem textos diferentes ou se a fonte escolhida não chegar ao
- * título. A matriz roda em DUAS telas: no desktop o título cabe folgado (o
- * caso que esconde o defeito), e é no celular que `pre-line` quebra de
- * verdade.
+ * mostrarem textos diferentes, se a fonte escolhida não chegar ao título
+ * ou se o nome, com um vídeo QUASE PRETO ou QUASE BRANCO dentro, cair
+ * abaixo de 4,5:1 contra o que está em volta. A matriz roda em DUAS telas:
+ * no desktop o título cabe folgado (o caso que esconde o defeito), e é no
+ * celular que `pre-line` quebra de verdade.
  *
  * Uso:
  *   node scripts/qa-titulo.mjs                 # a matriz inteira (desktop + celular)
  *   node scripts/qa-titulo.mjs --marca=antes   # sufixo nos arquivos
  *   node scripts/qa-titulo.mjs --sem-build     # reusa o .next já buildado
+ *   QA_PORTA=3131 node scripts/qa-titulo.mjs --sem-build --preset=botica   # uma só (dá para rodar em paralelo)
+ *   node scripts/qa-titulo.mjs --so-contraste  # só o nome contra o fundo, com vídeo preto e branco
  *   node scripts/qa-titulo.mjs --sem-portao    # mede e reporta, não reprova
  */
 
@@ -70,13 +77,12 @@ const SKIN = "tatuagem-editorial";
  * As VARIANTES da skin — o eixo que este laço não tinha.
  *
  * O vídeo-no-título existe nas quatro, mas cada uma põe o wordmark numa
- * composição diferente de abertura (tela cheia, dividida, ficha,
- * tipográfica): a caixa medida muda de largura, de posição e de vizinhança,
- * e a máscara é DERIVADA dessa caixa. Rodar só na `sangue` media uma
+ * composição diferente de abertura (janela, folha, rótulo, bloco talhado): a caixa medida muda de largura, de posição e de vizinhança,
+ * e a máscara é DERIVADA dessa caixa. Rodar só na primeira media uma
  * abertura de quatro. `--preset=<id>` roda uma só.
  */
 const PRESETS = (() => {
-  const todas = VARIANTES_POR_SKIN[SKIN] ?? ["sangue"];
+  const todas = VARIANTES_POR_SKIN[SKIN] ?? [];
   const pedida = process.argv
     .slice(2)
     .find((a) => a.startsWith("--preset="))
@@ -87,8 +93,26 @@ const PRESETS = (() => {
 })();
 
 /** Vídeo de teste: gerado pelo próprio Playwright (nunca versionado). */
-const VIDEO_DIR = path.join(RAIZ, "public", "qa-tmp");
-const VIDEO_URL = "/qa-tmp/titulo.webm";
+/** Trecho da família que o `next/font/local` dá à fonte de título de cada variante. */
+const FONTE_DA_VARIANTE = {
+  vitral: "vitraldisplay",
+  decalque: "decalquedisplay",
+  botica: "boticadisplay",
+  xilogravura: "xilodisplay",
+};
+
+/** Pasta por porta: quatro `--preset=` rodam ao mesmo tempo sem se apagar. */
+const VIDEO_DIR = path.join(RAIZ, "public", "qa-tmp", String(PORTA));
+const videoUrl = (nome) => `/qa-tmp/${PORTA}/${nome}.webm`;
+/** Os três vídeos: o que se move (prova de que pinta) e os dois extremos de luz. */
+const VIDEOS = {
+  titulo: `background: linear-gradient(120deg,#ff2e88,#ffd23f,#22d3a5,#00c2ff);
+           background-size: 400% 100%; animation: p 1.2s linear infinite;`,
+  preto: "background: #050505;",
+  branco: "background: #fafafa;",
+};
+/** Contraste mínimo do nome contra o entorno, em qualquer vídeo. */
+const CONTRASTE_MIN = 4.5;
 
 const args = process.argv.slice(2);
 const opcao = (nome) => args.find((a) => a.startsWith(`--${nome}=`))?.split("=").slice(1).join("=");
@@ -151,7 +175,7 @@ async function esperarServidor(url, timeoutMs = 120000) {
 /**
  * A variante em medição. Módulo-escopo porque o laço a troca no topo e
  * TODA chamada de `url()` tem de segui-la — e sem default de propósito:
- * um sítio de chamada esquecido estoura aqui em vez de medir a `sangue`
+ * um sítio de chamada esquecido estoura aqui em vez de medir a primeira
  * calado, que é o defeito que este laço existe para não cometer.
  */
 let presetAtual = null;
@@ -173,28 +197,99 @@ function url({ titulo, heroFonte, video, preset = presetAtual }) {
  *
  * Roda ANTES de subir o servidor: o `next start` monta o índice de
  * `public/` na inicialização, e um arquivo criado depois responde 404 (foi
- * exatamente assim que a primeira rodada mediu o nível `imagem` achando
+ * exatamente assim que a primeira rodada mediu o nível `solido` achando
  * que media o `video`).
  */
 async function gerarVideo(browser) {
   await fs.rm(VIDEO_DIR, { recursive: true, force: true });
   await fs.mkdir(VIDEO_DIR, { recursive: true });
-  const ctx = await browser.newContext({
-    viewport: { width: 480, height: 270 },
-    recordVideo: { dir: VIDEO_DIR, size: { width: 480, height: 270 } },
-  });
-  const page = await ctx.newPage();
-  await page.setContent(`<style>
-      body { margin:0; height:100vh;
-             background: linear-gradient(120deg,#ff2e88,#ffd23f,#22d3a5,#00c2ff);
-             background-size: 400% 100%; animation: p 1.2s linear infinite; }
+  for (const [nome, fundo] of Object.entries(VIDEOS)) {
+    const ctx = await browser.newContext({
+      viewport: { width: 480, height: 270 },
+      recordVideo: { dir: VIDEO_DIR, size: { width: 480, height: 270 } },
+    });
+    const page = await ctx.newPage();
+    // O gravador abre em branco: a primeira pintura já sai na cor do vídeo.
+    await page.setContent(`<style>
+      body { margin:0; height:100vh; ${fundo} }
       @keyframes p { to { background-position: 400% 0; } }
     </style>`);
-  await page.waitForTimeout(1600);
-  const bruto = await page.video().path();
-  await ctx.close();
-  await fs.rename(bruto, path.join(VIDEO_DIR, "titulo.webm"));
-  return VIDEO_URL;
+    await page.waitForTimeout(1600);
+    const bruto = await page.video().path();
+    await ctx.close();
+    await fs.rename(bruto, path.join(VIDEO_DIR, `${nome}.webm`));
+  }
+  return videoUrl("titulo");
+}
+
+/**
+ * CONTRASTE do nome com o que está em volta, medido na tela.
+ *
+ * Três fotos da mesma caixa: sem o nome (o entorno), com o nome sólido (diz
+ * onde há letra) e com o vídeo dentro. A razão WCAG é tirada pixel a pixel,
+ * só no miolo dos glifos (a borda suavizada é mistura das duas cores), e o
+ * que vale é o 5º percentil: o pior pedaço de letra, não a média.
+ */
+async function contrasteDoNome(page, videoDoCaso) {
+  await page.goto(url({ titulo: CASOS[1].titulo, video: videoDoCaso }), { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    // Congelado no FIM da entrada: a medida é do estado em que o nome fica.
+    for (const a of document.getAnimations()) {
+      if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+      else a.pause();
+    }
+  });
+  if (videoDoCaso) await page.evaluate(ESPERAR_QUADRO_NOVO, 600);
+  const caixa = await page.locator('[data-demo-slot="secoes.hero.titulo"]').boundingBox();
+  const clip = { x: Math.max(0, caixa.x), y: caixa.y, width: Math.min(caixa.width, page.viewportSize().width - Math.max(0, caixa.x)), height: caixa.height };
+  const foto = async (css) => {
+    const estilo = await page.addStyleTag({ content: css });
+    const png = decodificarPng(await page.screenshot({ clip }));
+    await estilo.evaluate((e) => e.remove());
+    return png;
+  };
+  const N = '[data-demo-slot="secoes.hero.titulo"]';
+  const fundo = await foto(`${N}, ${N} * { visibility: hidden !important; }`);
+  const mapa = await foto(`${N} canvas, ${N} svg { visibility: hidden !important; } ${N}, ${N} * { color: #0f0 !important; -webkit-text-fill-color: #0f0 !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; background: none !important; }`);
+  /* QUATRO fotos, e vale a pior: o gravador do Playwright deixa uns quadros
+   * brancos no começo do arquivo, e uma foto só podia cair neles e aprovar
+   * o vídeo preto medindo branco. */
+  const nomes = [];
+  for (let k = 0; k < (videoDoCaso ? 4 : 1); k++) {
+    if (k > 0) await page.evaluate((ms) => new Promise((ok) => {
+      const fim = performance.now() + ms;
+      const passo = () => (performance.now() < fim ? requestAnimationFrame(passo) : ok());
+      passo();
+    }), 370);
+    nomes.push(await foto(":root{}"));
+  }
+  const lum = (img, i) => {
+    const c = (k) => {
+      const v = img.px[i * img.canais + k] / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * c(0) + 0.7152 * c(1) + 0.0722 * c(2);
+  };
+  const letra = (i) => mapa.px[i * mapa.canais] < 12 && mapa.px[i * mapa.canais + 1] > 243 && mapa.px[i * mapa.canais + 2] < 12;
+  const m = 3;
+  const miolo = [];
+  for (let y = m; y < mapa.h - m; y++) {
+    for (let x = m; x < mapa.w - m; x++) {
+      const i = y * mapa.w + x;
+      if (!letra(i) || !letra(i - m) || !letra(i + m) || !letra(i - m * mapa.w) || !letra(i + m * mapa.w)) continue;
+      miolo.push(i);
+    }
+  }
+  const piores = nomes.map((nome) => {
+    const razoes = miolo.map((i) => {
+      const a = lum(nome, i);
+      const b = lum(fundo, i);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }).sort((a, b) => a - b);
+    return razoes[Math.floor(razoes.length * 0.05)] ?? 0;
+  });
+  return { pixels: miolo.length, p05: +Math.min(...piores).toFixed(2) };
 }
 
 /**
@@ -217,7 +312,7 @@ async function gerarVideo(browser) {
  *   - entre os dois → mudou só onde há glifo, que é o que se quer. A
  *                     cobertura de glifo desta skin mede ~23% da caixa.
  *
- * O nível `imagem` roda a mesma medida como CONTROLE: ali nada pode mudar,
+ * O nível `solido` roda a mesma medida como CONTROLE: ali nada pode mudar,
  * e é isso que prova que a variação no nível `video` é do vídeo, e não de
  * animação de entrada ou do contorno ciclando.
  */
@@ -232,7 +327,7 @@ async function gerarVideo(browser) {
  */
 const GLIFO_MIN = 3;
 const GLIFO_MAX = 70;
-/** Teto do CONTROLE: com o CSS congelado, o nível `imagem` fica parado. */
+/** Teto do CONTROLE: com o CSS congelado, o nível `solido` fica parado. */
 const CONTROLE_MAX = 0.5;
 /** Quanto esperar por um quadro novo do vídeo antes de desistir. */
 const QUADRO_NOVO_MS = 3000;
@@ -242,7 +337,7 @@ const QUADRO_NOVO_MS = 3000;
  * A medida é confiável nos nomes LONGOS e não é no nome curto sintético
  * (`ÓSSEA`, 5 letras). Isso foi medido, não suposto:
  *
- *   | caso                                  | controle `imagem` | `video`  |
+ *   | caso                                  | controle `solido` | `video`  |
  *   |---------------------------------------|-------------------|----------|
  *   | nomes longos, 4 variantes × 2 telas   | 0% em 16/16       | 22–36%   |
  *   | `ÓSSEA`, sozinho numa carga limpa     | 0%                | 36%      |
@@ -312,7 +407,7 @@ const ESPERAR_QUADRO_NOVO = async (limiteMs) => {
  * O CSS é congelado antes de medir: `d-stroke-cycle` (contorno em três
  * acentos, 12s) e `d-wordmark-drift` (gradiente, 9s) rodam em TODO nível
  * de mídia, e a primeira rodada deste portão acusou 5 a 15% de pixels
- * mudando no nível `imagem` — que é justamente o controle que deveria
+ * mudando no nível `solido` — que é justamente o controle que deveria
  * ficar parado. O canvas não é animação WAAPI: ele continua repintando.
  */
 async function vidaNaCaixa(page, alvo, comVideo) {
@@ -647,7 +742,7 @@ function veredito(inv) {
   if (inv.erro) return [inv.erro];
   const problemas = [];
 
-  const fills = preenchimentos(inv);
+  const fills = preenchimentos(inv).filter((f) => !f.startsWith("mídia"));
   if (fills.length > 1) {
     problemas.push(`${fills.length} preenchimentos de glifo (${fills.join(" + ")}) — título duplicado`);
   }
@@ -741,10 +836,27 @@ async function main() {
         "",
       );
 
-      // ── 1. Os três casos do relato, no nível de mídia que sempre roda
-      //       (imagem: `imagens.hero` existe em toda demo) e no nível vídeo.
+      // ── 0. O nome se lê em QUALQUER vídeo, e sem nenhum.
+      relatorio.push("### Contraste do nome (5º percentil do miolo das letras)", "");
+      for (const [rotulo, v] of [["sem vídeo", undefined], ["vídeo quase preto", videoUrl("preto")], ["vídeo quase branco", videoUrl("branco")]]) {
+        const c = await contrasteDoNome(page, v);
+        const foto = await fotoDoTitulo(page, `${presetAtual}-${tela.id}-contraste-${rotulo.split(" ").at(-1)}`);
+        relatorio.push(`- ${rotulo}: **${c.p05}:1** (${c.pixels} px) ![${rotulo}](${path.basename(foto)})`);
+        if (!(c.pixels > 500 && c.p05 >= CONTRASTE_MIN)) {
+          reprovados.push(`${presetAtual}-${tela.id}: nome com ${c.p05}:1 em ${rotulo} (mínimo ${CONTRASTE_MIN}, ${c.pixels} px)`);
+        }
+      }
+      relatorio.push("");
+
+      if (temFlag("so-contraste")) {
+        await ctx.close();
+        continue;
+      }
+
+      // ── 1. Os três casos do relato, sem vídeo (preenchimento sólido) e
+      //       no nível vídeo.
       for (const nivel of [
-        { id: "imagem", video: undefined },
+        { id: "solido", video: undefined },
         { id: "video", video },
       ]) {
         relatorio.push(`### Mídia: ${nivel.id}`, "");
@@ -795,7 +907,7 @@ async function main() {
               // pode se mexer. Se mexe, a medida do nível `video` não prova
               // nada sobre o vídeo — está medindo outra coisa.
               problemas.push(
-                `nível \`imagem\` com ${vida.mudaram}% da caixa mudando em 450ms ` +
+                `nível \`solido\` com ${vida.mudaram}% da caixa mudando em 450ms ` +
                   `(teto ${CONTROLE_MAX}%) — sobrou animação viva no título, e o controle deixa de valer`,
               );
             }
@@ -820,7 +932,7 @@ async function main() {
       //       O que se mede é a faixa ACIMA da caixa do wordmark, onde
       //       nenhum pixel de vídeo tem o que fazer. Sozinho o número não
       //       diz nada — a foto do hero também é clara em pedaços —, então
-      //       a referência é a MESMA faixa no nível `imagem`, sem vídeo
+      //       a referência é a MESMA faixa no nível `solido`, sem vídeo
       //       nenhum: o que o vídeo ACRESCENTA ali é o vazamento.
       const faixaAcima = async (comVideo) => {
         await medir(page, url({ titulo: CASOS[1].titulo, video: comVideo ? video : undefined }));
@@ -843,7 +955,7 @@ async function main() {
         }
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(300);
-        const nivel = comVideo ? "video" : "imagem";
+        const nivel = comVideo ? "video" : "solido";
         // O hero INTEIRO neste instante — a faixa medida é um recorte dele,
         // e o número sozinho não substitui olhar a imagem.
         const hero = path.join(SAIDA, `titulo-${presetAtual}-${tela.id}-repique-${nivel}${marca}.png`);
@@ -880,7 +992,7 @@ async function main() {
       // ── 3. O seletor de fontes de título alcança o wordmark?
       relatorio.push("## Seletor de fontes do título (aba Tema)", "");
       const fontes = [
-        { id: "", rotulo: "padrão da skin (decorativa)", esperado: "pirata" },
+        { id: "", rotulo: "padrão da variante", esperado: FONTE_DA_VARIANTE[presetAtual] },
         { id: "bebas", rotulo: "Bebas Neue", esperado: "bebas" },
         { id: "cinzel", rotulo: "Cinzel", esperado: "cinzel" },
       ];

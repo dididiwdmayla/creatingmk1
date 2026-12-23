@@ -35,6 +35,17 @@ import { useEffect, type RefObject } from "react";
 /** Teto de amostragem: acima de 2× ninguém enxerga, e o bitmap dobra de custo. */
 const DPR_MAX = 2;
 
+/**
+ * Garantia de leitura do nome com mídia dentro das letras: cada quadro passa
+ * por um limite de luz. `lighten` põe um PISO (letra clara em fundo escuro),
+ * `darken` um TETO (letra escura em fundo claro); os dois valem por canal,
+ * então a luminância nunca cruza a de `cor`, seja qual for o vídeo.
+ */
+export interface LimiteDeLuz {
+  modo: "lighten" | "darken";
+  cor: string;
+}
+
 type VideoComFrameCallback = HTMLVideoElement & {
   requestVideoFrameCallback?: (cb: () => void) => number;
   cancelVideoFrameCallback?: (id: number) => void;
@@ -46,6 +57,7 @@ export function useVideoEmCanvas({
   ativo,
   largura,
   altura,
+  limite,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
@@ -54,7 +66,11 @@ export function useVideoEmCanvas({
   /** Caixa do wordmark em px CSS — o bitmap tem exatamente este tamanho. */
   largura: number;
   altura: number;
+  /** Ausente = o quadro entra como veio. */
+  limite?: LimiteDeLuz;
 }) {
+  const modo = limite?.modo;
+  const cor = limite?.cor;
   useEffect(() => {
     const video = videoRef.current as VideoComFrameCallback | null;
     const canvas = canvasRef.current;
@@ -92,6 +108,12 @@ export function useVideoEmCanvas({
           canvas.width,
           canvas.height,
         );
+        if (modo && cor) {
+          ctx.globalCompositeOperation = modo;
+          ctx.fillStyle = cor;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.globalCompositeOperation = "source-over";
+        }
       }
     };
 
@@ -128,5 +150,5 @@ export function useVideoEmCanvas({
       if (porFrameDeVideo) video.cancelVideoFrameCallback?.(pedido);
       else cancelAnimationFrame(pedido);
     };
-  }, [ativo, largura, altura, videoRef, canvasRef]);
+  }, [ativo, largura, altura, videoRef, canvasRef, modo, cor]);
 }

@@ -7,7 +7,8 @@ import type { Lead } from "@/lib/leads/types";
 import { aplicarPatch, montarDemoData } from "../montar";
 import { montarPatch } from "../patch";
 import { getSkin, getTheme } from "../registry";
-import { exemploDaSkin } from "../variantes";
+import { aplicarTema } from "../tema";
+import { exemploDaSkin, idThemeAtual } from "../variantes";
 
 /**
  * Contrato da `tatuagem-editorial` no HTML DO SERVIDOR, com JavaScript
@@ -127,5 +128,56 @@ describe.each(alvos)("tatuagem SSR: %s", (id) => {
         `item ${i}`,
       ).toHaveLength(1);
     }
+  });
+});
+
+/**
+ * Demo salva ANTES do redesenho: o id antigo está gravado e o patch traz cor,
+ * fonte, ordem e textos editados. Tudo isso tem de atravessar a troca de
+ * identidade, na rota pública e no caminho do editor (que lê pelo mesmo
+ * `idThemeAtual` e regrava o id novo).
+ */
+describe("demo antiga", () => {
+  const destino = { sangue: "vitral", vesperal: "decalque", cripta: "decalque", marfim: "xilogravura" };
+  const patch = {
+    slogan: "Slogan editado",
+    ordemSecoes: ["contato", "processo", "sobre", "marquee", "investimento", "depoimentos", "statement", "portfolio"],
+    secoes: {
+      sobre: { titulo: "Título editado", texto: "Texto editado do estúdio." },
+      statement: { texto: "Frase editada." },
+      investimento: { alinhamento: "centro" as const },
+    },
+    servicos: [{ nome: "Serviço editado", preco: "R$ 350", descricao: "Descrição editada." }],
+    tema: { destaque: "#1e90ff", fonteDisplay: "bebas", raio: "8px" },
+  };
+
+  it.each(Object.entries(destino))("%s abre em %s sem perder edição", (antigo, novo) => {
+    expect(idThemeAtual(skin, antigo)).toBe(novo);
+    const { tema, ...dados } = patch;
+    const data = montarDemoData(exemploDaSkin(skin, antigo), lead, dados, skin.id);
+    const theme = aplicarTema(getTheme(skin, antigo), tema, skin.heroEscalaLimites);
+    expect(theme.id).toBe(novo);
+    const html = renderToStaticMarkup(createElement(Componente, { data, theme }));
+    const doc = new JSDOM(html).window.document;
+
+    for (const texto of [
+      "Slogan editado", "Título editado", "Texto editado do estúdio.", "Frase editada.",
+      "Serviço editado", "Descrição editada.",
+    ]) {
+      expect(normalizar(doc.body.textContent!), texto).toContain(texto);
+    }
+    expect(html).toContain("#1e90ff");
+    expect(html).toMatch(/--d-display:[^;]*bebas/i);
+
+    // A ordem salva vale; a seção que não existia na época entra uma vez só.
+    const ids = [...doc.querySelectorAll("[data-d-secao]")].map((el) => el.getAttribute("data-d-secao")!);
+    expect(ids.filter((id) => patch.ordemSecoes.includes(id))).toEqual(patch.ordemSecoes);
+    expect(ids[0]).toBe("hero");
+    expect(ids.filter((id) => id === "cuidados")).toHaveLength(1);
+
+    // Salvar de novo no editor não perde nada.
+    const base = montarDemoData(exemploDaSkin(skin, novo), lead, undefined, skin.id);
+    const regravado = montarPatch(base, data, skin);
+    expect(montarDemoData(exemploDaSkin(skin, novo), lead, regravado, skin.id)).toEqual(data);
   });
 });
