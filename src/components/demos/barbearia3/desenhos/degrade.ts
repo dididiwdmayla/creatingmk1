@@ -37,8 +37,8 @@ export const DEGRADE_CSS = `
 .bb .bb-passadas { padding-top: .06em; letter-spacing: -.025em; }
 .bb .bb-passadas > span { display: block; height: calc(var(--a) * 1em); margin-top: .075em; overflow: hidden; color: color-mix(in srgb, var(--n-tinta) calc(82% - var(--i) * 13%), var(--n-fundo)); }
 .bb .bb-passadas .bb-linha { margin-top: -.09em; }
-.bb .bb-hero > .bb-quadro { height: 17rem; margin-top: 1.7rem; }
-.bb .bb-hero > .bb-quadro[data-bb-padrao] img { object-position: 50% 32%; }
+.bb .bb-hero > .bb-quadro { height: 11.75rem; margin-top: 1.5rem; }
+.bb .bb-hero > .bb-quadro[data-bb-padrao] img { object-position: 50% 36%; }
 .bb .bb-hero-texto { display: grid; gap: .8rem; padding: 1.5rem var(--goteira) 0; }
 .bb .bb-slogan { font-size: clamp(2.2rem, 10vw, 4rem); line-height: .94; text-wrap: balance; }
 .bb .bb-hero-p { max-width: 38ch; }

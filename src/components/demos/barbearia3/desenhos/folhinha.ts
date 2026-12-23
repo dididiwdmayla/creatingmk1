@@ -116,16 +116,24 @@ export const FOLHINHA_CSS = `
 .bb .bb-passos-lista li:nth-child(2) .bb-passo-numero { border-radius: 58% 42% 45% 55% / 46% 57% 43% 54%; transform: rotate(5deg); }
 .bb .bb-passos h3 { font-size: 1.65rem; line-height: 1.05; }
 
-/* Fecho: o rodapé impresso do brinde. */
+/* Fecho: a última folha pendurada, com a loja na estampa e os dados no lugar dos dias. */
 .bb .bb-contato { padding-bottom: 0; }
-.bb .bb-contato .bb-dados { margin: 1.5rem 0; }
-.bb .bb-contato .bb-quadro { height: 15rem; margin-top: 2rem; border: .7rem solid var(--papel); border-top-width: 1.4rem; box-shadow: 0 .8rem 1.2rem rgb(15 61 54 / .35); }
+.bb .bb-contato .bb-caixa { position: relative; display: flex; flex-direction: column; padding: .8rem .7rem 1.6rem; background: var(--papel); color: var(--tinta); text-align: center; box-shadow: 0 2px 0 #e6dfca, 0 4px 0 #fffdf6, 0 6px 0 #dcd4bd, 0 1.4rem 1.6rem -.5rem rgb(15 61 54 / .5); }
+.bb .bb-contato .bb-caixa::before { content: ""; position: absolute; z-index: 1; inset: -.35rem -.4rem auto; height: 1.05rem; border-radius: .2rem; background: ${LATA}; }
+.bb .bb-contato .bb-caixa::after { content: ""; position: absolute; left: 50%; top: -2.75rem; width: 7.5rem; height: 2.5rem; margin-left: -3.75rem; background: ${PREGO} center / contain no-repeat; }
+.bb .bb-contato .bb-quadro { order: -1; height: 13rem; }
+.bb .bb-contato .bb-titulo { padding: 1.1rem 0 1rem; color: var(--vermelho); }
+.bb .bb-contato .bb-dados { display: grid; gap: 0; margin: 0 0 1.4rem; border-top: .5rem solid var(--verde); }
+.bb .bb-contato .bb-dados > div { min-width: 0; padding: .7rem .3rem; border-bottom: 1px solid var(--fio); overflow-wrap: anywhere; }
+.bb .bb-contato .bb-acoes { justify-content: center; }
 .bb .bb-rodape { width: 100%; margin-top: 2.6rem; padding: 1.7rem var(--goteira) 1.9rem; background: var(--papel); color: var(--tinta); text-align: center; }
 .bb .bb-rodape-nome { margin-bottom: .4rem; font-family: var(--d-display); font-size: clamp(1.9rem, 8vw, 3rem); line-height: 1; color: var(--vermelho); }
 
 @media (min-width: 40rem) {
   .bb .bb-hero { padding-inline: var(--goteira); }
   .bb .bb-hero-texto { margin-inline: calc(-1 * var(--goteira)); }
+  .bb .bb-contato .bb-dados { grid-template-columns: 1fr 1fr; }
+  .bb .bb-contato .bb-dados > div:is(:nth-child(-n + 2), :last-child:nth-child(odd)) { grid-column: 1 / 3; }
   .bb .bb-peca { max-width: 38rem; margin-inline: auto; }
   .bb .bb-equipe-lista { grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
   .bb .bb-equipe-lista li { grid-template: 15rem auto / 1fr; }
@@ -155,8 +163,8 @@ export const FOLHINHA_CSS = `
   .bb .bb-equipe-lista li { grid-template-rows: 22rem auto; }
   .bb .bb-ritual .bb-caixa { padding: 5rem 4rem 4.5rem; }
   .bb .bb-passos-lista { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
-  .bb .bb-contato .bb-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-  .bb .bb-contato .bb-quadro { height: 24rem; margin: 0; }
+  .bb .bb-contato .bb-caixa { max-width: 44rem; padding-bottom: 2rem; }
+  .bb .bb-contato .bb-quadro { height: 20rem; }
 }
 
 /* Movimento: a folha do mês passado é arrancada e a caneta circula o dia. */
