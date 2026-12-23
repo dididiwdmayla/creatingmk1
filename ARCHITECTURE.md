@@ -104,12 +104,14 @@ src/
       leads/[id]/capturas/route.ts  # ✅ POST enfileira a geração de capturas do lead e dispara o workflow (sessão; token do GitHub só em env)
       capturas/route.ts             # ✅ GET estado por ids (acompanhamento) / POST lote a partir de um grupo
       leads/[id]/demo/route.ts      # ✅ PUT configuração da demo / DELETE exclui demo + imagens
-      apresentacoes/route.ts        # ✅ POST abre / DELETE encerra a apresentação de uma demo (sessão)
+      apresentacoes/route.ts        # ✅ POST abre / DELETE encerra a apresentação de uma demo; GET o histórico de um lead (sessão)
       apresentacoes/canal/route.ts  # ✅ POST "Atendente do site" ou "WhatsApp de verdade" (sessão)
       apresentacoes/testar/route.ts # ✅ POST o ensaio "Testar agora" do WhatsApp de verdade, sem gravar (sessão)
       demo-apresentacao/route.ts    # ✅ GET consulta / POST evento da apresentação (PÚBLICA; quem abre é o segredo)
       demo-apresentacao/arquivo/route.ts   # ✅ GET/POST áudio e foto da conversa, até 200 KB (PÚBLICA; segredo no cabeçalho)
       demo-apresentacao/pagamento/route.ts # ✅ POST a página do QR anda a cobrança de demonstração (PÚBLICA; quem abre é o endereço dela)
+      demo-apresentacao/uso/route.ts       # ✅ POST a contagem do modo de um celular (PÚBLICA; segredo do cliente no corpo)
+      config/apresentacao/route.ts  # ✅ GET (sessão) / PUT (admin) o rótulo de cada recurso no resumo final
       leads/[id]/demo/imagens/route.ts # ✅ POST upload de imagem de slot / DELETE volta ao placeholder
       leads/[id]/demo/videos/route.ts  # ✅ POST upload de vídeo-no-título / DELETE volta ao fallback (opt-in por skin)
       leads/[id]/demo/sugestao/route.ts # ✅ POST sugestão de IA da demo (Gemini; SKU aiGeneration)
@@ -811,10 +813,15 @@ Sobre a **cor**: paleta fixa de 10 (validada contra a superfície escura: banda 
     "config": { "modulos": ["conversa", "agendamento", …], "agendamento": { /* itens, faixas, fuso… */ }, … },
     "modulos": {                  // um campo por módulo ligado
       "agendamento": { "lista": [ /* agendamentos; `exemplo: true` nos que já nascem */ ] },
-      "conversa": { "mensagens": [ … ] }, "pagamento": { "cobrancas": [ … ] }, "tempo": { … }
+      "conversa": { "mensagens": [ … ] }, "pagamento": { "cobrancas": [ … ] }, "tempo": { … },
+      "pedido": { "pedidos": [ … ] }, "proposta": { "negociacoes": [ … ] },   // conforme o nicho
+      "triagem": { "fichas": [ … ] }, "orcamento": { "orcamentos": [ … ] },
+      "site": { "itens": { "0": { "valorCent": 4500 } }, "aviso": "…" }       // só a diferença para o original
     },
+    "uso": { "de": 1767700000000, "ate": 1767700480000, "toques": { "conversa": 5 } },
     "zap": { "codigo": "7K2P", "numero": "55…", "respostas": 3 }  // só com o WhatsApp de verdade ligado
   },
+  "usoLocal": { … },               // a mesma conta, vinda do modo de um celular
   "zapRemetentes": ["rem-<hash>"], // para apagar os elos ao encerrar; nunca o número
   "arquivos": [ { "id": "…" } ]    // áudio e foto, guardados à parte
 }
@@ -824,6 +831,10 @@ Duas coleções acompanham a sessão e somem com ela:
 
 - `/apresentacoesArquivos/{sessão}-{id}`: um áudio ou foto da conversa (até 200 KB; 20 por sessão).
 - `/apresentacoesZap/{cod-XXXX | rem-<hash>}`: só aponta para a sessão. É como a rota da fila descobre de quem é uma mensagem com código, ou de um remetente que já mandou o código. O hash leva a chave do aparelho; **o número nunca é gravado**.
+
+Uma terceira **fica**: `/apresentacoesHistorico/{mesmo hash}` = `{ demoId, lista: [{ sessao, de, ate, por?, toques }] }`, as 20 últimas, só de lead. É o que a ficha mostra em "Apresentações". Entra ao encerrar, recomeçar ou vencer, e só se alguém tocou em alguma coisa; nada do que foi escrito ou marcado vai para lá, e nada vai para `/leads`. Excluir o lead a apaga.
+
+O estado tem teto de 190 KB, conferido dentro das regras a cada evento (`MAX_ESTADO_BYTES`): o documento inteiro não passa de 200 KB, com teste do pior caso.
 
 Começar outra na mesma demo sobrescreve o doc, e os segredos antigos deixam de bater. O cron diário apaga as vencidas e as encerradas. Ver "Modo Apresentação".
 
@@ -955,6 +966,9 @@ Formato de erro padrão em todas as rotas:
 | `/api/cron/status` | GET | — | `200 { ultima, recorrentes }` | — |
 | `/api/apresentacoes` | POST | `{ demoId, avulsa, utcOffsetMinutes, nova? }` (exige sessão) | `200 { segredoCliente, segredoPainel, criadoEm, expiraEm, reaberta, mudou }` (com uma aberta devolve a mesma; `nova: true` encerra e recomeça; `mudou` = a demo foi editada depois que ela começou) · `400` · `401` · `404` | — |
 | `/api/apresentacoes` | DELETE | `{ demoId, avulsa }` (exige sessão) | `200 { ok: true }` · `400` · `401` | — |
+| `/api/apresentacoes` | GET | query `demoId` (exige sessão) | `200 { apresentacoes: [{ sessao, de, ate, por?, toques }] }`, da mais nova à mais antiga, com a em curso · `400` · `401` | — |
+| `/api/config/apresentacao` | GET / PUT | PUT `{ rotulos: { <recurso>: "incluido" \| "proxima" \| null } }` (admin) | `200 { rotulos }` · `400` · `401` · `403` | — |
+| `/api/demo-apresentacao/uso` | POST | `{ segredo, duracaoMs, toques }`, até 1 KB (fora da sessão — exceção exata no proxy) | `204` · `400` · `404` · `413` | — |
 | `/api/demo-apresentacao` | GET | cabeçalho `x-apresentacao: <segredo>`, query `visto`, `outro` (fora da sessão — exceção exata no proxy) | `200 { seq, modulos, outro }` · `204` (sem novidade) · `404` (segredo errado, torto ou inexistente: a mesma resposta) · `410` (encerrada ou vencida) | — |
 | `/api/demo-apresentacao` | POST | `{ segredo, evento: { id, modulo, tipo, dados } }`, até 4 KB (idem) | `200 { ok: true, visao }` (aplicado ou repetido) · `409 { ok: false, motivo, visao }` · `400` · `404` · `410` · `413` | — |
 | `/api/apresentacoes/canal` | POST | `{ demoId, avulsa, canal: "site" \| "zap" }` (exige sessão; o número sai do cadastro de quem está logado) | `200 { canal }` · `400` (sem número, conversa desligada, ou o número é o do próprio lead) · `401` · `404` | — |
@@ -2949,13 +2963,42 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 ### Os módulos
 
-`nichos.ts` diz quais cada nicho liga por padrão; o primeiro é o que os botões do site abrem. Hoje: `conversa`, `agendamento`, `pagamento`, `tempo`. Imóveis e carros vêm sem pagamento (dá para ligar no editor); a advocacia nem ligando (`proibidos`). Um módulo que mexe no outro (marcar pela conversa, garantir o horário pelo sinal) passa por `modulos/ligacoes.ts`, que chama as mesmas regras da folha: um registro só, uma disputa só.
+`nichos.ts` é o mapa único: quais cada nicho liga, em que ordem e com que palavras. O primeiro é o que os botões do site abrem; nicho desconhecido cai no padrão, então skin nova funciona sem código. `proibidos` vence o editor.
+
+| Nicho | Principal | Também |
+| --- | --- | --- |
+| Lanchonete | `pedido` | conversa, pagamento |
+| Multimarcas, imobiliária | `proposta` | visita ou test-drive, conversa, lembrete |
+| Advocacia, psicologia, contabilidade | `triagem` | conversa marcada; **sem preço nem pagamento, nem ligando à mão** |
+| Estética automotiva, construção, eletricista | `orcamento` | agenda, conversa, sinal, lembrete |
+| Tatuagem | `conversa` | agenda, orçamento com foto da referência, sinal, lembrete |
+| Barbearia, estética, pet shop, salão, academia, personal | `conversa` | agenda, sinal, lembrete |
+| Desconhecido | `conversa` | o mesmo da linha de cima, com palavras neutras |
+ Um módulo que mexe no outro (marcar pela conversa, garantir o horário pelo sinal) passa por `modulos/ligacoes.ts`, que chama as mesmas regras da folha: um registro só, uma disputa só.
 
 **Mensagens** (`modulos/conversa.ts`, `atendente/`, `components/simulacao/conversa/`). Um aplicativo inteiro, com nome, ícone e paleta próprios (`msg-*`), claro e escuro pelo aparelho, igual em toda skin; nada do WhatsApp aparece nele, e um teste varre a pasta. O atendente é por regras, sem IA: `entender.ts` acha a intenção (sem acento, caixa ou erro leve), `responder.ts` responde só com dados da demo. Botão viaja como número da opção: o servidor só executa o que ele mesmo ofereceu. Os sinais dizem a verdade e ficam fora do diário de eventos: entregue = o outro celular buscou, lido = buscou com a conversa aberta; "digitando" e "gravando" vão na consulta e valem 6 s. Quem está no painel assume a conversa ao digitar, e devolve com um toque. Skin com `regrasTexto` limita o atendente do mesmo jeito.
 
 **Pagamento** (`modulos/pagamento.ts`, `servidor/pagamento.ts`, `/demo/pagar/{endereço}`). Encenação: nenhum dinheiro se move e nenhum meio de pagamento é chamado. O QR leva só o endereço da nossa página, que é o id da sessão mais o id da cobrança; ele anda aquela cobrança e não lê mais nada. Invariantes com teste: nenhum `<input>` no módulo, nenhum texto com formato de código Pix, "Demonstração, nenhum valor é cobrado" dentro do quadro principal de toda tela, em toda língua. Pix só no Brasil. Serviço sem preço não oferece pagamento. A porcentagem do sinal é `SimulacaoDemo.sinalPct` (padrão 30). Com cobrança aberta a consulta passa a 700 ms, para os celulares virarem juntos.
 
 **Tempo** (`modulos/tempo.ts`). "Avançar no tempo" guarda na sessão uma soma à hora de verdade; agenda, cobrança e carimbo das mensagens usam a mesma conta, e só a validade de 12 h usa a hora real. Um dia antes: lembrete com Confirmar, Remarcar e Cancelar, e cancelar oferece a vaga à lista de espera de exemplo. Depois do atendimento: agradecimento e convite de avaliação, que é só a tela.
+
+**Pedido** (`modulos/pedido.ts`). O carrinho é o da skin quando ela tem um (lido do que ela já escreve na tela ao fechar), ou o cardápio da folha. O painel vira cozinha, e cada toque diz para qual etapa vai: dois toques seguidos não pulam. "Cozinha cheia" recusa pedido novo e põe a faixa no alto do site (`FaixaDoSite.tsx`).
+
+**Proposta** (`modulos/proposta.ts`). Negociação com vez: só responde quem recebeu o último valor, e a resposta cita o lance que viu. Se o outro mudou no mesmo instante, a tela avisa em vez de fechar por um número que a pessoa não leu.
+
+**Triagem** (`modulos/triagem.ts`). Assunto, cidade e urgência por toque, sem campo de texto de propósito: ninguém digita um caso real numa demonstração.
+
+**Orçamento** (`modulos/orcamento.ts`). A foto é reduzida no aparelho para até 200 KB, sobe pela rota de arquivos (formato lido dos primeiros bytes) e some com a sessão. Aceitar cria o horário já confirmado com o valor combinado, e o sinal e o lembrete seguem dali.
+
+### "Meu site": mudar ao vivo
+
+`modulos/site.ts` está em toda sessão e não aparece no editor. Guarda **só a diferença** para o original; `comSite(estado)` a aplica por cima da config antes de qualquer regra, então folha, cobrança, atendente e agenda usam o mesmo valor. Desfazer é apagar a diferença. **A demo nunca é escrita**, e o link comum continua no original (com teste nas duas rotas).
+
+Na página, `abrirComoApresentacao` monta os dados com `dadosComEdicoes` (`site.ts`) e diz à camada o que já está pintado (`sitePintado`). Quando a sessão muda, `site/NaPagina.tsx` pede a mesma página com `router.refresh()`: o React troca só o texto, com a rolagem no lugar. Para isso valer, **listas de serviços numa skin usam a posição como `key`, não o nome**. O pedido só sai com a rede comprovada, porque sem ela o Next recarregaria a página inteira. Com um celular só, a diferença vai num cookie da própria página. "Vendido" é um carimbo de CSS posto pela camada sobre o cartão.
+
+### Resumo e histórico
+
+`uso.ts` conta toques: evento aceito, de qualquer lado, menos o que a tela faz sozinha. `resumo.ts` tira do estado o que "Ver o que aconteceu" mostra. O rótulo de cada recurso vem de `/config` ("Recursos da apresentação"); sem definição, "A combinar". A mesma conta vira a seção "Apresentações" da ficha do lead, sem tocar em status, contato ou métrica.
 
 ### WhatsApp de verdade
 
@@ -2976,10 +3019,10 @@ Começar por `MODULOS_IDS` (`src/lib/simulacao/tipos.ts`): os registros são tip
 1. **Tipos**: o id em `MODULOS_IDS`, a config em `ConfigPorModulo` e o estado em `EstadoPorModulo`.
 2. **Regras**: `modulos/<id>.ts` implementando `ModuloSimulacao` (`eventos` com quem pode mandar cada um, `iniciar`, `aplicar`), registrado em `modulos/index.ts`. `aplicar` valida `evento.dados` por inteiro, nunca muta o que recebeu e nunca lê relógio: a hora é `evento.em`. Não aceite texto livre sem passar por `textoSeguro`.
 3. **Telas**: `src/components/simulacao/<id>/` com `Folha`, `Painel`, `chegou` e `respondeu` (contrato `TelaModulo`, em `comum.tsx`), registrado em `telas.ts`. Som, notificação e aviso no site saem de `chegou`/`respondeu`, sem mexer na base. Use as classes `apx-*` de `estilo.ts`; cor e fonte só por variável.
-4. **Aba do editor**: o nome em `NOMES_MODULOS` (`PainelSimulacao.tsx`). Opção nova é campo opcional de `SimulacaoDemo`, validado em `validaSimulacao` e mantido em `limparSimulacao` (`config.ts`).
+4. **Aba do editor**: o nome em `NOMES_MODULOS` (`PainelSimulacao.tsx`) e em `NOMES_RECURSOS` (`uso.ts`), que é o da ficha e da `/config`. Opção nova é campo opcional de `SimulacaoDemo`, validado em `validaSimulacao` e mantido em `limparSimulacao` (`config.ts`).
 5. **Config da sessão**: monte a do módulo em `montarConfigSessao` (`config.ts`), a partir da demo.
 6. **Nichos**: em `nichos.ts`, inclua o id nos nichos que o usam. A ordem é prioridade: o primeiro é o que os botões do site abrem; o painel mostra todos.
-7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`) ou, nos módulos da parte 2, em `falas/`, nas sete línguas: o tipo `Falas` cobra cada uma.
+7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`) ou, nos módulos da parte 2, em `falas/`, nas sete línguas: o tipo `Falas` cobra cada uma. A frase de "O que você viu" vai em `falas/resumo.ts`.
 8. **Testes**: as regras contra `aplicarEvento`, o papel de cada evento, e um passo em `scripts/qa-apresentacao.mjs`. Sessão aberta antes do deploy não tem o módulo novo na config: a tela só monta o que está em `config.modulos`.
 
 ## Precificação regional por IA (`src/lib/regioes` + `src/lib/precificacao` + card "Precificação")
@@ -4567,7 +4610,7 @@ Como `/api/fila/diagnostico`, ela vive sob o prefixo `/api/fila/*` que o proxy i
 
 ## Proteção por sessão multiusuário (src/proxy.ts + lib/auth.ts + lib/usuarios)
 
-Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp") e `/api/demo-apresentacao`, com `/arquivo` e `/pagamento` (match exato de cada uma; protegidas pelo segredo da apresentação ou pelo endereço da cobrança — ver "Modo Apresentação"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
+Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp") e `/api/demo-apresentacao`, com `/arquivo`, `/pagamento` e `/uso` (match exato de cada uma; protegidas pelo segredo da apresentação ou pelo endereço da cobrança — ver "Modo Apresentação"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
 
 1. `POST /api/login` com `{ nome, senha }` identifica o usuário em `/usuarios` (PBKDF2) e grava o cookie `radar_session` (httpOnly, sameSite=lax, 30 dias, secure em produção). Antes de conferir, a rota roda o **seed se a coleção estiver vazia** (migração da senha única — ver `/usuarios` acima). `nome` ausente cai em "admin" (compat com o fluxo antigo via curl).
 2. O cookie é um **token assinado sem estado no banco**: `userId.papel.versao` + HMAC-SHA256 com `APP_PASSWORD` como segredo. Trocar `APP_PASSWORD` invalida todas as sessões; redefinir a senha/desativar/trocar o papel de um usuário incrementa a `versao` (campo `sessao` do doc) e derruba só as sessões dele.

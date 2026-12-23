@@ -212,8 +212,8 @@ src/app/demo/pagar/[token]    página que o QR abre
 - [x] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
 - [x] 3. Meu site: mudar ao vivo
 - [x] 4. Resumo final, rótulos em /config, ficha do lead
-- [ ] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
-- [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+- [x] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
+- [x] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 
 Linha de base: 299 arquivos, 4614 testes, 63 s; lint limpo.
 
@@ -288,3 +288,15 @@ src/components/simulacao/
     preço do imóvel: só a proposta aceita entra. Sem preço na demo, a linha some.
 20. **Sem rótulo definido em /config aparece "A combinar"**, e recurso que ninguém
     usou não aparece no resumo.
+
+## Verificação (última rodada, build de produção)
+
+- 304 arquivos, 4715 testes; lint, tipos e build limpos.
+- Dois navegadores, um roteiro inteiro por ramo, nas 24 variantes (clara e escura
+  de cada skin), em 390 px: `agenda`, `pedido`, `proposta`, `triagem`,
+  `orcamento`, cada um terminando no resumo. Imagens abertas e olhadas.
+- `site`: em toda skin o texto troca no lugar, sem piscar, com a rolagem parada e
+  deslocamento abaixo de 0,1; "Desfazer tudo" volta ao original.
+- `siteUm`, `radar`, e todos os passos das partes 1 e 2 de novo: `fluxo`,
+  `disputa`, `sinal`, `um`, `inicio`, `skins`, `tres`, `zap`, `telas`,
+  `mensagens`, `pagamento`, `pesada`, `cls`, `fps`.
