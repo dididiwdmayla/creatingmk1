@@ -13,6 +13,9 @@ import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
 import { ESTETICA_VARIANTES } from "@/components/demos/estetica/variantes";
 import { LANCHERIA_2 } from "@/components/demos/lancheria2";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
+import { fontesBarbearia3 } from "@/components/demos/barbearia3/fontes";
+import { BARBEARIA3_SECOES } from "@/components/demos/barbearia3/secoes";
+import { BARBEARIA3_VARIANTES } from "@/components/demos/barbearia3/variantes";
 import { BARBEARIA2_EXEMPLO } from "@/components/demos/barbearia2/exemplo";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
 import {
@@ -161,6 +164,24 @@ export const SKINS: SkinDefinition[] = [
     // desta não tem esse recurso (wordmark é texto simples, sem máscara).
     // Serifas editoriais/vintage — mesmo registro da barbearia (nicho irmão).
     fontesRecomendadas: ["playfair", "cormorant", "libre-baskerville", "lora", "cinzel"],
+  },
+  {
+    id: "barbearia-brasileira",
+    nicho: "barbearia",
+    sinonimos: SINONIMOS_BARBEARIA,
+    nome: "Barbearia Brasileira",
+    descricao:
+      "Quatro barbearias, cada uma saída de uma ideia do ofício: a tira de couro, a folhinha de parede em que se toca no dia, o pente em que cada dente é um serviço e a página que clareia como um degradê.",
+    componente: () => import("@/components/demos/barbearia3/Skin").then((m) => m.BarbeariaBrasileira),
+    variantes: BARBEARIA3_VARIANTES,
+    themeDefault: BARBEARIA3_VARIANTES[0].theme,
+    themePresets: BARBEARIA3_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: BARBEARIA3_VARIANTES[0].exemplo,
+    secoes: BARBEARIA3_SECOES,
+    heroEscalaLimites: { min: 0.7, max: 1.2 },
+    thumbnail: "/demos/barbearia3/thumb.svg",
+    fontesVariante: fontesBarbearia3,
+    fontesRecomendadas: ["archivo-black", "oswald", "dm-serif", "bebas", "montserrat"],
   },
   {
     id: "tatuagem-editorial",

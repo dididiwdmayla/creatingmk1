@@ -293,11 +293,11 @@ describe("unidade demo", () => {
       aprovacao: "pendente",
       execucaoAutomacao: execucao.id,
       criadoPor: "automacao",
-      skinId: "barbearia-editorial",
-      themeId: "cadeira",
+      skinId: "barbearia-brasileira",
+      themeId: "couro",
     });
     // rodízio: a segunda demo do mesmo nicho sai noutra combinação
-    expect(b.demo?.themeId).toBe("espelho");
+    expect(b.demo?.themeId).toBe("degrade");
     // texto da IA aplicado; modo "foto" e efeito do preset não escrevem nada
     expect(a.demo?.dados.slogan).toBe("Texto gerado");
     expect(a.demo?.dados.imagensModo).toBeUndefined();

@@ -4,6 +4,7 @@ import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
 import { LANCHERIA2_SECOES } from "@/components/demos/lancheria2/secoes";
 import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
+import { BARBEARIA3_SECOES } from "@/components/demos/barbearia3/secoes";
 import { IMOBILIARIA_SECOES } from "@/components/demos/imobiliaria/secoes";
 import { LANCHERIA_SECOES } from "@/components/demos/lancheria/secoes";
 import { MULTIMARCAS_SECOES } from "@/components/demos/multimarcas/secoes";
@@ -47,6 +48,7 @@ export const SECOES_POR_SKIN: Record<string, SkinSecaoDef[]> = {
   "lancheria-2": LANCHERIA2_SECOES,
   "barbearia-editorial": BARBEARIA_SECOES,
   "barbearia2-sul": BARBEARIA2_SECOES,
+  "barbearia-brasileira": BARBEARIA3_SECOES,
   "imobiliaria-curada": IMOBILIARIA_SECOES,
   "lancheria-chapa-burger": LANCHERIA_SECOES,
   "multimarcas-vortice": MULTIMARCAS_SECOES,

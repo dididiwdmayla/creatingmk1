@@ -45,6 +45,26 @@ Total: **7 slots**.
 
 ---
 
+## Barbearia Brasileira (`barbearia-brasileira`)
+
+**Quatro identidades, o mesmo arquivo por slot**, em `public/demos/barbearia3/foto/`. Nenhuma folha recolore a foto. As fotos atuais vieram das que já existiam nas outras duas barbearias.
+
+Total: **7 slots**.
+
+| Slot (`imagens.*`) | Arquivo | Alt atual | Proporção CSS | Seção |
+|---|---|---|---|---|
+| `hero` | `hero.webp` | Homem de perfil, com degradê e barba alinhada | faixa a retrato em pé | Hero |
+| `agendamento-rapido` | `agendamento-rapido.webp` | Máquina acertando o degradê na nuca | faixa a retrato em pé | Escolha rápida |
+| `servicos` | `servicos.webp` | Pente e máquina no cabelo, vistos de perto | faixa larga a retrato em pé | Serviços |
+| `equipe-1` | `equipe-1.webp` | Tesouras e navalha sobre a bancada | faixa a oval em pé | Ferramentas |
+| `equipe-2` | `equipe-2.webp` | Máquina de corte passando na lateral da cabeça | faixa a oval em pé | Ferramentas |
+| `equipe-3` | `equipe-3.webp` | Navalha fazendo o contorno da barba | faixa a oval em pé | Ferramentas |
+| `casa` | `casa.webp` | Interior da barbearia, com cadeiras e espelhos | redondo pequeno, faixa ou retrato | Contato |
+
+**Vale trocar por foto própria:** `hero` (hoje a mesma cabeça aparece nas quatro; o ideal é um degradê de perfil com rosto fora do quadro, fundo liso, sobra em cima e à esquerda), `servicos` (pente e máquina em luz clara; a atual é escura) e `casa` (barbearia de bairro com luz do dia).
+
+---
+
 ## Barbearia Sul (`barbearia2-sul`)
 
 **Tema padrão:** `musgo` — **escuro**. `--d-bg: #101613` (verde-musgo quase preto) · `--d-accent: #B8863B` (latão).
@@ -348,13 +368,14 @@ Total: **15 slots**.
 |---|---|
 | `barbearia-editorial` | 7 |
 | `barbearia2-sul` | 7 |
+| `barbearia-brasileira` | 7 |
 | `tatuagem-editorial` | 10 |
 | `tatuagem-pigmento-vivo` | 8 |
 | `lancheria-chapa-burger` | 20 |
 | `imobiliaria-curada` | 12 |
 | `multimarcas-vortice` | 11 |
 | `petshop-focinho-feliz` | 15 |
-| **Total geral** | **90** |
+| **Total geral** | **97** |
 
 ---
 

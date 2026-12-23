@@ -402,6 +402,11 @@ export interface BarbeariaComposicao {
   desenho: "cadeira" | "espelho" | "espuma" | "rolo";
 }
 
+/** Composição da `barbearia-brasileira`: um desenho (uma folha inteira) por variante. */
+export interface Barbearia3Composicao {
+  desenho: "couro" | "folhinha" | "pente" | "degrade";
+}
+
 /**
  * Composição da `tatuagem-editorial`: uma IDENTIDADE por variante, cada uma
  * com a própria marcação e a própria folha
@@ -561,6 +566,7 @@ export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
   lancheria?: TemaLancheria;
   barbearia?: BarbeariaComposicao;
+  barbearia3?: Barbearia3Composicao;
   tatuagem?: TatuagemComposicao;
   chapa?: ChapaComposicao;
   multimarcas?: MultimarcasComposicao;

@@ -1,11 +1,13 @@
 /**
- * Contrato da `barbearia-editorial` no navegador: as quatro identidades, com e
+ * Contrato das barbearias no navegador (`barbearia-editorial` por padrão,
+ * `barbearia-brasileira` com `--skin=`): as quatro identidades, com e
  * sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
  * se o nome não estiver inteiro no primeiro quadro, se algo passar da borda,
  * se um texto ficar escondido sem JS, se a página passar da altura-alvo no
  * celular ou se houver `filter` animado / `mix-blend-mode`.
  *
  *   node scripts/qa-barbearia.mjs [--sem-build]
+ *   node scripts/qa-barbearia.mjs --skin=barbearia-brasileira [--sem-build]
  *   QA_BARBEARIA_TEMAS=cadeira,rolo node scripts/qa-barbearia.mjs --sem-build
  */
 import fs from 'node:fs/promises';
@@ -14,8 +16,15 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { subirServidor, CHROMIUM, SAIDA } from './qa-servidor.mjs';
 
-const ids = (process.env.QA_BARBEARIA_TEMAS ?? 'cadeira,espelho,espuma,rolo').split(',');
-const saida = path.join(SAIDA, 'barbearia');
+const SKINS = {
+  'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,espelho,espuma,rolo' },
+  'barbearia-brasileira': { classe: 'bb', pasta: 'barbearia-brasileira', temas: 'couro,folhinha,pente,degrade' },
+};
+const skin = process.argv.find((a) => a.startsWith('--skin='))?.slice(7) ?? 'barbearia-editorial';
+assert.ok(SKINS[skin], `skin desconhecida: ${skin}`);
+const { classe, pasta, temas } = SKINS[skin];
+const ids = (process.env.QA_BARBEARIA_TEMAS ?? temas).split(',');
+const saida = path.join(SAIDA, pasta);
 const SECOES = ['hero', 'agendamentoRapido', 'filosofia', 'servicos', 'equipe', 'ritual', 'depoimentos', 'agendamento', 'contato'];
 const NOMES = { curto: 'JB', longo: 'Barbearia do Seu Antônio e Filhos' };
 const ALTURA_ALVO = 8500;
@@ -37,13 +46,13 @@ async function conferir({ id, largura, porte, js }) {
     const erros = [];
     page.on('pageerror', (e) => erros.push(e.message));
     const nome = NOMES[porte];
-    await page.goto(`${app.base}/interno/demo-qa?skin=barbearia-editorial&preset=${id}&avulsa=1&identidade=cheia&nome=${encodeURIComponent(nome)}&efeito=nenhum&intro=0`, { waitUntil: 'load' });
+    await page.goto(`${app.base}/interno/demo-qa?skin=${skin}&preset=${id}&avulsa=1&identidade=cheia&nome=${encodeURIComponent(nome)}&efeito=nenhum&intro=0`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready.then(() => null));
-    const m = await page.evaluate(() => {
+    const m = await page.evaluate((classe) => {
       const opacidade = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
       const h1 = document.querySelectorAll('h1');
       const caixa = h1[0].getBoundingClientRect();
-      const textos = [...document.querySelectorAll('.be main [data-demo-slot], .be section [data-demo-slot]')].filter((e) => e.textContent.trim());
+      const textos = [...document.querySelectorAll(`.${classe} main [data-demo-slot], .${classe} section [data-demo-slot]`)].filter((e) => e.textContent.trim());
       return {
         h1: h1.length,
         nome: h1[0].textContent.replace(/\s+/g, ' ').trim(),
@@ -53,10 +62,10 @@ async function conferir({ id, largura, porte, js }) {
         rolagem: document.documentElement.scrollWidth - innerWidth,
         altura: document.documentElement.scrollHeight,
         escondidos: textos.filter((e) => opacidade(e) < 0.99 || getComputedStyle(e).visibility === 'hidden').map((e) => e.dataset.demoSlot),
-        mistura: [...document.querySelectorAll('.be, .be *')].filter((e) => getComputedStyle(e).mixBlendMode !== 'normal').length,
-        filtroAnimado: [...document.styleSheets].flatMap((f) => [...f.cssRules]).filter((r) => r.type === CSSRule.KEYFRAMES_RULE && /^be-/.test(r.name) && /filter/.test(r.cssText)).map((r) => r.name),
+        mistura: [...document.querySelectorAll(`.${classe}, .${classe} *`)].filter((e) => getComputedStyle(e).mixBlendMode !== 'normal').length,
+        filtroAnimado: [...document.styleSheets].flatMap((f) => [...f.cssRules]).filter((r) => r.type === CSSRule.KEYFRAMES_RULE && r.name.startsWith(`${classe}-`) && /filter/.test(r.cssText)).map((r) => r.name),
       };
-    });
+    }, classe);
     const prefixo = `${id}-${largura}-${porte}-${js ? 'js' : 'sem-js'}`;
     await page.screenshot({ path: path.join(saida, `${prefixo}.png`) });
     if (porte === 'longo' && !js) await page.screenshot({ path: path.join(saida, `${prefixo}-pagina.png`), fullPage: true });
