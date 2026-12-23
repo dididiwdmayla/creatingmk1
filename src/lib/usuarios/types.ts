@@ -127,6 +127,12 @@ export interface Usuario {
    * mesma base compartilhada. Ausente = TEMA_PADRAO.
    */
   tema?: TemaApp;
+  /**
+   * WhatsApp Business que responde nas apresentações deste usuário, só
+   * dígitos com DDI (ver "WhatsApp de verdade" no ARCHITECTURE.md). Definido
+   * pelo admin em /config. Ausente = a opção aparece desligada.
+   */
+  numeroApresentacao?: string;
   criadoEm: string;
   atualizadoEm: string;
 }

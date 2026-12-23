@@ -29,7 +29,8 @@ export const telaConversa: TelaModulo<"conversa"> = {
     return recado(textos.clienteTeste, nova, config, { mensagem: true, discreto: !importa });
   },
   respondeu(antes, { config, estado }) {
-    const nova = novas(antes.estado, estado, (m) => m.de !== "cliente").at(-1);
+    // O que já saiu no aplicativo de verdade não desce de novo aqui.
+    const nova = novas(antes.estado, estado, (m) => m.de !== "cliente" && !m.via).at(-1);
     return (
       nova &&
       recado(falasDe(config.idioma).app.nome, nova, config, {

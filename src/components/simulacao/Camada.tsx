@@ -11,6 +11,7 @@ import {
   type CanalSimulacao,
 } from "@/lib/simulacao/sincronia";
 import type { ModuloId } from "@/lib/simulacao/tipos";
+import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
 import { Janela, type Abertura, type Ambientacao, type Recado } from "./comum";
 import { reveladorDo } from "./conversa/revelador";
@@ -77,6 +78,12 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   };
   const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
     if (pilha.length > 0) return;
+    const { zap, config } = cliente.ler().estado;
+    if (zap && config.conversa) {
+      abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
+      void cliente.enviar("conversa", "zapAberto", {});
+      return;
+    }
     abrir(moduloDoToque(toque, dados.estado.config.modulos), { toque });
   });
 
@@ -190,6 +197,13 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
       <Aquecimento />
     </>
   );
+}
+
+/** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */
+function abrirAplicativo(url: string): void {
+  const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
+  if (aba) aba.opener = null;
+  else window.location.assign(url);
 }
 
 /** Link de conversa abre o primeiro módulo; formulário é pedido de horário. */

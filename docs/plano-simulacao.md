@@ -89,7 +89,7 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 ## Andamento
 
 - [x] 1. Aplicativo de mensagens com atendente automático
-- [ ] 2. WhatsApp de verdade
+- [x] 2. WhatsApp de verdade
 - [ ] 3. Pagamento
 - [ ] 4. Lembrete e o dia seguinte
 - [ ] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
@@ -150,3 +150,19 @@ src/app/demo/pagar/[token]    página que o QR abre
     avanço vai para pouco antes dele, e o lembrete diz a hora certa.
 12. **Convite de avaliação não aparece na advocacia:** a regra de texto dela
     proíbe citar avaliações do Google.
+13. **WhatsApp de verdade: o código é o elo.** `cod-XXXX` e `rem-<hash>` na
+    coleção `apresentacoesZap` só apontam para a sessão. O hash leva a chave do
+    aparelho: sem ela, os celulares de um DDD seriam testados um a um. Contato
+    salvo chega com o nome no lugar do número, e o hash é do nome.
+14. **A apresentação é conferida antes de toda a fila**, inclusive do despacho
+    de rascunhos de outros leads. Falhou ao conferir: segue o caminho de sempre.
+    Falhou depois de reconhecer: silêncio, nunca o caminho de lead.
+15. **Os 6 segundos do plano B** contam da mensagem que chegou e ficou sem
+    resposta. Se ela nem chega, o Radar só sabe do toque no botão: o aviso sai
+    20 s depois dele, porque ainda falta a pessoa apertar enviar.
+16. **O eco não conversa sozinho:** a notificação da própria resposta, se
+    disparar a macro, é reconhecida e ignorada.
+17. **"Testar agora" não alcança o celular.** Ele percorre código, atendente e
+    resposta numa cópia da sessão, sem gravar. O aparelho se confere mandando
+    uma mensagem, como está em `docs/macrodroid-apresentacao.md`.
+18. **O número é gravado pelo admin**, por integrante: a `/config` é só dele.

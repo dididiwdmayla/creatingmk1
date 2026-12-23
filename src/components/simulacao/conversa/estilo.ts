@@ -151,6 +151,16 @@ export const ESTILO_CONVERSA = `
 .apx-conversas{border-radius:var(--rc);overflow:hidden;border:1px solid var(--m-borda);background:var(--m-sup)}
 .apx-conversas .msg-contato{border-bottom:0}
 .apx-conversas .msg-app{padding-top:10px}
+.msg-planob{padding:8px 14px;font-size:14.5px;border-top:1px solid var(--m-borda)}
+.msg-planob p{color:var(--m-suave)}
+.msg-planob[data-alerta]{background:var(--m-alerta-f)}
+.msg-planob[data-alerta] p{color:var(--m-alerta);font-weight:600}
+.msg-planob ul{margin-top:8px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;background:var(--m-sup);border-radius:12px;border:1px solid var(--m-borda)}
+.msg-planob li{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.msg-planob li+li{border-top:1px solid var(--m-borda)}
+.msg-planob li>span{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--m-suave);-webkit-user-select:text;user-select:text}
+.msg-planob li b{display:block;font-weight:600;color:var(--m-texto)}
+.msg-pe .msg-planob{border-top:0;padding:2px 8px 6px}
 @keyframes msg-entra{from{transform:translateY(7%) scale(.9);opacity:0}}
 @keyframes msg-sai{to{transform:translateY(7%) scale(.9);opacity:0}}
 @keyframes msg-chega{from{transform:translateY(8px);opacity:0}}

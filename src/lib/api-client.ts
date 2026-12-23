@@ -112,6 +112,18 @@ export interface ApresentacaoAberta {
   reaberta: boolean;
   /** A demo foi editada depois que esta apresentação começou. */
   mudou: boolean;
+  /** Para onde os botões do site levam. */
+  canal: CanalApresentacao;
+  /** O número do WhatsApp de verdade, ou por que a opção está desligada. */
+  zap: { numero: string } | { motivo: MotivoSemZap };
+}
+export type CanalApresentacao = "site" | "zap";
+export type MotivoSemZap = "sem_numero" | "sem_conversa" | "numero_do_cliente";
+export interface EnsaioApresentacao {
+  codigo: boolean;
+  resposta?: string;
+  aparelho: boolean;
+  ms: number;
 }
 
 export interface UsageResponse {
@@ -431,6 +443,8 @@ export const api = {
       limites?: Partial<Record<keyof LimitesUsuario, number | null>>;
       /** number seta a meta; null limpa (sem meta naquela janela). */
       metas?: Partial<Record<keyof MetasUsuario, number | null>>;
+      /** WhatsApp das apresentações; vazio apaga. */
+      numeroApresentacao?: string;
     },
   ) =>
     request<{ usuario: UsuarioPublico }>(`/api/usuarios/${id}`, {
@@ -1120,6 +1134,16 @@ export const api = {
     }),
   encerrarApresentacao: (alvo: AlvoApresentacao) =>
     request<{ ok: true }>("/api/apresentacoes", { method: "DELETE", body: JSON.stringify(alvo) }),
+  trocarCanalApresentacao: (alvo: AlvoApresentacao, canal: CanalApresentacao) =>
+    request<{ canal: CanalApresentacao }>("/api/apresentacoes/canal", {
+      method: "POST",
+      body: JSON.stringify({ ...alvo, canal }),
+    }),
+  testarApresentacao: (alvo: AlvoApresentacao) =>
+    request<EnsaioApresentacao>("/api/apresentacoes/testar", {
+      method: "POST",
+      body: JSON.stringify(alvo),
+    }),
   uploadImagemAvulsa: (id: string, slot: string, arquivo: File, skinId?: string) => {
     const form = new FormData();
     form.set("slot", slot);

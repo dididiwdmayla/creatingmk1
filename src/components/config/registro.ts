@@ -10,6 +10,7 @@ import { PAINEL_JANELAS, PainelJanelasContato } from "./paineis/JanelasContato";
 import { PAINEL_SEM_VESTIGIO, LeadsSemVestigioSection } from "./paineis/LeadsSemVestigio";
 import { PAINEL_MENSAGEM, PainelMensagemPadrao } from "./paineis/MensagemPadrao";
 import { PAINEL_METAS, MetasUsuariosSection } from "./paineis/MetasUsuarios";
+import { NumeroApresentacaoSection, PAINEL_APRESENTACAO } from "./paineis/NumeroApresentacao";
 import { PAINEL_OPERACAO, PainelOperacaoDiaria } from "./paineis/OperacaoDiaria";
 import { PAINEL_PAISES, PainelPaisesProspeccao } from "./paineis/PaisesProspeccao";
 import { PAINEL_PRECIFICACAO, PainelPrecificacao } from "./paineis/Precificacao";
@@ -61,6 +62,7 @@ export const PAINEIS_CONFIG: PainelConfig[] = [
   { id: PAINEL_USUARIOS, posicao: "antes", Componente: UsuariosSection },
   { id: PAINEL_COTAS, posicao: "antes", Componente: CotasUsuariosSection },
   { id: PAINEL_METAS, posicao: "antes", Componente: MetasUsuariosSection },
+  { id: PAINEL_APRESENTACAO, posicao: "antes", Componente: NumeroApresentacaoSection },
   { id: PAINEL_CONTEXTO_COMERCIAL, posicao: "antes", Componente: ContextoComercialSection },
   { id: PAINEL_FILA, posicao: "antes", Componente: FilaEnvioSection },
   { id: PAINEL_RESPOSTAS, posicao: "antes", Componente: RespostasPendentesSection },

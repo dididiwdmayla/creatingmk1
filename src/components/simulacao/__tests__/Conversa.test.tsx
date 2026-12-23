@@ -12,7 +12,10 @@ import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { falasDe, FALAS_POR_RAIZ } from "@/lib/simulacao/falas";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 
+import { criarCanalLocal } from "@/lib/simulacao/sincronia";
+
 import Camada from "../Camada";
+import { PlanoB } from "../zap/PlanoB";
 
 /**
  * O aplicativo de mensagens dos dois lados, num celular só e SEM REDE: do
@@ -20,7 +23,7 @@ import Camada from "../Camada";
  */
 
 const textos = microcopiaSimulacao("pt-BR");
-const { app, equipe, auto } = falasDe("pt-BR");
+const { app, equipe, auto, zap } = falasDe("pt-BR");
 const buscar = vi.fn(() => Promise.reject(new Error("sem rede")));
 let raiz: Root;
 let ligar: ((toque: ToqueNoSite) => void) | null;
@@ -40,6 +43,9 @@ beforeEach(async () => {
   window.__radarAp = (receber) => {
     ligar = receber;
   };
+  await montar();
+});
+async function montar(estado = sessaoCompleta()) {
   document.body.innerHTML = "<div></div>";
   raiz = createRoot(document.body.firstElementChild!);
   await act(async () =>
@@ -47,7 +53,7 @@ beforeEach(async () => {
       <Camada
         dados={{
           segredo: "s".repeat(56),
-          estado: sessaoCompleta(),
+          estado,
           outro: false,
           um: true,
           textos,
@@ -58,7 +64,7 @@ beforeEach(async () => {
       />,
     ),
   );
-});
+}
 afterEach(async () => {
   await act(async () => raiz.unmount());
   expect(buscar).not.toHaveBeenCalled();
@@ -177,6 +183,43 @@ describe("no celular do negócio", () => {
     await act(async () => frente().querySelector<HTMLButtonElement>(".msg-pronta")!.click());
     expect(frente().querySelectorAll(".msg-linha").length).toBe(antes + 1);
   });
+});
+
+describe("com o WhatsApp de verdade", () => {
+  const NUMERO = "5516999990000";
+  const abrirAba = vi.fn(() => ({ opener: window }));
+
+  it("o botão abre o número da apresentação com o código, nunca o do lead, e o painel acompanha", async () => {
+    await act(async () => raiz.unmount());
+    window.__radarAbrir = abrirAba as unknown as typeof window.open;
+    await montar({ ...sessaoCompleta(), zap: { numero: NUMERO, codigo: "7K2P" } });
+    // O que a skin tinha no link (o telefone do lead) nem chega até aqui.
+    await abrir("Quero um corte");
+    const [url] = abrirAba.mock.calls[0] as unknown as [string];
+    expect(url).toBe(`https://wa.me/${NUMERO}?text=${encodeURIComponent("Quero um corte (cód. 7K2P)")}`);
+    expect(document.querySelector("dialog")).toBeNull();
+    delete window.__radarAbrir;
+  });
+});
+
+it("plano B no painel: 20 s sem a mensagem chegar abre as respostas prontas, com copiar", async () => {
+  const canais = criarCanalLocal({
+    inicial: { ...sessaoCompleta(), zap: { numero: "5516999990000", codigo: "7K2P" } },
+    chave: "planob",
+    ambiente: { agora: () => Date.now() },
+  });
+  const copiar = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: copiar }, configurable: true });
+  await act(async () => raiz.render(<PlanoB canal={canais.painel} />));
+  expect(texto()).toContain(zap.esperando);
+  await act(async () => void (await canais.cliente.enviar("conversa", "zapAberto", {})));
+  expect(texto()).toContain(zap.abriu);
+  expect(texto()).not.toContain("Ficamos em");
+  await passar(21_000);
+  expect(texto()).toContain(zap.naoChegou);
+  await tocar(`${zap.copiar}: ${auto.bEndereco}`);
+  expect(copiar).toHaveBeenCalledWith("Ficamos em Rua das Flores, 120, Centro.");
+  expect(texto()).toContain(zap.copiado);
 });
 
 it("o aplicativo não usa nome, logotipo, verde nem arquivo do WhatsApp", () => {

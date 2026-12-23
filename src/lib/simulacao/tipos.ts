@@ -96,6 +96,8 @@ export interface CanalZap {
   numero: string;
   /** Vai no fim da mensagem; é o que liga o remetente a esta sessão. */
   codigo: string;
+  /** Quantas o automático já mandou para o aplicativo. */
+  respostas?: number;
 }
 
 /** O que se sabe do OUTRO celular, fora do diário de eventos. */

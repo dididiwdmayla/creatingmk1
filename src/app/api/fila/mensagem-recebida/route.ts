@@ -11,6 +11,7 @@ import {
 } from "@/lib/fila/mensagemRecebida";
 import { getDb } from "@/lib/firebase/admin";
 import { handleRouteError, readJsonBody } from "@/lib/http";
+import { atenderPeloZap } from "@/lib/simulacao/servidor/zap";
 
 /**
  * `POST /api/fila/mensagem-recebida` — o terceiro pilar da fila: a macro do
@@ -34,6 +35,12 @@ import { handleRouteError, readJsonBody } from "@/lib/http";
  * número de teste que o operador configura no painel — ver "Número de
  * exceção" em ARCHITECTURE.md. Vazio (o padrão) não muda nada do que este
  * comentário já descreve.
+ *
+ * MODO APRESENTAÇÃO: com o código de uma apresentação aberta no texto (ou de
+ * quem já o mandou), a resposta ganha `responder`, o texto que o aparelho
+ * devolve na própria notificação — ver "WhatsApp de verdade" em
+ * ARCHITECTURE.md. Para qualquer outra mensagem, corpo e efeitos são os de
+ * sempre.
  *
  * Flush no INÍCIO, antes de processar esta mensagem: libera grupos MADUROS
  * de OUTROS leads (a mesma varredura que `GET /proximo` faz — ver
@@ -68,6 +75,11 @@ export async function POST(req: Request) {
     if (problemas.length > 0) {
       throw new ValidationError(problemas);
     }
+
+    // Apresentação aberta vem antes de tudo: nem lead, nem número de exceção,
+    // nem rascunho veem esta mensagem. `undefined` = não é de apresentação.
+    const apresentacao = await atenderPeloZap(db, corpo as unknown as CorpoMensagemRecebida, now.getTime());
+    if (apresentacao) return NextResponse.json({ ok: true, ...apresentacao });
 
     const [filaConfig, appConfig] = await Promise.all([loadFilaConfig(db), loadConfig(db)]);
     await flushGruposMaduros(db, now, filaConfig, appConfig);

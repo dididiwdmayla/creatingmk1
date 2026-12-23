@@ -15,7 +15,7 @@ import {
   type ResultadoEvento,
   type SinaisDoOutro,
 } from "../tipos";
-import { apagarArquivos, ARQUIVOS_COLLECTION, idDoArquivo } from "./limpeza";
+import { apagarArquivos, apagarZap, ARQUIVOS_COLLECTION, idDoArquivo, ZAP_COLLECTION } from "./limpeza";
 import { gerarSegredo, idDaApresentacao, idDoSegredo } from "./segredo";
 
 /**
@@ -63,6 +63,8 @@ export interface Apresentacao {
   fazendoPainelEm?: number;
   /** Áudio e foto que subiram (ver ./arquivos.ts). */
   arquivos?: ArquivoDaSessao[];
+  /** Quem já escreveu pelo WhatsApp de verdade: ids com hash (ver ./zap.ts). */
+  zapRemetentes?: string[];
 }
 
 export interface ArquivoDaSessao {
@@ -154,10 +156,10 @@ export async function abrirApresentacao(
 ): Promise<{ apresentacao: Apresentacao; reaberta: boolean; mudou: boolean }> {
   const id = idDaApresentacao(pedido.demoId, pedido.avulsa);
   const ref = docRef(db, id);
-  let velhos: ArquivoDaSessao[] | undefined;
+  let anterior: Apresentacao | undefined;
   const aberta = await db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
-    velhos = undefined;
+    anterior = undefined;
     if (atual && !pedido.nova && !encerrada(atual, agora)) {
       // O banco não guarda `undefined`: compara o que de fato seria gravado.
       const gravavel: unknown = JSON.parse(JSON.stringify(pedido.config));
@@ -179,12 +181,23 @@ export async function abrirApresentacao(
         semente: segredoCliente,
       }),
     };
-    velhos = atual?.arquivos;
+    anterior = atual;
     tx.set(ref, paraDoc(apresentacao));
     return { apresentacao, reaberta: false, mudou: false };
   });
-  await apagarArquivos(db, id, velhos);
+  await Promise.all([apagarArquivos(db, id, anterior?.arquivos), apagarZap(db, anterior)]);
   return aberta;
+}
+
+/** A apresentação aberta de uma demo, se houver. */
+export async function acharApresentacao(
+  db: AppDb,
+  demoId: string,
+  avulsa: boolean,
+  agora: number = Date.now(),
+): Promise<Apresentacao | undefined> {
+  const atual = asApresentacao((await docRef(db, idDaApresentacao(demoId, avulsa)).get()).data());
+  return atual && !encerrada(atual, agora) ? atual : undefined;
 }
 
 /** Encerra a apresentação aberta de uma demo. Sem nenhuma, não faz nada. */
@@ -196,13 +209,16 @@ export async function encerrarApresentacao(
 ): Promise<void> {
   const id = idDaApresentacao(demoId, avulsa);
   const ref = docRef(db, id);
-  const arquivos = await db.runTransaction(async (tx) => {
+  const morta = await db.runTransaction(async (tx) => {
     const atual = asApresentacao((await tx.get(ref)).data());
     if (!atual || encerrada(atual, agora)) return undefined;
-    tx.set(ref, paraDoc({ ...atual, arquivos: [], encerradaEm: new Date(agora).toISOString() }));
-    return atual.arquivos;
+    // O que foi escrito e o que foi marcado não esperam o cron para sumir.
+    const estado = { ...atual.estado, modulos: {}, zap: undefined };
+    const encerradaEm = new Date(agora).toISOString();
+    tx.set(ref, paraDoc({ ...atual, estado, arquivos: [], zapRemetentes: [], encerradaEm }));
+    return atual;
   });
-  await apagarArquivos(db, id, arquivos);
+  await Promise.all([apagarArquivos(db, id, morta?.arquivos), apagarZap(db, morta)]);
 }
 
 export interface RespostaApresentacao extends AcessoApresentacao {
@@ -358,10 +374,13 @@ export async function limparApresentacoes(db: AppDb, agora: number = Date.now())
   for (const { id } of arquivos) {
     if (!vivos.has(id)) await db.collection(ARQUIVOS_COLLECTION).doc(id).delete();
   }
+  for (const doc of (await db.collection(ZAP_COLLECTION).get()).docs) {
+    if (agora >= Number(doc.data().expiraEm)) await db.collection(ZAP_COLLECTION).doc(doc.id).delete();
+  }
   return mortas.length;
 }
 
 /** O Firestore recusa `undefined`; o round-trip descarta as chaves. */
-function paraDoc(apresentacao: Apresentacao): Record<string, unknown> {
+export function paraDoc(apresentacao: Apresentacao): Record<string, unknown> {
   return JSON.parse(JSON.stringify(apresentacao)) as Record<string, unknown>;
 }

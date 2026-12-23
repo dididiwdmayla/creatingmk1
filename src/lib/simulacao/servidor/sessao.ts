@@ -11,6 +11,8 @@ import { NotFoundError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
 import { getLead } from "@/lib/leads/repo";
 import type { Lead } from "@/lib/leads/types";
+import type { Usuario } from "@/lib/usuarios";
+import { digitosTelefone } from "@/lib/wa";
 
 import { montarConfigSessao } from "../config";
 import type { ConfigSessao } from "../tipos";
@@ -54,6 +56,38 @@ export async function carregarDemo(
     moeda: moedaDaDemo(lead),
     nome: lead.nome,
   };
+}
+
+/** Por que o WhatsApp de verdade não está disponível nesta demo, se não está. */
+export type MotivoSemZap = "sem_numero" | "sem_conversa" | "numero_do_cliente";
+
+const mesmoNumero = (a: string, b: string) => {
+  const [curto, longo] = [digitosTelefone(a), digitosTelefone(b)].sort((x, y) => x.length - y.length);
+  // Um lado pode vir sem o DDI.
+  return curto.length >= 10 && longo.endsWith(curto);
+};
+
+/**
+ * O número da apresentação, ou o motivo de não haver. Nunca o do cliente da
+ * demo: a mensagem de um teste chegaria ao negócio de verdade.
+ */
+export async function numeroParaApresentar(
+  db: AppDb,
+  { demoId, avulsa }: { demoId: string; avulsa: boolean },
+  usuario: Pick<Usuario, "numeroApresentacao">,
+  config: ConfigSessao,
+): Promise<{ numero: string } | { motivo: MotivoSemZap }> {
+  const numero = usuario.numeroApresentacao;
+  if (!config.modulos.includes("conversa")) return { motivo: "sem_conversa" };
+  if (!numero) return { motivo: "sem_numero" };
+  const registro = await carregarDemo(db, demoId, avulsa);
+  const skin = registro && getSkin(registro.demo.skinId);
+  const doCliente = [
+    registro?.lead?.telefoneIntl,
+    registro?.lead?.detalhes?.telefoneIntl,
+    skin && dadosEfetivos(skin, registro.demo, registro.lead).whatsapp,
+  ];
+  return doCliente.some((n) => n && mesmoNumero(n, numero)) ? { motivo: "numero_do_cliente" } : { numero };
 }
 
 /**

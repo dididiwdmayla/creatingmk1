@@ -18,6 +18,8 @@ declare global {
   interface Window {
     /** Liga (ou desliga, com `null`) quem recebe os toques. */
     __radarAp?: (receber: ((toque: ToqueNoSite) => void) | null) => void;
+    /** O `window.open` de antes do desvio: o WhatsApp de verdade abre por ele. */
+    __radarAbrir?: typeof window.open;
   }
 }
 
@@ -28,6 +30,7 @@ export const SCRIPT_INTERCEPTACAO = `(function(w){
 if(w.__radarAp)return;
 var espera=null,receber=null,abrir=w.open;
 var zap=/^\\s*(https?:\\/\\/(wa\\.me|(api|web)\\.whatsapp\\.com)([\\/?#]|$)|whatsapp:)/i;
+w.__radarAbrir=abrir&&abrir.bind(w);
 w.__radarAp=function(f){receber=f;if(f&&espera){var t=espera;espera=null;f(t)}};
 function texto(url){var m=/[?&]text=([^&#]*)/.exec(url);if(!m)return "";
 try{return decodeURIComponent(m[1].replace(/\\+/g," "))}catch(e){return ""}}

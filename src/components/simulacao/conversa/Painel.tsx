@@ -15,6 +15,7 @@ import { Janela, useCanal, type PropsPainelModulo } from "../comum";
 import { Conversa, FolhaDeLista, previaDe } from "./Conversa";
 import { ESTILO_CONVERSA } from "./estilo";
 import { Etiqueta, Lugar, Voltar } from "./icones";
+import { PlanoB } from "../zap/PlanoB";
 import { Aplicativo, FaixaDoAplicativo, FotoDoContato } from "./Topo";
 
 /** As conversas no painel do negócio: o resumo na página, e o aplicativo. */
@@ -42,8 +43,9 @@ export function PainelConversa(props: PropsPainelModulo) {
               aoAbrir={() => setAberto("cliente")}
             />
           ) : (
-            <p className="msg-vazio">{falas.equipe.vazio}</p>
+            !estado.zap && <p className="msg-vazio">{falas.equipe.vazio}</p>
           )}
+          {estado.zap && !aberto && <PlanoB canal={canal} />}
           <button type="button" className="msg-escolha" onClick={() => setAberto("lista")}>
             <b>{falas.equipe.abrir}</b>
           </button>
@@ -286,7 +288,9 @@ function ConversaDoCliente({
             </button>
           </div>
         }
-        prontas={(mandarTexto) => (
+        // Com o aplicativo de verdade, quem assume responde por lá.
+        soAcompanha={!!estado.zap}
+        prontas={(mandarTexto) => estado.zap ? <PlanoB canal={canal} /> : (
           <div className="msg-prontas" role="group" aria-label={equipe.prontas}>
             {respostasProntas({
               config,

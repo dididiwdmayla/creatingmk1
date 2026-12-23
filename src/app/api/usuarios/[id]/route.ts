@@ -74,16 +74,17 @@ export async function PATCH(req: Request, { params }: Params) {
     const body = await readJsonBody(req);
 
     const problemas: string[] = [];
-    const { nome, papel, ativo, senha, limites, metas } = body;
+    const { nome, papel, ativo, senha, limites, metas, numeroApresentacao } = body;
     if (
       nome === undefined &&
       papel === undefined &&
       ativo === undefined &&
       senha === undefined &&
       limites === undefined &&
-      metas === undefined
+      metas === undefined &&
+      numeroApresentacao === undefined
     ) {
-      problemas.push("informe ao menos um de: nome, papel, ativo, senha, limites, metas");
+      problemas.push("informe ao menos um de: nome, papel, ativo, senha, limites, metas, numeroApresentacao");
     }
     if (nome !== undefined && typeof nome !== "string") problemas.push("nome deve ser string");
     if (papel !== undefined && !(PAPEIS as readonly unknown[]).includes(papel)) {
@@ -93,8 +94,11 @@ export async function PATCH(req: Request, { params }: Params) {
       problemas.push("ativo deve ser booleano");
     }
     if (senha !== undefined && typeof senha !== "string") problemas.push("senha deve ser string");
+    if (numeroApresentacao !== undefined && typeof numeroApresentacao !== "string") {
+      problemas.push("numeroApresentacao deve ser string");
+    }
     for (const chave of Object.keys(body)) {
-      if (!["nome", "papel", "ativo", "senha", "limites", "metas"].includes(chave)) {
+      if (!["nome", "papel", "ativo", "senha", "limites", "metas", "numeroApresentacao"].includes(chave)) {
         problemas.push(`chave desconhecida: ${chave}`);
       }
     }
@@ -109,6 +113,7 @@ export async function PATCH(req: Request, { params }: Params) {
       senha: senha as string | undefined,
       limites: limitesPatch,
       metas: metasPatch,
+      numeroApresentacao: numeroApresentacao as string | undefined,
     });
     return NextResponse.json({ usuario: publico(usuario) });
   } catch (error) {
