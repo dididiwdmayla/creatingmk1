@@ -46,6 +46,17 @@ Dados em [contrato-browser.json](contrato-browser.json).
 `node scripts/qa-cls.mjs --so=skins`: vitral 0,0083, decalque 0,0036, botica
 0,0782, xilogravura 0,0332 (limite 0,1).
 
+## Colapso de imagem
+
+`node scripts/qa-visual.mjs --so=colapso`: 10 slots com caixa em cada uma das
+quatro.
+
+## Vistos em outras skins, não tocados aqui
+
+As duas rodadas acima passam por todas as skins e reprovaram duas que esta
+entrega não altera: `lancheria-2` em `lancheria-diner` (`imagens.hero` sem
+caixa) e `multimarcas-vortice` em `campo` (deslocamento 0,95).
+
 ## Demos antigas
 
 `sangue`, `vesperal`, `cripta` e `marfim`, com destaque, fonte, ordem e textos

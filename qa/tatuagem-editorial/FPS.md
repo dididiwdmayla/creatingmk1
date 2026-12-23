@@ -31,4 +31,3 @@ Mediana de 5 cargas independentes por célula; rolagem contínua a 1800 px/s at�
 Todas as células passam o piso de 45 fps.
 
 **Limite da instrumentação:** LayerTree não retornou eventos de pintura nesta execução. Os zeros de Mpx/s não demonstram ausência de repintura. O veredito usa somente FPS durante rolagem ativa.
-
