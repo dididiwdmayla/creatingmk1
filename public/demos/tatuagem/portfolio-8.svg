@@ -1,16 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder: tatuagem blackwork na mão">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="1000" fill="url(#bg)"/>
-  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#F5F5F5" stroke-opacity="0.06"/>
-  <g transform="translate(400 480)" stroke="#F5F5F5" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M-40 160 L -40 -40 Q -40 -170 0 -170 Q 40 -170 40 -40 L 40 160 Z"/>
-    <line x1="-20" y1="-10" x2="-20" y2="140" stroke="#8B0000" stroke-opacity="0.55"/>
-    <line x1="20" y1="-10" x2="20" y2="140" stroke="#8B0000" stroke-opacity="0.55"/>
-  </g>
-  <text x="400" y="900" font-family="Georgia, serif" text-anchor="middle" fill="#8A8A8A" font-size="20" letter-spacing="10">BLACKWORK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Marcador: cactos">
+<rect width="800" height="1000" fill="#2b2731"/>
+<g transform="translate(400 500) scale(1.3)" fill="none" stroke="#cfc6b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-110 100H110L80 240H-80Z M-50 100V-130Q-50 -190 0 -190Q50 -190 50 -130V100 M-50 20H-90Q-130 20 -130 -30V-60 M-50 -20H-85V-60Q-108 -90 -130 -60 M50 -10H85Q95 -10 95 -30V-90Q115 -120 138 -90V-20Q138 40 85 40H50 M0 -150V60 M-25 -120V60 M25 -120V60"/>
+</g>
 </svg>

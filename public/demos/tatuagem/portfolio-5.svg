@@ -1,23 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder: tatuagem em pontilhismo">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="1000" fill="url(#bg)"/>
-  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#F5F5F5" stroke-opacity="0.06"/>
-  <g transform="translate(400 480)" fill="#F5F5F5" fill-opacity="0.55">
-    <circle r="4" cx="0" cy="-170"/><circle r="4" cx="90" cy="-140"/><circle r="4" cx="150" cy="-70"/>
-    <circle r="4" cx="170" cy="0"/><circle r="4" cx="150" cy="70"/><circle r="4" cx="90" cy="140"/>
-    <circle r="4" cx="0" cy="170"/><circle r="4" cx="-90" cy="140"/><circle r="4" cx="-150" cy="70"/>
-    <circle r="4" cx="-170" cy="0"/><circle r="4" cx="-150" cy="-70"/><circle r="4" cx="-90" cy="-140"/>
-    <circle r="7" cx="0" cy="-100" fill="#8B0000" fill-opacity="0.6"/>
-    <circle r="7" cx="86" cy="-50" fill="#8B0000" fill-opacity="0.6"/>
-    <circle r="7" cx="86" cy="50" fill="#8B0000" fill-opacity="0.6"/>
-    <circle r="7" cx="0" cy="100" fill="#8B0000" fill-opacity="0.6"/>
-    <circle r="7" cx="-86" cy="50" fill="#8B0000" fill-opacity="0.6"/>
-    <circle r="7" cx="-86" cy="-50" fill="#8B0000" fill-opacity="0.6"/>
-  </g>
-  <text x="400" y="900" font-family="Georgia, serif" text-anchor="middle" fill="#8A8A8A" font-size="20" letter-spacing="10">DOTWORK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Marcador: desenho geométrico">
+<rect width="800" height="1000" fill="#2b2731"/>
+<g transform="translate(400 500) scale(1.15)" fill="none" stroke="#cfc6b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M230 0L115 199L-115 199L-230 0L-115 -199L115 -199Z"/><path d="M174 99L1 200L-173 101L-174 -99L-1 -200L173 -101Z"/><path d="M140 0L70 121L-70 121L-140 0L-70 -121L70 -121Z"/><path d="M104 60L0 120L-104 60L-104 -60L-0 -120L104 -60Z"/><path d="M60 0L30 52L-30 52L-60 0L-30 -52L30 -52Z"/><path d="M0 -230L199 115L-199 115ZM0 230L-199 -115L199 -115Z"/>
+</g>
 </svg>

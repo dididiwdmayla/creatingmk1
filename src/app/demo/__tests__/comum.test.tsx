@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
-import { DEFAULT_SKIN } from "@/lib/demos/registry";
+import { DEFAULT_SKIN, SKINS } from "@/lib/demos/registry";
 import type { LeadDemo } from "@/lib/demos/types";
 
 /**
@@ -88,6 +88,27 @@ describe("resolverDemo — a intro some da demo pública para o motor de captura
     // preset normalmente. A skin nunca sabe que uma captura existe.
     expect(resolvida?.theme.id).toBe(DEFAULT_SKIN.themeDefault.id);
     expect(resolvida?.theme.raio).toBe(DEFAULT_SKIN.themeDefault.raio);
+  });
+});
+
+describe("resolverDemo — demo salva com id antigo de variante", () => {
+  it("pede a fonte da variante pelo id ATUAL, nunca pelo alias", async () => {
+    const { resolverDemo } = await import("../comum");
+    const comAlias = SKINS.filter((skin) => skin.themeAliases && skin.fontesVariante);
+    expect(comAlias.length).toBeGreaterThan(0);
+    for (const skin of comAlias) {
+      const espiao = vi.spyOn(skin as Required<typeof skin>, "fontesVariante").mockResolvedValue("fonte-stub");
+      for (const [antigo, atual] of Object.entries(skin.themeAliases!)) {
+        const base = fonteComIntroLigada();
+        const resolvida = await resolverDemo({
+          ...base,
+          demo: { ...base.demo, skinId: skin.id, themeId: antigo, tema: undefined },
+        });
+        expect(resolvida?.theme.id).toBe(atual);
+        expect(espiao).toHaveBeenLastCalledWith(atual);
+      }
+      espiao.mockRestore();
+    }
   });
 });
 

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import { MascaraDoTexto, useMedidaDoTexto } from "./MascaraDoTexto";
 import { useNivelMidia, type NivelMidia } from "./useNivelMidia";
-import { useVideoEmCanvas } from "./videoEmCanvas";
+import { useVideoEmCanvas, type LimiteDeLuz } from "./videoEmCanvas";
 
 /**
  * MECANISMO COMPARTILHADO do vídeo-no-título — não é da tatuagem. Vive
@@ -46,6 +46,7 @@ export function Wordmark({
   slot,
   videoSrc,
   imagemFallback,
+  limite,
 }: {
   nome: string;
   className?: string;
@@ -55,6 +56,8 @@ export function Wordmark({
   videoSrc?: string;
   /** Fallback estático (ex.: dados.imagens.hero) pra quando o vídeo não roda. */
   imagemFallback?: string;
+  /** Piso ou teto de luz do vídeo dentro das letras (ver LimiteDeLuz). */
+  limite?: LimiteDeLuz;
 }) {
   const caixaRef = useRef<HTMLSpanElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -84,6 +87,7 @@ export function Wordmark({
     ativo: midia === "video",
     largura: metrica?.caixa.largura ?? 0,
     altura: metrica?.caixa.altura ?? 0,
+    limite,
   });
 
   return (

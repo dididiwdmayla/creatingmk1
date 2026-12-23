@@ -1,181 +1,137 @@
 import type { DemoData } from "@/lib/demos/types";
 
 /**
- * DemoData de exemplo da skin de tatuagem — a base que a ficha do lead
- * pré-preenche e sobrescreve. Copy original inspirada no tom editorial do
- * material bruto (skins-raw/tatuagem), com marca e fotos genéricas: nada
- * aqui identifica o estúdio/cliente original.
+ * DemoData de exemplo da skin: a base que a ficha do lead sobrescreve.
  *
- * NÃO declara `endereco`: um endereço de exemplo aqui aparece no HTML de
- * todo lead que ainda não tem o dado (`dadosDoLead` omite o que falta, não
- * apaga a camada de baixo) — era a linha da tatuagem na tabela "Auditoria de
- * endereço" do ARCHITECTURE.md. Sem endereço, a skin não emite o slot.
+ * O que NÃO está aqui, de propósito: anos de carreira, tamanho da equipe,
+ * nome de artista, lista de espera e estilo afirmado. Isso é do lead, e a
+ * demo vai para ele com o nome dele em cima. A lista de estilos (`sobre`) é
+ * um ponto de partida editável e entra como sugestão, não como declaração.
+ * Os textos servem a quem tatua sozinho e a estúdio com equipe.
  *
- * `investimento` (preços) e `depoimentos` não existiam no material bruto
- * — são acréscimos exigidos pelo contrato universal de DemoData (ver
- * secoes.ts) — o resto segue a estrutura original (hero, sobre, manifesto,
- * portfólio, faixa rolante, processo, contato).
+ * Também não declara `endereco` nem outro dado de identidade: sem o dado do
+ * lead, a skin não emite o slot. `depoimentos` nasce vazia e a seção só
+ * aparece quando o lead cadastra o primeiro.
  */
 export const TATUAGEM_EXEMPLO: DemoData = {
-  nome: "ÓSSEA STUDIO",
-  slogan: "A pele é o registro.",
+  nome: "Estúdio Ossa",
+  slogan: "Desenho feito para ficar.",
   servicos: [
+    { nome: "Flash", preco: "", precoValor: 99, descricao: "Desenho pronto, tamanho definido. Você escolhe e tatua." },
+    { nome: "Peça pequena", preco: "", precoValor: 199, descricao: "Até uns 10 cm, com desenho feito para você." },
+    { nome: "Peça média", preco: "", precoValor: 499, descricao: "De 10 a 25 cm, com mais detalhe e mais tempo de agulha." },
     {
-      nome: "SESSÃO — PEQUENA",
-      preco: "",
-      precoValor: 199,
-      descricao: "Até 3h. Peças de até 10cm: linework, dotwork ou blackwork de menor escala.",
-    },
-    {
-      nome: "SESSÃO — MÉDIA",
-      preco: "",
-      precoValor: 499,
-      descricao: "Sessão de dia inteiro. Peças autorais de 10 a 25cm, com estudo prévio incluso.",
-    },
-    {
-      nome: "FECHAMENTO",
+      nome: "Fechamento",
       preco: "",
       precoPrefixo: "A partir de",
       precoValor: 999,
-      descricao: "Projetos de grande escala — braço, costas, perna. Orçado após consulta presencial.",
+      descricao: "Braço, perna ou costas, em mais de uma sessão.",
     },
     {
-      nome: "FLASH DAY",
+      nome: "Cobertura",
       preco: "",
-      precoValor: 99,
-      descricao: "Peças de tamanho único, escolhidas de um catálogo fechado. Datas avulsas divulgadas no Instagram.",
+      precoPrefixo: "A partir de",
+      precoValor: 499,
+      descricao: "Desenho novo por cima do antigo. Mande uma foto da pele como está hoje.",
     },
     {
-      nome: "RETOQUE",
+      nome: "Retoque",
       preco: "",
       precoPrefixo: "Sob consulta",
-      descricao: "Manutenção de peças feitas no estúdio dentro de 12 meses.",
-    },
-    {
-      nome: "CONSULTORIA DE PROJETO",
-      preco: "",
-      precoValor: 49,
-      descricao: "Sessão de estudo e referência antes de fechar orçamento — abatido no valor final.",
+      descricao: "Para reavivar cor e traço depois de cicatrizado.",
     },
   ],
-  depoimentos: [
-    {
-      autor: "Marina T.",
-      texto: "Peça autoral, do jeito que eu queria. O estudo prévio fez toda diferença no resultado.",
-      nota: 5,
-    },
-    {
-      autor: "Igor P.",
-      texto: "Ambiente sério, higiene impecável e uma mão pesada em linework que eu nunca tinha visto de perto.",
-      nota: 5,
-    },
-    {
-      autor: "Bianca S.",
-      texto: "Fechamento de braço em três sessões, cada uma valeu a espera. Sem pressa, sem economizar detalhe.",
-      nota: 5,
-    },
-  ],
+  depoimentos: [],
   secoes: {
     hero: {
-      texto: "Estúdio de tatuagem autoral. Blackwork, realismo dark e iconografia.",
-      cta: "INICIAR CONVERSA",
+      texto: "Conte a ideia, o tamanho e o lugar do corpo. O resto a gente desenha junto.",
+      cta: "Contar minha ideia",
     },
     sobre: {
-      rotulo: "O ARTISTA",
-      titulo: "Duda Ferraz",
+      rotulo: "Quem tatua",
+      titulo: "Primeiro a conversa, depois a agulha",
       texto:
-        "Tatuador há 11 anos, dedicado exclusivamente ao blackwork e ao realismo dark.\n\nTrabalha em sessões longas, marcadas com antecedência. Estuda gravura, anatomia comparada e iconografia medieval — referências que voltam à pele como linguagem.",
+        "O desenho nasce do que você conta e do lugar onde vai morar: osso, músculo e dobra mudam o traço.\n\nSe ajudar, comece por um destes caminhos:",
       itens: [
-        { titulo: "Blackwork" },
-        { titulo: "Realismo Dark" },
-        { titulo: "Dotwork" },
-        { titulo: "Iconografia" },
-        { titulo: "Linework Pesado" },
+        { titulo: "Traço fino" },
+        { titulo: "Preto e sombra" },
+        { titulo: "Colorido" },
+        { titulo: "Escrita" },
+        { titulo: "Cobertura" },
       ],
     },
-    statement: {
-      texto: "TATUAGEM NÃO É DECORAÇÃO. É MEMÓRIA.",
-    },
+    statement: { texto: "O que entra na pele não sai na chuva." },
     portfolio: {
-      rotulo: "ARQUIVO",
-      titulo: "Trabalhos",
+      rotulo: "Trabalhos",
+      titulo: "Da mesa para a pele",
       itens: [
-        { titulo: "Blackwork", subtitulo: "18cm", detalhe: "Antebraço" },
-        { titulo: "Realismo Dark", subtitulo: "25cm", detalhe: "Costela" },
-        { titulo: "Iconografia", subtitulo: "15cm", detalhe: "Panturrilha" },
-        { titulo: "Blackwork", subtitulo: "Fechamento", detalhe: "Braço" },
-        { titulo: "Dotwork", subtitulo: "12cm", detalhe: "Costas" },
-        { titulo: "Linework", subtitulo: "20cm", detalhe: "Peito" },
-        { titulo: "Realismo Dark", subtitulo: "Fechamento", detalhe: "Perna" },
-        { titulo: "Blackwork", subtitulo: "10cm", detalhe: "Mão" },
+        { titulo: "Sessão em andamento", detalhe: "Antebraço" },
+        { titulo: "Corvo e peônias", detalhe: "Costela" },
+        { titulo: "Punhal com flor", detalhe: "Perna" },
+        { titulo: "Manga em cores", detalhe: "Braço" },
+        { titulo: "Geometria", detalhe: "Costas" },
+        { titulo: "Sol", detalhe: "Peito" },
+        { titulo: "Serpente e peônia", detalhe: "Coxa" },
+        { titulo: "Cactos", detalhe: "Punho" },
       ],
     },
     investimento: {
-      rotulo: "INVESTIMENTO",
-      titulo: "O que fazemos, com agulha e tinta.",
+      rotulo: "Preços",
+      titulo: "Quanto custa",
+      texto: "Valor de partida. O preço certo sai depois de ver tamanho, lugar e desenho.",
     },
-    depoimentos: {
-      rotulo: "DEPOIMENTOS",
-      titulo: "Quem senta na cadeira, volta.",
-    },
+    depoimentos: { rotulo: "Depoimentos", titulo: "Quem já tatuou aqui" },
     marquee: {
       itens: [
-        { titulo: "BLACKWORK" },
-        { titulo: "REALISMO DARK" },
-        { titulo: "ICONOGRAFIA" },
-        { titulo: "DOTWORK" },
-        { titulo: "LINEWORK PESADO" },
-        { titulo: "AUTORAL" },
-        { titulo: "2026" },
+        { titulo: "Agulha" },
+        { titulo: "Tinta" },
+        { titulo: "Pele" },
+        { titulo: "Traço" },
+        { titulo: "Sombra" },
+        { titulo: "Cor" },
+        { titulo: "Paciência" },
       ],
     },
     processo: {
-      rotulo: "PROTOCOLO",
-      titulo: "O Processo",
+      rotulo: "Como funciona",
+      titulo: "Da ideia à sessão",
       itens: [
-        {
-          titulo: "ENVIE SUA REFERÊNCIA",
-          subtitulo: "01",
-          texto: "Texto, imagem ou ideia bruta, pelo WhatsApp.",
-        },
-        {
-          titulo: "CONVERSAMOS",
-          subtitulo: "02",
-          texto: "Alinhamos estilo, tamanho, posicionamento e orçamento.",
-        },
-        {
-          titulo: "RESERVAMOS A DATA",
-          subtitulo: "03",
-          texto: "Sinal de 30% confirma a sessão.",
-        },
-        {
-          titulo: "SESSÃO NO ESTÚDIO",
-          subtitulo: "04",
-          texto: "Café, conversa, agulha. Sem pressa.",
-        },
+        { titulo: "Você manda a ideia", texto: "Texto, foto ou rabisco. Diga o tamanho e o lugar do corpo." },
+        { titulo: "A gente fecha o desenho", texto: "Ajustes de traço e posição antes de marcar a data." },
+        { titulo: "O decalque vai na pele", texto: "Você se olha no espelho e aprova o lugar exato." },
+        { titulo: "A agulha entra", texto: "Venha alimentado, beba água e peça pausa quando quiser." },
+      ],
+    },
+    cuidados: {
+      rotulo: "Depois da sessão",
+      titulo: "Os primeiros quinze dias",
+      texto: "Pele nova pede pouco: limpeza, uma camada fina e paciência.",
+      itens: [
+        { titulo: "Película", texto: "Fica o tempo combinado na saída, nem mais nem menos." },
+        { titulo: "Água", texto: "Lave com sabonete neutro e seque sem esfregar." },
+        { titulo: "Pomada", texto: "Camada fina, só para não ressecar." },
+        { titulo: "Sol, mar e piscina", texto: "Espere cicatrizar por completo." },
+        { titulo: "Algo estranho", texto: "Dor que aumenta, febre ou pus: procure atendimento médico." },
       ],
     },
     contato: {
-      titulo: "AGENDAR SESSÃO",
-      cta: "INICIAR CONVERSA",
-      texto: "Todos os direitos reservados.",
+      rotulo: "Contato",
+      titulo: "Conte a sua ideia",
+      texto: "Três coisas bastam para começar: o desenho, o tamanho e o lugar do corpo.",
+      cta: "Chamar no WhatsApp",
     },
   },
-  // Um alt por slot de imagem (opt-in por skin — ver DemoData.imagensAlt).
-  // Antes disso o alt era DERIVADO da copy ("Ambiente de " + nome, o título
-  // da seção, "titulo — detalhe"): texto em português cravado no componente
-  // e invisível para quem edita. Aqui ele é conteúdo, como qualquer outro.
   imagensAlt: {
-    hero: "Ambiente do estúdio",
-    sobre: "Retrato do artista",
-    "portfolio-1": "Trabalho do arquivo, peça 1",
-    "portfolio-2": "Trabalho do arquivo, peça 2",
-    "portfolio-3": "Trabalho do arquivo, peça 3",
-    "portfolio-4": "Trabalho do arquivo, peça 4",
-    "portfolio-5": "Trabalho do arquivo, peça 5",
-    "portfolio-6": "Trabalho do arquivo, peça 6",
-    "portfolio-7": "Trabalho do arquivo, peça 7",
-    "portfolio-8": "Trabalho do arquivo, peça 8",
+    hero: "Sala de tatuagem com cadeira e luminária acesa",
+    sobre: "Mãos com luva tatuando",
+    "portfolio-1": "Máquina de tatuagem trabalhando no antebraço",
+    "portfolio-2": "Tatuagem de corvo com peônias na costela",
+    "portfolio-3": "Tatuagem de punhal com flor",
+    "portfolio-4": "Manga colorida no braço",
+    "portfolio-5": "Costas sendo tatuadas com desenho geométrico",
+    "portfolio-6": "Tatuagem de sol no peito",
+    "portfolio-7": "Tatuagem de serpente com peônia na coxa",
+    "portfolio-8": "Tatuagem de pequenos cactos perto da mão",
   },
   imagens: {
     hero: "/demos/tatuagem/hero.svg",
