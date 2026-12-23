@@ -1,8 +1,8 @@
 /**
  * Fontes de cada variante da `barbearia-editorial` (ver
  * `SkinDefinition.fontesVariante`). Um `import()` por variante: a fonte de
- * uma nunca é baixada na página da outra. Os ids antigos entram pelo
- * registro, que resolve o alias antes de chamar esta função.
+ * uma nunca é baixada na página da outra. Quem chama já
+ * resolveu o id antigo (`idThemeAtual`).
  */
 const CARREGADORES: Record<string, () => Promise<string>> = {
   cadeira: () => import("@/app/demo/fonts/local/barbearia/cadeira").then((m) => m.barbeariaFontClassName),
