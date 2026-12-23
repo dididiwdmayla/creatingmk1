@@ -402,6 +402,11 @@ export interface BarbeariaComposicao {
   desenho: "cadeira" | "espelho" | "espuma" | "rolo";
 }
 
+/** Composição da `barbearia-brasileira`: um desenho (uma folha inteira) por variante. */
+export interface Barbearia3Composicao {
+  desenho: "couro" | "folhinha" | "pente" | "degrade";
+}
+
 /**
  * Composição editorial da tatuagem: knobs do DESENHO, nunca conteúdo do
  * lead. Cada knob troca o layout de UMA seção — é o que faz as quatro
@@ -602,6 +607,7 @@ export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
   lancheria?: TemaLancheria;
   barbearia?: BarbeariaComposicao;
+  barbearia3?: Barbearia3Composicao;
   tatuagem?: TatuagemComposicao;
   chapa?: ChapaComposicao;
   multimarcas?: MultimarcasComposicao;

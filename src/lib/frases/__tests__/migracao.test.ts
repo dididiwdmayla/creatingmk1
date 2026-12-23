@@ -7,6 +7,7 @@ import { FRASES_COLLECTION, type EntradaLegada } from "../types";
 
 const BARBEARIA = "barbearia-editorial";
 const BARBEARIA2 = "barbearia2-sul";
+const BARBEARIA3 = "barbearia-brasileira";
 const PETSHOP = "petshop-focinho-feliz";
 
 function legado(chave: string, nicho: string, frases: string[]): EntradaLegada {
@@ -46,14 +47,14 @@ describe("planejarMigracao", () => {
     expect(relatorio.pendentes).toEqual([]);
   });
 
-  it("nicho com skins irmãs copia para as duas, cada uma independente daí em diante", () => {
+  it("nicho com skins irmãs copia para todas, cada uma independente daí em diante", () => {
     const { destinos, relatorio } = planejarMigracao(
       [legado("barbearia", "barbearia", ["b1", "b2"])],
       [],
     );
 
-    expect(destinos.map((d) => d.skinId)).toEqual([BARBEARIA, BARBEARIA2]);
-    expect(relatorio.feitas.map((f) => f.skinNome)).toEqual(["Barbearia Editorial", "Barbearia Sul"]);
+    expect(destinos.map((d) => d.skinId)).toEqual([BARBEARIA, BARBEARIA2, BARBEARIA3]);
+    expect(relatorio.feitas.map((f) => f.skinNome)).toEqual(["Barbearia Editorial", "Barbearia Sul", "Barbearia Brasileira"]);
   });
 
   it("texto livre que não bate com skin nenhuma vira pendência COM o texto", () => {
@@ -91,13 +92,13 @@ describe("planejarMigracao", () => {
     expect(relatorio.pendentes[0].frases[0]).toBe("antiga");
   });
 
-  it("com uma skin irmã ocupada, migra só para a livre", () => {
+  it("com uma skin irmã ocupada, migra só para as livres", () => {
     const { destinos, relatorio } = planejarMigracao(
       [legado("barbearia", "barbearia", ["antiga"])],
       [{ skinId: BARBEARIA, frases: ["já escrita", "", ""], indice: 0 }],
     );
 
-    expect(destinos.map((d) => d.skinId)).toEqual([BARBEARIA2]);
+    expect(destinos.map((d) => d.skinId)).toEqual([BARBEARIA2, BARBEARIA3]);
     expect(relatorio.pendentes).toEqual([]);
   });
 

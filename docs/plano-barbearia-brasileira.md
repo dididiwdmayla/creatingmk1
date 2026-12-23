@@ -22,9 +22,9 @@ Regras herdadas do pedido original: nada que o lead não disse, sem nome de gent
 ferramenta, depoimentos vazios, preços 99/199/499/999, até 8.500 px no celular, nome legível no
 primeiro quadro, contraste 4,5:1, tudo visível sem JavaScript.
 
-- [ ] Item 1: base, couro novo e pente
-- [ ] Item 2: folhinha
-- [ ] Item 3: degradê
-- [ ] Item 4: listas, testes, miniaturas, manifesto
+- [x] Item 1: base, couro novo e pente
+- [x] Item 2: folhinha
+- [x] Item 3: degradê
+- [x] Item 4: listas, testes, miniaturas, manifesto
 - [ ] Verificação visual e portões
 - [ ] ARCHITECTURE e PR

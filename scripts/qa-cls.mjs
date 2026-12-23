@@ -87,6 +87,7 @@ const semPortao = temFlag("sem-portao");
 const SKINS = [
   "barbearia-editorial",
   "barbearia2-sul",
+  "barbearia-brasileira",
   "tatuagem-editorial",
   "tatuagem-pigmento-vivo",
   "lancheria-chapa-burger",

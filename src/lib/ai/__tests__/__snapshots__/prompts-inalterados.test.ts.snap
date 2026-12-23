@@ -9,6 +9,15 @@ exports[`prompts das skins sem regrasTexto > automotiva-reflexo 1`] = `
 }
 `;
 
+exports[`prompts das skins sem regrasTexto > barbearia-brasileira 1`] = `
+{
+  "completo": "1dfed1a581d1ea93",
+  "equilibrado": "d2c5816576b8bc89",
+  "toqueLeve": "a50cefae6f4c3731",
+  "traducao": "78e4815cb18c4f86",
+}
+`;
+
 exports[`prompts das skins sem regrasTexto > barbearia-editorial 1`] = `
 {
   "completo": "2cdd224cf639494b",
