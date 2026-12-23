@@ -105,7 +105,11 @@ src/
       capturas/route.ts             # ✅ GET estado por ids (acompanhamento) / POST lote a partir de um grupo
       leads/[id]/demo/route.ts      # ✅ PUT configuração da demo / DELETE exclui demo + imagens
       apresentacoes/route.ts        # ✅ POST abre / DELETE encerra a apresentação de uma demo (sessão)
+      apresentacoes/canal/route.ts  # ✅ POST "Atendente do site" ou "WhatsApp de verdade" (sessão)
+      apresentacoes/testar/route.ts # ✅ POST o ensaio "Testar agora" do WhatsApp de verdade, sem gravar (sessão)
       demo-apresentacao/route.ts    # ✅ GET consulta / POST evento da apresentação (PÚBLICA; quem abre é o segredo)
+      demo-apresentacao/arquivo/route.ts   # ✅ GET/POST áudio e foto da conversa, até 200 KB (PÚBLICA; segredo no cabeçalho)
+      demo-apresentacao/pagamento/route.ts # ✅ POST a página do QR anda a cobrança de demonstração (PÚBLICA; quem abre é o endereço dela)
       leads/[id]/demo/imagens/route.ts # ✅ POST upload de imagem de slot / DELETE volta ao placeholder
       leads/[id]/demo/videos/route.ts  # ✅ POST upload de vídeo-no-título / DELETE volta ao fallback (opt-in por skin)
       leads/[id]/demo/sugestao/route.ts # ✅ POST sugestão de IA da demo (Gemini; SKU aiGeneration)
@@ -490,6 +494,7 @@ Tudo na árvore acima está implementado e testado (testes automatizados para tu
     "gruposFechados": { "leads": ["<buscaId>"], "buscas": ["mes:2026-08", "<buscaId>"] }
   },
   "paineisConfigAbertos": ["fila-envio"], // ✅ opcional: painéis ABERTOS da /config (self-service, ver "Painéis colapsáveis da /config"); ausente/vazio = todos fechados
+  "numeroApresentacao": "5544999990000", // ✅ opcional: WhatsApp Business das apresentações deste integrante (gravado pelo admin na /config, ver "WhatsApp de verdade")
   "criadoEm": "<ISO 8601>",
   "atualizadoEm": "<ISO 8601>"
 }
@@ -801,11 +806,22 @@ Sobre a **cor**: paleta fixa de 10 (validada contra a superfície escura: banda 
     "seq": 7,                     // sobe a cada evento aceito; é o "último número visto"
     "expiraEm": 1767740000000,    // 12 h depois de criada
     "vistos": ["…"],              // ids já aplicados: o reenvio não conta duas vezes (teto de 400)
-    "config": { "modulos": ["agendamento"], "agendamento": { /* itens, faixas, fuso… */ } },
-    "modulos": { "agendamento": { "lista": [ /* agendamentos; `exemplo: true` nos que já nascem */ ] } }
-  }
+    "config": { "modulos": ["conversa", "agendamento", …], "agendamento": { /* itens, faixas, fuso… */ }, … },
+    "modulos": {                  // um campo por módulo ligado
+      "agendamento": { "lista": [ /* agendamentos; `exemplo: true` nos que já nascem */ ] },
+      "conversa": { "mensagens": [ … ] }, "pagamento": { "cobrancas": [ … ] }, "tempo": { … }
+    },
+    "zap": { "codigo": "7K2P", "numero": "55…", "respostas": 3 }  // só com o WhatsApp de verdade ligado
+  },
+  "zapRemetentes": ["rem-<hash>"], // para apagar os elos ao encerrar; nunca o número
+  "arquivos": [ { "id": "…" } ]    // áudio e foto, guardados à parte
 }
 ```
+
+Duas coleções acompanham a sessão e somem com ela:
+
+- `/apresentacoesArquivos/{sessão}-{id}`: um áudio ou foto da conversa (até 200 KB; 20 por sessão).
+- `/apresentacoesZap/{cod-XXXX | rem-<hash>}`: só aponta para a sessão. É como a rota da fila descobre de quem é uma mensagem com código, ou de um remetente que já mandou o código. O hash leva a chave do aparelho; **o número nunca é gravado**.
 
 Começar outra na mesma demo sobrescreve o doc, e os segredos antigos deixam de bater. O cron diário apaga as vencidas e as encerradas. Ver "Modo Apresentação".
 
@@ -939,6 +955,10 @@ Formato de erro padrão em todas as rotas:
 | `/api/apresentacoes` | DELETE | `{ demoId, avulsa }` (exige sessão) | `200 { ok: true }` · `400` · `401` | — |
 | `/api/demo-apresentacao` | GET | cabeçalho `x-apresentacao: <segredo>`, query `visto`, `outro` (fora da sessão — exceção exata no proxy) | `200 { seq, modulos, outro }` · `204` (sem novidade) · `404` (segredo errado, torto ou inexistente: a mesma resposta) · `410` (encerrada ou vencida) | — |
 | `/api/demo-apresentacao` | POST | `{ segredo, evento: { id, modulo, tipo, dados } }`, até 4 KB (idem) | `200 { ok: true, visao }` (aplicado ou repetido) · `409 { ok: false, motivo, visao }` · `400` · `404` · `410` · `413` | — |
+| `/api/apresentacoes/canal` | POST | `{ demoId, avulsa, canal: "site" \| "zap" }` (exige sessão; o número sai do cadastro de quem está logado) | `200 { canal }` · `400` (sem número, conversa desligada, ou o número é o do próprio lead) · `401` · `404` | — |
+| `/api/apresentacoes/testar` | POST | `{ demoId, avulsa }` (exige sessão) | `200` com cada etapa do ensaio, a resposta e o tempo · `401` · `404` | — |
+| `/api/demo-apresentacao/arquivo` | GET / POST | cabeçalho `x-apresentacao`, query `id`; no POST o corpo é o arquivo cru (fora da sessão — exceção exata no proxy) | `200` · `404` · `410` · `413` (acima de 200 KB) · `415` (formato lido dos primeiros bytes) · `429` (20 por sessão) | — |
+| `/api/demo-apresentacao/pagamento` | POST | `{ token, acao }`, e nenhum outro campo (idem) | `200 { situacao }` · `400` · `404` · `413` | — |
 | `/api/automacao/planejar` | POST | `{ disparo?, runUrl? }` · header `Authorization: Bearer ${AUTOMACAO_SECRET}` (fora da sessão — exceção exata no proxy) | `200 { acao: "executar", execucaoId, estoque, falta, unidades }` · `200 { acao: "nada", execucaoId, motivo }` · `401` · `409 conflict` (outra execução com a trava) · `503` (sem a env) | — |
 | `/api/automacao/passo` | POST | `{ execucaoId }` · idem | `200 { temTrabalho, esperarSegundos?, unidade? }` · `401` · `404` · `409` · `503` | Text Search / Gemini, conforme a unidade (sempre por `reserveQuota`) |
 | `/api/automacao/finalizar` | POST | `{ execucaoId?, erro?, motivo?, disparo?, runUrl? }` · idem | `200 { execucao }` (idempotente; sem `execucaoId` e com `erro` grava uma execução falha) · `400` · `401` · `404` · `503` | — (dispara o workflow de capturas) |
@@ -2882,12 +2902,34 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 - Dois segredos por apresentação, 128 bits aleatórios cada, comparados em tempo constante. O **papel sai do segredo**, nunca do corpo: o do cliente não lê nem escreve como painel. Errado, torto e inexistente respondem igual.
 - Abrir exige login; usar exige só o segredo, porque o segundo celular pode ser o do próprio dono.
-- 12 horas, 400 eventos, corpo de 4 KB, evento repetido conta uma vez. **Nenhum texto livre viaja**: o evento leva índices e minutos, e o nome é sempre "Cliente teste".
+- 12 horas, 400 eventos, corpo de 4 KB, evento repetido conta uma vez. **Texto livre só existe na conversa**: limpo, até 1000 caracteres, guardado só no documento da sessão e nunca em log. Nos outros módulos o evento leva índices e minutos, e o nome é sempre "Cliente teste".
 - A consulta custa no máximo uma leitura de documento. Não toca `/leads`, `/usage`, métrica, meta ou cota, e não chama Google nem Gemini.
 
 ### Abrir uma apresentação
 
 "Apresentar" (`src/components/apresentar`), na ficha, em `/demos` e no editor, abre a sessão e mostra QR e link do painel, "Abrir o site aqui" e "Usar um celular só". Com uma em andamento devolve os mesmos links; a configuração é fotografada na abertura, então editar a demo depois só vale ao "Recomeçar do zero" (a janela avisa). O QR é desenhado no aparelho por `uqr`: o endereço carrega um segredo e não passa por serviço nenhum.
+
+### Os módulos
+
+`nichos.ts` diz quais cada nicho liga por padrão; o primeiro é o que os botões do site abrem. Hoje: `conversa`, `agendamento`, `pagamento`, `tempo`. Imóveis e carros vêm sem pagamento (dá para ligar no editor); a advocacia nem ligando (`proibidos`). Um módulo que mexe no outro (marcar pela conversa, garantir o horário pelo sinal) passa por `modulos/ligacoes.ts`, que chama as mesmas regras da folha: um registro só, uma disputa só.
+
+**Mensagens** (`modulos/conversa.ts`, `atendente/`, `components/simulacao/conversa/`). Um aplicativo inteiro, com nome, ícone e paleta próprios (`msg-*`), claro e escuro pelo aparelho, igual em toda skin; nada do WhatsApp aparece nele, e um teste varre a pasta. O atendente é por regras, sem IA: `entender.ts` acha a intenção (sem acento, caixa ou erro leve), `responder.ts` responde só com dados da demo. Botão viaja como número da opção: o servidor só executa o que ele mesmo ofereceu. Os sinais dizem a verdade e ficam fora do diário de eventos: entregue = o outro celular buscou, lido = buscou com a conversa aberta; "digitando" e "gravando" vão na consulta e valem 6 s. Quem está no painel assume a conversa ao digitar, e devolve com um toque. Skin com `regrasTexto` limita o atendente do mesmo jeito.
+
+**Pagamento** (`modulos/pagamento.ts`, `servidor/pagamento.ts`, `/demo/pagar/{endereço}`). Encenação: nenhum dinheiro se move e nenhum meio de pagamento é chamado. O QR leva só o endereço da nossa página, que é o id da sessão mais o id da cobrança; ele anda aquela cobrança e não lê mais nada. Invariantes com teste: nenhum `<input>` no módulo, nenhum texto com formato de código Pix, "Demonstração, nenhum valor é cobrado" dentro do quadro principal de toda tela, em toda língua. Pix só no Brasil. Serviço sem preço não oferece pagamento. A porcentagem do sinal é `SimulacaoDemo.sinalPct` (padrão 30). Com cobrança aberta a consulta passa a 700 ms, para os celulares virarem juntos.
+
+**Tempo** (`modulos/tempo.ts`). "Avançar no tempo" guarda na sessão uma soma à hora de verdade; agenda, cobrança e carimbo das mensagens usam a mesma conta, e só a validade de 12 h usa a hora real. Um dia antes: lembrete com Confirmar, Remarcar e Cancelar, e cancelar oferece a vaga à lista de espera de exemplo. Depois do atendimento: agradecimento e convite de avaliação, que é só a tela.
+
+### WhatsApp de verdade
+
+Na janela "Apresentar", o canal "WhatsApp de verdade" faz os botões do site abrirem o WhatsApp no `numeroApresentacao` de quem está logado, com a mensagem pronta e um código, "(cód. 7K2P)". **Nunca no número do lead**: sem número gravado a opção fica desligada, e número igual ao do lead é recusado.
+
+O aparelho manda a mensagem para `POST /api/fila/mensagem-recebida`, como qualquer outra. `atenderPeloZap` (`servidor/zap.ts`) é conferido **antes de toda a fila**: código válido, ou remetente que já o mandou, vai para o MESMO atendente da conversa, e a resposta HTTP ganha `responder`, o texto que a macro devolve na notificação (`docs/macrodroid-apresentacao.md`). Qualquer outra mensagem segue o caminho de sempre, com a resposta idêntica byte a byte. Se o dono já for lead, nada muda no lead: sem rascunho, status ou histórico.
+
+- Nunca começa conversa. Uma resposta por mensagem (dedupe por `chave`), 40 por sessão, e para ao encerrar ou quando alguém assume.
+- A notificação da própria resposta, se disparar a macro, é reconhecida como eco e ignorada.
+- Falha antes de reconhecer a apresentação segue o caminho da fila; depois, silêncio, nunca o caminho de lead.
+- **Plano B** (`components/simulacao/zap/PlanoB.tsx`): sem resposta em 6 s, ou sem mensagem nenhuma 20 s depois do toque no botão, o painel apita e abre as respostas prontas com botão de copiar.
+- O sinal vai como link da página de demonstração. O lembrete não sai por ali, porque o sistema nunca começa conversa: o painel mostra o texto para copiar.
 
 ### Como adicionar um módulo de simulação
 
@@ -2899,7 +2941,7 @@ Começar por `MODULOS_IDS` (`src/lib/simulacao/tipos.ts`): os registros são tip
 4. **Aba do editor**: o nome em `NOMES_MODULOS` (`PainelSimulacao.tsx`). Opção nova é campo opcional de `SimulacaoDemo`, validado em `validaSimulacao` e mantido em `limparSimulacao` (`config.ts`).
 5. **Config da sessão**: monte a do módulo em `montarConfigSessao` (`config.ts`), a partir da demo.
 6. **Nichos**: em `nichos.ts`, inclua o id nos nichos que o usam. A ordem é prioridade: o primeiro é o que os botões do site abrem; o painel mostra todos.
-7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`), nas sete línguas.
+7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`) ou, nos módulos da parte 2, em `falas/`, nas sete línguas: o tipo `Falas` cobra cada uma.
 8. **Testes**: as regras contra `aplicarEvento`, o papel de cada evento, e um passo em `scripts/qa-apresentacao.mjs`. Sessão aberta antes do deploy não tem o módulo novo na config: a tela só monta o que está em `config.modulos`.
 
 ## Precificação regional por IA (`src/lib/regioes` + `src/lib/precificacao` + card "Precificação")
@@ -4017,6 +4059,8 @@ Comportamento TESTADO no celular, não suposto: cada mensagem do WhatsApp gera u
 
 Corpo: `{ remetente, texto, canal, recebidoEm, chave }`. Autenticada por `autenticarDispositivo` (`RADAR_DEVICE_KEY`), sob `/api/fila/*` — mesma exceção do proxy que o resto da fila já usa.
 
+**Antes de tudo que esta seção descreve**, a rota confere se a mensagem é de uma apresentação aberta; só nesse caso a resposta traz `responder`, e nada daqui para baixo acontece. Ver "WhatsApp de verdade", no Modo Apresentação.
+
 ### PRIVACIDADE — requisito de segurança, não de eficiência
 
 O aparelho é o celular PESSOAL do operador e manda TODA notificação do WhatsApp Business, inclusive de conversas que não são prospecção. Duas regras são fail-closed, e as duas descartam em SILÊNCIO (200, nada persistido, nada vai para a IA):
@@ -4485,7 +4529,7 @@ Como `/api/fila/diagnostico`, ela vive sob o prefixo `/api/fila/*` que o proxy i
 
 ## Proteção por sessão multiusuário (src/proxy.ts + lib/auth.ts + lib/usuarios)
 
-Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp") e `/api/demo-apresentacao` (match exato; protegida pelo segredo da apresentação — ver "Modo Apresentação"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
+Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp") e `/api/demo-apresentacao`, com `/arquivo` e `/pagamento` (match exato de cada uma; protegidas pelo segredo da apresentação ou pelo endereço da cobrança — ver "Modo Apresentação"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
 
 1. `POST /api/login` com `{ nome, senha }` identifica o usuário em `/usuarios` (PBKDF2) e grava o cookie `radar_session` (httpOnly, sameSite=lax, 30 dias, secure em produção). Antes de conferir, a rota roda o **seed se a coleção estiver vazia** (migração da senha única — ver `/usuarios` acima). `nome` ausente cai em "admin" (compat com o fluxo antigo via curl).
 2. O cookie é um **token assinado sem estado no banco**: `userId.papel.versao` + HMAC-SHA256 com `APP_PASSWORD` como segredo. Trocar `APP_PASSWORD` invalida todas as sessões; redefinir a senha/desativar/trocar o papel de um usuário incrementa a `versao` (campo `sessao` do doc) e derruba só as sessões dele.
@@ -5650,7 +5694,7 @@ não por assunto.
 | `scripts/qa-visual.mjs` | **camada decorativa das DEMOS** (rota pública das skins do registro, via o harness `/interno/demo-qa`) | efeito × intensidade × tema, estilos de LED, modos de cor, animação por seção, **variante × modo de cor** (`--so=variante`), cor da barra do navegador, fps no celular com CPU 4× (`--so=fps`, com `--skin=` para escolher a skin e, quando ela tem variantes, variante no eixo das linhas) e o portão de foto colapsada (`--so=colapso`). **Não conhece `/leads` nem `/buscas`** — não há tela da plataforma nele |
 | `scripts/qa-plataforma.mjs` | **a PLATAFORMA autenticada** (as 7 abas do Radar) | tema × aba, contraste, legibilidade, custo do cromo, iridescência medida por matiz; em `--so=listas`, o portão de `/leads` e `/buscas` no celular (caixa zerada, colunas da grade, escada de densidade, nada vazando); e os painéis da /config que ficam abaixo da dobra e por isso têm passos próprios — `--so=pendencias` (lista de print), `--so=fila` (a visão: funil, próximos, bloqueados) e `--so=respostas` (respostas pendentes: além do estado vazio, a AÇÃO mudando com o aparelho — intent do Business no Android, copiar no desktop —, a LINHA DE ESTADO com grupo na janela e grupo em erro, e a SIMULAÇÃO com o resultado e o contexto enviado abertos) e `--so=comercial` (o contexto comercial preenchido e vazio) e `--so=vestigio` (leads antigos sem vestígio: lista cheia, o DIÁLOGO da exclusão definitiva e lista vazia) e `--so=seletor` (o seletor de lead fechado/aberto/filtrando, o "lead não encontrado" e o fim da ficha com o id — com o contador de requisições do browser cobrando que digitar não vá à rede), todos cobrando os ESTADOS VAZIOS; e `--so=balao` (o balão da fila, que não é da /config e sim de TODA tela: os estados dele mais a VARREDURA DE COLISÃO em todas as abas — a cobrança que só um elemento fixo global precisa) |
 | `scripts/qa-cls.mjs` | **deslocamento de layout**, nas três | `--so=skins` (rota pública), `--so=editor` (o preview do editor) e `--so=app` (as 7 abas da plataforma). Portão 0.1, o mesmo piso "bom" do Core Web Vital real |
-| `scripts/qa-apresentacao.mjs` | **modo Apresentação**, com dois navegadores ao mesmo tempo | `--so=fluxo` (ida e volta, portão de 2 s), `disputa` (mesmo horário no mesmo instante), `sinal` (painel sem rede), `um` (um celular, rede cortada), `inicio` (aba "Simulação" e botão "Apresentar", lead e avulsa), `skins` (folha e painel nas 12 skins, clara e escura, em 390 px), `cls` (portão 0,1) e `fps` (portão 45, CPU 4×; rode sozinho) |
+| `scripts/qa-apresentacao.mjs` | **modo Apresentação**, com dois e três navegadores ao mesmo tempo (os passos da parte 2 ficam em `qa-apresentacao-modulos.mjs`) | `--so=fluxo` (ida e volta, portão de 2 s), `disputa` (mesmo horário no mesmo instante), `sinal` (painel sem rede), `um` (um celular, rede cortada), `inicio` (aba "Simulação" e botão "Apresentar", lead e avulsa), `skins` (folha e painel nas 12 skins, clara e escura, em 390 px), `cls` (portão 0,1), `fps` (portão 45, CPU 4×; rode sozinho), `mensagens` (os dois lados, claro e escuro, 360/390/430, com teclado), `tres` (cliente, painel e quem paga; sequência em até 90 s), `zap` (aparelho simulado na rota real; `responder` em até 1 s), `telas` (Apresentar, /config, plano B), `pagamento` (toda skin) e `pesada` (100 mensagens, CPU 4×; rode sozinho) |
 
 Os outros são de recorte estreito e o nome já diz: `qa-aura.mjs`,
 `qa-editor.mjs`, `qa-titulo.mjs`, `qa-perfil-blur.mjs`, `qa-servidor.mjs`,

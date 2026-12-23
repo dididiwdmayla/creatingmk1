@@ -92,10 +92,26 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 - [x] 2. WhatsApp de verdade
 - [x] 3. Pagamento
 - [x] 4. Lembrete e o dia seguinte
-- [ ] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
-- [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
+- [x] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
+- [x] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
 
 Linha de base: 288 arquivos, 4315 testes, 42 s.
+
+## Verificação (última rodada, build de produção)
+
+| o quê | resultado |
+|---|---|
+| três celulares: site, conversa, agenda, sinal, lembrete | 29 s, com 1,5 s de pausa antes de cada toque |
+| aprovado no cliente e no painel | 267 ms de diferença |
+| WhatsApp, da mensagem ao `responder` | pior 15 ms, no servidor local |
+| mensagens, dois lados, claro e escuro, 360/390/430, com teclado | nada coberto nem cortado, imagens olhadas |
+| pagamento e painel, 24 variantes, 390 px | nada estoura, imagens olhadas |
+| 100 mensagens, CPU 4× | 58 a 60 quadros por segundo; letra na tela em 21 ms |
+| CLS, com a conversa | dentro de 0,1 |
+| passos da parte 1 | todos passam |
+
+O teclado foi simulado encolhendo a tela com o campo em foco. O de um aparelho
+real, o microfone, a câmera e a macro do MacroDroid não foram testados aqui.
 
 ## Desenho
 

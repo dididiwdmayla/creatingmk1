@@ -64,7 +64,7 @@ const CELULAR = { width: 390, height: 844 };
 const SKINS = [
   ["barbearia-editorial", "creme", "norte"],
   ["barbearia2-sul", "marfim", "musgo"],
-  ["tatuagem-editorial", "marfim", "sangue"],
+  ["tatuagem-editorial", "xilogravura", "vitral"],
   ["tatuagem-pigmento-vivo", "aquarela", "meia-noite"],
   ["lancheria-chapa-burger", "balcao", "chapa"],
   ["imobiliaria-curada", "terracota", "noturno"],
