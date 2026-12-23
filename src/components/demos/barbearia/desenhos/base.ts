@@ -54,6 +54,8 @@ export const BASE_CSS = `
 
 .be .be-quadro { position: relative; min-width: 0; overflow: hidden; }
 .be .be-quadro img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A foto padrão da navalha é quase preta: em tamanho pequeno precisa de luz. */
+.be .be-quadro[data-be-slot="equipe-3"][data-be-padrao] img[src*="/foto/"] { filter: brightness(1.7); }
 /* A foto padrão da capa tem uma placa no rodapé: nunca entra no recorte. */
 .be .be-quadro[data-be-slot="equipe-1"][data-be-padrao] img { object-position: 50% 12%; }
 

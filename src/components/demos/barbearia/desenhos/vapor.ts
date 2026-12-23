@@ -16,7 +16,7 @@ function condensacao(): string {
 }
 const GOTICULAS = condensacao();
 /** Digital: cristas em arco sobre a marca escura. */
-const DIGITAL = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23dbe3e3' stroke-width='1.6' opacity='.55'%3E%3Cellipse cx='50' cy='50' rx='48' ry='48'/%3E%3Cellipse cx='50' cy='51' rx='43.500' ry='43'/%3E%3Cpath d='M12 48a38 37 0 0 1 76 0M17 47a33 31 0 0 1 66 0M23 41a28 22 0 0 1 54 0M31 34a21 14 0 0 1 38 0M12 58a38 36 0 0 0 76 0M18 63a33 29 0 0 0 64 0M27 69a25 20 0 0 0 46 0M36 75a16 12 0 0 0 28 0'/%3E%3C/g%3E%3C/svg%3E")`;
+const DIGITAL = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23dbe3e3' stroke-width='1.6' opacity='.26'%3E%3Cellipse cx='50' cy='50' rx='48' ry='48'/%3E%3Cellipse cx='50' cy='51' rx='43.500' ry='43'/%3E%3Cpath d='M12 48a38 37 0 0 1 76 0M17 47a33 31 0 0 1 66 0M23 41a28 22 0 0 1 54 0M31 34a21 14 0 0 1 38 0M12 58a38 36 0 0 0 76 0M18 63a33 29 0 0 0 64 0M27 69a25 20 0 0 0 46 0M36 75a16 12 0 0 0 28 0'/%3E%3C/g%3E%3C/svg%3E")`;
 
 export const VAPOR_CSS = `
 .be { --vidro: #14262a; --goticulas: ${GOTICULAS}; background: var(--goticulas), var(--d-bg); }
@@ -33,8 +33,7 @@ export const VAPOR_CSS = `
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .be .be-linha { background: linear-gradient(rgb(10 26 31 / .6), rgb(10 26 31 / .6)), var(--foto) 46% 74% / max(44rem, 100vw) auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: .045em transparent; }
 }
-.be .be-gota { position: absolute; z-index: -1; left: var(--x); top: 74%; width: .32rem; height: calc(var(--c) * 13rem); border-radius: 0 0 1rem 1rem; background: linear-gradient(rgb(20 38 42 / 0), rgb(20 38 42 / .5) 18%, rgb(20 38 42 / .62)); transform-origin: top; }
-.be .be-gota::after { content: ""; position: absolute; left: -.12rem; bottom: -.1rem; width: .56rem; height: .75rem; border-radius: 50% 50% 50% 50% / 60% 60% 45% 45%; background: #2c454a; box-shadow: inset .1rem .12rem 0 rgb(255 255 255 / .55); }
+.be .be-gota { position: absolute; z-index: -1; left: var(--x); top: 74%; width: .42rem; height: calc(var(--c) * 13rem); border-radius: 0 0 1rem 1rem; background: linear-gradient(rgb(26 46 51 / .1), #1a2e33 16%); clip-path: polygon(0 0, 100% 0, 74% 38%, 66% 86%, 100% 96%, 100% 100%, 0 100%, 0 96%, 34% 86%, 26% 38%); transform-origin: top; }
 .be .be-hero-texto { grid-row: 3; display: grid; gap: .7rem; max-width: 34rem; }
 .be .be-slogan { font-family: var(--d-display); font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.05; }
 .be .be-hero-p { max-width: 34ch; }
@@ -117,11 +116,10 @@ export const VAPOR_CSS = `
   .be .be-nome { --base: min(17rem, calc(56svh / var(--linhas))); }
   .be .be-hero-texto { gap: 1rem; margin-left: auto; }
   .be .be-hero-p { font-size: 1.2rem; }
-  .be .be-gota { width: .5rem; height: calc(var(--c) * 19rem); }
-  .be .be-gota::after { width: .9rem; height: 1.2rem; left: -.2rem; }
+  .be .be-gota { width: .7rem; height: calc(var(--c) * 19rem); }
   .be .be-rapido .be-caixa { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5rem; align-items: center; }
   .be .be-rapido .be-quadro { width: 100%; height: 30rem; margin: 0; }
-  .be .be-servicos .be-quadro { height: 11rem; }
+  .be .be-servicos .be-quadro { height: 11rem; margin-top: 2.6rem; }
   .be .be-servicos-lista { grid-template-columns: 1fr 1fr; gap: 2.4rem 6rem; margin-top: 2.5rem; }
   .be .be-ritual { min-height: 40rem; }
   .be .be-equipe-lista { grid-template-columns: repeat(3, 1fr); gap: 3rem; }

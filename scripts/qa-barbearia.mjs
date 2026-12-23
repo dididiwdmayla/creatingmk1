@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { subirServidor, CHROMIUM, SAIDA } from './qa-servidor.mjs';
 
-const ids = (process.env.QA_BARBEARIA_TEMAS ?? 'norte,meia-noite,creme,vinho').split(',');
+const ids = (process.env.QA_BARBEARIA_TEMAS ?? 'couro,vapor,pente,frasco').split(',');
 const saida = path.join(SAIDA, 'barbearia');
 await fs.mkdir(saida, { recursive: true });
 const app = await subirServidor({ build: !process.argv.includes('--sem-build') });
@@ -21,12 +21,12 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     for (const id of ids) {
-      for (const width of [390, 1100]) {
+      for (const width of [360, 390, 540, 1440]) {
         await page.setViewportSize({ width, height: 844 });
-        await page.goto(`${app.base}/interno/demo-qa?skin=barbearia-editorial&preset=${id}&avulsa=1&nome=Barbearia%20Contrato%20Real&efeito=nenhum&intro=0`, {waitUntil:'networkidle'});
+        await page.goto(`${app.base}/interno/demo-qa?skin=barbearia-editorial&preset=${id}&avulsa=1&nome=Barbearia%20Contrato%20Real&efeito=nenhum`, {waitUntil:'networkidle'});
         const hero = page.locator('[data-d-secao="hero"]');
         assert.equal(await page.locator('h1').count(), 1);
-        const nome = (await hero.locator('h1').innerText()).replace(/\s+/g,' ').replace(/\|/g,'').trim();
+        const nome = (await hero.locator('h1').innerText()).replace(/\s+/g,' ').trim();
         assert.equal(nome.toUpperCase(), 'BARBEARIA CONTRATO REAL');
         assert.equal(await page.locator('[data-demo-slot="endereco"]').count(),0);
         const secoes = await page.locator('[data-d-secao]').evaluateAll(es => es.map(e => e.getAttribute('data-d-secao')));
@@ -40,20 +40,14 @@ try {
         assert.ok(medida.opacity > .99 && medida.width > 0 && medida.height > 0);
         assert.equal(medida.overflow,false);
         if(js) {
-          await page.waitForTimeout(5000);
-          for(const sec of await page.locator('[data-d-secao]').all()) { await sec.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); }
-          await page.waitForTimeout(7000);
+          await page.waitForTimeout(1500);
+          for(const sec of await page.locator('[data-d-secao]').all()) { await sec.scrollIntoViewIfNeeded(); await page.waitForTimeout(120); }
           await page.evaluate(() => window.scrollTo(0,0));
           await page.waitForTimeout(500);
         }
         const prefix=`${id}-${width}-${js?'js':'sem-js'}`;
-        // Mesmo recorte de identidade: chrome fixo fora da âncora fica fora do print.
-        await page.locator('.be header').evaluate(el => { el.style.display='none'; });
         await hero.screenshot({path:path.join(saida,`${prefix}-hero.png`)});
         if(js) await page.screenshot({path:path.join(saida,`${prefix}-pagina.png`),fullPage:true});
-        if(js && id === 'vinho' && width === 1100) {
-          await page.locator('[data-d-secao="ritual"]').screenshot({path:path.join(saida,'vinho-ritual.png')});
-        }
         relatorio.push({id,viewportWidth:width,js,nome,secoes,...medida});
       }
     }

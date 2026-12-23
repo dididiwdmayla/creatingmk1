@@ -28,6 +28,8 @@ vi.mock("../fonts", () => ({
   demoCoreFontsClassName: "fonts-stub",
   resolveExtraFontClassNames: async () => "",
 }));
+// As fontes por variante da skin default são locais: mesmo motivo, mesmo stub.
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "fonte-stub", className: "fonte-stub" }) }));
 
 beforeEach(() => {
   headerRecebido = null;

@@ -15,37 +15,26 @@ Cada slot listado é editável pelo usuário no editor da Forja (aba Imagens) �
 
 ## Barbearia Editorial (`barbearia-editorial`)
 
-**Tema padrão:** `norte` — **escuro**. `--d-bg: #1A1411` (madeira quase preta) · `--d-accent: #B8862D` (dourado).
+**Tema padrão:** `couro` (escuro). As outras: `vapor` (claro), `pente` (azul) e `frasco` (claro). O mesmo arquivo serve às quatro; cada uma recorta e trata do seu jeito, então o assunto precisa estar **no centro, com folga em volta**.
 
-**Tratamento CSS:** a skin trata sozinha. **Todas** as imagens (hero, agendamento, serviços, equipe) passam pelo mesmo componente `Placeholder`/`TeamCard`, que aplica sempre:
-```css
-filter: contrast(0.95) saturate(0.9);
-```
-Um amaciamento sutil de contraste/saturação — não é preto-e-branco. **Entregar a foto em cor normal, bem exposta**; a skin já suaviza.
+Total: **7 slots**. Todos já têm foto em `public/demos/barbearia/foto` e desenho em `public/demos/barbearia/*.svg` (modo gráfico).
 
-Total: **7 slots**.
+| Slot (`imagens.*`) | Recorte por identidade (couro / vapor / pente / frasco) |
+|---|---|
+| `hero` | retrato ao lado da tira / fundo inteiro atrás do vidro embaçado / faixa entre os dentes do pente / arco no rótulo |
+| `agendamento-rapido` | paisagem com a tira por cima / oval / cortada em dentes / arco em pé |
+| `servicos` | faixa horizontal baixa nas quatro |
+| `equipe-1`, `-2`, `-3` | paisagem / espelho redondo / dente em pé, estreito / frasco em pé |
+| `mapa` | círculo / faixa arredondada / faixa cortada à direita / faixa arredondada |
 
-| Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
-|---|---|---|---|---|
-| `hero` | `hero.webp` | "Ambiente de {nome}" | sem aspect fixo — preenche coluna alta (60vh mobile / 80vh desktop) | Hero |
-| `agendamento-rapido` | `agendamento-rapido.webp` | "Cliente sendo atendido na cadeira" | `aspect-square` mobile → `aspect-[4/3]` desktop | Agendamento rápido |
-| `servicos` | `servicos.webp` | "Ferramentas do ofício" | `aspect-[4/3]` mobile → `aspect-[3/4]` desktop | Serviços (sidebar) |
-| `equipe-1` | `equipe-1.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `equipe-2` | `equipe-2.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `equipe-3` | `equipe-3.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `mapa` | `mapa.webp` | "Mapa de {endereço}" | `aspect-square` mobile → `aspect-[4/5]` desktop | Contato/rodapé |
+**Fotos que valeria gerar** (as atuais funcionam, com estes limites):
 
-**Lista de produção:**
-
-| Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
-|---|---|---|---|---|
-| `hero.webp` | Interior de barbearia vazia, cadeiras de couro e espelhos, luz quente pontual, sem pessoas | Retrato, ~3:4 a 4:5 | 1600px | Escura/quente (harmoniza com o fundo #1A1411) |
-| `agendamento-rapido.webp` | Barbeiro cortando cabelo de cliente na cadeira, ângulo lateral, rosto do cliente fora de foco | Quadrada a 4:3 | 1200px | Escura/quente |
-| `servicos.webp` | Navalha, tesoura e pente apoiados numa bancada de couro, close, luz lateral | Retrato 3:4 | 1200px | Escura |
-| `equipe-1.webp` | Barbeiro de perfil, rosto fora de foco, avental de couro, luz de estúdio quente | Retrato 3:4 | 1000px | Escura/quente, tom médio |
-| `equipe-2.webp` | Barbeiro visto de costas ajustando a máquina de corte, luz de estúdio quente | Retrato 3:4 | 1000px | Escura/quente, tom médio |
-| `equipe-3.webp` | Mãos de barbeiro segurando pente e tesoura, close, sem rosto no quadro | Retrato 3:4 | 1000px | Escura/quente, tom médio |
-| `mapa.webp` | Textura de mapa urbano estilizado, sem nomes de rua legíveis, tom sépia | Quadrada a 4:5 | 1000px | Escura, sépia |
+| Arquivo | Limite da foto de hoje | Assunto da nova | Proporção e largura |
+|---|---|---|---|
+| `hero.webp` | cadeiras escuras somem entre os dentes do `pente` | uma cadeira só, clara ou bem iluminada, espelho atrás, sem pessoas | 3:4, 1600px |
+| `equipe-2.webp` | capa listrada em azul, branco e vermelho, que duas identidades escondem no recorte | mãos com máquina de corte na nuca do cliente, capa lisa | 3:4, 1000px |
+| `equipe-3.webp` | quase toda preta; a skin clareia por CSS | navalha aberta na mão, fundo médio, luz lateral | 3:4, 1000px |
+| `mapa.webp` | mapa antigo, não lembra uma rua | vista de cima de ruas de bairro, sem nomes | 4:3, 1000px |
 
 ---
 
@@ -385,13 +374,13 @@ Um prompt autocontido por slot, em português, pronto para uso em uma ferramenta
 
 ### Barbearia Editorial (`barbearia-editorial`)
 
-- **`hero`** — Interior de uma barbearia vintage-premium, cadeiras de barbeiro em couro escuro alinhadas diante de espelhos emoldurados, madeira escura e detalhes dourados, ambiente vazio sem pessoas. Enquadramento amplo em ângulo levemente baixo, câmera na altura do peito. Iluminação quente e pontual (lâmpadas incandescentes), sombras profundas. Paleta de marrons escuros, couro e toques dourados; tonalidade geral escura e aconchegante.
-- **`agendamento-rapido`** — Barbeiro em avental de couro cortando o cabelo de um cliente sentado na cadeira, visto de lado, o rosto do cliente fora de foco/fora do quadro. Enquadramento médio, plano fechado nas mãos e na tesoura em ação. Luz quente lateral, típica de barbearia. Paleta de marrons e dourado, tonalidade escura.
-- **`servicos`** — Navalha reta, tesoura de aço e pente de madeira apoiados sobre uma bancada de couro gasto. Enquadramento em still life, close extremo, câmera quase no nível da bancada. Luz lateral dura, criando reflexos metálicos e sombras longas. Paleta de couro marrom e aço escovado, tonalidade escura.
-- **`equipe-1`** — Barbeiro visto de perfil, atenção nas mãos e no ombro, rosto propositalmente fora de foco ou cortado do quadro, vestindo avental de trabalho. Enquadramento retrato, plano médio. Luz de estúdio quente e direcional. Paleta terrosa, tonalidade média a escura.
-- **`equipe-2`** — Barbeiro fotografado de costas, ajustando uma máquina de corte na bancada, sem mostrar o rosto. Enquadramento retrato, plano médio. Luz quente lateral. Paleta terrosa, tonalidade média a escura.
-- **`equipe-3`** — Close nas mãos de um barbeiro segurando pente e tesoura em posição de trabalho, sem rosto no quadro. Enquadramento retrato, plano fechado. Luz de estúdio quente. Paleta terrosa, tonalidade média a escura.
-- **`mapa`** — Textura estilizada de um mapa urbano genérico, traçado de ruas sem nomes legíveis, aparência de papel antigo. Enquadramento frontal, plano fechado em uma área do mapa. Luz difusa, uniforme. Paleta sépia/marrom, tonalidade escura.
+- **`hero`** — Interior de barbearia de ofício com uma única cadeira ao centro, estofado claro, espelho grande ao fundo, ambiente vazio. Câmera na altura do peito, folga em volta da cadeira. Luz de janela, suave e lateral. Paleta neutra, boa faixa tonal, sem dourado.
+- **`agendamento-rapido`** — Mãos de barbeiro passando a máquina na lateral da cabeça de um cliente visto de trás, sem rosto. Plano fechado, assunto no centro. Luz natural lateral. Paleta neutra e quente.
+- **`servicos`** — Tesoura, pente, navalha e pincel lado a lado sobre pano cinza, vistos de cima, sem cruzar as ferramentas. Faixa horizontal, folga em cima e embaixo. Luz lateral suave.
+- **`equipe-1`** — Barbeiro de lado cortando com tesoura, rosto fora do quadro, avental liso. Retrato, plano médio. Luz natural.
+- **`equipe-2`** — Mãos com máquina de corte na nuca de um cliente, capa lisa de uma cor só. Retrato, plano médio. Luz natural.
+- **`equipe-3`** — Mão segurando uma navalha aberta sobre fundo cinza médio, sem rosto. Retrato, plano fechado. Luz lateral que desenhe a lâmina.
+- **`mapa`** — Ruas de um bairro genérico vistas de cima, sem nomes nem placas legíveis. Enquadramento frontal. Luz difusa. Paleta neutra.
 
 ### Barbearia Sul (`barbearia2-sul`)
 

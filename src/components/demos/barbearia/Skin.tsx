@@ -14,7 +14,7 @@ import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { TypewriterText } from "./interactive/TypewriterText";
-import { medirNome } from "./nome";
+import { larguraDe, medirNome } from "./nome";
 import { BARBEARIA_SECOES } from "./secoes";
 
 /**
@@ -114,8 +114,9 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
   const nome = data.nome.trim();
   // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
   const medido = medirNome(
-    desenho === "pente" ? nome.toLocaleUpperCase() : nome,
+    nome,
     desenho === "couro" ? [16, 34] : undefined,
+    desenho === "pente" ? (texto) => larguraDe(texto.toLocaleUpperCase()) : undefined,
   );
   // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
   const fonteDoNome = heroTitulo.fonte || fontes.display;

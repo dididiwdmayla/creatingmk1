@@ -53,7 +53,7 @@ export const FRASCO_CSS = `
 .be .be-equipe { background: var(--d-bg-alt); }
 .be .be-equipe-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1rem; margin-top: 1.6rem; }
 .be .be-equipe-lista li:nth-child(2) { margin-top: 4rem; }
-.be .be-equipe-lista li:nth-child(3) { margin-top: -4rem; }
+.be .be-equipe-lista li:nth-child(3) { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center; }
 .be .be-equipe .be-quadro { --cor: #c9721c; height: 15.5rem; border: 3px solid var(--tinta); border-radius: 3.6rem 3.6rem 1.2rem 1.2rem; }
 .be .be-equipe .be-quadro::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(rgb(255 255 255 / .75) 0 3px, transparent 3px), var(--cor); opacity: .62; }
 .be .be-equipe li:nth-child(2) .be-quadro { --cor: #1f7a74; }
@@ -119,7 +119,7 @@ export const FRASCO_CSS = `
   .be .be-servicos h3 { font-size: 1.2rem; }
   .be .be-filosofia-lista { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; padding: 3.4rem 0 0; background: repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 5rem) 0 0 / 100% 2.2rem no-repeat, repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 1rem) 0 0 / 100% 1.1rem no-repeat; }
   .be .be-equipe-lista { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
-  .be .be-equipe-lista li:nth-child(n) { margin-top: calc(var(--i) * 2.5rem); }
+  .be .be-equipe-lista li:nth-child(n) { display: block; grid-column: auto; margin-top: calc(var(--i) * 2.5rem); }
   .be .be-equipe .be-quadro { height: 28rem; border-radius: 7rem 7rem 1.6rem 1.6rem; }
   .be .be-passos .be-caixa { padding: 3rem; }
   .be .be-passos-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }

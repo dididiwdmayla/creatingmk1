@@ -28,12 +28,13 @@ export const PENTE_CSS = `
 .be .be-peca { --largura: calc(100cqi - 2.1rem); position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; display: grid; grid-template: auto 1fr / 53% 1fr; margin-left: 1rem; filter: drop-shadow(0 .5rem .6rem rgb(6 16 56 / .45)); }
 .be .be-nome { --base: 13rem; --av: .335; grid-column: 1 / 3; padding: 1.25rem .8rem .7rem 1.3rem; border-radius: 3rem 0 0 0; background: linear-gradient(#fffaec, var(--osso) 22%, #e9dec2); color: var(--tinta); text-transform: uppercase; line-height: .83; text-shadow: 0 .02em 0 #fff; }
 .be .be-peca::before, .be .be-peca::after { content: ""; grid-row: 2; margin-top: -1px; }
-.be .be-peca::before { padding-left: 2.4rem; background: radial-gradient(circle at 50% 0, #eee4ca .9rem, transparent .925rem) 0 100% / 1.85rem .93rem no-repeat border-box, linear-gradient(90deg, #fffaec, var(--osso) 30%, #d5c69f) 0 0 / 1.85rem calc(100% - .93rem + 1px) no-repeat border-box, ${dentes(1.2, 0.65, "baixo", "content-box")}; }
-.be .be-peca::after { background: ${dentes(0.56, 0.3)}; }
+.be .be-peca::before { padding-left: 2.4rem; background: radial-gradient(circle at 50% 0, #eee4ca .9rem, transparent .925rem) 0 100% / 1.85rem .93rem no-repeat border-box, linear-gradient(90deg, #fffaec, var(--osso) 30%, #d5c69f) 0 0 / 1.85rem calc(100% - .93rem + 1px) no-repeat border-box, ${dentes(1.55, 0.62, "baixo", "content-box")}; }
+.be .be-peca::after { background: ${dentes(0.72, 0.28)}; }
 .be .be-hero > .be-quadro { grid-area: 1 / 1 / 3 / 2; margin: 5rem 0 1.4rem; }
-.be .be-hero > .be-quadro img { object-position: 55% 62%; }
+.be .be-hero > .be-quadro img { object-position: 55% 62%; filter: brightness(1.18) contrast(1.05); }
 .be .be-hero-texto { grid-row: 3; display: grid; gap: .55rem; padding: 1rem var(--goteira) 0; }
 .be .be-slogan { font-size: clamp(2.2rem, 10.6vw, 5rem); line-height: .86; }
+.be .be-hero-texto > p { text-wrap: balance; }
 .be .be-hero-p { color: var(--d-muted); }
 .be .be-hero .be-acoes { margin-top: .3rem; }
 
@@ -113,7 +114,7 @@ export const PENTE_CSS = `
   .be .be-nome { --base: min(17rem, calc(42svh / var(--linhas))); padding: 1.6rem 3rem 1rem 3rem; border-radius: 6rem 0 0 0; }
   .be .be-hero > .be-quadro { margin-top: 8rem; }
   .be .be-hero > .be-quadro img { object-position: 50% 58%; }
-  .be .be-hero-texto { grid-template-columns: auto 1fr auto; align-items: center; gap: 3rem; padding-top: 1.4rem; }
+  .be .be-hero-texto { grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr) auto; align-items: center; gap: 2.5rem; padding-top: 1.4rem; }
   .be .be-hero-p { max-width: 38ch; font-size: 1.15rem; }
   .be .be-servicos .be-caixa { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: end; }
   .be .be-servicos .be-quadro { height: 13rem; margin: 0 calc(-1 * var(--goteira)) 0 0; border-radius: 9rem 0 0 9rem; }

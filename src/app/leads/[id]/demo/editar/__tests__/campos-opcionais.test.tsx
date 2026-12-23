@@ -29,17 +29,27 @@ describe("controles opcionais do editor", () => {
     expect(html).toMatch(/Já [^<]*Registro profissional[^<]*esvaziados/);
   });
 
-  it("semPreco tira o preço; exemplo sem depoimentos tira o grupo", () => {
+  it("semPreco tira o preço; skin sem a seção de depoimentos tira o grupo", () => {
     expect(painel(base)).toContain('id="campo-servicos.0.preco"');
     expect(painel(base)).toContain("Adicionar depoimento");
     const html = painel({
       ...base,
       semPreco: true,
+      secoes: base.secoes.filter((s) => s.id !== "depoimentos"),
       demoDataExemplo: { ...base.demoDataExemplo, depoimentos: [] },
     });
     expect(html).not.toContain("campo-servicos.0.preco");
     expect(html).toContain('id="campo-servicos.0.nome"');
     expect(html).not.toContain("Adicionar depoimento");
+  });
+
+  it("exemplo vazio com a seção no contrato mantém o grupo: é onde entra o primeiro real", () => {
+    expect(base.secoes.some((s) => s.id === "depoimentos")).toBe(true);
+    const html = painel({
+      ...base,
+      demoDataExemplo: { ...base.demoDataExemplo, depoimentos: [] },
+    });
+    expect(html).toContain("Adicionar depoimento");
   });
 });
 

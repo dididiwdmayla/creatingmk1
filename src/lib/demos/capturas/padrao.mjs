@@ -23,7 +23,8 @@ export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
   "advocacia-acervo": ["hero", "areas", "metodo"],
   "estetica-estudio-nove": ["hero", "servicos", "unhas"],
   "lancheria-2": ["hero", "cardapio", "contato"],
-  "barbearia-editorial": ["hero", "servicos", "depoimentos"],
+  // Sem "depoimentos": a lista nasce vazia e a seção só existe com um real.
+  "barbearia-editorial": ["hero", "servicos", "equipe"],
   "barbearia2-sul": ["hero", "servicos", "galeria"],
   "imobiliaria-curada": ["hero", "imoveis", "depoimento"],
   "lancheria-chapa-burger": ["hero", "cardapio", "contato"],

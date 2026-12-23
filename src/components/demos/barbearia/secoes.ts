@@ -12,10 +12,9 @@ import type { AnimacaoEntrada, SkinSecaoDef } from "@/lib/demos/types";
  *
  * `entradaOptions`: animações de entrada no scroll que cada seção aceita
  * (override do comportamento default do template — ver Skin.tsx).
- * "typewriter" só onde a seção tem título/citação que a skin sabe animar.
- * A seção Serviços tem sidebar `position: sticky` por dentro — um wrapper
- * com transform quebraria o sticky (ver SectionReveal), então ela só
- * declara opções SEM transform (fade/typewriter).
+ * "typewriter" só onde a seção tem título ou frase que a skin sabe digitar.
+ * Serviços declara só opções SEM transform: preços, costura e prateleira
+ * encostam na borda da tela, e um deslize lateral criaria rolagem.
  */
 const ENTRADAS: readonly AnimacaoEntrada[] = [
   "nenhuma",

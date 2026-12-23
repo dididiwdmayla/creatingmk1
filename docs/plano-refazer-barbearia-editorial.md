@@ -7,8 +7,8 @@ principal deste repositório, `claude/radar-architecture-setup-49czui`.
 
 - [x] Plano
 - [x] Item 1: contrato, `couro` e `vapor`
-- [ ] Item 2: `pente`, `frasco` e prova de identidade
-- [ ] Item 3: textos, demos salvas, listas, testes e miniaturas
+- [x] Item 2: `pente`, `frasco` e prova de identidade
+- [x] Item 3: textos, demos salvas, listas, testes e miniaturas
 - [ ] Verificação visual e portões
 - [ ] Fechamento: principal na branch, suíte, lint, build, ARCHITECTURE, PR
 
@@ -58,3 +58,18 @@ depoimento cadastrado.
 - `typewriter` continua aceito em `animacaoEntrada`: há demo salva com ele.
 - Saem intro, cursor de tesoura, partículas e cabeçalho que troca no scroll.
 - `depoimentos` sai do trio padrão de capturas (nasce vazia); entra `equipe`.
+
+## Prova de identidade (rodada 1, aprovada)
+
+Capturas a 390 px, em cinza, com o mesmo nome: abertura, serviços e equipe. Um avaliador que não viu o código recebeu só as imagens.
+
+- Resposta: **5 sites em cada grupo, 5 é a resposta certa** (as quatro daqui e a `barbearia2-sul`).
+- A `barbearia2-sul` refeita não está na árvore: a que existe tem uma composição só, com quatro presets de cor, e em cinza conta como um site. A prova de oito precisa ser refeita quando a nova entrar.
+- Pares mais parecidos: frasco e pente na abertura e na equipe, vapor e pente nos serviços (nota 4 de 10 cada).
+- Defeitos apontados e corrigidos: buraco ao lado da terceira peça da equipe do frasco; dentes do pente fechados demais sobre a foto; gotas do vapor com cara de palito; contraste do texto sobre couro; foto da navalha escura demais.
+
+## Decisões tomadas no caminho
+
+- **Depoimentos no editor.** O editor escondia "Adicionar depoimento" quando o exemplo nascia vazio, e aí ninguém cadastraria o primeiro. Agora o grupo aparece se a skin tem a seção no contrato.
+- **Modo gráfico.** Os sete SVGs antigos traziam poste listrado e tesouras cruzadas. Foram redesenhados, nos mesmos caminhos.
+- **Versão visual.** O mecanismo de "print desatualizado" não existe na árvore. Nada a subir; anotado no relatório.

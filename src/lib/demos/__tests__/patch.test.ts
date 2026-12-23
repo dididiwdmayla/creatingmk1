@@ -153,8 +153,9 @@ describe("montarPatch", () => {
     expect(montarPatch(BASE, clone(BASE), DEFAULT_SKIN).videos).toBeUndefined();
   });
 
-  it("ordemSecoes entra só quando difere da ordem default", () => {
-    const ordemDefault = DEFAULT_SKIN.secoes.filter((s) => !s.fixa).map((s) => s.id);
+  it("ordemSecoes entra só quando difere da ordem da base", () => {
+    // A base já vem com a ordem da variante (o arranjo é dado de DemoData).
+    const ordemDefault = BASE.ordemSecoes!;
     const igual = clone(BASE);
     igual.ordemSecoes = [...ordemDefault];
     expect(montarPatch(BASE, igual, DEFAULT_SKIN).ordemSecoes).toBeUndefined();

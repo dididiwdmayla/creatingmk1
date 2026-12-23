@@ -32,6 +32,21 @@ const LEAD: Lead = {
   atualizadoEm: "2026-07-01T00:00:00.000Z",
 };
 
+/**
+ * A skin default nasce sem depoimento de exemplo (a seção só aparece com um
+ * real). O contrato da lista é testado contra a mesma skin com dois.
+ */
+const SKIN_COM_DEPOIMENTOS: typeof DEFAULT_SKIN = {
+  ...DEFAULT_SKIN,
+  demoDataExemplo: {
+    ...DEFAULT_SKIN.demoDataExemplo,
+    depoimentos: [
+      { autor: "Exemplo 1", texto: "Texto 1." },
+      { autor: "Exemplo 2", texto: "Texto 2." },
+    ],
+  },
+};
+
 /** servicos/depoimentos válidos (quantidade == exemplo da skin default). */
 function servicosValidos(): Array<{ nome: string; descricao: string }> {
   return DEFAULT_SKIN.demoDataExemplo.servicos.map((_, i) => ({
@@ -41,7 +56,7 @@ function servicosValidos(): Array<{ nome: string; descricao: string }> {
 }
 
 function depoimentosValidos(): Array<{ autor: string; texto: string }> {
-  return DEFAULT_SKIN.demoDataExemplo.depoimentos.map((_, i) => ({
+  return SKIN_COM_DEPOIMENTOS.demoDataExemplo.depoimentos.map((_, i) => ({
     autor: `Autor ${i + 1}`,
     texto: `Depoimento traduzido ${i + 1}.`,
   }));
@@ -50,7 +65,7 @@ function depoimentosValidos(): Array<{ autor: string; texto: string }> {
 /** Resposta válida mínima contra a skin default (barbearia). */
 function sugestaoValida(): Record<string, unknown> {
   return {
-    themeId: "meia-noite",
+    themeId: "pente",
     destaque: "#8C4A2B",
     fonteDisplay: "playfair",
     animacao: "sutil",
@@ -71,7 +86,7 @@ describe("montarPromptSugestao", () => {
     expect(prompt).toContain("Nicho: barbearia");
     expect(prompt).toContain("Especialidade: navalha");
     expect(prompt).toContain("4.8 (210 avaliações)");
-    expect(prompt).toContain('"meia-noite"');
+    expect(prompt).toContain('"pente"');
     expect(prompt).toContain('"playfair"');
     expect(prompt).toContain("português do Brasil");
   });
@@ -100,7 +115,7 @@ describe("schemaSugestao", () => {
       required: string[];
     };
 
-    expect(schema.properties.themeId.enum).toContain("meia-noite");
+    expect(schema.properties.themeId.enum).toContain("pente");
     expect(schema.required).toContain("titulosSecoes");
     // hero é fixa: o título dela é identidade do negócio, não slot de IA.
     expect(Object.keys(schema.properties.titulosSecoes.properties)).not.toContain("hero");
@@ -127,7 +142,7 @@ describe("validarSugestao", () => {
 
     expect(resultado.problemas).toEqual([]);
     expect(resultado.sugestao).toMatchObject({
-      themeId: "meia-noite",
+      themeId: "pente",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -159,7 +174,7 @@ describe("validarSugestao", () => {
     expect(sugestao).toBeUndefined();
     expect(problemas).toEqual([
       "chave desconhecida: extra",
-      "themeId deve ser um preset da skin: norte, meia-noite, creme, vinho",
+      "themeId deve ser um preset da skin: couro, vapor, pente, frasco",
       "destaque deve ser cor hex no formato #rrggbb",
       "animacao deve ser um de: nenhuma, sutil, marcante",
     ]);
@@ -225,7 +240,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
 
   it("toque-leve: aceita resposta só com tema (sem slogan/descricao/idioma)", () => {
     const bruto = {
-      themeId: "meia-noite",
+      themeId: "pente",
       destaque: "#8C4A2B",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -235,7 +250,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
 
     expect(resultado.problemas).toEqual([]);
     expect(resultado.sugestao).toEqual({
-      themeId: "meia-noite",
+      themeId: "pente",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -276,7 +291,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
       { titulo: "TEMPO", subtitulo: "03", texto: "Sob agendamento. Sem fila, sem pressa." },
     ];
     const bruto = {
-      themeId: "meia-noite",
+      themeId: "pente",
       destaque: "#8C4A2B",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -298,7 +313,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
       depoimentos: depoimentosValidos(),
     };
 
-    const resultado = validarSugestao(bruto, DEFAULT_SKIN, "completo");
+    const resultado = validarSugestao(bruto, SKIN_COM_DEPOIMENTOS, "completo");
 
     expect(resultado.problemas).toEqual([]);
     expect(resultado.sugestao?.textosSecoes).toEqual({
@@ -353,7 +368,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
     };
     delete bruto.titulosSecoes;
 
-    const { sugestao, problemas } = validarSugestao(bruto, DEFAULT_SKIN, "completo");
+    const { sugestao, problemas } = validarSugestao(bruto, SKIN_COM_DEPOIMENTOS, "completo");
 
     expect(sugestao).toBeUndefined();
     expect(problemas).toContain(
@@ -370,7 +385,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
     };
     delete bruto.titulosSecoes;
 
-    const { sugestao, problemas } = validarSugestao(bruto, DEFAULT_SKIN, "completo");
+    const { sugestao, problemas } = validarSugestao(bruto, SKIN_COM_DEPOIMENTOS, "completo");
 
     expect(sugestao).toBeUndefined();
     expect(problemas).toContain("servicos[0].nome deve ser string não vazia");

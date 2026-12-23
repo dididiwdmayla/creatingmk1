@@ -338,9 +338,13 @@ export function PainelConteudo({
         </button>
       </Grupo>
 
-      {/* Skin sem depoimento no exemplo não desenha a seção: sem lista a
-          editar, o grupo só ofereceria um botão que não muda a página. */}
-      {(skin.demoDataExemplo.depoimentos.length > 0 || dados.depoimentos.length > 0) && (
+      {/* Skin que não tem a seção no contrato, nem depoimento no exemplo, não
+          desenha depoimento nenhum: o grupo só ofereceria um botão que não muda
+          a página. Com a seção no contrato, o exemplo pode nascer vazio — é por
+          aqui que o operador cadastra o primeiro depoimento real. */}
+      {(skin.secoes.some((s) => s.id === "depoimentos") ||
+        skin.demoDataExemplo.depoimentos.length > 0 ||
+        dados.depoimentos.length > 0) && (
       <Grupo
         id="depoimentos"
         titulo={`Depoimentos (${dados.depoimentos.length})`}

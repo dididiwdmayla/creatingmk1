@@ -39,9 +39,14 @@ function particoes(palavras: string[], n: number): string[][] {
 
 /**
  * `limites`: até quantos caracteres o nome cabe em uma e em duas linhas. A
- * tira de couro é comprida e pede linhas longas; as outras peças, curtas.
+ * tira de couro é comprida e pede linhas longas; as outras peças, curtas. `largura` troca a
+ * régua quando a folha põe o nome em caixa-alta.
  */
-export function medirNome(nome: string, limites: readonly [number, number] = [10, 22]): NomeMedido {
+export function medirNome(
+  nome: string,
+  limites: readonly [number, number] = [10, 22],
+  largura: (texto: string) => number = larguraDe,
+): NomeMedido {
   const palavras = nome.trim().split(/\s+/).filter(Boolean);
   if (palavras.length === 0) return { linhas: [], maior: 1 };
   const total = palavras.join(" ").length;
@@ -51,7 +56,7 @@ export function medirNome(nome: string, limites: readonly [number, number] = [10
   const n = Math.min(pedidas, lista.length);
   let melhor = { linhas: [nome], maior: Infinity };
   for (const linhas of particoes(lista, n)) {
-    const maior = Math.max(...linhas.map(larguraDe));
+    const maior = Math.max(...linhas.map(largura));
     if (maior < melhor.maior) melhor = { linhas, maior };
   }
   return { linhas: melhor.linhas, maior: medida(melhor.maior) };

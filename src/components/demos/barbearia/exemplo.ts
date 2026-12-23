@@ -41,7 +41,6 @@ export const BARBEARIA_EXEMPLO: DemoData = {
   depoimentos: [],
   secoes: {
     hero: {
-      rotulo: "Início",
       texto: "Corte e barba feitos à mão, com a lâmina assentada antes de cada rosto.",
       cta: "Marcar horário",
       ctaSecundaria: "Ver serviços",
