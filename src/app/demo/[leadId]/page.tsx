@@ -7,6 +7,7 @@ import { moedaDaDemo } from "@/lib/demos/moeda";
 import { getDb } from "@/lib/firebase/admin";
 import { getLead, registrarVisitaDemo } from "@/lib/leads/repo";
 
+import { abrirComoApresentacao } from "../apresentacao";
 import {
   PaginaDemo,
   geoDaVisita,
@@ -89,12 +90,19 @@ export default async function DemoPage({ params, searchParams }: Props) {
   const { resolvida } = carga;
 
   const db = getDb();
+  const parametros = await searchParams;
+
+  // Modo Apresentação: não é visita de ninguém. Nada se registra, nem com
+  // token de envio na mesma URL, e o selo de membro não aparece.
+  const aberta = await abrirComoApresentacao(db, resolvida, parametros);
+  if (aberta) return <PaginaDemo {...aberta} visitante={{ interna: false }} />;
+
   // Calculada uma vez, reaproveitada pelo tracking (abaixo, só com token) e
   // pelo selo "Vendo como membro" (independe de token — cobre também
   // "Abrir demo" da ficha/editor, que abre sem token de propósito).
   const visitante = await visitanteInterno(db);
 
-  const tokenParam = (await searchParams)[TOKEN_QUERY_PARAM];
+  const tokenParam = parametros[TOKEN_QUERY_PARAM];
   const token = typeof tokenParam === "string" ? tokenParam : undefined;
   let visitaId: string | undefined;
   if (token) {

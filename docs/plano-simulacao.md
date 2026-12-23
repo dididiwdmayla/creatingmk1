@@ -5,7 +5,7 @@ Ponto de retomada. Marque aqui o que fechou; em divergência, o código vence.
 ## Andamento
 
 - [x] 1. Sessão: núcleo puro, segredos, repositório, rotas, proxy, cron
-- [ ] 2. Lado do cliente: `?ap=`, camada, interceptação, folha de agendamento
+- [x] 2. Lado do cliente: `?ap=`, camada, interceptação, folha de agendamento
 - [ ] 3. Painel do dono, som, um celular só
 - [ ] 4. Editor (aba Simulação), botão Apresentar, QR
 - [ ] 5. Verificação com dois navegadores, todas as skins, fps e CLS

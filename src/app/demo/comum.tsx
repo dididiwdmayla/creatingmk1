@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 
+import { CamadaApresentacao } from "@/components/simulacao/CamadaApresentacao";
 import { appPassword, lerSessaoToken, SESSION_COOKIE } from "@/lib/auth";
 import { classificarVisitaInterna, DEVICE_COOKIE } from "@/lib/device";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
@@ -21,6 +22,7 @@ import type { LeadDemo } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
 import { compararEmTempoConstante } from "@/lib/seguranca";
+import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import { getUsuario } from "@/lib/usuarios/repo";
 
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
@@ -293,19 +295,36 @@ export async function geoDaVisita(): Promise<
   return { pais, regiao, cidade };
 }
 
-/** A árvore da demo pública — idêntica nas duas rotas. */
+/** As variáveis de fonte que a skin (e a camada de apresentação) usa. */
+export function classeDeFontes({
+  theme,
+  extraFontClassName,
+  varianteFontClassName,
+}: Pick<DemoResolvida, "theme" | "extraFontClassName" | "varianteFontClassName">): string {
+  return `${theme.lancheria ? "" : demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`;
+}
+
+/**
+ * A árvore da demo pública — idêntica nas duas rotas.
+ *
+ * `apresentacao` só chega com um segredo válido na URL (ver
+ * ./apresentacao.ts) e acrescenta a camada DEPOIS da árvore, sem tocar nela:
+ * sem segredo, o que sai daqui é o mesmo de sempre, byte a byte.
+ */
 export function PaginaDemo({
   resolvida,
   visitante,
   visitaId,
+  apresentacao,
 }: {
   resolvida: DemoResolvida;
   visitante: VisitanteInterno;
   visitaId?: string;
+  apresentacao?: DadosDaApresentacao;
 }) {
-  const { theme, data, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente } = resolvida;
-  return (
-    <div className={`${theme.lancheria ? "" : demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
+  const { theme, data, efeitoFundo, camada, fonte, Componente } = resolvida;
+  const pagina = (
+    <div className={classeDeFontes(resolvida)}>
       {/*
         O layout raiz fixa <html lang="pt-BR"> (compartilhado por todo o
         app — Radar é uma ferramenta interna em pt-BR). A demo pública é a
@@ -348,5 +367,12 @@ export function PaginaDemo({
       {visitante.interna && <SeloVisitaInterna nomeUsuario={visitante.nomeUsuario} />}
       {visitaId && <VisitaTracker id={fonte.id} avulsa={fonte.avulsa} visitaId={visitaId} />}
     </div>
+  );
+  if (!apresentacao) return pagina;
+  return (
+    <>
+      {pagina}
+      <CamadaApresentacao dados={apresentacao} classeDeFontes={classeDeFontes(resolvida)} />
+    </>
   );
 }

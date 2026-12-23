@@ -1,0 +1,299 @@
+"use client";
+
+import { useState } from "react";
+
+import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
+import { formatarQuando } from "@/lib/simulacao/formato";
+import { itemDoToque } from "@/lib/simulacao/itens";
+import type { Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { preencher } from "@/lib/simulacao/texto";
+
+import { TopoDaFolha, textoDaRecusa, useAgora, useCanal, type PropsFolha } from "../comum";
+import { SeletorHorario } from "./SeletorHorario";
+
+/**
+ * A folha do cliente. Uma tela só, sem passo a passo: do botão do site até
+ * "Agendado" são no máximo quatro toques (serviço, dia, horário, agendar), e
+ * dois quando o botão já dizia o serviço. Nada é digitado.
+ */
+export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoFechar }: PropsFolha) {
+  const { estado, situacao, pendentes } = useCanal(canal);
+  const agora = useAgora();
+  const { textos } = ambientacao;
+  const config = estado.config.agendamento!;
+  const { lista } = estado.modulos.agendamento!;
+
+  const [registro, setRegistro] = useState("rever" in abertura ? abertura.rever : null);
+  const [item, setItem] = useState<number | null>(() => {
+    if (config.itens.length === 1) return 0;
+    return "toque" in abertura ? (itemDoToque(abertura.toque, config.itens) ?? null) : null;
+  });
+
+  const meu = registro ? lista.find((a) => a.id === registro) : undefined;
+  if (situacao === "encerrada") {
+    return (
+      <div className="apx-folha" data-curta="">
+        <TopoDaFolha titulo={textos.encerradaTitulo} ambientacao={ambientacao} aoFechar={aoFechar} />
+        <div className="apx-corpo">
+          <p>{textos.encerradaTexto}</p>
+        </div>
+        <div className="apx-pe">
+          <button type="button" className="apx-botao" onClick={aoFechar}>
+            {textos.voltarAoSite}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (meu) {
+    return (
+      <Confirmacao
+        meu={meu}
+        guardado={pendentes.includes(meu.id) && situacao === "reconectando"}
+        agora={agora}
+        ambientacao={ambientacao}
+        config={config}
+        aoFechar={aoFechar}
+        aoRepetir={() => {
+          // Recusado: mesmo serviço, só falta o horário. Outro: do começo.
+          setItem(meu.status === "recusado" || config.itens.length === 1 ? meu.item : null);
+          setRegistro(null);
+        }}
+      />
+    );
+  }
+  return (
+    <Escolha
+      item={item}
+      setItem={setItem}
+      canal={canal}
+      agora={agora}
+      ambientacao={ambientacao}
+      aoFechar={aoFechar}
+      aoAgendar={(id) => {
+        setRegistro(id);
+        aoRegistrar(id);
+      }}
+    />
+  );
+}
+
+function Escolha({
+  item,
+  setItem,
+  canal,
+  agora,
+  ambientacao,
+  aoFechar,
+  aoAgendar,
+}: Pick<PropsFolha, "canal" | "ambientacao" | "aoFechar"> & {
+  item: number | null;
+  setItem(item: number | null): void;
+  agora: number;
+  aoAgendar(id: string): void;
+}) {
+  const { estado } = useCanal(canal);
+  const { textos, idioma } = ambientacao;
+  const config = estado.config.agendamento!;
+  const { lista } = estado.modulos.agendamento!;
+  const { itens, profissionais, vocabulario } = config;
+  const palavras = textos.vocabulario[vocabulario];
+
+  const [pedido, setPedido] = useState<number | undefined>(undefined);
+  const [dia, setDia] = useState<number | null>(null);
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [recusa, setRecusa] = useState<string | null>(null);
+
+  // O horário escolhido pode ser tomado no outro celular enquanto a pessoa
+  // olha a tela: ele deixa de valer sozinho, e a folha diz por quê.
+  const tomado =
+    escolhida !== null && !enviando && vagaEm(config, lista, escolhida, { pedido }) === undefined;
+  const passou = escolhida !== null && escolhida <= minutoLocal(agora, config.offsetMin);
+  const hora = tomado || passou ? null : escolhida;
+  const alerta = tomado ? textos.preenchido : passou ? textos.passou : recusa;
+
+  const resumo = [
+    item === null ? undefined : itens[item].nome,
+    hora === null
+      ? undefined
+      : formatarQuando(hora, diaDe(minutoLocal(agora, config.offsetMin)), idioma, textos),
+  ].filter(Boolean);
+
+  async function agendar() {
+    if (item === null || hora === null || enviando) return;
+    setEnviando(true);
+    setRecusa(null);
+    const r = await canal.enviar("agendamento", "agendar", {
+      item,
+      inicio: hora,
+      ...(pedido !== undefined && { profissional: pedido }),
+    });
+    if (r.tipo !== "recusado") return aoAgendar(r.id);
+    setEnviando(false);
+    setEscolhida(null);
+    setRecusa(textoDaRecusa(r.motivo, textos));
+  }
+
+  return (
+    <div className="apx-folha">
+      <TopoDaFolha titulo={palavras.titulo} ambientacao={ambientacao} aoFechar={aoFechar} />
+      <div className="apx-corpo">
+        <section className="apx-secao" role="group" aria-label={palavras.item}>
+          <h3 className="apx-rotulo">{palavras.item}</h3>
+          <ul className="apx-lista">
+            {itens.map((opcao, i) =>
+              item === null || item === i ? (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className="apx-item"
+                    data-escolhido={item === i ? "" : undefined}
+                    aria-pressed={item === i}
+                    disabled={itens.length === 1}
+                    // Escolhido, a lista se recolhe; tocar nele abre de novo.
+                    onClick={() => setItem(item === i ? null : i)}
+                  >
+                    <b>{opcao.nome}</b>
+                    {opcao.preco && <span>{opcao.preco}</span>}
+                  </button>
+                </li>
+              ) : null,
+            )}
+          </ul>
+        </section>
+
+        {profissionais.length > 0 && (
+          <section className="apx-secao" role="group" aria-label={textos.profissional}>
+            <h3 className="apx-rotulo">{textos.profissional}</h3>
+            <div className="apx-trilho">
+              {[textos.qualquerProfissional, ...profissionais].map((nome, i) => {
+                const valor = i === 0 ? undefined : i - 1;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className="apx-opcao"
+                    aria-pressed={pedido === valor}
+                    onClick={() => setPedido(valor)}
+                  >
+                    {nome}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <SeletorHorario
+          config={config}
+          lista={lista}
+          agora={agora}
+          dia={dia}
+          hora={hora}
+          filtro={{ pedido }}
+          aoEscolherDia={(novo) => {
+            setDia(novo);
+            setEscolhida(null);
+            setRecusa(null);
+          }}
+          aoEscolherHora={(nova) => {
+            setEscolhida(nova);
+            setRecusa(null);
+          }}
+          textos={textos}
+          idioma={idioma}
+        />
+      </div>
+      <div className="apx-pe">
+        <div aria-live="polite">
+          {alerta ? (
+            <p className="apx-alerta">{alerta}</p>
+          ) : (
+            <p className="apx-resumo">{resumo.join(" · ")}</p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="apx-botao"
+          disabled={item === null || hora === null || enviando}
+          onClick={agendar}
+        >
+          {enviando ? textos.enviando : palavras.acao}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Confirmacao({
+  meu,
+  guardado,
+  agora,
+  ambientacao,
+  config,
+  aoFechar,
+  aoRepetir,
+}: Pick<PropsFolha, "ambientacao" | "aoFechar"> & {
+  meu: Agendamento;
+  guardado: boolean;
+  agora: number;
+  config: NonNullable<ReturnType<PropsFolha["canal"]["ler"]>["estado"]["config"]["agendamento"]>;
+  aoRepetir(): void;
+}) {
+  const { textos, idioma } = ambientacao;
+  const palavras = textos.vocabulario[config.vocabulario];
+  const hoje = diaDe(minutoLocal(agora, config.offsetMin));
+  const quando = (minuto: number) => formatarQuando(minuto, hoje, idioma, textos);
+  const recusado = meu.status === "recusado";
+  const servico = config.itens[meu.item];
+  const quem = meu.profissional === undefined ? undefined : config.profissionais[meu.profissional];
+
+  return (
+    <div className="apx-folha" data-curta="">
+      <TopoDaFolha
+        titulo={recusado ? textos.recusado : palavras.feito}
+        ambientacao={ambientacao}
+        aoFechar={aoFechar}
+      />
+      <div className="apx-corpo">
+        <div className="apx-cartao apx-bilhete">
+          <div className="apx-pilha">
+            <p className="apx-quando">{quando(meu.inicio)}</p>
+            {meu.antes !== undefined && (
+              <p className="apx-det">{preencher(textos.painel.antes, { quando: quando(meu.antes) })}</p>
+            )}
+            <p className="apx-oque">
+              {[servico.nome, quem].filter(Boolean).join(" · ")}
+            </p>
+            <p className="apx-det">
+              {[servico.preco, preencher(textos.emNomeDe, { nome: config.cliente })]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <div aria-live="polite">
+            <p key={`${meu.status}${guardado}`} className="apx-status apx-muda" data-s={meu.status}>
+              <i />
+              {guardado ? textos.guardado : textos[meu.status]}
+            </p>
+          </div>
+        </div>
+        {recusado && <p>{textos.recusadoTexto}</p>}
+      </div>
+      <div className="apx-pe apx-pilha">
+        <button type="button" className="apx-botao" onClick={recusado ? aoRepetir : aoFechar}>
+          {recusado ? textos.escolherOutro : textos.voltarAoSite}
+        </button>
+        <button
+          type="button"
+          className="apx-botao"
+          data-leve=""
+          onClick={recusado ? aoFechar : aoRepetir}
+        >
+          {recusado ? textos.voltarAoSite : textos.agendarOutro}
+        </button>
+      </div>
+    </div>
+  );
+}
