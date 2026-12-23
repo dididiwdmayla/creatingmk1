@@ -79,9 +79,9 @@ export const ESPUMA_CSS = `
 .be .be-passada::before { content: ""; position: absolute; inset: -.85rem 0 auto; height: 28px; background: ${cordaoComPonta(28, "right", "calc(-53px * var(--i))")}; }
 .be .be-passada > span { position: relative; display: inline-block; transform: scaleY(1.32); }
 .be .be-passada:last-child { padding-right: 1.5em; }
-.be .be-passada:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1.1em; background: var(--be-massa); transform: scaleX(0); transform-origin: 100% 50%; }
+.be .be-passada:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: .8em; background: var(--be-massa); transform: scaleX(0); transform-origin: 100% 50%; }
 .be .be-navalha { position: absolute; z-index: 1; top: -.35em; right: -.5em; height: min(3.5em, 11.5rem); width: auto; overflow: visible; transform: rotate(-7deg); }
-@keyframes be-raspa { from { transform: translateX(-1em) rotate(-7deg); } }
+@keyframes be-raspa { from { transform: translateX(-.35em) rotate(5deg); } }
 @keyframes be-some { from { transform: scaleX(1); } }
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) .be-navalha { animation: be-raspa 1.5s .5s cubic-bezier(.6,.05,.3,1) backwards; } .be:not([data-d-anim="nenhuma"]) .be-passada:last-child::after { animation: be-some 1.5s .5s cubic-bezier(.6,.05,.3,1) backwards; } }
 .be .be-hero-texto { padding-top: 2.6rem; max-width: 19.5rem; }
