@@ -3,12 +3,12 @@
 import { MAX_NOME_PROFISSIONAL, MAX_PROFISSIONAIS } from "@/lib/simulacao/config";
 import { SINAL_PADRAO_PCT } from "@/lib/simulacao/modulos/pagamento";
 import { padraoDoNicho } from "@/lib/simulacao/nichos";
-import { MODULOS_IDS, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
+import { MODULOS_DE_ESCOLHA, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 import { INPUT_CLS, LABEL_CLS } from "./paineis";
 
 /** Nome de cada módulo para o time. O texto que o cliente vê é de microcopy.ts. */
-const NOMES_MODULOS: Record<ModuloId, string> = {
+const NOMES_MODULOS: Record<(typeof MODULOS_DE_ESCOLHA)[number], string> = {
   conversa: "Mensagens com atendente automático",
   agendamento: "Agendamento",
   pedido: "Pedido com cozinha (lanchonete)",
@@ -86,7 +86,7 @@ export function PainelSimulacao({
           Os botões do site abrem o primeiro da lista. Pagamento precisa de serviço com preço, e da
           agenda ou do pedido; lembrete precisa das mensagens e da agenda.
         </p>
-        {MODULOS_IDS.map((id) => {
+        {MODULOS_DE_ESCOLHA.map((id) => {
           const proibido = padrao.proibidos.includes(id);
           const ligado = !proibido && modulos.includes(id);
           return (

@@ -4,6 +4,7 @@ import type { ConfigOrcamento, EstadoOrcamento } from "./modulos/orcamento";
 import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
 import type { ConfigPedido, EstadoPedido } from "./modulos/pedido";
 import type { ConfigProposta, EstadoProposta } from "./modulos/proposta";
+import type { ConfigSite, EstadoSite } from "./modulos/site";
 import type { ConfigTempo, EstadoTempo } from "./modulos/tempo";
 import type { ConfigTriagem, EstadoTriagem } from "./modulos/triagem";
 
@@ -31,8 +32,11 @@ export const MODULOS_IDS = [
   "orcamento",
   "pagamento",
   "tempo",
+  "site",
 ] as const;
 export type ModuloId = (typeof MODULOS_IDS)[number];
+/** Os que o editor liga e desliga. "Meu site" está em toda apresentação. */
+export const MODULOS_DE_ESCOLHA = MODULOS_IDS.filter((id) => id !== "site");
 
 /** O que o aparelho manda. `id` nasce nele: é o que torna o reenvio inofensivo. */
 export interface EventoEntrada {
@@ -84,6 +88,7 @@ export interface ConfigPorModulo {
   orcamento: ConfigOrcamento;
   pagamento: ConfigPagamento;
   tempo: ConfigTempo;
+  site: ConfigSite;
 }
 
 /** O que cada módulo muda a cada evento. */
@@ -96,6 +101,7 @@ export interface EstadoPorModulo {
   orcamento: EstadoOrcamento;
   pagamento: EstadoPagamento;
   tempo: EstadoTempo;
+  site: EstadoSite;
 }
 
 /** Decidido ao abrir a sessão e nunca mais alterado. */

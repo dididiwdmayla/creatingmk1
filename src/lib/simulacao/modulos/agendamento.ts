@@ -109,6 +109,9 @@ function agendar(
     return recusa("invalido");
   }
 
+  // Vendido enquanto a pessoa escolhia o horário da visita.
+  if (config.itens[item].vendido) return recusa("mudou");
+
   const horario = inicio as number;
   const situacao = situacaoDoHorario(config, horario, em);
   if (situacao !== "ok") return recusa(situacao);

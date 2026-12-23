@@ -210,7 +210,7 @@ src/app/demo/pagar/[token]    página que o QR abre
 
 - [x] 1. Pedido (lanchonete)
 - [x] 2. Módulos por ramo: proposta, triagem, orçamento com foto, mapa por nicho
-- [ ] 3. Meu site: mudar ao vivo
+- [x] 3. Meu site: mudar ao vivo
 - [ ] 4. Resumo final, rótulos em /config, ficha do lead
 - [ ] 5. Verificação (roteiro por ramo, 390 px claro e escuro, fps, CLS)
 - [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
@@ -263,3 +263,18 @@ src/components/simulacao/
 11. **`proibidos` manda sobre o editor.** Advocacia, psicologia e contabilidade
     não abrem pagamento, pedido, proposta nem orçamento mesmo ligados à mão, e
     nenhum preço chega à sessão.
+12. **"Meu site" não é um módulo que se liga.** Entra em toda sessão e não aparece
+    no editor. Guarda só a diferença para o original: desfazer é apagar a
+    diferença, e o original congelado na abertura nunca muda.
+13. **A página só se atualiza com a rede comprovada.** Sem ela o Next trocaria o
+    pedido por um recarregamento inteiro, e o site sumiria na frente do cliente.
+    Com um celular só e sem rede, folhas, faixa e atendente mudam na hora, e o
+    texto da página espera a rede voltar.
+14. **Com um celular só, a mudança vai em um cookie da própria página**, lido só
+    com o segredo certo, porque nesse modo o servidor não guarda a sessão.
+15. **"Vendido" é um carimbo por cima do cartão**, posto pela camada, sem código
+    em cada skin. Item vendido recusa proposta e horário.
+16. **As chaves das listas nas skins passaram do nome para a posição**, senão
+    renomear refaria o cartão em vez de trocar o texto. A `lancheria-2` vem de um
+    pacote gerado em outro repositório que refaz a árvore quando os dados mudam:
+    não pisca, mas o carrinho aberto naquele instante recomeça vazio.

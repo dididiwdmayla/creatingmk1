@@ -150,6 +150,11 @@ class Atendente {
     return nome.charAt(0).toUpperCase() + nome.slice(1);
   }
 
+  /** Os itens que ainda se pode pedir: vendido sai das listas. */
+  private get aVenda(): number[] {
+    return this.itens.flatMap(({ vendido }, i) => (vendido ? [] : [i]));
+  }
+
   private get itens() {
     return this.c.agenda?.itens ?? [];
   }
@@ -214,7 +219,7 @@ class Atendente {
         : preencher(auto.semPreco, { item: this.itens[citados[0] ?? 0]?.nome ?? "" });
       return { falas: [{ texto, opcoes: [...agendar, ...this.botoes("pessoa")] }] };
     }
-    const quais = citados.length > 0 ? citados : this.itens.map((_, i) => i);
+    const quais = citados.length > 0 ? citados : this.aVenda;
     const linha = (i: number) => {
       const { nome, preco } = this.itens[i];
       return preco
@@ -223,6 +228,10 @@ class Atendente {
     };
     if (citados.length === 1) {
       const [item] = citados;
+      if (this.itens[item].vendido) {
+        const texto = `${this.itens[item].nome}: ${this.f.prop.vendido.toLowerCase()}.`;
+        return { falas: [{ texto, opcoes: this.seguir() }], resolveu: true };
+      }
       return {
         falas: [
           {
@@ -247,15 +256,14 @@ class Atendente {
   }
 
   private servicos(): RespostaAtendente {
-    const itens = this.itens;
     return {
       falas: [
         {
           texto: this.f.auto.servicos,
           lista: true,
-          opcoes: itens.map(({ nome, preco }, item) => ({
-            rotulo: nome,
-            ...(preco && { detalhe: preco }),
+          opcoes: this.aVenda.map((item) => ({
+            rotulo: this.itens[item].nome,
+            ...(this.itens[item].preco && { detalhe: this.itens[item].preco }),
             acao: { t: "saber", item },
           })),
         },
@@ -277,9 +285,12 @@ class Atendente {
     const { auto } = this.f;
     const { agenda, config } = this.c;
     // O que a demo ESCREVE vence o que a simulação supõe.
+    // E o que o dono disse agora mesmo, em "Meu site", vence os dois.
+    const dito =
+      agenda?.aberto === undefined ? undefined : agenda.aberto ? `${this.f.site.abertoAgora}.` : auto.fechadoAgora;
     if (config.horariosTexto) {
       return {
-        falas: [{ texto: [auto.horarios, ...config.horariosTexto].join("\n"), opcoes: this.seguir() }],
+        falas: [{ texto: [...(dito ? [dito, ""] : []), auto.horarios, ...config.horariosTexto].join("\n"), opcoes: this.seguir() }],
         resolveu: true,
       };
     }
@@ -295,11 +306,12 @@ class Atendente {
       return { falas: [{ texto: linhas.join("\n"), opcoes: this.seguir() }], resolveu: true };
     }
     const situacao = situacaoAgora(agenda, this.c.agora);
-    const estado = situacao.aberto
+    const peloHorario = situacao.aberto
       ? preencher(auto.abertoAgora, { hora: formatarHora(situacao.ate, config.idioma) })
       : situacao.volta === undefined
         ? auto.fechadoAgora
         : preencher(auto.fechadoVolta, { quando: this.naFrase(situacao.volta) });
+    const estado = dito ?? peloHorario;
     const semana = semanaPorExtenso(agenda, config.idioma, auto.fechado).map((l) => `${l.dias}: ${l.horas}`);
     return {
       falas: [{ texto: [estado, "", auto.horarios, ...semana].join("\n"), opcoes: this.seguir() }],
@@ -372,7 +384,7 @@ class Atendente {
     }
     const unico = item ?? (this.itens.length === 1 ? 0 : undefined);
     if (unico !== undefined) return this.marcar(unico, inicio);
-    const quais = itens ?? this.itens.map((_, i) => i);
+    const quais = itens ?? this.aVenda;
     return {
       falas: [
         {

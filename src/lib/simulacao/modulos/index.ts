@@ -6,6 +6,7 @@ import { orcamento } from "./orcamento";
 import { pagamento } from "./pagamento";
 import { pedido } from "./pedido";
 import { proposta } from "./proposta";
+import { site } from "./site";
 import { tempo } from "./tempo";
 import { triagem } from "./triagem";
 
@@ -21,4 +22,5 @@ export const MODULOS: {
   orcamento,
   pagamento,
   tempo,
+  site,
 };

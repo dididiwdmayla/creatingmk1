@@ -87,7 +87,11 @@ export function itensComOrigem(data: Fonte, opcoes: OpcoesItens): (ItemAgenda & 
 }
 
 export function itensDaDemo(data: Fonte, opcoes: OpcoesItens): ItemAgenda[] {
-  return itensComOrigem(data, opcoes).map(({ nome, preco, valorCent }) => ({
+  return semOrigem(itensComOrigem(data, opcoes));
+}
+
+export function semOrigem(itens: readonly (ItemAgenda & { origem?: OrigemItem })[]): ItemAgenda[] {
+  return itens.map(({ nome, preco, valorCent }) => ({
     nome,
     ...(preco && { preco }),
     ...(valorCent && { valorCent }),

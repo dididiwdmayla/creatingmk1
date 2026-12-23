@@ -19,6 +19,7 @@ import { reveladorDo } from "./conversa/revelador";
 import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
 import { useRecados } from "./recados";
+import { SiteNaPagina } from "./site/NaPagina";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
@@ -52,9 +53,9 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   useEffect(() => {
     // A espera do automático conta desde que a mensagem chega, mesmo com o
     // aplicativo fechado.
-    if (dados.estado.modulos.conversa) reveladorDo(cliente);
+    if (cliente.ler().estado.modulos.conversa) reveladorDo(cliente);
     return cliente.iniciar();
-  }, [cliente, dados]);
+  }, [cliente]);
 
   useEffect(() => {
     const tocou = () => {
@@ -149,6 +150,7 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={cliente} />
+      <SiteNaPagina canal={cliente} dados={dados} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
         const naFrente = i === pilha.length - 1;

@@ -61,6 +61,24 @@ export function migrarPrecoServico(servico: DemoServico): DemoServico {
   };
 }
 
+/**
+ * O mesmo texto de preço com outro valor: "A partir de R$ 90,00" vira "A
+ * partir de R$ 120,00". Texto escrito à mão, fora do formato da demo, troca
+ * só o número.
+ */
+export function trocarValorNoTexto(
+  texto: string,
+  antigoCent: number,
+  novoCent: number,
+  idioma: string | undefined,
+  moeda: string | undefined,
+): string {
+  const novo = formatarValorMoeda(novoCent / 100, idioma, moeda);
+  const antigo = formatarValorMoeda(antigoCent / 100, idioma, moeda);
+  if (texto.includes(antigo)) return texto.replace(antigo, () => novo);
+  return texto.replace(NUMERO_PRECO, () => novo.replace(/[^\d.,]/g, ""));
+}
+
 /** Migra todos os serviços de uma lista (ver `montarDemoData`). */
 export function migrarPrecos(servicos: readonly DemoServico[]): DemoServico[] {
   return servicos.map(migrarPrecoServico);

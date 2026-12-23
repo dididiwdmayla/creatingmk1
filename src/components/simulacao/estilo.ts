@@ -73,7 +73,9 @@ export const ESTILO_SIMULACAO = `
 .apx-dialogo[data-saindo] .apx-veu{animation:apx-some .18s ease-in both}
 .apx-dialogo[data-saindo] .apx-folha{animation:apx-desce .18s ease-in both}
 .apx-tela{position:absolute;inset:0;background:var(--f);overflow-y:auto;overscroll-behavior:contain;animation:apx-vira .42s cubic-bezier(.2,.8,.2,1) both}
-.apx-dialogo[data-saindo] .apx-tela{animation:apx-desvira .18s ease-in both}
+.apx-tela-sobe{animation:apx-sobe .34s cubic-bezier(.2,.8,.2,1) both}
+.apx-dialogo[data-saindo] .apx-tela-sobe{animation:apx-desce .18s ease-in both}
+.apx-dialogo[data-saindo] .apx-tela:not(.apx-tela-sobe){animation:apx-desvira .18s ease-in both}
 
 .apx-tarja{display:flex;height:4px;flex:none}
 .apx-tarja i{flex:1;background:var(--t2)}
@@ -243,6 +245,12 @@ export const ESTILO_SIMULACAO = `
 .apx-foto{display:block;width:100%;padding:0;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--b);border-radius:min(var(--r),14px);background:var(--b)}
 .apx-foto img{display:block;width:100%;height:100%;object-fit:cover}
 .apx-foto[data-inteira] img{object-fit:contain}
+.apx-campo{display:block;width:100%;min-height:52px;padding:10px 14px;font:inherit;font-size:17px;color:var(--t);background:var(--f);border:1px solid var(--s);border-radius:min(var(--rb),18px);-webkit-appearance:none;appearance:none}
+.apx-campo::placeholder{color:var(--s);opacity:1}
+.apx-campo[aria-invalid=true]{border-color:var(--c);border-width:2px}
+.apx-editar{display:flex;flex-direction:column;gap:12px;padding:14px 0 20px;animation:apx-chega .24s ease-out both}
+.apx-editar .apx-rotulo{display:block;margin-bottom:6px}
+.apx-item small{display:block;margin-top:2px;font-size:14px;font-weight:400;opacity:.8}
 .apx-anuncio{position:fixed;left:0;right:0;top:0;z-index:2147483646;padding:calc(9px + env(safe-area-inset-top)) 18px 10px;text-align:center;font-size:15px;line-height:1.3;font-weight:500;background:var(--d);color:var(--i);border-bottom:1px solid var(--c);animation:apx-anuncia .28s ease-out both}
 .apx-fim{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px 24px}
 .apx-aquece{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none}

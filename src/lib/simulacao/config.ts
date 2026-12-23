@@ -2,13 +2,13 @@ import type { DemoData } from "@/lib/demos/types";
 import type { FaixaHorario } from "@/lib/places/client";
 
 import { MIN_DIA, type FaixaSemana } from "./agenda";
-import { itensDaDemo } from "./itens";
+import { itensComOrigem, semOrigem } from "./itens";
 import type { ConfigConversa } from "./modulos/conversa";
 import { SINAL_LIMITES, SINAL_PADRAO_PCT, type Metodo } from "./modulos/pagamento";
 import { padraoDoNicho, type PadraoNicho } from "./nichos";
 import { textoSeguro } from "./texto";
 import {
-  MODULOS_IDS,
+  MODULOS_DE_ESCOLHA,
   type ConfigSessao,
   type FuncionamentoSimulacao,
   type ModuloId,
@@ -75,7 +75,7 @@ export interface FonteSimulacao {
 /** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
 function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNicho, temPreco: boolean) {
   const comPreco: ModuloId[] = ["pagamento", "pedido", "proposta"];
-  const base = pedidos.filter((m) => !proibidos.includes(m) && (temPreco || !comPreco.includes(m)));
+  const base = pedidos.filter((m) => m !== "site" && !proibidos.includes(m) && (temPreco || !comPreco.includes(m)));
   const tem = (m: ModuloId) => base.includes(m);
   return base.filter(
     (m) =>
@@ -97,16 +97,18 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ? faixasDoLead(fonte.faixasReais)
     : faixasDoFuncionamento(simulacao.funcionamento ?? padrao.funcionamento);
   const { idioma, moeda, negocio, data, palavras } = fonte;
-  const itens = itensDaDemo(data, {
+  const doSite = itensComOrigem(data, {
     ...fonte,
     semPreco: fonte.semPreco || padrao.semPreco,
     cardapio: padrao.cardapio,
   });
-  const modulos = modulosPossiveis(
+  const itens = semOrigem(doSite);
+  const possiveis = modulosPossiveis(
     simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
     padrao,
     itens.some((i) => i.valorCent),
   );
+  const modulos: ModuloId[] = [...(possiveis.length > 0 ? possiveis : (["agendamento"] as const)), "site"];
   const cidade = textoSeguro((data.cidade ?? "").split(/\s+-\s+|,/)[0], 40);
   const endereco = textoSeguro(data.endereco ?? "", 160);
   // O horário escrito na página vence o suposto; o do Google já é o real.
@@ -115,7 +117,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       ? []
       : (data.horarios ?? "").split("\n").map((l) => textoSeguro(l, 80)).filter(Boolean).slice(0, 8);
   return {
-    modulos: modulos.length > 0 ? modulos : ["agendamento"],
+    modulos,
     ...(modulos.includes("conversa") && {
       conversa: {
         negocio: textoSeguro(negocio, 60),
@@ -142,6 +144,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ...(modulos.includes("triagem") && { triagem: { idioma, ...(cidade && { cidade }) } }),
     ...(modulos.includes("orcamento") && { orcamento: { idioma, moeda, medida: padrao.medida } }),
     ...(modulos.includes("tempo") && { tempo: { idioma } }),
+    site: { idioma, moeda, itens: doSite, ...(padrao.catalogo && { catalogo: true as const }) },
     agendamento: {
       vocabulario: padrao.vocabulario,
       itens,
@@ -185,9 +188,9 @@ export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoD
   const saida: SimulacaoDemo = {};
   if (v.modulos !== undefined) {
     const lista = Array.isArray(v.modulos) ? v.modulos : [];
-    const validos = MODULOS_IDS.filter((id) => lista.includes(id));
+    const validos = MODULOS_DE_ESCOLHA.filter((id) => lista.includes(id));
     if (lista.length === 0 || validos.length !== lista.length) {
-      problemas.push(`simulacao.modulos deve ter ao menos um de: ${MODULOS_IDS.join(", ")}`);
+      problemas.push(`simulacao.modulos deve ter ao menos um de: ${MODULOS_DE_ESCOLHA.join(", ")}`);
     }
     // A ordem escolhida é a prioridade; a validação não a troca.
     saida.modulos = lista as SimulacaoDemo["modulos"];

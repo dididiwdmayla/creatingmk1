@@ -11,6 +11,7 @@ import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { falasDe } from "@/lib/simulacao/falas";
 import { alvoDaCobranca } from "@/lib/simulacao/modulos/pagamento";
+import { comSite } from "@/lib/simulacao/modulos/site";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import { acharCobranca } from "@/lib/simulacao/servidor/pagamento";
 import { carregarDemo } from "@/lib/simulacao/servidor/sessao";
@@ -35,7 +36,7 @@ const abrir = cache(async (token: string) => {
   const achada = await acharCobranca(db, token, agora);
   if (!achada) return undefined;
   const { apresentacao, cobranca, situacao } = achada;
-  const { estado } = apresentacao;
+  const estado = comSite(apresentacao.estado);
   const { pagamento } = estado.config;
   const fonte = await carregarDemo(db, apresentacao.demoId, apresentacao.avulsa);
   const resolvida = fonte && (await resolverDemo(fonte));

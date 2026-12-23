@@ -1,4 +1,4 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
@@ -9,6 +9,7 @@ import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
 import { CAMINHO_PAGAR } from "@/lib/simulacao/enderecos";
+import { assinaturaDaPagina, cookieDoSite, dadosComEdicoes, lerAssinatura } from "@/lib/simulacao/site";
 import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM } from "@/lib/simulacao/tipos";
 
 import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
@@ -79,10 +80,18 @@ export async function abrirComoApresentacao(
 
   const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme }, agora);
   const um = parametros[UM_CELULAR_QUERY_PARAM] === "1";
+  // "Meu site": o que o dono mudou entra por cima do que a demo diz, só nesta
+  // resposta. Em um celular a sessão mora no aparelho, e quem conta é ele.
+  const { site: configDoSite } = camada.estado.config;
+  const mudancas = um
+    ? lerAssinatura((await cookies()).get(cookieDoSite(segredo))?.value, configDoSite)
+    : camada.estado.modulos.site;
+  const editada = configDoSite && mudancas ? dadosComEdicoes(data, configDoSite, mudancas) : data;
   return {
     apresentacao: {
       ...camada,
       um,
+      sitePintado: assinaturaDaPagina(mudancas),
       // Um celular só tem agenda própria: começa limpa, e nada do que acontece
       // nele aparece para quem está com o painel de verdade.
       ...(um && {
@@ -98,7 +107,9 @@ export async function abrirComoApresentacao(
     // um dígito só, o bastante para o link existir (a camada o desvia) e
     // nenhum número inventado aparecer. Nada disto é gravado.
     resolvida: /\d/.test(data.whatsapp ?? "")
-      ? resolvida
-      : { ...resolvida, data: { ...data, whatsapp: camada.textos.semWhatsapp } },
+      ? editada === data
+        ? resolvida
+        : { ...resolvida, data: editada }
+      : { ...resolvida, data: { ...editada, whatsapp: camada.textos.semWhatsapp } },
   };
 }

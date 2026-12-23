@@ -15,6 +15,8 @@ import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import { criarCanalLocal } from "@/lib/simulacao/sincronia";
 
 import Camada from "../Camada";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
 import { PlanoB } from "../zap/PlanoB";
 
 /**
@@ -56,6 +58,7 @@ async function montar(estado = sessaoCompleta()) {
           estado,
           outro: false,
           um: true,
+          sitePintado: "",
           textos,
           idioma: "pt-BR",
           negocio: "Barbearia do Zé",

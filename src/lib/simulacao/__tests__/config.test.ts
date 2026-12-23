@@ -87,8 +87,8 @@ describe("quais módulos entram", () => {
 
   it("pagamento precisa da agenda e de algum preço; lembrete, da conversa e da agenda", () => {
     expect(montarConfigSessao(fonte({ simulacao: todos })).modulos).toEqual(MODULOS_IDS);
-    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["conversa", "pagamento", "tempo"] } })).modulos).toEqual(["conversa"]);
-    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["agendamento", "tempo"] } })).modulos).toEqual(["agendamento"]);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["conversa", "pagamento", "tempo"] } })).modulos).toEqual(["conversa", "site"]);
+    expect(montarConfigSessao(fonte({ simulacao: { modulos: ["agendamento", "tempo"] } })).modulos).toEqual(["agendamento", "site"]);
     const semPreco = montarConfigSessao(fonte({ simulacao: todos, semPreco: true }));
     expect(semPreco.modulos).not.toContain("pagamento");
     expect(semPreco.agendamento!.itens.some((i) => i.preco || i.valorCent)).toBe(false);

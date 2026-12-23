@@ -1,6 +1,7 @@
 import { aplicarEvento, eventoValido, novoIdEvento } from "./nucleo";
 import { arquivosDaRota, arquivosNaMemoria, type ArquivosDoCanal } from "./arquivos";
 import { cobrancaAberta } from "./modulos/pagamento";
+import { comSite } from "./modulos/site";
 import type {
   EstadoApresentacao,
   EventoEntrada,
@@ -191,10 +192,10 @@ export function criarCanalRemoto({
 
   /** O que a tela mostra: o confirmado com as ações da fila por cima. */
   const montar = (): InstantaneoCanal => ({
-    estado: fila.reduce((estado, evento) => {
+    estado: comSite(fila.reduce((estado, evento) => {
       const r = aplicarEvento(estado, { ...evento, autor: papel, em: ambiente.agora() });
       return r.ok ? r.estado : estado;
-    }, confirmado),
+    }, confirmado)),
     situacao,
     outro: outroAqui,
     pendentes: fila.map((e) => e.id),
@@ -445,7 +446,7 @@ export function criarCanalLocal({
   const foto = (papel: PapelApresentacao, estado: EstadoApresentacao): InstantaneoCanal => {
     const outro = sinais[papel === "cliente" ? "painel" : "cliente"];
     return {
-      estado,
+      estado: comSite(estado),
       situacao: "ok",
       outro: true,
       pendentes: [],

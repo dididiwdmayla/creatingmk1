@@ -7,6 +7,7 @@ import { telaOrcamento } from "./orcamento";
 import { telaPagamento } from "./pagamento";
 import { telaPedido } from "./pedido";
 import { telaProposta } from "./proposta";
+import { telaSite } from "./site";
 import { telaTempo } from "./tempo";
 import { telaTriagem } from "./triagem";
 
@@ -20,4 +21,5 @@ export const TELAS: { [Id in ModuloId]: TelaModulo<Id> } = {
   orcamento: telaOrcamento,
   pagamento: telaPagamento,
   tempo: telaTempo,
+  site: telaSite,
 };

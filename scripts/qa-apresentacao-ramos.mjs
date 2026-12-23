@@ -6,7 +6,7 @@
 import path from "node:path";
 
 export function criarPassosDosRamos(f) {
-  const { celular, abrirSite, abrirSessao, tocarNoSite, exigir, emParalelo, conferirLayout, PASTA, ALVOS, idCheio } = f;
+  const { celular, abrirSite, abrirSessao, tocarNoSite, exigir, emParalelo, conferirLayout, agendar, PASTA, ALVOS, idDe, idCheio } = f;
 
   /** Os dois celulares de um alvo, com a foto que confere antes de fotografar. */
   async function dupla(browser, alvo, roteiro) {
@@ -214,5 +214,151 @@ export function criarPassosDosRamos(f) {
     });
   }
 
-  return { pedido, proposta, triagem, orcamento };
+  /**
+   * "Meu site" em toda skin, com a página do cliente parada no item que vai
+   * mudar. Portões: muda sozinho, o elemento é o mesmo (não foi refeito), não
+   * pisca, a rolagem não sai do lugar e nada se desloca.
+   */
+  async function site(browser) {
+    console.log("\n── Meu site ao vivo, em todas as skins ──");
+    await deRamo(browser, [""], async ({ a, b, foto, nome, alvo }) => {
+      await botao(b, "Meu site").tap();
+      const linhas = b.locator(".apx-tela-sobe .apx-item");
+      await linhas.first().waitFor();
+      const original = (await linhas.first().locator("b").innerText()).trim();
+      const comPreco = (await linhas.first().locator("span").count()) > 0;
+      const rolagem = await a.evaluate(async (texto) => {
+        document.documentElement.style.scrollBehavior = "auto";
+        // Passa pela página inteira: o que entra ao aparecer já entrou.
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y);
+          await new Promise((ok) => setTimeout(ok, 40));
+        }
+        window.__achar = (qual) => {
+          const folhas = [...document.querySelectorAll("body *")].filter(
+            (e) => !e.closest("[data-apx],script,style") && e.getClientRects().length && e.textContent.trim().toLowerCase() === qual.toLowerCase(),
+          );
+          return folhas.find((e) => /servicos\.0\.nome/.test(e.dataset.demoSlot ?? "")) ?? folhas.at(0);
+        };
+        const alvo = window.__achar(texto);
+        if (!alvo) return null;
+        alvo.scrollIntoView({ block: "center" });
+        await new Promise((ok) => setTimeout(ok, 1200));
+        window.__alvo = alvo;
+        window.__cls = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__cls += e.value))).observe({ type: "layout-shift" });
+        window.__visivel = 1;
+        const passo = () => {
+          let o = 1;
+          // O pacote da lancheria-2 refaz a árvore quando os dados mudam: segue
+          // o elemento novo, que tem de nascer visível e no mesmo lugar.
+          if (!window.__alvo.isConnected) {
+            window.__refeito = true;
+            window.__alvo = window.__achar("Nome Trocado") ?? window.__achar(texto) ?? window.__alvo;
+            if (!window.__alvo.isConnected) o = 0;
+          }
+          for (let e = window.__alvo; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+          window.__visivel = Math.min(window.__visivel, o);
+          requestAnimationFrame(passo);
+        };
+        passo();
+        return Math.round(window.scrollY);
+      }, original);
+      exigir(rolagem !== null, `${nome}: "${original}" está na página`);
+      if (rolagem === null) return;
+      await foto(a, "1-antes");
+      await linhas.first().tap();
+      await b.locator(".apx-editar .apx-campo").first().fill("Nome Trocado");
+      if (comPreco) await b.locator(".apx-editar .apx-campo").nth(1).fill("77");
+      await foto(b, "2-painel");
+      await b.locator(".apx-editar .apx-botao").first().tap();
+      const t = Date.now();
+      await a.waitForFunction(() => /nome trocado/i.test(window.__alvo.textContent), undefined, { timeout: 8000 });
+      const levou = Date.now() - t;
+      await a.waitForTimeout(900);
+      const depois = await a.evaluate(() => ({
+        mesmo: !window.__refeito,
+        y: Math.round(window.scrollY),
+        cls: window.__cls,
+        visivel: window.__visivel,
+        preco: /77,00/.test(document.body.innerText),
+      }));
+      await foto(a, "3-depois");
+      const refaz = alvo.skin === "lancheria-2";
+      exigir(depois.mesmo || refaz, `${nome}: mudou no lugar, em ${levou} ms`);
+      exigir(Math.abs(depois.y - rolagem) <= 1, `${nome}: rolagem de ${rolagem} para ${depois.y}`);
+      exigir(depois.cls <= 0.1, `${nome}: deslocamento ${depois.cls.toFixed(4)}`);
+      exigir(depois.visivel > 0.95, `${nome}: sem piscar (${depois.visivel.toFixed(2)})`);
+      if (comPreco) exigir(depois.preco, `${nome}: preço novo na página`);
+
+      if (/imobiliaria|multimarcas/.test(alvo.skin)) {
+        await linhas.first().tap();
+        await botao(b, "Marcar como vendido").tap();
+        await a.locator("[data-ap-vendido]").first().waitFor({ timeout: 5000 });
+        await foto(a, "4-vendido");
+      }
+      await b.locator(".apx-trilho .apx-opcao").first().tap();
+      await botao(b, "Mostrar no site").tap();
+      await a.locator(".apx-anuncio", { hasText: "16h" }).waitFor({ timeout: 5000 });
+      await b.locator(".apx-tres .apx-opcao").nth(1).tap();
+      await a.locator(".apx-anuncio", { hasText: "fechado" }).or(a.locator(".apx-anuncio", { hasText: "Fechado" })).first().waitFor({ timeout: 5000 });
+      await foto(a, "5-aviso");
+      await b.locator(".apx-tela-sobe").evaluate((e) => e.scrollTo(0, 0));
+      await foto(b, "6-painel");
+      await botao(b, "Desfazer tudo").tap();
+      await a.waitForFunction((x) => window.__alvo.textContent.trim().toLowerCase() === x.toLowerCase() && !document.querySelector(".apx-anuncio,[data-ap-vendido]"), original, { timeout: 8000 });
+      const fim = await a.evaluate(() => ({ y: Math.round(window.scrollY), mesmo: !window.__refeito }));
+      // Rente ao topo, a faixa do aviso leva para o alto de propósito.
+      const renteAoTopo = rolagem < 110 && fim.y === 0;
+      exigir((fim.mesmo || refaz) && (renteAoTopo || Math.abs(fim.y - rolagem) <= 1), `${nome}: desfeito, rolagem de ${rolagem} para ${fim.y}`);
+    });
+  }
+
+  /** O mesmo com um celular só: a mudança vai com o aparelho, e sem rede espera por ela. */
+  async function siteUm(browser) {
+    console.log("\n── Meu site com um celular só ──");
+    const alvo = ALVOS[0];
+    const { cliente } = await abrirSessao(idDe(alvo));
+    const { ctx, page } = await celular(browser, {});
+    try {
+      await abrirSite(page, `${cliente}&um=1`);
+      await page.waitForLoadState("networkidle");
+      await tocarNoSite(page);
+      await agendar(page);
+      await page.locator(".apx-aviso").tap();
+      const trocar = async (de, para) => {
+        await botao(page, "Meu site").tap();
+        await page.locator(".apx-tela-sobe .apx-item", { hasText: de }).first().tap();
+        await page.locator(".apx-editar .apx-campo").first().fill(para);
+        await page.locator(".apx-editar .apx-botao").first().tap();
+        await page.locator(".apx-tela-sobe .apx-item", { hasText: para }).waitFor();
+        await page.locator(".apx-tela-sobe .apx-topo button").last().tap();
+        await page.locator(".apx-tela-sobe").waitFor({ state: "detached" });
+      };
+      const naPagina = (t) =>
+        page.waitForFunction(
+          (x) => [...document.querySelectorAll("body *")].some((e) => !e.closest("[data-apx]") && !e.children.length && e.textContent.trim() === x),
+          t,
+          { timeout: 8000 },
+        );
+      const primeiro = await page.evaluate(() => document.querySelector('[data-demo-slot="servicos.0.nome"]').textContent.trim());
+      await trocar(primeiro, "Com Rede");
+      await naPagina("Com Rede");
+      exigir(true, "com rede, a página acompanha");
+      await ctx.setOffline(true);
+      const url = page.url();
+      let recarregou = false;
+      page.on("framenavigated", () => (recarregou = true));
+      await trocar("Com Rede", "Sem Rede");
+      await page.waitForTimeout(1500);
+      exigir(!recarregou && page.url() === url, "sem rede, a página não recarrega nem some");
+      await ctx.setOffline(false);
+      await naPagina("Sem Rede");
+      exigir(true, "a rede volta e a página acompanha sozinha");
+    } finally {
+      await ctx.close();
+    }
+  }
+
+  return { pedido, proposta, triagem, orcamento, site, siteUm };
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
+import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
 import { nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
@@ -145,12 +146,12 @@ function Escolha({
                     className="apx-item"
                     data-escolhido={item === i ? "" : undefined}
                     aria-pressed={item === i}
-                    disabled={itens.length === 1}
+                    disabled={itens.length === 1 || opcao.vendido}
                     // Escolhido, a lista se recolhe; tocar nele abre de novo.
                     onClick={() => setItem(item === i ? null : i)}
                   >
                     <b>{opcao.nome}</b>
-                    {opcao.preco && <span>{opcao.preco}</span>}
+                    {opcao.vendido ? <span>{falasDe(idioma).prop.vendido}</span> : opcao.preco && <span>{opcao.preco}</span>}
                   </button>
                 </li>
               ) : null,

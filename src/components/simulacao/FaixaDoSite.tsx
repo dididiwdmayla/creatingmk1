@@ -14,6 +14,14 @@ export function avisosDoSite({ config, modulos }: Pick<EstadoApresentacao, "conf
     const f = falasDe(config.pedido.idioma).ped;
     avisos.push(`${f.pausadoTitulo}. ${f.pausadoTexto}`);
   }
+  if (config.site && modulos.site) {
+    const { aviso, aberto } = modulos.site;
+    const f = falasDe(config.site.idioma);
+    if (aviso) avisos.push(aviso);
+    if (aberto === true) avisos.push(f.site.abertoAgora);
+    // Pausado já diz que não dá para pedir.
+    if (aberto === false && avisos.length < 2) avisos.push(config.pedido ? f.ped.fechadoTexto : f.site.fechadoAgora);
+  }
   return avisos;
 }
 

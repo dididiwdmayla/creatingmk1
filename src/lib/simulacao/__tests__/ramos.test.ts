@@ -262,7 +262,7 @@ describe("o mapa por nicho", () => {
       const c = montarConfigSessao(
         fonte(nicho, { simulacao: { modulos: ["conversa", "agendamento", "pedido", "proposta", "triagem", "orcamento", "pagamento", "tempo"] } }),
       );
-      expect(c.modulos).toEqual(["conversa", "agendamento", "triagem", "tempo"]);
+      expect(c.modulos).toEqual(["conversa", "agendamento", "triagem", "tempo", "site"]);
       expect(JSON.stringify(c)).not.toMatch(/R\$|valorCent|"preco"|percentual/);
       const estado = iniciarEstado(c, { agora: AGORA, expiraEm: AGORA + 3_600_000, semente: "x" });
       for (const pergunta of ["quanto custa?", "aceita pix?", "quero um orçamento", "tem desconto?", "oi"]) {

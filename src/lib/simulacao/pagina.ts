@@ -25,4 +25,6 @@ export interface DadosDaCamada {
 export interface DadosDaApresentacao extends DadosDaCamada {
   /** Um celular só: nada sai deste aparelho. */
   um: boolean;
+  /** As mudanças de "Meu site" que esta página já traz escritas. */
+  sitePintado: string;
 }

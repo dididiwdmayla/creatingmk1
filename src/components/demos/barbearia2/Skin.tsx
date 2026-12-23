@@ -295,7 +295,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             <Etiqueta texto={s.servicos?.rotulo} slot="secoes.servicos.rotulo" />
             <div className="mt-12 border-t border-[var(--d-border)] pl-0 sm:pl-11">
               {data.servicos.map((servico, i) => (
-                <div key={servico.nome} className="d-servico group border-b border-[var(--d-border)] py-6">
+                <div key={i} className="d-servico group border-b border-[var(--d-border)] py-6">
                   <div className="flex items-baseline justify-between gap-4">
                     <h3
                       data-demo-slot={`servicos.${i}.nome`}

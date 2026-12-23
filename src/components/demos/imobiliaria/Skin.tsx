@@ -383,7 +383,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                   const ink = BADGE_INK[i % BADGE_INK.length];
                   return (
                     <SectionReveal
-                      key={servico.nome}
+                      key={i}
                       animacao={theme.animacao}
                       tipo="padrao"
                       className={spanClasse}

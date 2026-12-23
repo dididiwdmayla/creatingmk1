@@ -23,6 +23,8 @@ export interface PadraoNicho {
   semPreco?: true;
   /** Pedir nota depois do atendimento não cabe nesta profissão. */
   semAvaliacao?: true;
+  /** Cada item é um só: vende e sai. "Meu site" deixa marcar como vendido. */
+  catalogo?: true;
   /** O que o orçamento mede. */
   medida: Medida;
 }
@@ -46,6 +48,7 @@ const ORCAMENTO: ModuloId[] = ["orcamento", "conversa", "agendamento", "pagament
 /** O preço ali é o do imóvel ou do carro: negocia-se, e 30% disso não é sinal de visita. */
 const A_VENDA: Partial<PadraoNicho> = {
   modulos: ["proposta", "agendamento", "conversa", "tempo"],
+  catalogo: true,
 };
 
 /** Profissão que atende por assunto: nenhum preço, nenhuma cobrança, nenhuma promessa. */
