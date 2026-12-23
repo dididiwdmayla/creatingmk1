@@ -14,6 +14,7 @@ import {
   limparApresentacoes,
   registrarEvento,
 } from "@/lib/simulacao/servidor/repo";
+import { moverCobranca } from "@/lib/simulacao/servidor/pagamento";
 import { trocarCanal } from "@/lib/simulacao/servidor/zap";
 import { MAX_RESPOSTAS_ZAP } from "@/lib/simulacao/zap";
 import { FakeFirestore } from "@/lib/testing/fake-firestore";
@@ -157,6 +158,23 @@ describe("com o código", () => {
     // O código não suja a conversa que aparece no painel.
     expect(estado.modulos.conversa!.mensagens[0].texto).toBe("Olá! Quero agendar: Corte");
     expect(estado.modulos.conversa!.mensagens.every((m) => m.via === "zap")).toBe(true);
+  });
+
+  it("o sinal vai como endereço da nossa página, sem código Pix, e pagar garante o horário", async () => {
+    const { sessao, codigo } = await apresentar();
+    await dizer(`Quero agendar: Corte (cód. ${codigo})`);
+    const { responder } = await dizer("1");
+    const [endereco] = responder.match(/http\S+/)!;
+    const { origin, pathname } = new URL(endereco);
+    expect(origin).toBe("http://localhost");
+    expect(pathname).toMatch(/^\/demo\/pagar\/[0-9a-f]{56}$/);
+    expect(responder).not.toMatch(/000201|bcb\.pix/i);
+    const token = pathname.split("/").at(-1);
+    await moverCobranca(db, token, "pagar");
+    expect(await moverCobranca(db, token, "concluir")).toBe("aprovado");
+    const { agendamento, conversa } = (await sessao()).estado.modulos;
+    expect(agendamento!.lista.find((a) => !a.exemplo)!.status).toBe("confirmado");
+    expect(conversa!.mensagens.at(-1)!.texto).toContain("Sinal recebido");
   });
 
   it("o dono que já é lead (ou o número de exceção): nada muda no lead, sem rascunho e sem histórico", async () => {

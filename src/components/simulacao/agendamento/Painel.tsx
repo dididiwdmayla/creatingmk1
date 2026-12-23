@@ -3,10 +3,12 @@
 import { useState } from "react";
 
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
+import { falasDe } from "@/lib/simulacao/falas";
 import { formatarDia, formatarHora, formatarQuando } from "@/lib/simulacao/formato";
-import type { Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 
 import { textoDaRecusa, useCanal, type PropsPainelModulo } from "../comum";
+import { sinalDe } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
 /** O agendamento no painel do dono: o número, o que chegou e o que vem aí. */
@@ -18,7 +20,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
   const corte = minutoLocal(agora, config.offsetMin);
   const hoje = diaDe(corte);
 
-  const deVerdade = lista.filter((a) => !a.exemplo && a.status !== "recusado");
+  const deVerdade = lista.filter((a) => !a.exemplo && ocupaHorario(a));
   const chegaram = deVerdade.filter((a) => a.status === "aguardando").reverse();
   const proximos = lista
     .filter(
@@ -29,6 +31,16 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
     .sort((a, b) => a.inicio - b.inicio);
   const dias = [...new Set(proximos.map((a) => diaDe(a.inicio)))];
 
+  /** "Confirmado · Garantido", e o que mais se sabe deste horário. */
+  const situacao = (a: Agendamento) =>
+    [
+      config.cliente,
+      textos[a.status],
+      sinalDe(estado, a)?.rotulo,
+      a.presenca && falasDe(idioma).tempo.vemConfirmado,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   const detalhe = (a: Agendamento) =>
     [config.itens[a.item].nome, a.profissional === undefined ? undefined : config.profissionais[a.profissional]]
       .filter(Boolean)
@@ -54,7 +66,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
                 <p className="apx-quando">{formatarQuando(a.inicio, hoje, idioma, textos)}</p>
                 <p className="apx-oque">{detalhe(a)}</p>
                 <p className="apx-det">
-                  {[config.cliente, config.itens[a.item].preco].filter(Boolean).join(" · ")}
+                  {[config.cliente, config.itens[a.item].preco, sinalDe(estado, a)?.rotulo].filter(Boolean).join(" · ")}
                 </p>
                 <Acoes agendamento={a} canal={canal} ambientacao={ambientacao} agora={agora} />
               </article>
@@ -75,7 +87,7 @@ export function PainelAgendamento({ canal, ambientacao, agora }: PropsPainelModu
                 <div>
                   <p className="apx-oque">{detalhe(a)}</p>
                   <p className="apx-det">
-                    {a.exemplo ? textos.painel.exemplo : `${config.cliente} · ${textos[a.status]}`}
+                    {a.nome ? `${a.nome} · ${textos[a.status]}` : a.exemplo ? textos.painel.exemplo : situacao(a)}
                   </p>
                   {!a.exemplo && (
                     <Acoes

@@ -78,7 +78,12 @@ export async function POST(req: Request) {
 
     // Apresentação aberta vem antes de tudo: nem lead, nem número de exceção,
     // nem rascunho veem esta mensagem. `undefined` = não é de apresentação.
-    const apresentacao = await atenderPeloZap(db, corpo as unknown as CorpoMensagemRecebida, now.getTime());
+    const apresentacao = await atenderPeloZap(
+      db,
+      corpo as unknown as CorpoMensagemRecebida,
+      now.getTime(),
+      new URL(req.url).origin,
+    );
     if (apresentacao) return NextResponse.json({ ok: true, ...apresentacao });
 
     const [filaConfig, appConfig] = await Promise.all([loadFilaConfig(db), loadConfig(db)]);

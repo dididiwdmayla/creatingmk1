@@ -8,6 +8,7 @@ import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
 import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
+import { CAMINHO_PAGAR } from "@/lib/simulacao/enderecos";
 import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM } from "@/lib/simulacao/tipos";
 
 import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
@@ -38,6 +39,7 @@ export function dadosDaCamada(
     negocio: data.nome,
     ...(foto && { foto }),
     aparencia: aparenciaDoTema(theme),
+    paginaPagar: `${CAMINHO_PAGAR}${apresentacao.id}`,
   };
 }
 
@@ -84,6 +86,7 @@ export async function abrirComoApresentacao(
       // Um celular só tem agenda própria: começa limpa, e nada do que acontece
       // nele aparece para quem está com o painel de verdade.
       ...(um && {
+        paginaPagar: undefined,
         estado: iniciarEstado(camada.estado.config, {
           agora,
           expiraEm: camada.estado.expiraEm,

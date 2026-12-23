@@ -90,7 +90,7 @@ src/app/api/apresentacoes     rota com login: abrir e encerrar
 
 - [x] 1. Aplicativo de mensagens com atendente automático
 - [x] 2. WhatsApp de verdade
-- [ ] 3. Pagamento
+- [x] 3. Pagamento
 - [ ] 4. Lembrete e o dia seguinte
 - [ ] 5. Verificação (três navegadores, skins, 360/390/430, fps, CLS, 90 s)
 - [ ] 6. Fechamento: branch padrão, ARCHITECTURE.md, PR (sem merge)
@@ -166,3 +166,15 @@ src/app/demo/pagar/[token]    página que o QR abre
     resposta numa cópia da sessão, sem gravar. O aparelho se confere mandando
     uma mensagem, como está em `docs/macrodroid-apresentacao.md`.
 18. **O número é gravado pelo admin**, por integrante: a `/config` é só dele.
+19. **O endereço de quem paga** é o id da apresentação mais o id da cobrança.
+    Só anda aquela cobrança: não lê conversa nem agenda, e deixa de valer
+    quando a cobrança é trocada ou a sessão acaba.
+20. **Quem vê "Processando" conclui.** Primeiro a página que pagou; 1,2 s
+    depois o celular do cliente; por último o painel. Fechar a página no meio
+    não prende ninguém.
+21. **"Pagar aqui" aparece também com dois celulares**, discreto, embaixo do
+    QR: se o site estiver no celular do dono, ele não tem como fotografar a
+    própria tela.
+22. **Imóveis e carros vêm sem pagamento ligado.** O preço ali é o do bem, e
+    30% dele não é sinal de visita. Dá para ligar no editor. Na advocacia não.
+23. **No WhatsApp o sinal vai como link** da mesma página de demonstração.

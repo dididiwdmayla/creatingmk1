@@ -5,9 +5,11 @@ import type { AppDb } from "@/lib/firestore-like";
 import { digitosTelefone } from "@/lib/wa";
 
 import { emTextoPuro } from "../atendente/responder";
+import { CAMINHO_PAGAR } from "../enderecos";
 import { falasDe } from "../falas";
 import { limparTexto, type Mensagem } from "../modulos/conversa";
 import { aplicarEvento, iniciarEstado } from "../nucleo";
+import { preencher } from "../texto";
 import type { EstadoApresentacao } from "../tipos";
 import {
   ALFABETO_CODIGO,
@@ -136,6 +138,8 @@ export function responderNaSessao(
   estado: EstadoApresentacao,
   mensagem: { id: string; texto: string },
   agora: number,
+  /** Onde fica a página de pagamento, e o id (secreto) da cobrança que esta mensagem pode abrir. */
+  pagar?: { endereco: string; cobranca: string },
 ): { estado: EstadoApresentacao } & RespostaZap {
   const { zap, config } = estado;
   const conversa = estado.modulos.conversa;
@@ -158,11 +162,53 @@ export function responderNaSessao(
   });
   if (!r.ok || r.repetido) return { estado };
   const antes = conversa.mensagens.length;
-  const falas = r.estado.modulos.conversa!.mensagens.slice(antes).filter((m) => m.de === "auto");
-  if (falas.length === 0) return { estado: r.estado };
+  const cobrada = pagar ? cobrarPorLink(r.estado, antes, agora, pagar) : r.estado;
+  const falas = cobrada.modulos.conversa!.mensagens.slice(antes).filter((m) => m.de === "auto");
+  if (falas.length === 0) return { estado: cobrada };
   return {
-    estado: { ...r.estado, zap: { ...zap, respostas: (zap.respostas ?? 0) + 1 } },
+    estado: { ...cobrada, zap: { ...zap, respostas: (zap.respostas ?? 0) + 1 } },
     responder: comoTexto(falas, config.conversa.idioma),
+  };
+}
+
+/**
+ * No aplicativo de verdade não há folha para abrir: o botão "Pagar sinal"
+ * vira uma cobrança já pronta e o endereço da página dela.
+ */
+function cobrarPorLink(
+  estado: EstadoApresentacao,
+  desde: number,
+  agora: number,
+  { endereco, cobranca }: { endereco: string; cobranca: string },
+): EstadoApresentacao {
+  const { conversa, pagamento } = estado.config;
+  const oferta = estado.modulos
+    .conversa!.mensagens.slice(desde)
+    .find((m) => m.opcoes?.some((o) => o.acao.t === "pagar"));
+  const acao = oferta?.opcoes?.find((o) => o.acao.t === "pagar")?.acao;
+  if (!oferta || acao?.t !== "pagar" || !conversa || !pagamento) return estado;
+  const r = aplicarEvento(estado, {
+    id: cobranca,
+    modulo: "pagamento",
+    tipo: "cobrar",
+    dados: { agendamento: acao.id, tipo: "sinal", metodo: pagamento.metodos[0] },
+    autor: "cliente",
+    em: agora,
+  });
+  if (!r.ok) return estado;
+  const link = preencher(falasDe(conversa.idioma).pag.linkPagar, { link: `${endereco}${cobranca}` });
+  const atual = r.estado.modulos.conversa!;
+  return {
+    ...r.estado,
+    modulos: {
+      ...r.estado.modulos,
+      conversa: {
+        ...atual,
+        mensagens: atual.mensagens.map(({ opcoes, ...m }) =>
+          m.id === oferta.id ? { ...m, texto: `${m.texto}\n${link}` } : { ...m, ...(opcoes && { opcoes }) },
+        ),
+      },
+    },
   };
 }
 
@@ -189,6 +235,8 @@ export async function atenderPeloZap(
   db: AppDb,
   { remetente, texto, chave, canal }: Omit<CorpoMensagemRecebida, "recebidoEm">,
   agora: number = Date.now(),
+  /** De onde o site é servido, para o endereço da página de pagamento. */
+  origem = "",
 ): Promise<RespostaZap | undefined> {
   if (canal !== CANAL_INDIVIDUAL) return undefined;
   const idRemetente = idDoRemetente(remetente);
@@ -230,6 +278,10 @@ export async function atenderPeloZap(
         apresentacao.estado,
         { id: resumo("chave", chave), texto },
         agora,
+        {
+          endereco: `${origem}${CAMINHO_PAGAR}${ponteiro.sessao}`,
+          cobranca: resumo("chave", `cobranca:${chave}`),
+        },
       );
       const { zapRemetentes: remetentes = [] } = apresentacao;
       const novo = !remetentes.includes(idRemetente);

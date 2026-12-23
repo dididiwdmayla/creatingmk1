@@ -17,6 +17,8 @@ export interface Ambientacao {
   /** Uma foto do site, para o negócio ter rosto como contato. */
   foto?: string;
   aparencia: AparenciaSimulacao;
+  /** Começo do endereço da página que o QR de pagamento abre. Ausente: não há outro celular. */
+  paginaPagar?: string;
 }
 
 /** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */

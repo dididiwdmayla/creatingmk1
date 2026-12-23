@@ -1,3 +1,4 @@
+import { agoraDaSessao } from "../relogio";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import { ocupaHorario, type Agendamento } from "./agendamento";
 import type { ModuloSimulacao } from "./contrato";
@@ -74,6 +75,14 @@ export function cobrancaAprovada(
 ): Cobranca | undefined {
   return modulos.pagamento?.cobrancas.find(
     (c) => c.agendamento === agendamento && c.status === "aprovado",
+  );
+}
+
+/** Há alguém no meio de um pagamento? `agora` é a hora real. */
+export function cobrancaAberta(estado: EstadoApresentacao, agora: number): boolean {
+  const naSessao = agoraDaSessao(estado, agora);
+  return !!estado.modulos.pagamento?.cobrancas.some((c) =>
+    ["aguardando", "processando"].includes(situacaoCobranca(c, naSessao)),
   );
 }
 

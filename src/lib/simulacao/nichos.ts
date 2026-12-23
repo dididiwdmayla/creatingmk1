@@ -21,7 +21,7 @@ const COMERCIAL: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5, 6], abre: "09:
 const ESCRITORIO: FuncionamentoSimulacao = { dias: [1, 2, 3, 4, 5], abre: "09:00", fecha: "18:00" };
 
 export const PADRAO: PadraoNicho = {
-  modulos: ["conversa", "agendamento"],
+  modulos: ["conversa", "agendamento", "pagamento"],
   proibidos: [],
   vocabulario: "horario",
   duracaoMin: 60,

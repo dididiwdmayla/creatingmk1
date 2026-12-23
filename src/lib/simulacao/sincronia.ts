@@ -1,5 +1,6 @@
 import { aplicarEvento, eventoValido, novoIdEvento } from "./nucleo";
 import { arquivosDaRota, arquivosNaMemoria, type ArquivosDoCanal } from "./arquivos";
+import { cobrancaAberta } from "./modulos/pagamento";
 import type {
   EstadoApresentacao,
   EventoEntrada,
@@ -23,6 +24,8 @@ import type {
 /** Consulta com gente na tela, e depois de 2 minutos sem ninguém mexer. */
 export const CONSULTA_MS = 1_500;
 export const CONSULTA_PARADA_MS = 5_000;
+/** Com pagamento em aberto: os dois celulares mostram "aprovado" quase juntos. */
+export const CONSULTA_COBRANCA_MS = 700;
 export const PARADA_APOS_MS = 120_000;
 /** Chegou novidade: a volta seguinte é quase já, para o outro ver "entregue". */
 const CONSULTA_RECIBO_MS = 200;
@@ -298,10 +301,15 @@ export function criarCanalRemoto({
     } finally {
       consultando = false;
       const parada = ambiente.agora() - ultimaAtividade > PARADA_APOS_MS;
+      const ritmo = cobrancaAberta(confirmado, ambiente.agora())
+        ? CONSULTA_COBRANCA_MS
+        : parada
+          ? CONSULTA_PARADA_MS
+          : CONSULTA_MS;
       if (consultarDeNovo) agendar(0);
       else if (confirmado.seq > seqAntes) agendar(CONSULTA_RECIBO_MS);
       // Conta do INÍCIO da consulta: a demora da rede não soma ao intervalo.
-      else agendar((parada ? CONSULTA_PARADA_MS : CONSULTA_MS) - (ambiente.agora() - inicio));
+      else agendar(ritmo - (ambiente.agora() - inicio));
     }
   }
 

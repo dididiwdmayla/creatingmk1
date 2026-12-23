@@ -5,10 +5,11 @@ import { useState } from "react";
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
-import type { Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
 
 /**
@@ -16,7 +17,7 @@ import { SeletorHorario } from "./SeletorHorario";
  * "Agendado" são no máximo quatro toques (serviço, dia, horário, agendar), e
  * dois quando o botão já dizia o serviço. Nada é digitado.
  */
-export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoFechar }: PropsFolha) {
+export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao, pendentes } = useCanal(canal);
   const agora = useAgoraDaSessao(canal);
   const { textos } = ambientacao;
@@ -53,10 +54,12 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
         agora={agora}
         ambientacao={ambientacao}
         config={config}
+        sinal={sinalDe(estado, meu)}
+        aoPagar={() => aoAbrir("pagamento", { rever: meu.id })}
         aoFechar={aoFechar}
         aoRepetir={() => {
           // Recusado: mesmo serviço, só falta o horário. Outro: do começo.
-          setItem(meu.status === "recusado" || config.itens.length === 1 ? meu.item : null);
+          setItem(!ocupaHorario(meu) || config.itens.length === 1 ? meu.item : null);
           setRegistro(null);
         }}
       />
@@ -235,6 +238,8 @@ function Confirmacao({
   agora,
   ambientacao,
   config,
+  sinal,
+  aoPagar,
   aoFechar,
   aoRepetir,
 }: Pick<PropsFolha, "ambientacao" | "aoFechar"> & {
@@ -242,6 +247,8 @@ function Confirmacao({
   guardado: boolean;
   agora: number;
   config: NonNullable<ReturnType<PropsFolha["canal"]["ler"]>["estado"]["config"]["agendamento"]>;
+  sinal: SinalDoHorario | undefined;
+  aoPagar(): void;
   aoRepetir(): void;
 }) {
   const { textos, idioma } = ambientacao;
@@ -249,13 +256,15 @@ function Confirmacao({
   const hoje = diaDe(minutoLocal(agora, config.offsetMin));
   const quando = (minuto: number) => formatarQuando(minuto, hoje, idioma, textos);
   const recusado = meu.status === "recusado";
+  const perdido = !ocupaHorario(meu);
+  const cobrar = sinal && !sinal.pago && !perdido && !guardado ? sinal : undefined;
   const servico = config.itens[meu.item];
   const quem = meu.profissional === undefined ? undefined : config.profissionais[meu.profissional];
 
   return (
     <div className="apx-folha" data-curta="">
       <TopoDaFolha
-        titulo={recusado ? textos.recusado : palavras.feito}
+        titulo={perdido ? textos[meu.status] : palavras.feito}
         ambientacao={ambientacao}
         aoFechar={aoFechar}
       />
@@ -280,21 +289,32 @@ function Confirmacao({
               <i />
               {guardado ? textos.guardado : textos[meu.status]}
             </p>
+            {sinal && !perdido && <p className="apx-det apx-sinal">{sinal.rotulo}</p>}
           </div>
         </div>
         {recusado && <p>{textos.recusadoTexto}</p>}
       </div>
       <div className="apx-pe apx-pilha">
-        <button type="button" className="apx-botao" onClick={recusado ? aoRepetir : aoFechar}>
-          {recusado ? textos.escolherOutro : textos.voltarAoSite}
+        {cobrar && (
+          <button type="button" className="apx-botao" onClick={aoPagar}>
+            {cobrar.acao}
+          </button>
+        )}
+        <button
+          type="button"
+          className="apx-botao"
+          data-leve={cobrar ? "" : undefined}
+          onClick={perdido ? aoRepetir : aoFechar}
+        >
+          {perdido ? textos.escolherOutro : textos.voltarAoSite}
         </button>
         <button
           type="button"
           className="apx-botao"
           data-leve=""
-          onClick={recusado ? aoFechar : aoRepetir}
+          onClick={perdido ? aoFechar : aoRepetir}
         >
-          {recusado ? textos.voltarAoSite : textos.agendarOutro}
+          {perdido ? textos.voltarAoSite : textos.agendarOutro}
         </button>
       </div>
     </div>
