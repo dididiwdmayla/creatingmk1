@@ -17,7 +17,7 @@ import { fontesEscolhidas } from "@/lib/demos/fontes";
 import { montarDemoData } from "@/lib/demos/montar";
 import { getSkin, getTheme } from "@/lib/demos/registry";
 import { aplicarTema } from "@/lib/demos/tema";
-import { exemploDaSkin, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
+import { exemploDaSkin, idThemeAtual, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
 import type { LeadDemo } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
@@ -124,9 +124,10 @@ export async function resolverDemo(fonte: FonteDemo) {
 
   // Fontes DEFAULT da VARIANTE ativa (opt-in — ver SkinDefinition.fontesVariante):
   // import dinâmico por variante, então só o par de .woff2 da variante deste
-  // lead entra no HTML desta requisição.
+  // lead entra no HTML desta requisição. Pelo id ATUAL: demo salva com um id
+  // antigo (themeAliases) abriria na variante nova com a fonte da default.
   const varianteFontClassName = skin.fontesVariante
-    ? await skin.fontesVariante(fonte.demo.themeId)
+    ? await skin.fontesVariante(idThemeAtual(skin, fonte.demo.themeId))
     : "";
 
   // Efeito de fundo (registro de efeitos) + intensidade — undefined cobre

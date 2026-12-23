@@ -16,7 +16,7 @@ export const VARIANTES_POR_SKIN = /** @type {Record<string, string[]>} */ ({
   "advocacia-acervo": ["acervo", "gabinete", "beca", "cartorio"],
   "estetica-estudio-nove": ["dia", "leque", "azulejo", "toalha"],
   "barbearia-editorial": ["norte", "meia-noite", "creme", "vinho"],
-  "tatuagem-editorial": ["sangue", "vesperal", "cripta", "marfim"],
+  "tatuagem-editorial": ["vitral", "decalque", "botica", "xilogravura"],
   "tatuagem-pigmento-vivo": ["aquarela", "boreal", "meia-noite", "terra"],
   "lancheria-chapa-burger": ["chapa", "balcao", "sala", "praca"],
   "multimarcas-vortice": ["vortice", "patio", "garagem", "campo"],
@@ -39,10 +39,6 @@ export const VARIANTES_POR_SKIN = /** @type {Record<string, string[]>} */ ({
  * declaração que o editor mostra ao operador seria só um comentário.
  */
 export const IMAGENS_OCULTAS_POR_VARIANTE = /** @type {Record<string, Record<string, Record<string, string>>>} */ ({
-  "tatuagem-editorial": {
-    vesperal: { hero: "so-titulo" },
-    cripta: { sobre: "nenhum" },
-  },
   "lancheria-chapa-burger": {
     balcao: {
       "flutuante-bacon": "nenhum",

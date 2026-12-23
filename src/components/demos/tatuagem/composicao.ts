@@ -10,7 +10,7 @@ export const NOME: Record<TatuagemComposicao["identidade"], { tinta: string; fun
   xilogravura: { tinta: "#dddccf", fundo: "#12100e" },
 };
 
-const CONTRASTE_DO_NOME = 4.6;
+const CONTRASTE_DO_NOME = 5.2;
 
 function misturar(hex: string, alvo: 0 | 255, parte: number): string {
   const canal = (i: number) => {

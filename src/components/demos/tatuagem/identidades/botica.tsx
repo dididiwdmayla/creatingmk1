@@ -6,7 +6,7 @@ import {
   Foto,
   Item,
   Legenda,
-  Nome,
+  Nome, NomeServico,
   Palavras,
   Preco,
   Rodape,
@@ -129,7 +129,7 @@ function Servicos({ cena }: { cena: Cena }) {
               {/* Raiz quadrada: o mais barato ainda aparece no fundo do vidro. */}
               <Vidro i={i} nivel={servico.precoValor === undefined ? 0.08 : Math.sqrt(servico.precoValor / maior)} />
               <div>
-                <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
+                <NomeServico cena={cena} servico={servico} i={i} />
                 {servico.descricao && <p data-demo-slot={`servicos.${i}.descricao`}>{servico.descricao}</p>}
                 <Preco cena={cena} servico={servico} i={i} />
               </div>
@@ -283,7 +283,7 @@ const CSS = `
 .ts .bo-armario li > div { padding-bottom: .9rem; }
 .ts .bo-vidro { display: block; width: 100%; height: auto; }
 .bo-oco { fill: #dfe6a4; } .bo-liquido { fill: #17492f; } .bo-contorno { fill: none; stroke: #0f2a1c; stroke-width: 5; stroke-linejoin: round; } .bo-nervura { stroke: #0f2a1c; stroke-opacity: .22; stroke-width: 1.5; } .bo-brilho { stroke: #f1ecc9; stroke-opacity: .7; stroke-width: 4; }
-.ts .bo-armario h3 { font-size: 2.2rem; line-height: 1; }
+.ts .bo-armario h3 { --corpo: 2.2rem; line-height: 1; }
 .ts .bo-armario p { margin-top: .35rem; line-height: 1.3; }
 .ts .ts-preco-de { font-size: 1.05rem; }
 .ts .ts-preco-valor, .ts .ts-preco-texto { font-family: var(--d-display); font-size: 2.8rem; line-height: 1; }
@@ -344,7 +344,7 @@ const CSS = `
 .ts .ts-falas p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; margin-top: .7rem; font-size: 1.05rem; } .ts .ts-falas cite { font-weight: 700; }
 
 /* O receituário */
-.ts .bo-contato { position: relative; margin-top: 2rem; padding-top: 2.5rem; background: ${NERVURA}, linear-gradient(90deg, #0f2a1c, #17492f 50%, #0f2a1c); color: var(--papel); }
+.ts .bo-contato { position: relative; margin-top: 2rem; padding-top: 2.5rem; background: ${NERVURA}, linear-gradient(90deg, #0f2a1c, #17492f 50%, #0f2a1c); background-color: #0f2a1c; color: var(--papel); }
 .ts .bo-contato > .bo-onda { width: 200%; fill: #123524; }
 .ts .bo-contato { overflow: visible; }
 .ts .bo-receita { width: min(100% - 1.5rem, 46rem); margin-inline: auto; padding: 2.4rem 1.3rem 1.6rem; background: radial-gradient(circle at .6rem .35rem, #123524 .28rem, transparent .3rem) 0 .3rem / 1.2rem 1rem repeat-x, #f1ecc9; color: var(--garrafa); }

@@ -346,21 +346,16 @@ src/
           SparkParticles.tsx         # faíscas da intro (motion)
           LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
       tatuagem/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        GothicLetters.tsx           # letras góticas gigantes atrás do conteúdo (chrome fixo)
+        Skin.tsx                    # tokens, topo, ordem das seções; despacha para a identidade
+        identidades/comum.tsx       # peças de contrato (nome, foto, preço, dados do lead) e CSS de base
+        identidades/{vitral,decalque,botica,xilogravura}.tsx # marcação + folha inteira de cada uma
+        composicao.ts               # tinta e fundo do nome por identidade + limite de luz do vídeo
+        medidas.ts                  # avanço dos glifos: o corpo do nome sai daqui, no servidor
+        fontes.ts                   # fontesVariante: cada identidade carrega só as suas
+        variantes.ts                # as quatro variantes (ordem, textos)
         Wordmark.tsx                # ✅ reexporta o componente único (src/lib/demos/titulo/Wordmark.tsx)
-        secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          FadeUp.tsx                 # stagger granular item a item (fiel ao <FadeUp> original)
-          Parallax.tsx               # parallax sutil de imagem (fiel ao <Parallax> original)
-          ScrollHeader.tsx           # header que reage ao scroll
-          CustomCursor.tsx           # cursor de máquina de tatuagem com spring (motion)
-          IntroExperience.tsx        # orquestra cursor + intro + sessionStorage
-          IntroLoader.tsx            # splash letra-a-letra fiel ao original
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
+        secoes.ts / themes.ts / exemplo.ts
+        interactive/                # ✅ LedEdges, Menu (<details>, funciona sem JS), SectionReveal
       lancheria/
         Skin.tsx                    # composição { data, theme }, sem hooks próprios
         secoes.ts                   # contrato SkinSecaoDef[]
@@ -1230,125 +1225,64 @@ sem alterar o limiar do portão. Heroes com nome completo verificados sem JS em
 390/1100 px. Resultados, limitações da instrumentação e leituras brutas em
 [qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md).
 
-### Tatuagem Editorial — migração de presets para variantes
+### Tatuagem Editorial — quatro identidades próprias
 
-`tatuagem-editorial` mantém uma entrada de skin, nove seções (`hero`,
-`sobre`, `statement`, `portfolio`, `investimento`, `depoimentos`, `marquee`,
-`processo`, `contato`), dez slots de imagem e os dez `imagensAlt`
-correspondentes. Só `hero` é fixa. As variantes Sangue, Vesperal, Cripta e
-Marfim vivem em `tatuagem/variantes.ts`; a composição é parametrizada por
-`Theme.tatuagem` (`TatuagemComposicao`), com o CSS em `tatuagem/composicao.ts`
-— sem quatro caminhos de render. O vídeo-no-título existe nas quatro.
+`tatuagem-editorial` mantém uma entrada de skin, dez seções (`hero`, `sobre`,
+`statement`, `portfolio`, `investimento`, `depoimentos`, `marquee`, `processo`,
+`cuidados`, `contato`), dez slots de imagem e o slot de vídeo `titulo`. Só
+`hero` é fixa. As quatro variantes foram REFEITAS: as antigas (Sangue,
+Vesperal, Cripta, Marfim) eram a mesma noite com outra cor. O registro das
+decisões está em
+[docs/plano-refazer-tatuagem-sombria.md](docs/plano-refazer-tatuagem-sombria.md).
 
-**IDs inalterados, nenhuma migração.** `sangue`/`vesperal`/`cripta`/`marfim`
-já eram o que `LeadDemo.themeId` gravava, e já são nomes próprios: não há
-`themeAliases` aqui, ao contrário da barbearia (que renomeou `oliva`). O
-default continua `sangue`, que é também a variante que preserva o desenho
-do material bruto — uma das quatro tem de carregar a conversão fiel, senão
-a migração troca o original por três mundos em vez de somar.
-
-**Quatro tipos de estúdio, e o público de cada um** — é o público que
-justifica a composição, não o contrário:
-
-| variante | estúdio | quem chega |
-|---|---|---|
-| Sangue (escuro) | casa de fechamento | fecha um projeto de meses; avalia compromisso, e o Processo vem antes do preço |
-| Vesperal (escuro) | ateliê autoral | já escolheu a MÃO e aceita a lista de espera; o preço não é argumento |
-| Cripta (escuro) | mural coletivo | quer UMA tatuagem em breve e compara: volume e preço na primeira varrida |
-| Marfim (**claro**) | arquivo claro | primeira tatuagem, escolhe por gosto, teme o clichê pesado |
-
-**Oito seções mudam de LAYOUT entre as quatro**, e é isso que separa
-variante de preset (paleta, fonte e espaçamento sozinhos são preset):
-
-| seção | sangue | vesperal | cripta | marfim |
+| variante | objeto | fundo | fonte do título | movimento só dela |
 |---|---|---|---|---|
-| abertura | tela cheia | só tipografia | dividida com foto | ficha de catálogo |
-| galeria | mosaico | lista editorial | mural cerrado | carrossel |
-| artista | retrato 3/4 | dossiê longo | índice sem retrato | faixa sangrada |
-| preços | lista | prosa | tabela | cartões |
-| depoimentos | cartões | citação gigante | tira | autor/fala |
-| fecho | centralizado | cartaz | três colunas | tarja |
-| manifesto | alternado | marca | bloco | sussurro |
-| protocolo | linhas | escada | colunas | numerado |
+| Vitral | janela de vidro e chumbo, nome aceso no centro | vermelho (escuro) | Grenze Gotisch | um facho atravessa os vidros |
+| Decalque | folha de transferência, serpente em traço de estêncil | roxo (escuro) | Berkshire Swash | a ponta da folha descola |
+| Botica | rótulo de frasco de veneno, preço no nível do líquido | verde (**claro**) | Smokum | o líquido ondula |
+| Xilogravura | bloco talhado, cartaz de tipo móvel | cinza de osso (**claro**) | Londrina Solid | os cortes da goiva se abrem do centro |
 
-**Regras da composição** (topo de `composicao.ts`): o CSS sai no servidor
-(ordem e colunas são layout, e aplicá-los depois da hidratação é
-deslocamento, que `qa-cls.mjs` pega); especificidade em vez de
-`!important` (as regras competem com utilitárias do Tailwind, e `space-y-6`
-chega a 0,3,0); e **nenhuma composição esconde TEXTO** — a tabela de preços
-mantém a descrição em corpo menor, a citação mantém as estrelas.
+**Uma folha e uma marcação por identidade.** Ao contrário das outras skins com
+variantes, aqui não há composição por parâmetro: `Theme.tatuagem` tem um campo
+só (`identidade`), e `Skin.tsx` despacha para `identidades/{id}.tsx`, que
+exporta `{ css, secoes }`. Só vai para a página a folha da identidade aberta.
+O comum às quatro (`identidades/comum.tsx`) é contrato, não desenho: nome,
+foto, preço, menu, dados do lead, canal de contato. Custa mais código e é o
+que impede as quatro de convergirem.
 
-**Slot não desenhado avisa no editor.** Duas composições escondem IMAGEM: a
-abertura `cartaz` (Vesperal) não tem foto de fundo e o artista `indice`
-(Cripta) não tem retrato. `SkinVariante.imagensOcultas` declara o slot e o
-MOTIVO em enum fechado (`nenhum` | `so-titulo`) — o motivo, não a frase,
-que mora num lugar só no editor. A Vesperal é `so-titulo` e não `nenhum`
-porque `imagens.hero` continua preenchendo as letras do título: dizer "não
-aparece" ali seria pior que não avisar. A declaração é VERIFICADA no
-navegador, com JavaScript desligado, nas duas larguras: caixa zero para o
-declarado, maior que zero para o não declarado, e as duas direções
-reprovam.
+**IDs trocados, com alias por LUMINÂNCIA:** `sangue → vitral`, `vesperal →
+decalque`, `cripta → decalque`, `marfim → xilogravura`. As três escuras abrem
+nas duas escuras e a clara numa clara; `botica` não recebe demo antiga. Cor,
+fonte, ordem e textos editados atravessam a troca (`tatuagem-contrato.test.tsx`,
+"demo antiga").
 
-**O que era literal virou slot ou token.** A skin não tinha `<h1>` nenhum —
-o wordmark era um `<span>` solto, e é o `<h1>` na abertura que a trava
-exige e que a captura de identidade enquadra. Três cores cravadas
-quebravam a paleta clara e viraram token: o véu do hero (`rgba(0,0,0,.85)`
-deixava a abertura preta sob fundo creme), a sombra do título e a base do
-gradiente que preenche as letras (`--d-bg` pinta creme sobre creme). Os dez
-`alt` eram derivados da copy e viraram `imagensAlt`. O endereço de exemplo
-saiu — era a linha da tatuagem na tabela "Auditoria de endereço" acima.
+**O nome se lê sempre.** Sem vídeo, preenchimento sólido, sem foto dentro. Com
+vídeo, cada quadro passa por um limite de luz (`limiteDeLuz` em
+`composicao.ts`, aplicado por `lighten`/`darken` no canvas): letra clara tem
+piso, letra escura tem teto. O sólido continua embaixo, então um vídeo que não
+toca não deixa buraco. `qa-titulo.mjs` mede com um vídeo quase preto e um quase
+branco. `Wordmark` ganhou `limite?` para isso; as outras skins não o passam.
 
-O knob `letra` (`vazada`/`solida`) nasceu de um defeito que só a paleta
-clara revela: `useNivelMidia` começa em `nenhum` quando há vídeo, então é o
-preenchimento de base que sai no HTML DO SERVIDOR — e `vazada` é a cor do
-fundo. A Marfim declara `solida`.
+**O corpo do nome é calculado, não adivinhado.** `medidas.ts` guarda o avanço
+dos glifos das quatro fontes; o corpo sai da linha mais larga, no servidor. Um
+nome de quatro letras e um de quarenta enchem a mesma caixa sem JavaScript.
+Trocar a fonte de uma identidade exige refazer a tabela dela.
 
-#### O portão de drasticidade (`scripts/qa-tatuagem.mjs`)
+**Nada nasce invisível.** A entrada por rolagem só é armada no cliente, e o que
+já está na tela não entra. Splash e cursor próprio saíram.
 
-Variante que só muda paleta, fonte e espaçamento é preset. O portão que
-separa uma coisa da outra é uma IMAGEM, não um número: as quatro em página
-inteira no celular, convertidas para escala de cinza e postas lado a lado.
-Duas que custem a distinguir sem cor reprovam a variante.
+**O exemplo não afirma o que o lead não disse**: sem anos de carreira, tamanho
+de equipe, lista de espera ou nome de artista; a lista de estilos é uma
+sugestão editável; `depoimentos` nasce vazia e a seção só aparece com o
+primeiro cadastrado.
 
-São DUAS folhas, porque uma só não serve: uma página de 390×11.400 não cabe
-ao lado de outras três num tamanho que se enxergue — reduzida ao ponto de
-caber, cada coluna vira uma tira de 60px e não se lê nada (a primeira
-tentativa saiu com 22.918px de altura e foi lida errada por quem a
-gerou). A folha de ABERTURA mostra as três primeiras telas em tamanho de
-leitura, que é o que decide; a de SILHUETA mostra a página inteira das
-quatro no mesmo fator de escala, e é o teste de apertar os olhos.
+**Cor de destaque editável.** Só pinta superfície com o próprio `destaqueInk`,
+nunca texto sobre o fundo: qualquer cor que o operador escolher continua
+legível.
 
-O número dá ESCALA ao que a folha mostra e não aprova nada sozinho (mesma
-regra de `qa-diff.mjs`). São dois: a diferença média em cinza nas três
-primeiras telas — região CORRESPONDENTE nas quatro, ao contrário da página
-inteira, onde alturas de 5.920 a 11.425px fazem o mesmo `y` cair numa seção
-diferente em cada variante — e a altura de cada página, que já separa as
-composições de longe.
-
-O mesmo laço mede o que só o navegador prova: o contrato sem JavaScript
-(um `<h1>` com o nome inteiro na âncora hero, as nove seções sem duplicata,
-sem transbordo horizontal), as caixas dos slots declarados em
-`imagensOcultas`, e **o título da Cripta no celular** — a abertura dividida
-é a única que poderia espremer o título, então ela empilha abaixo de 768px
-e o teto é de três linhas, com piso de corpo.
-
-O nome no print da âncora hero também é medido, e dentro da caixa do
-título: `<h1>` presente não garante nome visível. O critério é a amplitude
-p95−p05 em cinza, com o contorno congelado em fase fixa (ele cicla entre
-três acentos em 12s, e medir sem congelar dá um número por rodada).
-
-**Fechamento da validação (2026-09-21):** 20/20 células variante × modo de
-cor aprovadas em CPU 4×, celular 390×844/DPR 2, grão intensidade 3, cinco
-cargas por célula e rolagem ativa. Menor mediana: 55,7 FPS (piso 45);
-nenhum modo desabilitado, e `modosDeCorReprovados` fica vazio nas quatro.
-Superfície repintada entre 15,0 e 33,7 Mpx/s — todas ABAIXO da própria
-referência sem efeito. As quatro passam o portão de drasticidade: alturas
-de página de 5.920 a 11.425px e composição diferente em oito seções.
-Contrato sem JavaScript verde em 390 e 1100px nas quatro, com o título da
-Cripta em 3 linhas e corpo 50,7px — idêntico às outras. `qa-titulo.mjs`
-verde nas quatro variantes (42 capturas cada), com o vídeo provado dentro
-das letras: controle 0% em 24/24, vídeo 22 a 36% em 16/16. Resultados,
-limitações da instrumentação e leituras brutas em
+Laços: `scripts/qa-tatuagem.mjs` (contrato sem JavaScript, caixas dos dez
+slots, nome em até três linhas, portfólio até 2.000px a 390px, folha em cinza)
+e `scripts/qa-titulo.mjs`. Medidas em
 [qa/tatuagem-editorial/STATUS.md](qa/tatuagem-editorial/STATUS.md).
 
 ### Lancheria Chapa Burger — migração de presets para variantes

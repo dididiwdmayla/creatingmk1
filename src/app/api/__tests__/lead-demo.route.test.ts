@@ -404,7 +404,7 @@ describe("PUT /api/leads/[id]/demo", () => {
   it("dados.videos: opt-in por skin (SkinDefinition.videoSlots)", async () => {
     const comVideo = await put("A", {
       skinId: "tatuagem-editorial",
-      themeId: "sangue",
+      themeId: "vitral",
       dados: { videos: { titulo: "https://storage.googleapis.com/b/demos/A/video-titulo-1.mp4" } },
     });
     expect(comVideo.status).toBe(200);
@@ -415,7 +415,7 @@ describe("PUT /api/leads/[id]/demo", () => {
 
     const slotDesconhecido = await put("A", {
       skinId: "tatuagem-editorial",
-      themeId: "sangue",
+      themeId: "vitral",
       dados: { videos: { rodape: "https://storage.googleapis.com/b/demos/A/video-rodape-1.mp4" } },
     });
     expect(slotDesconhecido.status).toBe(400);

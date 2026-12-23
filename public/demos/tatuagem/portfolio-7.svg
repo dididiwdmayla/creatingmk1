@@ -1,16 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Placeholder: fechamento de perna em realismo dark">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="1000" fill="url(#bg)"/>
-  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#F5F5F5" stroke-opacity="0.06"/>
-  <g transform="translate(400 480)" fill="none" stroke="#F5F5F5" stroke-opacity="0.55" stroke-width="3">
-    <circle r="170" stroke-dasharray="2 14" stroke-opacity="0.3"/>
-    <path d="M-70 -140 A 160 160 0 0 0 -70 140 A 100 100 0 0 1 -70 -140 Z" stroke="#8B0000" stroke-opacity="0.6"/>
-    <circle r="10" cx="70" cy="0" fill="#F5F5F5" fill-opacity="0.5" stroke="none"/>
-  </g>
-  <text x="400" y="900" font-family="Georgia, serif" text-anchor="middle" fill="#8A8A8A" font-size="20" letter-spacing="6">REALISMO DARK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Marcador: serpente">
+<rect width="800" height="1000" fill="#2b2731"/>
+<g transform="translate(400 500) scale(1.2)" fill="none" stroke="#cfc6b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-60 -250Q60 -290 90 -200Q110 -130 0 -100Q-170 -60 -150 50Q-130 140 20 130Q160 130 150 210Q140 290 -40 290 M-60 -250Q-110 -240 -100 -200Q-60 -180 -20 -200Q40 -230 45 -190Q40 -160 -40 -140Q-210 -90 -200 60Q-180 190 20 180Q100 180 95 215Q80 260 -40 290 M-105 -215L-150 -200L-170 -215 M-150 -200L-165 -180"/><circle cx="-62" cy="-222" r="6"/>
+</g>
 </svg>

@@ -1,14 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Miniatura: Tatuagem Editorial Sombria">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/>
-      <stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-  </defs>
-  <rect width="400" height="300" fill="url(#bg)"/>
-  <g transform="translate(200 140)" stroke="#8B0000" stroke-opacity="0.8" stroke-width="3" fill="none" stroke-linejoin="round">
-    <path d="M-70 60 L 0 -70 L 70 60 Z"/>
-    <line x1="-70" y1="60" x2="70" y2="60"/>
-  </g>
-  <text x="200" y="250" font-family="Georgia, serif" text-anchor="middle" fill="#F5F5F5" font-size="20" letter-spacing="6">TATUAGEM</text>
+<path fill="#6b0f15" d="M0 0H100V300H0Z"/><path fill="#2a1065" d="M100 0H200V300H100Z"/><path fill="#a9bd4c" d="M200 0H300V300H200Z"/><path fill="#e9e2d2" d="M300 0H400V300H300Z"/>
+<g stroke="#1b0709" stroke-width="5" stroke-linejoin="round"><path fill="#e9a63a" d="M18 252V130Q18 78 50 48Q82 78 82 130V252Z"/><path fill="#23596a" d="M50 48Q82 78 82 130V150H50Z"/><path fill="#d2501f" d="M18 150H50V252H18Z"/></g>
+<g transform="rotate(-4 150 150)"><path fill="#f1dc5c" d="M118 66H192V246H118Z"/><path fill="#eae2fa" d="M110 60H184V222L166 240H110Z"/><path fill="#4b21b5" d="M184 222L166 240V222Z"/><path fill="none" stroke="#2f0f86" stroke-width="5" stroke-linecap="round" d="M130 92Q170 84 162 118Q154 142 132 152Q116 172 146 178Q172 184 160 206"/></g>
+<path fill="#c08a4e" d="M236 58H264V82H236Z"/><path fill="#0f2b1f" d="M234 82H266V108Q288 116 288 140V252H212V140Q212 116 234 108Z"/><path fill="#f1ecca" d="M220 148H280V214H220Z"/><path fill="none" stroke="#0f2b1f" stroke-width="4" d="M230 170H270M230 188H270"/>
+<path fill="#17130f" d="M314 48H386V252H314Z"/><path fill="none" stroke="#e9e2d2" stroke-width="4" stroke-linecap="round" d="M350 150V70M350 150V230M350 150L322 88M350 150L378 88M350 150L320 150M350 150L380 150M350 150L322 214M350 150L378 214"/><circle cx="350" cy="150" r="17" fill="#e9e2d2"/>
 </svg>

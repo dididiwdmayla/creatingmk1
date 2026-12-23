@@ -124,7 +124,7 @@ describe("DELETE /api/leads/[id]/demo/videos", () => {
       ...db.getDoc("leads/A"),
       demo: {
         skinId: "tatuagem-editorial",
-        themeId: "sangue",
+        themeId: "vitral",
         dados: { videos: { titulo: "https://storage.googleapis.com/b/demos/A/video-titulo-1.mp4" } },
         atualizadoEm: "2026-07-19T00:00:00.000Z",
       },

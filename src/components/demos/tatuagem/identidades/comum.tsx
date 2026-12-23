@@ -6,7 +6,7 @@ import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
 
 import { limiteDeLuz, NOME } from "../composicao";
-import { palavraMaisLarga } from "../medidas";
+import { medidaDe, palavraMaisLarga } from "../medidas";
 import { Wordmark } from "../Wordmark";
 
 export interface Dado {
@@ -51,11 +51,11 @@ export const n1 = (v: number) => Math.round(v * 10) / 10;
 /**
  * O nome no `<h1>`. O corpo é o maior em que a palavra mais larga ainda cabe
  * na coluna, medido na fonte da identidade; se o operador escolheu outra
- * fonte, vale a estimativa larga.
+ * fonte, vale a medida do pior caso (ver medidas.ts).
  */
 export function Nome({ cena, maiusculas }: { cena: Cena; maiusculas?: boolean }) {
   const { theme, titulo, identidade, data } = cena;
-  const medida = theme.heroTitulo.fonte ? undefined : identidade;
+  const medida = medidaDe(theme, identidade, "nome");
   // "e", "de", "do" andam com a palavra seguinte: nenhuma linha sai só com "e".
   const exibido = titulo.replace(/(^|[ \n])(\p{L}{1,2}) (?=\p{L}{3})/gu, "$1$2\u00a0");
   const texto = maiusculas ? exibido.toUpperCase() : exibido;
@@ -69,6 +69,19 @@ export function Nome({ cena, maiusculas }: { cena: Cena; maiusculas?: boolean })
         limite={limiteDeLuz(tinta, fundo)}
       />
     </h1>
+  );
+}
+
+/**
+ * Nome do serviço. O corpo é o da folha (`--corpo`) e só diminui quando uma
+ * palavra sozinha ("Micropigmentação") não cabe na coluna.
+ */
+export function NomeServico({ cena, servico, i }: { cena: Cena; servico: DemoServico; i: number }) {
+  const medida = medidaDe(cena.theme, cena.identidade, "titulos");
+  return (
+    <div className="ts-cabe" style={estilo({ "--larga": n1(palavraMaisLarga(servico.nome, medida) * 10.3) / 10 })}>
+      <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
+    </div>
   );
 }
 
@@ -167,9 +180,14 @@ export function Preco({ cena, servico, i }: { cena: Cena; servico: DemoServico; 
   if (!prefixo && !curto) return null;
   return (
     <p data-demo-slot={`servicos.${i}.preco`} className="ts-preco">
-      {prefixo && <span className={curto ? "ts-preco-de" : "ts-preco-texto"}>{prefixo}</span>}
-      {prefixo && curto && " "}
-      {curto && <span className="ts-preco-valor">{curto}</span>}
+      {/* O desenho separa prefixo e valor; o leitor de tela ouve a frase inteira. */}
+      {curto && <span className="sr-only">{formatarPrecoServico(servico, idioma, moeda)}</span>}
+      {prefixo && (
+        <span aria-hidden={curto ? true : undefined} className={curto ? "ts-preco-de" : "ts-preco-texto"}>
+          {prefixo}
+        </span>
+      )}
+      {curto && <span aria-hidden className="ts-preco-valor">{curto}</span>}
     </p>
   );
 }
@@ -251,6 +269,7 @@ export function Depoimentos({ cena }: { cena: Cena }) {
               <blockquote data-demo-slot={`depoimentos.${i}.texto`}>{d.texto}</blockquote>
               <p>
                 <cite data-demo-slot={`depoimentos.${i}.autor`}>{d.autor}</cite>
+                {d.contexto && <span data-demo-slot={`depoimentos.${i}.contexto`}>{d.contexto}</span>}
                 {d.nota !== undefined && <span>{m.avaliacaoEstrelas(d.nota)}</span>}
               </p>
             </li>
@@ -315,6 +334,9 @@ export const BASE_CSS = `
 .ts :is(ul, ol) { list-style: none; }
 .ts :is(h1, h2, h3) { font-family: var(--d-display); font-weight: var(--peso, 400); }
 .ts :is(h2, h3, p, dd, li, blockquote) { overflow-wrap: break-word; }
+.ts[data-ts-fonte="editor"] :is(h2, h3) { overflow-wrap: anywhere; hyphens: auto; }
+.ts[data-ts-fonte="editor"] :is(.ts-titulo, h3, .ts-preco-valor) { zoom: .76; }
+.ts[data-ts-fonte="editor"] :is(.ts-cabe, .xi-cartaz) h3 { zoom: 1; }
 .ts cite { font-style: normal; }
 .ts a { color: inherit; text-decoration: none; }
 .ts :is(a, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
@@ -327,6 +349,8 @@ export const BASE_CSS = `
 .ts .ts-texto p + p { margin-top: .9em; }
 .ts .ts-foto { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+.ts .ts-cabe { container-type: inline-size; min-width: 0; }
+.ts .ts-cabe h3 { font-size: min(var(--corpo), 100cqw / var(--larga)); }
 .ts .ts-nome { container-type: inline-size; width: 100%; }
 .ts .d-wordmark { position: relative; display: block; font-family: var(--d-hero-font); font-size: min(var(--teto) * var(--d-hero-escala), 100cqw / var(--larga) * min(var(--d-hero-escala), 1)); line-height: var(--entrelinha, .95); letter-spacing: var(--d-hero-espaco); }
 .ts .d-wordmark-text { display: inline-block; max-width: 100%; white-space: pre-line; overflow-wrap: anywhere; color: var(--tinta); }

@@ -8,7 +8,7 @@ import {
   Item,
   Legenda,
   n1,
-  Nome,
+  Nome, NomeServico,
   Palavras,
   Preco,
   Rodape,
@@ -234,7 +234,7 @@ function Servicos({ cena }: { cena: Cena }) {
             <li key={i}>
               <Ogiva id={`vi-s${i}`} w={200} h={128} raios={7 + (i % 3)} aneis={[16, 44 + (i % 2) * 8, 82, 220]} chumbo={4} semente={31 + i * 7} />
               <div className="vi-servico">
-                <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
+                <NomeServico cena={cena} servico={servico} i={i} />
                 {servico.descricao && <p data-demo-slot={`servicos.${i}.descricao`}>{servico.descricao}</p>}
               </div>
               <Preco cena={cena} servico={servico} i={i} />
@@ -405,10 +405,10 @@ const CSS = `
 /* Serviços: seis lancetas lado a lado, o preço no peitoril. */
 .ts .vi-servicos { background: #4a0910; }
 .ts .vi-lancetas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem .7rem; margin-top: 2.25rem; }
-.ts .vi-lancetas li { display: grid; grid-template-rows: auto 1fr auto; }
+.ts .vi-lancetas li { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .ts .vi-servico { margin-top: -1px; padding: .8rem .75rem 1rem; border: solid var(--chumbo); border-width: 0 5px; background: linear-gradient(#a3211f, #7c121a); }
 .ts .vi-lancetas li:nth-child(4n+2) .vi-servico, .ts .vi-lancetas li:nth-child(4n+3) .vi-servico { background: linear-gradient(#1f6a7c, #174c5a); }
-.ts .vi-servico h3 { font-size: clamp(1.7rem, 7.4vw, 2.1rem); line-height: .9; }
+.ts .vi-servico h3 { --corpo: clamp(1.7rem, 7.4vw, 2.1rem); line-height: .9; }
 .ts .vi-servico p { margin-top: .5rem; line-height: 1.3; }
 .ts .vi-lancetas .ts-preco { display: grid; align-content: center; min-height: 4.4rem; padding: .55rem .75rem .65rem; border: 5px solid var(--chumbo); background: #f2b33d; color: #2a0507; }
 .ts .ts-preco-valor, .ts .ts-preco-texto { font-family: var(--d-display); font-weight: 800; font-size: 2.1rem; line-height: .95; }
@@ -494,7 +494,7 @@ const CSS = `
   .ts .vi-foto .ts-foto { object-position: 38% 50%; }
   .ts .vi-janela-texto .ts-convite { min-height: 21rem; margin-top: -1px; background: var(--chumbo); grid-auto-rows: auto; align-content: stretch; }
   .ts .vi-lancetas { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
-  .ts .vi-servico h3 { font-size: 1.9rem; }
+  .ts .vi-servico h3 { --corpo: 1.9rem; }
   .ts .ts-preco-valor { font-size: 1.9rem; }
 }
 `;

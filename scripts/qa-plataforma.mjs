@@ -6489,7 +6489,7 @@ const LEADS_AUTOMACAO = () => [
     execucaoId: "cap-3",
     pedidoEm: new Date(AGORA.getTime() - 60000).toISOString(),
   }),
-  leadAutomatico("auto-4", "Tattoo Sombra Viva", "tatuagem", "tatuagem-editorial", "sangue", {
+  leadAutomatico("auto-4", "Tattoo Sombra Viva", "tatuagem", "tatuagem-editorial", "vitral", {
     estado: "falhou",
     execucaoId: "cap-4",
     pedidoEm: iso(0.19),

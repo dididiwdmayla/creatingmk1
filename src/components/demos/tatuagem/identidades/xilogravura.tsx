@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { larguraEm, linhasDeCartaz } from "../medidas";
+import { larguraEm, linhasDeCartaz, medidaDe } from "../medidas";
 import {
   Botao,
   Cabeca,
@@ -127,13 +127,14 @@ function Hero({ cena }: { cena: Cena }) {
 }
 
 function Servicos({ cena }: { cena: Cena }) {
+  const medida = medidaDe(cena.theme, "xilogravura", "titulos");
   return (
     <section id="investimento" className="ts-secao xi-servicos">
       <div className="ts-caixa">
         <Cabeca cena={cena} id="investimento" />
         <ul className="xi-cartaz">
           {cena.data.servicos.map((servico, i) => (
-            <li key={i} style={estilo({ "--larga": n1(larguraEm(servico.nome.toUpperCase(), "xilogravura") * 10.3) / 10 })}>
+            <li key={i} style={estilo({ "--larga": n1(larguraEm(servico.nome.toUpperCase(), medida) * 10.3) / 10 })}>
               <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
               <div className="xi-linha">
                 {servico.descricao && <p data-demo-slot={`servicos.${i}.descricao`}>{servico.descricao}</p>}
@@ -170,15 +171,29 @@ function Portfolio({ cena }: { cena: Cena }) {
   );
 }
 
+/** Devolve a cada linha medida em caixa alta as palavras como o lead escreveu. */
+function linhasNoTextoOriginal(texto: string, altas: string[]) {
+  const palavras = texto.trim().split(/\s+/);
+  return altas.map((alta, k) => {
+    const antes = altas.slice(0, k).join(" ").split(" ").filter(Boolean).length;
+    return { alta, linha: palavras.slice(antes, antes + alta.split(" ").length).join(" ") };
+  });
+}
+
 function Frase({ cena }: { cena: Cena }) {
   const texto = cena.data.secoes.statement?.texto;
   if (!texto) return null;
-  const linhas = linhasDeCartaz(texto.toUpperCase(), "xilogravura", 4.6);
+  const medida = medidaDe(cena.theme, "xilogravura", "titulos");
+  // A medida é da caixa alta (é a folha que a aplica); o texto servido fica como o lead escreveu.
+  const linhas = linhasNoTextoOriginal(texto, linhasDeCartaz(texto.toUpperCase(), medida, 4.6)).map(({ alta, linha }) => ({
+    linha,
+    larga: n1(larguraEm(alta, medida) * 10.3) / 10,
+  }));
   return (
     <section id="statement" className="xi-frase" style={estilo({ "--corte": beirada(61, 1.6) })}>
-      <p data-demo-slot="secoes.statement.texto" className="ts-caixa" aria-label={texto}>
-        {linhas.map((linha, i) => (
-          <span key={i} style={estilo({ "--larga": n1(larguraEm(linha, "xilogravura") * 10.3) / 10 })}>
+      <p data-demo-slot="secoes.statement.texto" className="ts-caixa">
+        {linhas.map(({ linha, larga }, i) => (
+          <span key={i} style={estilo({ "--larga": larga })}>
             {linha}{" "}
           </span>
         ))}
@@ -336,7 +351,7 @@ const CSS = `
 /* A frase: composta linha a linha até encostar nas duas bordas. */
 .ts .xi-frase { padding-block: 2.5rem 2.75rem; background: var(--preto); color: var(--osso); clip-path: var(--corte); }
 .ts .xi-frase p { container-type: inline-size; }
-.ts .xi-frase span { display: block; font-family: var(--d-display); font-weight: 900; font-size: min(100cqw / var(--larga), 20rem); line-height: .96; white-space: nowrap; }
+.ts .xi-frase span { display: block; text-transform: uppercase; font-family: var(--d-display); font-weight: 900; font-size: min(100cqw / var(--larga), 20rem); line-height: .96; white-space: nowrap; }
 
 .ts .xi-sobre-grade { display: grid; gap: 1.5rem; }
 .ts .xi-sobre .xi-prova { height: 21rem; margin-right: calc(-1 * var(--borda)); }

@@ -8,7 +8,7 @@ A branch padrão é `claude/radar-architecture-setup-49czui` (não existe `main`
 - [x] Plano
 - [x] Item 1: `vitral` e `xilogravura` (uma escura e uma clara), da abertura ao rodapé
 - [x] Item 2: `decalque` e `botica`, e a prova de identidade (oito sites)
-- [ ] Item 3: textos, demos antigas, listas, testes e verificação visual
+- [x] Item 3: textos, demos antigas, listas, testes e verificação visual
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## O sombrio, em quatro objetos
@@ -69,3 +69,20 @@ como quatro sites nos três tipos; o par juntado foi sempre da `pigmento-vivo`
 (hero: aquarela e boreal; serviços: boreal e terra; portfólio: aquarela e
 boreal), que esta sessão não pode mudar. Não houve segunda rodada porque
 nenhuma identidade desta skin se confundiu.
+
+## Item 3: demos antigas, provadas no servidor e no editor
+
+Com banco falso local (aplicado e revertido na mesma sessão), as quatro demos
+antigas com destaque, fonte, ordem e textos editados abriram na rota pública e
+no editor, foram salvas de novo e nada se perdeu. A prova achou três defeitos
+que os testes não viam, todos corrigidos:
+
+1. a rota pública e o `/interno/demo-qa` pediam a fonte pelo id ANTIGO, e a
+   demo abria na identidade certa com a letra do Vitral;
+2. com fonte larga escolhida no editor, o nome partia no meio da palavra.
+   `medidas.ts` tem agora o pior caso das 24 fontes curadas;
+3. nome de serviço com palavra longa ("Micropigmentação") passava da coluna.
+   O corpo agora sai da palavra mais larga, como no nome do negócio.
+
+A seção nova (`cuidados`) entra antes de "Contato" em demo com ordem salva: é a
+regra comum de `ordemEfetiva`.

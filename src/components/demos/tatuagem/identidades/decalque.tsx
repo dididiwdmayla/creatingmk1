@@ -8,7 +8,7 @@ import {
   Item,
   Legenda,
   n1,
-  Nome,
+  Nome, NomeServico,
   Palavras,
   Preco,
   Rodape,
@@ -172,7 +172,7 @@ function Servicos({ cena }: { cena: Cena }) {
         <ul className="de-soltas">
           {cena.data.servicos.map((servico, i) => (
             <li key={i}>
-              <h3 data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</h3>
+              <NomeServico cena={cena} servico={servico} i={i} />
               {servico.descricao && <p data-demo-slot={`servicos.${i}.descricao`}>{servico.descricao}</p>}
               <Preco cena={cena} servico={servico} i={i} />
             </li>
@@ -318,7 +318,7 @@ const CSS = `
 /* Preços: folha solta, do tamanho da tatuagem. A régua no alto mede. */
 .ts .de-soltas { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .9rem 0; margin-top: 2.25rem; }
 .ts .de-soltas li { position: relative; display: grid; align-content: space-between; gap: .5rem; width: 46%; padding: 1.7rem .9rem .9rem; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px .5rem) 0 0 / 100% .45rem no-repeat, repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 2.5rem) 0 0 / 100% .85rem no-repeat, var(--folha, #ece4fb); color: var(--tinta-folha); line-height: 1.35; }
-.ts .de-soltas h3 { font-size: 1.65rem; line-height: 1; }
+.ts .de-soltas h3 { --corpo: 1.65rem; line-height: 1; }
 .ts .de-soltas .ts-preco { margin-top: .35rem; }
 .ts .ts-preco-valor, .ts .ts-preco-texto { font-family: var(--d-display); font-size: 2rem; line-height: 1; }
 .ts .ts-preco-texto { font-size: 1.45rem; }
@@ -328,7 +328,7 @@ const CSS = `
 .ts .de-soltas li:nth-child(6n+4) { --folha: #4a23b5; color: #f1ecfa; width: 100%; min-height: 21rem; margin-top: -.9rem; }
 .ts .de-soltas li:nth-child(6n+5) { width: 56%; min-height: 14rem; margin-top: -1.1rem; transform: rotate(1.2deg); }
 .ts .de-soltas li:nth-child(6n+6) { --folha: #f2dc5d; width: 41%; transform: rotate(-1.6deg); }
-.ts .de-soltas li:nth-child(6n+3) h3 { font-size: 2.2rem; } .ts .de-soltas li:nth-child(6n+4) h3 { font-size: 3.3rem; } .ts .de-soltas li:nth-child(6n+4) p { max-width: 17rem; font-size: 1.15rem; }
+.ts .de-soltas li:nth-child(6n+3) h3 { --corpo: 2.2rem; } .ts .de-soltas li:nth-child(6n+4) h3 { --corpo: 3.3rem; } .ts .de-soltas li:nth-child(6n+4) p { max-width: 17rem; font-size: 1.15rem; }
 .ts .de-soltas li:nth-child(6n+3) .ts-preco-valor { font-size: 2.7rem; } .ts .de-soltas li:nth-child(6n+4) .ts-preco-valor { font-size: 4.4rem; }
 
 /* Como funciona: as quatro folhas do jogo, abertas em leque. */
@@ -344,7 +344,7 @@ const CSS = `
 .ts .de-camadas p { margin-top: .4rem; }
 
 /* Mesa de luz */
-.ts .de-mesa { background: linear-gradient(#e2d6f8, #f3edfd 30%, #e2d6f8); color: var(--tinta-folha); }
+.ts .de-mesa { background: #eee6fc linear-gradient(#e2d6f8, #eee6fc 20% 80%, #e2d6f8); color: var(--tinta-folha); }
 .ts .de-fotos { display: grid; grid-template-columns: repeat(20, 1fr); margin-top: 2rem; }
 .ts .de-fotos li { position: relative; grid-column: span 10; padding-bottom: 2.1rem; }
 .ts .de-fotos .ts-foto { height: 16rem; }
@@ -379,10 +379,10 @@ const CSS = `
 .ts .de-cuidados-grade { display: grid; gap: 1.75rem; }
 .ts .de-cuidados li { padding: 1rem 0 1rem 2.2rem; border-top: 1.5px dashed #a48ee6; background: linear-gradient(#f2dc5d 0 0) 0 1.95rem / 1.3rem 2px no-repeat, linear-gradient(#f2dc5d 0 0) .58rem 1.33rem / 2px 1.3rem no-repeat; }
 .ts .de-cuidados h3 { font-size: 1.6rem; line-height: 1.1; }
-.ts .de-cuidados p { margin-top: .2rem; }
+.ts .de-cuidados li p { margin-top: .2rem; }
 
 /* A frase, e as cópias que o carbono deixou nas folhas de baixo. */
-.ts .de-frase { padding: 3.5rem var(--borda) 5rem; background: linear-gradient(115deg, #1f0b4f, #4a23b5 45%, #2a1166 60%, #1f0b4f); }
+.ts .de-frase { padding: 3.5rem var(--borda) 5rem; background: #331582 linear-gradient(115deg, #1f0b4f, #4a23b5 45%, #2a1166 60%, #1f0b4f); }
 .ts .de-frase p { max-width: 62rem; margin-inline: auto; font-family: var(--d-display); font-size: clamp(3rem, 14vw, 7.4rem); line-height: 1.08; text-align: center; text-wrap: balance; text-shadow: .03em .05em 0 #7a55e0, .06em .1em 0 #4f2bb8; }
 
 .ts .ts-falas { display: grid; gap: 1.2rem; margin-top: 2rem; }

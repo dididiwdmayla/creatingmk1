@@ -14,6 +14,7 @@ import { XILOGRAVURA } from "./identidades/xilogravura";
 import { LedEdges } from "./interactive/LedEdges";
 import { Menu } from "./interactive/Menu";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
+import { medidaDe } from "./medidas";
 import { TATUAGEM_SECOES } from "./secoes";
 
 /**
@@ -126,6 +127,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     <div
       style={vars}
       data-ts={identidade}
+      data-ts-fonte={medidaDe(theme, identidade, "titulos") === "editor" ? "editor" : undefined}
       data-ts-alinha={heroTitulo.alinhamento}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
