@@ -265,7 +265,7 @@ describe("capturas.ancoras (marcação de âncoras de captura)", () => {
     expect(config.capturas.ancoras["barbearia-editorial"]).toEqual([
       "hero",
       "servicos",
-      "depoimentos",
+      "equipe",
     ]);
   });
 

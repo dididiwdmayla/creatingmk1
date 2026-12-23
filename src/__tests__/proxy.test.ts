@@ -156,4 +156,14 @@ describe("proxy (proteção por sessão multiusuário)", () => {
     const { error } = await res.json();
     expect(error.code).toBe("config_error");
   });
+
+  it("modo Apresentação: usar é público, abrir exige sessão, e o painel abre sem login", async () => {
+    for (const path of ["/api/demo-apresentacao", "/demo/painel/abc"]) {
+      const res = await proxy(request(path));
+      expect(res.headers.get("x-middleware-next")).toBe("1");
+    }
+    for (const path of ["/api/apresentacoes", "/api/demo-apresentacao/x", "/api/demo-apresentacoes"]) {
+      expect((await proxy(request(path))).status).toBe(401);
+    }
+  });
 });

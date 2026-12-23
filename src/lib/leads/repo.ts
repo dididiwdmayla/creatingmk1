@@ -4,6 +4,7 @@ import { aplicarVisita, completarVisita } from "@/lib/demos/visitas";
 import type { AprovacaoDemo, DemoDataPatch, LeadDemo, TemaPatch } from "@/lib/demos/types";
 import { InvalidTransitionError, NotFoundError, ValidationError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import type { DetalhesLugar, HorariosLugar, PlaceBasico } from "@/lib/places/client";
 import { isSiteProprio } from "@/lib/site-proprio";
 import { horarioLocalNoDisparo } from "./janelaContato";
@@ -486,6 +487,7 @@ export async function saveDemo(
     dados: DemoDataPatch;
     tema?: TemaPatch;
     idioma?: string;
+    simulacao?: SimulacaoDemo;
   },
   now: Date = new Date(),
   userId?: string,

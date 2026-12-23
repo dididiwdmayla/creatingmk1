@@ -5,6 +5,7 @@ import type { DemoDataPatch, TemaPatch } from "@/lib/demos/types";
 import { aplicarVisita, completarVisita, type CompletarVisita, type EntradaVisita } from "@/lib/demos/visitas";
 import { NotFoundError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 import { patchIdentidadeAvulsa } from "./identidade";
 import { DEMOS_AVULSAS_COLLECTION, type DemoAvulsa, type IdentidadeAvulsa } from "./types";
@@ -111,7 +112,14 @@ export async function criarDemoAvulsa(
 export async function saveDemoAvulsa(
   db: AppDb,
   id: string,
-  demo: { skinId: string; themeId: string; dados: DemoDataPatch; tema?: TemaPatch; idioma?: string },
+  demo: {
+    skinId: string;
+    themeId: string;
+    dados: DemoDataPatch;
+    tema?: TemaPatch;
+    idioma?: string;
+    simulacao?: SimulacaoDemo;
+  },
   now: Date = new Date(),
 ): Promise<DemoAvulsa> {
   const avulsa = await requireAvulsa(db, id);

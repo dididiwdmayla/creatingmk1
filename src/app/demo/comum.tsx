@@ -1,27 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 
+import { CamadaApresentacao } from "@/components/simulacao/CamadaApresentacao";
 import { appPassword, lerSessaoToken, SESSION_COOKIE } from "@/lib/auth";
 import { classificarVisitaInterna, DEVICE_COOKIE } from "@/lib/device";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
 import { barraModoEfetivo, corDaBarra } from "@/lib/demos/barra/modos";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
-import { montarDemoDataAvulsa } from "@/lib/demos/avulsas/identidade";
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import type { CapturaComposta } from "@/lib/demos/capturas/estado";
 import { PREVIA_ALTURA, PREVIA_LARGURA } from "@/lib/demos/capturas/previa.mjs";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
+import { dadosEfetivos } from "@/lib/demos/fonte";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
-import { montarDemoData } from "@/lib/demos/montar";
 import { getSkin, getTheme } from "@/lib/demos/registry";
 import { aplicarTema } from "@/lib/demos/tema";
-import { exemploDaSkin, idThemeAtual, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
+import { idThemeAtual, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
 import type { LeadDemo } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
 import { compararEmTempoConstante } from "@/lib/seguranca";
+import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import { getUsuario } from "@/lib/usuarios/repo";
 
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
@@ -103,16 +104,8 @@ export async function resolverDemo(fonte: FonteDemo) {
   const theme = introSuprimidaPelaCaptura(h.get(CAPTURA_HEADER), process.env.CAPTURA_SECRET)
     ? { ...temaBase, intro: false }
     : temaBase;
-  // A ÚNICA bifurcação de conteúdo entre as duas famílias: com lead, a
-  // camada `dadosDoLead` entra no meio; sem ele, a identidade em branco
-  // toma o lugar dela (nada de texto de template se passando por dado do
-  // negócio numa página pública).
-  // Camada 1 da montagem: o exemplo da VARIANTE escolhida (skin sem
-  // variantes devolve o demoDataExemplo de sempre) — ver lib/demos/variantes.ts.
-  const exemplo = exemploDaSkin(skin, fonte.demo.themeId);
-  const data = fonte.lead
-    ? montarDemoData(exemplo, fonte.lead, fonte.demo.dados, skin.id)
-    : montarDemoDataAvulsa(exemplo, fonte.demo.dados, skin.id);
+  // Com lead ou sem lead: ver lib/demos/fonte.ts.
+  const data = dadosEfetivos(skin, fonte.demo, fonte.lead);
 
   // Só busca (import dinâmico) as fontes curadas que o editor de fato
   // escolheu — o resto da lista nunca chega a ser fetched pelo cliente.
@@ -303,19 +296,36 @@ export async function geoDaVisita(): Promise<
   return { pais, regiao, cidade };
 }
 
-/** A árvore da demo pública — idêntica nas duas rotas. */
+/** As variáveis de fonte que a skin (e a camada de apresentação) usa. */
+export function classeDeFontes({
+  theme,
+  extraFontClassName,
+  varianteFontClassName,
+}: Pick<DemoResolvida, "theme" | "extraFontClassName" | "varianteFontClassName">): string {
+  return `${theme.lancheria ? "" : demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`;
+}
+
+/**
+ * A árvore da demo pública — idêntica nas duas rotas.
+ *
+ * `apresentacao` só chega com um segredo válido na URL (ver
+ * ./apresentacao.ts) e acrescenta a camada DEPOIS da árvore, sem tocar nela:
+ * sem segredo, o que sai daqui é o mesmo de sempre, byte a byte.
+ */
 export function PaginaDemo({
   resolvida,
   visitante,
   visitaId,
+  apresentacao,
 }: {
   resolvida: DemoResolvida;
   visitante: VisitanteInterno;
   visitaId?: string;
+  apresentacao?: DadosDaApresentacao;
 }) {
-  const { theme, data, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente } = resolvida;
-  return (
-    <div className={`${theme.lancheria ? "" : demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
+  const { theme, data, efeitoFundo, camada, fonte, Componente } = resolvida;
+  const pagina = (
+    <div className={classeDeFontes(resolvida)}>
       {/*
         O layout raiz fixa <html lang="pt-BR"> (compartilhado por todo o
         app — Radar é uma ferramenta interna em pt-BR). A demo pública é a
@@ -358,5 +368,12 @@ export function PaginaDemo({
       {visitante.interna && <SeloVisitaInterna nomeUsuario={visitante.nomeUsuario} />}
       {visitaId && <VisitaTracker id={fonte.id} avulsa={fonte.avulsa} visitaId={visitaId} />}
     </div>
+  );
+  if (!apresentacao) return pagina;
+  return (
+    <>
+      {pagina}
+      <CamadaApresentacao dados={apresentacao} classeDeFontes={classeDeFontes(resolvida)} />
+    </>
   );
 }

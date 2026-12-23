@@ -9,8 +9,8 @@ trabalho: `claude/nice-ritchie-ium2uv`, a partir da padrão
 - [x] Plano
 - [x] Item 1: base nova, `cadeira` e `espelho`
 - [x] Item 2: `espuma`, `rolo` e prova de identidade
-- [ ] Item 3: textos, demos antigas, listas, testes e conferência visual
-- [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Item 3: textos, demos antigas, listas, testes e conferência visual
+- [x] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
@@ -77,3 +77,19 @@ serviços e equipe. O avaliador só recebeu as imagens.
   ponta do cordão de espuma e faixa vazia no pé da abertura da `espuma`.
 - Sem segunda rodada: o que se confundiu é a Sul, e mexer nela está fora deste
   trabalho.
+
+## Verificação do Item 3 (23/12/2026)
+
+- **Demos antigas no servidor e no editor**: os cinco ids, puros e com cor,
+  fonte, ordem, preços, equipe, depoimento e textos editados. Nada se perdeu.
+  Achado e corrigido: a fonte era buscada pelo id cru, então `creme` abria na
+  `espuma` com a letra da `cadeira`.
+- **Editor**: o grupo de depoimentos sumia em skin sem exemplo; agora fica
+  quando a seção está no contrato, senão não haveria onde cadastrar o primeiro.
+- **Contraste**: medido em pixel nas quatro, em 390 e 1440, contra o que está
+  atrás de cada texto. Tudo acima de 4,5:1.
+- **Hero de desktop**: refeito para nome longo caber no primeiro quadro; na
+  `espuma` a faixa não encobre mais a frase, e no `espelho` a frase subiu na
+  prateleira.
+- **Fora daqui**: `multimarcas-vortice` / `campo` reprova no portão de CLS
+  (1,05, a grade de carros se move sozinha). Skin não tocada neste trabalho.

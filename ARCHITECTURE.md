@@ -40,6 +40,8 @@ src/
       [leadId]/page.tsx             # ✅ demo PÚBLICA do lead (só Firestore; lead sem demo → página NEUTRA com 200, lead inexistente → 404); casca fina sobre comum.tsx
       Indisponivel.tsx              # ✅ a página NEUTRA da demo apagada ("esta demonstração não está mais disponível"): sem skin, sem o nome do negócio, claro/escuro do sistema
       avulsa/[id]/page.tsx          # ✅ demo PÚBLICA AVULSA (sem lead) — gêmea da de cima, lendo /demosAvulsas (ver "Demos avulsas")
+      apresentacao.ts               # ✅ o `?ap=` das duas rotas públicas: segredo válido → dados da camada; qualquer outra coisa → demo comum (ver "Modo Apresentação")
+      painel/[segredo]/page.tsx     # ✅ o PAINEL DO DONO da apresentação: sem login, com o tema da skin; segredo que não é de painel → página neutra
       VisitaTracker.tsx              # ✅ beacon de duração/scroll + marcador de dispositivo (ver "Visitas à demo")
       SeloVisitaInterna.tsx          # ✅ selo fixo "Vendo como membro" quando a visita é interna (decisão sempre no servidor)
     demo-preview/page.tsx           # ✅ preview do editor (iframe; estado via postMessage; protegida por senha)
@@ -102,6 +104,8 @@ src/
       leads/[id]/capturas/route.ts  # ✅ POST enfileira a geração de capturas do lead e dispara o workflow (sessão; token do GitHub só em env)
       capturas/route.ts             # ✅ GET estado por ids (acompanhamento) / POST lote a partir de um grupo
       leads/[id]/demo/route.ts      # ✅ PUT configuração da demo / DELETE exclui demo + imagens
+      apresentacoes/route.ts        # ✅ POST abre / DELETE encerra a apresentação de uma demo (sessão)
+      demo-apresentacao/route.ts    # ✅ GET consulta / POST evento da apresentação (PÚBLICA; quem abre é o segredo)
       leads/[id]/demo/imagens/route.ts # ✅ POST upload de imagem de slot / DELETE volta ao placeholder
       leads/[id]/demo/videos/route.ts  # ✅ POST upload de vídeo-no-título / DELETE volta ao fallback (opt-in por skin)
       leads/[id]/demo/sugestao/route.ts # ✅ POST sugestão de IA da demo (Gemini; SKU aiGeneration)
@@ -328,23 +332,11 @@ src/
     RadarSweep.tsx                  # decoração de sweep de radar (CSS puro)
     demos/                          # ✅ skins da Forja de Demos (um pacote por skin)
       barbearia/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          ScrollHeader.tsx           # header que reage ao scroll
-          TypewriterText.tsx         # máquina de escrever fiel ao original
-          TeamCard.tsx               # card da equipe + HairParticles no hover
-          HairParticles.tsx          # fios de cabelo caindo (rAF, sem lib)
-          AnimatedScissors.tsx       # tesourinha animada (motion)
-          CustomCursor.tsx           # cursor contextual com spring (motion)
-          cursorIcons.tsx            # ícones do cursor (navalha/pente/máquina/tesoura)
-          IntroExperience.tsx        # orquestra cursor + intro + sessionStorage
-          IntroAnimation.tsx         # navalha corta a tela (motion)
-          RazorBlade.tsx             # navalha decorativa da intro
-          SparkParticles.tsx         # faíscas da intro (motion)
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
+        Skin.tsx                    # um HTML para as quatro identidades; `theme.barbearia.desenho` escolhe a folha
+        variantes.ts / themes.ts / exemplo.ts / secoes.ts / fontes.ts
+        desenhos/                   # base.ts + uma folha de estilo inteira por identidade (cadeira, espelho, espuma, rolo)
+        pecas/                      # o que só um desenho tem: Encosto, NomeFundido, Navalha, Ferramentas; linhas.ts parte o nome
+        interactive/                # Nav, SectionReveal, TypewriterText, LedEdges
       tatuagem/
         Skin.tsx                    # composição { data, theme }, sem hooks próprios
         GothicLetters.tsx           # letras góticas gigantes atrás do conteúdo (chrome fixo)
@@ -554,7 +546,7 @@ Tudo na árvore acima está implementado e testado (testes automatizados para tu
   },
   "capturas": {                                 // ✅ âncoras de captura por skin (ver "Capturas por âncora de seção")
     "ancoras": {                                // skinId → até 3 ids de SEÇÃO, na ordem em que as capturas saem
-      "barbearia-editorial": ["hero", "servicos", "depoimentos"]
+      "barbearia-editorial": ["hero", "servicos", "equipe"]
     }
   },
   "janelasContato": {                           // ✅ faixas de nível por família e por dia (ver "Barra do dia")
@@ -801,6 +793,27 @@ Alimenta o widget "Buscas recorrentes" do dashboard via `GET /api/cron/status`. 
 
 Sobre a **cor**: paleta fixa de 10 (validada contra a superfície escura: banda de luminância, croma e contraste ≥3:1). Com 10 hues a separação CVD de todos os pares é matematicamente inviável — por isso a cor é sempre reforço redundante: o nome da busca acompanha o badge em texto. Docs antigos sem `cor` ganham fallback estável na leitura.
 
+### `/apresentacoes/{hash da demo}` — a apresentação aberta de uma demo
+
+```jsonc
+{
+  "id": "3f9c…",                 // hash de família + id da demo: UM doc por demo
+  "demoId": "ChIJ…", "avulsa": false,
+  "segredoCliente": "3f9c…", "segredoPainel": "3f9c…",  // id + 128 bits aleatórios cada
+  "criadoEm": "…", "criadoPor": "ana", "encerradaEm": "…",  // encerradaEm só quando encerrada
+  "vistoCliente": 1767700000000, "vistoPainel": 1767700000000,  // presença, gravada a cada 10 s no máximo
+  "estado": {
+    "seq": 7,                     // sobe a cada evento aceito; é o "último número visto"
+    "expiraEm": 1767740000000,    // 12 h depois de criada
+    "vistos": ["…"],              // ids já aplicados: o reenvio não conta duas vezes (teto de 400)
+    "config": { "modulos": ["agendamento"], "agendamento": { /* itens, faixas, fuso… */ } },
+    "modulos": { "agendamento": { "lista": [ /* agendamentos; `exemplo: true` nos que já nascem */ ] } }
+  }
+}
+```
+
+Começar outra na mesma demo sobrescreve o doc, e os segredos antigos deixam de bater. O cron diário apaga as vencidas e as encerradas. Ver "Modo Apresentação".
+
 ### `/mensagens/{uuid}` — uma mensagem privada por doc
 
 ```jsonc
@@ -925,8 +938,12 @@ Formato de erro padrão em todas as rotas:
 | `/api/frases/migrar` | DELETE | — (admin) | `200 { apagadas }` — descarta as entradas antigas restantes · `401` · `403` | — |
 | `/api/hoje` | GET | — (exige sessão identificável) | `200 { novos[], followUps[], demosParadas[], novosDesde, followUpDias, mensagemPadrao, metaProspeccao: { dia, semana }, buscas[] }` · `401` | — |
 | `/api/mundo` | GET | query: `familia` (chave de `janelasContato`; ausente/desconhecida → a primeira) | `200 { familia, familias[], agora, paises: [{ codigo, nome, idiomas, horaLocal, faixa, indice: { indice, fonte, cidades }, totalLeads, leads[] }], emBreve? }` | — (**derivada**: nenhuma) |
-| `/api/cron` | GET | header `Authorization: Bearer ${CRON_SECRET}` (fora da sessão — exceção no proxy) | `200 { execucao }` · `401` · `503 config_error` (sem CRON_SECRET) | mesmo pipeline de `/api/search`, por busca recorrente |
+| `/api/cron` | GET | header `Authorization: Bearer ${CRON_SECRET}` (fora da sessão — exceção no proxy) | `200 { execucao, apresentacoesApagadas }` · `401` · `503 config_error` (sem CRON_SECRET) | mesmo pipeline de `/api/search`, por busca recorrente |
 | `/api/cron/status` | GET | — | `200 { ultima, recorrentes }` | — |
+| `/api/apresentacoes` | POST | `{ demoId, avulsa, utcOffsetMinutes, nova? }` (exige sessão) | `200 { segredoCliente, segredoPainel, criadoEm, expiraEm, reaberta, mudou }` (com uma aberta devolve a mesma; `nova: true` encerra e recomeça; `mudou` = a demo foi editada depois que ela começou) · `400` · `401` · `404` | — |
+| `/api/apresentacoes` | DELETE | `{ demoId, avulsa }` (exige sessão) | `200 { ok: true }` · `400` · `401` | — |
+| `/api/demo-apresentacao` | GET | cabeçalho `x-apresentacao: <segredo>`, query `visto`, `outro` (fora da sessão — exceção exata no proxy) | `200 { seq, modulos, outro }` · `204` (sem novidade) · `404` (segredo errado, torto ou inexistente: a mesma resposta) · `410` (encerrada ou vencida) | — |
+| `/api/demo-apresentacao` | POST | `{ segredo, evento: { id, modulo, tipo, dados } }`, até 4 KB (idem) | `200 { ok: true, visao }` (aplicado ou repetido) · `409 { ok: false, motivo, visao }` · `400` · `404` · `410` · `413` | — |
 | `/api/automacao/planejar` | POST | `{ disparo?, runUrl? }` · header `Authorization: Bearer ${AUTOMACAO_SECRET}` (fora da sessão — exceção exata no proxy) | `200 { acao: "executar", execucaoId, estoque, falta, unidades }` · `200 { acao: "nada", execucaoId, motivo }` · `401` · `409 conflict` (outra execução com a trava) · `503` (sem a env) | — |
 | `/api/automacao/passo` | POST | `{ execucaoId }` · idem | `200 { temTrabalho, esperarSegundos?, unidade? }` · `401` · `404` · `409` · `503` | Text Search / Gemini, conforme a unidade (sempre por `reserveQuota`) |
 | `/api/automacao/finalizar` | POST | `{ execucaoId?, erro?, motivo?, disparo?, runUrl? }` · idem | `200 { execucao }` (idempotente; sem `execucaoId` e com `erro` grava uma execução falha) · `400` · `401` · `404` · `503` | — (dispara o workflow de capturas) |
@@ -1137,35 +1154,55 @@ Regras do sistema:
 
 **Histórico — por que a `lancheria-2` existe.** Meia-Noite, Diner, Prático e Cantina chegaram como quatro `SkinDefinition` sobre o mesmo componente (`@radar/lancheria-rx`), cada uma com um preset único, e fora do sistema de personalização: a aba Imagens e a aba Estrutura eram substituídas por um aviso, a aba Tema desviava para um painel de três controles, `demoDataExemplo.imagens` era `{}`, e o teste de contrato do registro tinha três exceções `if (!skin.themeDefault.lancheria)`. A comparação das quatro (render de SSR, esqueleto de blocos, slots e knobs) mostrou **uma** divergência estrutural — o Prático não emitia `section.hero-faixa` — e nenhuma seção inventada: o resto era textura, paleta e cópia. Viraram quatro variantes de `lancheria-2`, e as exceções caíram junto. Os quatro `skinId` antigos continuam resolvendo por `SKINS_MIGRADAS` no registro (regra na RESOLUÇÃO, sem tocar no banco — mesma filosofia de `EFEITOS_MIGRADOS`), e o id da variante é o mesmo `themeId` que a demo já gravava.
 
-### Barbearia Editorial — migração de presets para variantes
+### Barbearia Editorial (`barbearia-editorial`) — a barbearia de ofício
 
-`barbearia-editorial` mantém uma entrada de skin, nove seções (`hero`,
-`agendamentoRapido`, `filosofia`, `servicos`, `equipe`, `ritual`, `depoimentos`,
-`agendamento`, `contato`) e sete slots de imagem. Só `hero` é fixa. As variantes
-Norte, Meia-noite, Creme e Vinho vivem em `barbearia/variantes.ts`; a composição
-é parametrizada por `Theme.barbearia`, sem quatro caminhos de render. A ordem
-continua em `criarVariante` → `exemploDaSkin` → `montarDemoData` → `secoesVisiveis`.
+Quatro identidades, cada uma nascida de um objeto do ramo, sobre o mesmo
+contrato: nove seções (`hero`, `agendamentoRapido`, `filosofia`, `servicos`,
+`equipe`, `ritual`, `depoimentos`, `agendamento`, `contato`) e sete slots.
+
+| Variante | Ideia | Como o nome aparece | Fundo |
+|---|---|---|---|
+| `cadeira` | a cadeira reclinável, couro e metal | fundido entre os trilhos do apoio de pé | bordô, escuro |
+| `espelho` | o espelho embaçado depois da toalha quente | escrito com o dedo no vapor, com a loja nítida dentro da letra | azul-petróleo, escuro |
+| `espuma` | a passada da navalha na espuma | dentro das faixas raspadas, uma linha por passada | branco e verde, claro |
+| `rolo` | o estojo de lona com um bolso por ferramenta | a estêncil na frente do bolso | ocre e jeans |
+
+- **Um HTML, quatro folhas** (`barbearia/desenhos/`): `theme.barbearia.desenho`
+  escolhe a folha e só ela sai no `<style>`, depois da `base`. Os antigos
+  parâmetros de composição saíram: no celular eles empilhavam tudo igual.
+- **O nome cabe sempre, sem medir nada em script**: `--be-palavra`,
+  `--be-linha` e `--be-linhas` limitam o corpo do `h1` por largura e, no
+  desktop, por altura. Na `cadeira`, `textLength` estica a palavra entre os
+  trilhos. Fonte trocada no editor entra com `--be-letra` 0,86 (a mais larga
+  da lista curada): encolhe, mas não passa da borda.
+- **O `h1` é sempre o nome.** `secoes.hero.titulo` editado aparece logo abaixo
+  (`linhaDeApoio`). `subtitulo` só com número ("01") de demo antiga não volta.
+- **Destaque como letra** (`--be-realce`): a cor do operador só vira texto
+  quando passa 4,5:1 nos três fundos; senão a letra usa a cor de texto.
+- **`depoimentos` nasce vazia**: a âncora existe com altura zero e o link do
+  menu some. O grupo continua no editor porque a seção está no contrato, e o
+  primeiro depoimento cadastrado faz a seção aparecer. Por isso a âncora de
+  captura padrão é `equipe`.
+- **Ids antigos**: `norte`, `vinho` e `oliva` abrem na `cadeira`,
+  `meia-noite` no `espelho`, `creme` na `espuma` (`themeAliases`). Vale para
+  tema, exemplo, PUT **e fonte**: quem chama `fontesVariante` passa o id por
+  `idThemeAtual`, senão a demo abre no desenho certo com a fonte da default.
+- **Movimento por variante**, só em CSS e só de `transform`: o apoio de pé
+  bascula, a gota escorre, a navalha corre a faixa, as ferramentas sobem do
+  bolso. Nada disso existe com `prefers-reduced-motion`, e nada esconde
+  conteúdo no HTML.
+- **Portões** (23/12/2026): `qa-barbearia.mjs`, 64 casos verdes (4 variantes ×
+  360/390/540/1440 × nome curto e longo × com e sem JavaScript), 6.098 a
+  7.065 px de página em 390; fps 59 a 60 nas 20 células; CLS até 0,031;
+  28 imagens sem colapso. Plano e prova de identidade em
+  [docs/plano-refazer-barbearia-editorial.md](docs/plano-refazer-barbearia-editorial.md).
+  [qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md) é o
+  registro da versão anterior.
+- **Teste próprio**: `barbearia-contrato.test.tsx`. Harness:
+  `/interno/demo-qa?skin=barbearia-editorial&preset=<variante>`.
+
 O diff de ordem compara com a BASE da variante, não com o contrato neutro:
 abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.
-
-**ID público coerente:** Vinho usa `vinho`. `SkinDefinition.themeAliases` declara
-`oliva: vinho` só nesta skin. `idThemeAtual` atende `getTheme`, `getVariante`,
-`exemploDaSkin` e a validação do PUT. O editor abre a seleção canônica; salvar
-um payload legado grava `vinho`, sem migração em lote do banco.
-
-**Atalho de conversão:** na Creme e na Vinho, `agendamentoRapido` vem imediatamente
-após o hero. Enterrá-lo depois dos perfis/ritual contrariava sua função. A
-narrativa editorial começa após o atalho; a Meia-noite mantém serviços antes
-dele para permitir a escolha do serviço/preço primeiro.
-
-**Origem SSR:** intro não é barreira sem JavaScript; as duas metades decorativas
-não são h1. O título completo já está no HTML e o typewriter preserva sua caixa;
-reveals só são ativados no cliente, sem esconder o documento servido. A trava
-específica usa um DOM parseado sem executar scripts, exige nome dentro do h1 da
-âncora hero, e o laço `qa-barbearia.mjs` confirma visibilidade com
-`javaScriptEnabled:false`. Fotos da equipe têm seus próprios `data-demo-slot`.
-`DemoData.imagensAlt` é opt-in por skin, com chaves declaradas no exemplo,
-validação estrita, edição e diff por slot; string vazia é alt decorativo.
 
 #### Lacuna sistêmica dos laços: preset não selecionado
 
@@ -1220,15 +1257,6 @@ com o defeito.
 Na `barbearia-editorial`, o endereço fictício foi retirado de `BARBEARIA_EXEMPLO`;
 lead sem endereço não emite o slot nem o botão de rota. O teste específico
 cobre as quatro variantes e não depende da blocklist histórica incompleta.
-
-**Fechamento da validação (2026-09-21):** 20/20 células variante × modo de cor
-aprovadas em CPU 4×, celular 390×844/DPR 2, grão intensidade 3, cinco cargas por
-célula e rolagem ativa. Menor mediana: 52,4 FPS (piso 45); nenhum modo desabilitado.
-Barra sem divergências nas quatro variantes e 28 imagens sem colapso. O halo de
-foto que divergira na Norte foi corrigido usando o token de borda na sombra,
-sem alterar o limiar do portão. Heroes com nome completo verificados sem JS em
-390/1100 px. Resultados, limitações da instrumentação e leituras brutas em
-[qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md).
 
 ### Tatuagem Editorial — migração de presets para variantes
 
@@ -1373,7 +1401,7 @@ invadiam o território das quatro variantes novas (existia um `diner` e um
 que preserva a conversão fiel do material bruto. `SkinDefinition.
 themeAliases` mapeia SÓ por fundo (claro→claro, escuro→escuro): nenhuma
 demo já publicada troca de luminância por causa da migração. Mesmo
-precedente `oliva: vinho` da barbearia; sem migração de banco.
+precedente dos apelidos da barbearia; sem migração de banco.
 
 **Quatro tipos de casa, e a lógica de pedido de cada um** — é a lógica de
 pedido que justifica a composição, não o contrário:
@@ -2314,6 +2342,7 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Edição por slot**: clique em qualquer elemento com `data-demo-slot` no preview → o iframe devolve o caminho por `postMessage` → o editor abre a aba/grupo certo e foca o campo (`campo-{slot}`). Links/CTAs não navegam dentro do preview (capture + preventDefault).
 - **Painel em abas**: Conteúdo (negócio, serviços, depoimentos e cada seção do contrato da skin, com listas add/remove), Imagens (trocar/remover por slot de imagem + seção "Vídeo no título" quando a skin declara `videoSlots`, com aviso de peso/fallback), Tema (skin, **presets — ou VARIANTES, quando a skin tem o eixo: mesma fileira, com o rótulo claro/escuro de cada uma**, cor primária com amostra do ink calculado, fontes display/corpo da lista curada, raio, densidade, animação, toggle da Intro, hover, animação de clique, efeito de fundo, **cor do efeito** e **cor do LED** (os cinco modos — ver "Modos de cor"), **LED** e o bloco **Título principal (hero)** — fonte/escala/alinhamento) e Estrutura (drag-and-drop via `Reorder` do `motion`, ocultar/exibir, alinhamento, **animação de entrada** onde a skin oferece e o liga/desliga de **animação por seção**, presente também nas seções fixas).
   A aba Tema **esconde o que a skin não pode honrar**, em vez de oferecer controle morto: numa skin de tema calibrado (`temaCalibrado` — tipografia/raio/densidade/animação vêm do pacote dela) somem cor primária, fontes, raio, densidade, animação, hover, clique e o bloco do título hero, e entram no lugar os papéis de cor que aquela skin realmente tem; idioma e país somem quando a skin declara `localeFixo`. Na aba Estrutura, o liga/desliga de animação por seção some quando a skin declara `animacaoPorSecao: false` (componente externo, sem wrapper de entrada onde pendurar a animação).
+- **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação — módulos, duração, profissionais e horário da agenda. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
 
@@ -2893,6 +2922,50 @@ lead sem telefone/Instagram, só que a avulsa os torna o caso comum:
 As outras seis skins já degradavam bem: barbearia/tatuagem caem numa
 âncora da própria página, lancheria/petshop mostram o toast "disponível na
 versão completa".
+
+## Modo Apresentação (`src/lib/simulacao` + `src/components/simulacao` + `/demo/painel/{segredo}`)
+
+Venda presencial: um celular é o cliente navegando na demo, o outro é o painel do dono, e o que acontece em um aparece no outro em até 2 segundos. Também roda com um celular só, sem internet depois de carregado. Vale para toda demo, de lead e avulsa, em toda skin, **sem editar skin nenhuma**. O desenho e o porquê de cada decisão estão em `docs/plano-simulacao.md`.
+
+A agenda funciona de verdade: grava, sincroniza e disputa horário. Só o que já nasce ocupado é exemplo, e está marcado no dado (`exemplo: true`) e na tela.
+
+### As três camadas
+
+1. **As regras** (`src/lib/simulacao/nucleo.ts` + `modulos/`): `aplicarEvento(estado, evento)`, pura, sem rede, banco ou relógio. O servidor a aplica dentro da transação; o navegador aplica a MESMA função para responder ao toque antes da rede, e para rodar inteiro sem internet. Regra nova entra aqui, nunca num dos dois lados.
+2. **O canal** (`sincronia.ts`): `criarCanalRemoto` consulta a cada 1,5 s, para com a tela oculta, passa a 5 s depois de 2 minutos parada, guarda na aba os eventos sem sinal e os reenvia em ordem; `criarCanalLocal` é o do celular único. As telas só conhecem `CanalSimulacao` e não sabem qual dos dois têm.
+3. **As telas** (`src/components/simulacao`): a folha do cliente, o painel e a notificação. A aparência sai do `Theme` ativo por `aparenciaDoTema`, que garante contraste AA em todo tema (testado em todas as skins × variantes). O CSS é um `<style>` próprio da camada: nada em `globals.css`.
+
+### Como entra na demo
+
+`src/app/demo/apresentacao.ts` resolve `?ap=` nas duas rotas públicas e entrega `apresentacao` a `PaginaDemo`, o único ponto por onde toda skin passa. **Sem segredo válido, nada muda**: o HTML da demo comum é o mesmo (conferido em build real contra a versão anterior, nas 48 variantes, lead e avulsa). Com ele, a página não registra visita, não mostra "Vendo como membro" e carrega a camada sob demanda.
+
+A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e envio de formulário abrem o módulo principal; telefone, mapa e Instagram seguem normais. Se a mensagem do link, ou o cartão em volta do botão, traz o nome de um serviço, ele já vem escolhido (`itemDoToque`). Um script embutido segura toques dados antes de a camada carregar.
+
+**Lead sem WhatsApp**: só na apresentação, `data.whatsapp` recebe uma frase curta com um dígito, o bastante para a skin desenhar os botões sem mostrar número inventado. Nada é gravado.
+
+### Segredos e limites
+
+- Dois segredos por apresentação, 128 bits aleatórios cada, comparados em tempo constante. O **papel sai do segredo**, nunca do corpo: o do cliente não lê nem escreve como painel. Errado, torto e inexistente respondem igual.
+- Abrir exige login; usar exige só o segredo, porque o segundo celular pode ser o do próprio dono.
+- 12 horas, 400 eventos, corpo de 4 KB, evento repetido conta uma vez. **Nenhum texto livre viaja**: o evento leva índices e minutos, e o nome é sempre "Cliente teste".
+- A consulta custa no máximo uma leitura de documento. Não toca `/leads`, `/usage`, métrica, meta ou cota, e não chama Google nem Gemini.
+
+### Abrir uma apresentação
+
+"Apresentar" (`src/components/apresentar`), na ficha, em `/demos` e no editor, abre a sessão e mostra QR e link do painel, "Abrir o site aqui" e "Usar um celular só". Com uma em andamento devolve os mesmos links; a configuração é fotografada na abertura, então editar a demo depois só vale ao "Recomeçar do zero" (a janela avisa). O QR é desenhado no aparelho por `uqr`: o endereço carrega um segredo e não passa por serviço nenhum.
+
+### Como adicionar um módulo de simulação
+
+Começar por `MODULOS_IDS` (`src/lib/simulacao/tipos.ts`): os registros são tipados por ele, e o compilador cobra os itens 1 a 4.
+
+1. **Tipos**: o id em `MODULOS_IDS`, a config em `ConfigPorModulo` e o estado em `EstadoPorModulo`.
+2. **Regras**: `modulos/<id>.ts` implementando `ModuloSimulacao` (`eventos` com quem pode mandar cada um, `iniciar`, `aplicar`), registrado em `modulos/index.ts`. `aplicar` valida `evento.dados` por inteiro, nunca muta o que recebeu e nunca lê relógio: a hora é `evento.em`. Não aceite texto livre sem passar por `textoSeguro`.
+3. **Telas**: `src/components/simulacao/<id>/` com `Folha`, `Painel`, `chegou` e `respondeu` (contrato `TelaModulo`, em `comum.tsx`), registrado em `telas.ts`. Som, notificação e aviso no site saem de `chegou`/`respondeu`, sem mexer na base. Use as classes `apx-*` de `estilo.ts`; cor e fonte só por variável.
+4. **Aba do editor**: o nome em `NOMES_MODULOS` (`PainelSimulacao.tsx`). Opção nova é campo opcional de `SimulacaoDemo`, validado em `validaSimulacao` e mantido em `limparSimulacao` (`config.ts`).
+5. **Config da sessão**: monte a do módulo em `montarConfigSessao` (`config.ts`), a partir da demo.
+6. **Nichos**: em `nichos.ts`, inclua o id nos nichos que o usam. A ordem é prioridade: o primeiro é o que os botões do site abrem; o painel mostra todos.
+7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`), nas sete línguas.
+8. **Testes**: as regras contra `aplicarEvento`, o papel de cada evento, e um passo em `scripts/qa-apresentacao.mjs`. Sessão aberta antes do deploy não tem o módulo novo na config: a tela só monta o que está em `config.modulos`.
 
 ## Precificação regional por IA (`src/lib/regioes` + `src/lib/precificacao` + card "Precificação")
 
@@ -4477,7 +4550,7 @@ Como `/api/fila/diagnostico`, ela vive sob o prefixo `/api/fila/*` que o proxy i
 
 ## Proteção por sessão multiusuário (src/proxy.ts + lib/auth.ts + lib/usuarios)
 
-Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
+Todo o app (páginas e API) exige sessão, exceto assets estáticos, a página `/login`, `POST /api/login`, a demo pública `/demo/{leadId}`, o gatilho do cron `GET /api/cron` (match exato; protegido por `CRON_SECRET` na própria rota — ver "Operação diária") e as rotas da fila de envio `/api/fila/*` (match por PREFIXO; protegidas por `RADAR_DEVICE_KEY` — ver "Fila de envio ao WhatsApp") e `/api/demo-apresentacao` (match exato; protegida pelo segredo da apresentação — ver "Modo Apresentação"). Como a demo, essas exceções ficam DEPOIS do check de `APP_PASSWORD` (fail-closed vale para elas igual). Fluxo:
 
 1. `POST /api/login` com `{ nome, senha }` identifica o usuário em `/usuarios` (PBKDF2) e grava o cookie `radar_session` (httpOnly, sameSite=lax, 30 dias, secure em produção). Antes de conferir, a rota roda o **seed se a coleção estiver vazia** (migração da senha única — ver `/usuarios` acima). `nome` ausente cai em "admin" (compat com o fluxo antigo via curl).
 2. O cookie é um **token assinado sem estado no banco**: `userId.papel.versao` + HMAC-SHA256 com `APP_PASSWORD` como segredo. Trocar `APP_PASSWORD` invalida todas as sessões; redefinir a senha/desativar/trocar o papel de um usuário incrementa a `versao` (campo `sessao` do doc) e derruba só as sessões dele.
@@ -5642,13 +5715,15 @@ não por assunto.
 | `scripts/qa-visual.mjs` | **camada decorativa das DEMOS** (rota pública das skins do registro, via o harness `/interno/demo-qa`) | efeito × intensidade × tema, estilos de LED, modos de cor, animação por seção, **variante × modo de cor** (`--so=variante`), cor da barra do navegador, fps no celular com CPU 4× (`--so=fps`, com `--skin=` para escolher a skin e, quando ela tem variantes, variante no eixo das linhas) e o portão de foto colapsada (`--so=colapso`). **Não conhece `/leads` nem `/buscas`** — não há tela da plataforma nele |
 | `scripts/qa-plataforma.mjs` | **a PLATAFORMA autenticada** (as 7 abas do Radar) | tema × aba, contraste, legibilidade, custo do cromo, iridescência medida por matiz; em `--so=listas`, o portão de `/leads` e `/buscas` no celular (caixa zerada, colunas da grade, escada de densidade, nada vazando); e os painéis da /config que ficam abaixo da dobra e por isso têm passos próprios — `--so=pendencias` (lista de print), `--so=fila` (a visão: funil, próximos, bloqueados) e `--so=respostas` (respostas pendentes: além do estado vazio, a AÇÃO mudando com o aparelho — intent do Business no Android, copiar no desktop —, a LINHA DE ESTADO com grupo na janela e grupo em erro, e a SIMULAÇÃO com o resultado e o contexto enviado abertos) e `--so=comercial` (o contexto comercial preenchido e vazio) e `--so=vestigio` (leads antigos sem vestígio: lista cheia, o DIÁLOGO da exclusão definitiva e lista vazia) e `--so=seletor` (o seletor de lead fechado/aberto/filtrando, o "lead não encontrado" e o fim da ficha com o id — com o contador de requisições do browser cobrando que digitar não vá à rede), todos cobrando os ESTADOS VAZIOS; e `--so=balao` (o balão da fila, que não é da /config e sim de TODA tela: os estados dele mais a VARREDURA DE COLISÃO em todas as abas — a cobrança que só um elemento fixo global precisa) |
 | `scripts/qa-cls.mjs` | **deslocamento de layout**, nas três | `--so=skins` (rota pública), `--so=editor` (o preview do editor) e `--so=app` (as 7 abas da plataforma). Portão 0.1, o mesmo piso "bom" do Core Web Vital real |
+| `scripts/qa-apresentacao.mjs` | **modo Apresentação**, com dois navegadores ao mesmo tempo | `--so=fluxo` (ida e volta, portão de 2 s), `disputa` (mesmo horário no mesmo instante), `sinal` (painel sem rede), `um` (um celular, rede cortada), `inicio` (aba "Simulação" e botão "Apresentar", lead e avulsa), `skins` (folha e painel nas 12 skins, clara e escura, em 390 px), `cls` (portão 0,1) e `fps` (portão 45, CPU 4×; rode sozinho) |
 
 Os outros são de recorte estreito e o nome já diz: `qa-aura.mjs`,
 `qa-editor.mjs`, `qa-titulo.mjs`, `qa-perfil-blur.mjs`, `qa-servidor.mjs`,
 `qa-diff.mjs` (compara duas capturas pixel a pixel — é ele que denuncia
 "as levas saíram idênticas").
 
-Dois deles (`qa-plataforma.mjs` e `qa-cls.mjs --so=editor|app`) precisam do
+Três deles (`qa-plataforma.mjs`, `qa-cls.mjs --so=editor|app` e
+`qa-apresentacao.mjs`) precisam do
 **patch temporário de banco falso** (`RADAR_FAKE_DB=1` +
 `src/lib/testing/qa-fake-db.ts`), aplicado e revertido na mesma sessão e
 nunca commitado — princípio 2, nenhum caminho de banco falso no código do

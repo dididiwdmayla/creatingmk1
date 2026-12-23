@@ -122,6 +122,7 @@ async function textoPorIA(
       dados,
       ...(demo.tema && { tema: demo.tema }),
       ...(demo.idioma && { idioma: demo.idioma }),
+      ...(demo.simulacao && { simulacao: demo.simulacao }),
     });
     const salvo = await saveDemo(ctx.db, lead.placeId, entrada, ctx.now, AUTOMACAO_USER_ID);
     return { ia: "ok", lead: salvo };
