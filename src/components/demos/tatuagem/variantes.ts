@@ -36,6 +36,42 @@ const DECLARACOES: Declaracao[] = [
     textos: {},
   },
   {
+    id: "decalque",
+    nome: "Decalque",
+    descricao:
+      "O nome riscado em roxo na folha de transferência, com serpente em traço de estêncil, e os preços em folhas soltas do tamanho da tatuagem. Para quem gosta de mostrar o desenho antes da agulha.",
+    fundo: "escuro",
+    ordem: ["hero", "investimento", "processo", "portfolio", "marquee", "sobre", "cuidados", "depoimentos", "statement", "contato"],
+    slogan: "Primeiro no papel, depois em você.",
+    textos: {
+      sobre: { titulo: "O traço nasce no papel" },
+      statement: { texto: "O papel sai. O risco fica." },
+      portfolio: { titulo: "Na mesa de luz" },
+      investimento: { titulo: "Do tamanho da ideia" },
+      processo: { titulo: "Quatro folhas até a pele" },
+      cuidados: { titulo: "Depois que o papel sai" },
+      contato: { titulo: "Rabisque para a gente" },
+    },
+  },
+  {
+    id: "botica",
+    nome: "Botica",
+    descricao:
+      "O nome no rótulo de um frasco de veneno, em verde, com o preço de cada serviço no nível do líquido. Para quem gosta de sombrio com humor seco.",
+    fundo: "claro",
+    ordem: ["hero", "statement", "investimento", "portfolio", "sobre", "marquee", "processo", "cuidados", "depoimentos", "contato"],
+    slogan: "Uso externo. Efeito permanente.",
+    textos: {
+      sobre: { titulo: "Quem prepara a dose" },
+      statement: { texto: "Tinta é veneno na dose certa." },
+      portfolio: { titulo: "Conservados na prateleira" },
+      investimento: { titulo: "Quanto vai no frasco" },
+      processo: { titulo: "Modo de preparo" },
+      cuidados: { titulo: "Bula: os primeiros dias" },
+      contato: { titulo: "Peça a sua receita" },
+    },
+  },
+  {
     id: "xilogravura",
     nome: "Xilogravura",
     descricao:

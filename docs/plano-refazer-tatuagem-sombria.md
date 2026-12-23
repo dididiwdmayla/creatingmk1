@@ -7,7 +7,7 @@ A branch padrão é `claude/radar-architecture-setup-49czui` (não existe `main`
 
 - [x] Plano
 - [x] Item 1: `vitral` e `xilogravura` (uma escura e uma clara), da abertura ao rodapé
-- [ ] Item 2: `decalque` e `botica`, e a prova de identidade (oito sites)
+- [x] Item 2: `decalque` e `botica`, e a prova de identidade (oito sites)
 - [ ] Item 3: textos, demos antigas, listas, testes e verificação visual
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
@@ -18,7 +18,7 @@ A branch padrão é `claude/radar-architecture-setup-49czui` (não existe `main`
 | Ideia | O nome aceso num vitral: chumbo preto, vidro vermelho e a luz passando por dentro das letras. | A folha de decalque sobre a pele, com o nome em roxo de carbono, e o canto sendo puxado. | Um frasco de veneno: tinta é questão de dose, e o nome é o rótulo. | O nome talhado na matriz e impresso em preto, com as goivadas abrindo raios em volta. |
 | O nome no print | letra de vidro âmbar no painel central da janela em ogiva, com barras de chumbo entre as linhas | letra roxa numa folha clara que ocupa a tela, com miras de posição, sobre o antebraço da foto | rótulo colado num frasco que ocupa a tela inteira, da rolha ao fundo | letra de madeira enorme, vazada em osso num bloco preto de onde saem os raios |
 | Fundo | vermelho de sangue na página inteira (escuro) | roxo de hectógrafo (escuro) | verde de veneno, tom médio (claro) | cinza de osso (claro) |
-| Título | Grenze Gotisch | Berkshire Swash | Sancreek | Londrina Solid |
+| Título | Grenze Gotisch | Berkshire Swash | Smokum | Londrina Solid |
 | Corpo | Alegreya Sans | Instrument Sans | Old Standard TT | Zilla Slab |
 | Serviços | seis janelas em lanceta, lado a lado, preço no peitoril | folhas soltas: o tamanho da folha acompanha o tamanho da tatuagem | frascos na prateleira: o nível do líquido acompanha o preço | cartaz de tipos móveis: nome e preço gigantes, em faixas impressas |
 | Portfólio | uma janela só, panos de tamanhos diferentes presos no chumbo | mesa de luz: fotos soltas e sobrepostas, com etiqueta | espécimes em potes, em três prateleiras | provas impressas em preto, corte irregular, grandes e pequenas |
@@ -59,3 +59,13 @@ preto, medalhão em papel bege).
   `barbearia2-sul` refeita ainda não foi mergeada). Anotar no relatório.
 - Splash de abertura e cursor próprio saem: escondiam o conteúdo no primeiro
   quadro.
+
+## Prova de identidade (rodada 1)
+
+Oito capturas em cinza (as quatro daqui e as quatro da `tatuagem-pigmento-vivo`),
+três tipos (hero, serviços, portfólio), letras embaralhadas, um avaliador que só
+viu as imagens. Resposta: **sete** em cada tipo. As quatro daqui foram contadas
+como quatro sites nos três tipos; o par juntado foi sempre da `pigmento-vivo`
+(hero: aquarela e boreal; serviços: boreal e terra; portfólio: aquarela e
+boreal), que esta sessão não pode mudar. Não houve segunda rodada porque
+nenhuma identidade desta skin se confundiu.

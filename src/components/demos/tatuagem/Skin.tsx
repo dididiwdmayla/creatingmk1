@@ -6,7 +6,9 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Densidade, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
 
 import { NOME } from "./composicao";
+import { BOTICA } from "./identidades/botica";
 import { BASE_CSS, estilo, type Cena, type Dado, type Identidade } from "./identidades/comum";
+import { DECALQUE } from "./identidades/decalque";
 import { VITRAL } from "./identidades/vitral";
 import { XILOGRAVURA } from "./identidades/xilogravura";
 import { LedEdges } from "./interactive/LedEdges";
@@ -26,8 +28,8 @@ import { TATUAGEM_SECOES } from "./secoes";
  */
 const IDENTIDADES: Record<TatuagemComposicao["identidade"], Identidade> = {
   vitral: VITRAL,
-  decalque: VITRAL,
-  botica: XILOGRAVURA,
+  decalque: DECALQUE,
+  botica: BOTICA,
   xilogravura: XILOGRAVURA,
 };
 

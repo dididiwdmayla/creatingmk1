@@ -332,7 +332,7 @@ function Contato({ cena }: { cena: Cena }) {
 }
 
 const CSS = `
-.ts { --chumbo: #1b0608; --peso: 800; --teto: 13rem; --entrelinha: .82; --barra: 6px; }
+.ts { --chumbo: #1b0608; --peso: 800; --teto: 13rem; --entrelinha: .82; --barra: 6px; --torto: 1.9rem; }
 .ts .ts-titulo { font-size: clamp(2.9rem, 13vw, 5.6rem); line-height: .86; }
 .ts .ts-lide { max-width: 34rem; margin-top: 1rem; font-size: 1.15rem; color: var(--d-muted); }
 .ts .ts-topo { background: var(--chumbo); }
@@ -355,7 +355,7 @@ const CSS = `
 .ts .vi-foto { position: relative; height: clamp(11rem, 26svh, 17rem); margin: 0 var(--barra) var(--barra); overflow: hidden; }
 .ts .vi-foto .ts-foto { object-position: 42% 40%; filter: brightness(2.1) sepia(.4) saturate(1.5); }
 .ts .vi-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--chumbo); }
-.ts .vi-foto path { stroke-width: 5px; vector-effect: non-scaling-stroke; }
+.ts .vi-foto path { stroke-width: 7px; vector-effect: non-scaling-stroke; }
 .ts .vi-janela-texto .ts-convite { display: grid; gap: var(--barra); padding: 0 var(--barra) var(--barra); }
 .ts .vi-janela-texto .ts-convite > :not(.ts-botao) { padding: 1rem 1.1rem; }
 .ts .ts-slogan { background: #1f5f70; color: #fdf3e2; font-family: var(--d-display); font-weight: 800; font-size: 1.75rem; line-height: 1; }
@@ -384,6 +384,12 @@ const CSS = `
 .ts .vi-panos li:is(:nth-child(8n+6), :nth-child(8n+7)) .ts-legenda { margin-top: calc(-1 * var(--barra)); border-top: var(--barra) solid var(--chumbo); }
 .ts .vi-panos li:nth-child(8n+8) .ts-foto { height: 12.5rem; object-position: 50% 28%; }
 .ts .vi-panos li:nth-child(8n+2) .ts-foto { object-position: 62% 50%; }
+/* O chumbo entre dois panos vizinhos corre torto, da foto até a legenda. */
+.ts .vi-panos li:is(:nth-child(8n+1), :nth-child(8n+3)) { clip-path: polygon(0 0, 100% 0, calc(100% - var(--torto)) 100%, 0 100%); }
+.ts .vi-panos li:is(:nth-child(8n+2), :nth-child(8n+4)) { margin-left: calc(-1 * var(--torto)); clip-path: polygon(var(--torto) 0, 100% 0, 100% 100%, 0 100%); }
+.ts .vi-panos li:nth-child(8n+3) { margin-right: calc(-1 * var(--torto)); clip-path: polygon(0 0, calc(100% - var(--torto)) 0, 100% 100%, 0 100%); }
+.ts .vi-panos li:nth-child(8n+4) { margin-left: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--torto) 100%); }
+.ts .vi-panos li:nth-child(8n+4) .ts-legenda { padding-left: calc(var(--torto) + .6rem); }
 .ts .vi-panos .ts-legenda { padding: .55rem .75rem .7rem; background: #8a161c; font-size: .98rem; line-height: 1.25; }
 .ts .vi-panos li:nth-child(3n+2) .ts-legenda { background: #f2b33d; color: #2a0507; }
 .ts .vi-panos li:nth-child(4n+3) .ts-legenda { background: #1f5f70; color: #fdf3e2; }
@@ -463,6 +469,7 @@ const CSS = `
   .ts .vi-panos { grid-template-columns: repeat(12, 1fr); padding-inline: var(--barra); }
   .ts .vi-panos li, .ts .vi-panos li:nth-child(8n+1), .ts .vi-panos li:nth-child(8n+6), .ts .vi-panos li:nth-child(8n+7) { grid-column: span 3; }
   .ts .vi-panos li:nth-child(8n+2), .ts .vi-panos li:nth-child(8n+3) { grid-column: span 2; }
+  .ts .vi-panos li:nth-child(n) { margin-inline: 0; clip-path: none; } .ts .vi-panos li:nth-child(8n+4) .ts-legenda { padding-left: .75rem; }
   .ts .vi-panos li:nth-child(8n+4) { grid-column: span 5; } .ts .vi-panos li:nth-child(8n+5) { grid-column: span 4; }
   .ts .vi-panos li:nth-child(8n+8) { grid-column: span 2; }
   .ts .vi-panos li:nth-child(8n+5) .ts-foto, .ts .vi-panos li:nth-child(8n+8) .ts-foto, .ts .vi-panos li:is(:nth-child(8n+6), :nth-child(8n+7)) .ts-foto { height: 24rem; }

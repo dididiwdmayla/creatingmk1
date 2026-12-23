@@ -1,8 +1,8 @@
 import localFont from "next/font/local";
 
-/** Variante `botica`: Sancreek (título, 400 é o único peso) e Old Standard TT (corpo). */
+/** Variante `botica`: Smokum (título, 400 é o único peso) e Old Standard TT (corpo). */
 const tatuagemBoticaDisplay = localFont({
-  src: "./files/sancreek-latin-400-normal.woff2",
+  src: "./files/smokum-latin-400-normal.woff2",
   weight: "400",
   variable: "--font-ts-display",
   display: "swap",

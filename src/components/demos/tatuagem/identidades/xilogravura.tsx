@@ -292,7 +292,7 @@ const CSS = `
 .ts .xi-abertura { display: grid; gap: 1.5rem; padding: .65rem 0 0; }
 .ts .xi-prova { position: relative; overflow: hidden; background: var(--preto); clip-path: var(--corte); }
 .ts .xi-prova .ts-foto { filter: grayscale(1) brightness(1.2) contrast(1.25); }
-.ts .xi-prova::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-28deg, rgba(18, 16, 14, .38) 0 1.2px, transparent 1.2px 4.2px); pointer-events: none; }
+.ts .xi-prova::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-28deg, rgba(18, 16, 14, .26) 0 1.2px, transparent 1.2px 4.2px); pointer-events: none; }
 .ts .xi-abertura .xi-prova { height: clamp(12rem, 52vw, 34rem); }
 .ts .xi-abertura .ts-foto { object-position: 42% 50%; filter: grayscale(1) brightness(3) contrast(1.15); }
 .ts .xi-abertura .ts-convite { display: grid; gap: 1rem; padding-inline: calc(var(--borda) - .65rem); }
