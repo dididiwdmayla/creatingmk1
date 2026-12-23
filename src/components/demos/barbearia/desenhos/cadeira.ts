@@ -109,7 +109,7 @@ export const CADEIRA_CSS = `
 
 @media (min-width: 56rem) {
   .be .be-hero-grade { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 4rem; align-items: center; padding-bottom: 3.5rem; }
-  .be .be-hero-peca { grid-row: 1 / 3; }
+  .be .be-hero-peca { grid-row: 1 / 3; justify-self: center; width: calc(100% - max(0, var(--be-linhas) - 2) * 4.75rem); }
   .be .be-hero-texto { padding-bottom: 1.5rem; }
   .be .be-hero .be-foto { height: 17rem; margin: 0; border: 4px solid var(--d-accent-3); border-radius: 5rem 5rem 1.2rem 1.2rem; }
   .be .be-servicos .be-foto { height: 13rem; border-radius: 6.5rem; }

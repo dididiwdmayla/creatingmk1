@@ -23,6 +23,9 @@ vi.mock("../../../fonts", () => ({
   demoCoreFontsClassName: "fonts-stub",
   resolveExtraFontClassNames: async () => "",
 }));
+// Cada variante carrega a própria fonte com next/font/local, que também só
+// existe sob o plugin do Next.
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "" }) }));
 
 const CONFIG = { skinId: DEFAULT_SKIN.id, themeId: DEFAULT_SKIN.themeDefault.id };
 

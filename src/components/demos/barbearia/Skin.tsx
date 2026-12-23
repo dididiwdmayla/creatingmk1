@@ -145,6 +145,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     "--be-realce": legivel(paleta.destaque, [paleta.fundo, paleta.fundoAlt, paleta.fundoElevado], paleta.texto),
     "--be-palavra": maiorPalavra,
     "--be-linha": Math.max(4, ...linhas.map((l) => l.length)),
+    "--be-linhas": linhas.length,
     // Largura média da letra, em em. Fonte trocada no editor entra com a
     // medida mais larga da lista curada: encolhe, mas não passa da borda.
     ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),

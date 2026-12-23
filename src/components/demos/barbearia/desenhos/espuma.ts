@@ -167,9 +167,11 @@ export const ESPUMA_CSS = `
 @media (min-width: 40rem) { .be .be-passada { min-width: 20rem; } }
 @media (min-width: 56rem) {
   .be .be-hero-peca .be-foto { height: 19rem; }
-  .be .be-nome { margin-top: -5rem; }
-  .be .be-hero-grade { display: grid; grid-template-columns: 1fr; }
-  .be .be-hero-texto { justify-self: end; width: 26rem; max-width: 26rem; margin-top: -4rem; padding-top: 0; }
+  .be .be-nome { margin-top: -5rem; font-size: calc(var(--d-hero-escala) * min(7.5rem, 17.5rem / var(--be-linhas), (var(--be-util) - 28rem) / ((max(4.6, var(--be-linha)) * var(--be-l) + 1.4) * max(1, var(--d-hero-escala))))); }
+  .be .be-passada { min-width: calc(16rem - var(--be-fora)); padding-left: calc(-1 * var(--be-fora)); }
+  .be .be-hero-grade { display: grid; }
+  .be .be-hero-peca, .be .be-hero-texto { grid-area: 1 / 1; min-width: 0; }
+  .be .be-hero-texto { position: relative; justify-self: end; align-self: start; width: 25rem; max-width: 25rem; margin-top: 23.5rem; padding-top: 0; }
   .be .be-servicos-topo { grid-template-columns: 1.3fr 1fr; align-items: center; }
   .be .be-servicos .be-foto { height: 12rem; margin-left: 0; }
   .be .be-lista { gap: 1.75rem; }

@@ -7,6 +7,8 @@ import { getSkin, getTheme } from "../registry";
 import { montarDemoData, aplicarPatch } from "../montar";
 import { montarPatch } from "../patch";
 import { exemploDaSkin } from "../variantes";
+import { aplicarTema } from "../tema";
+import { contrasteWcag } from "../contraste";
 import type { Lead } from "@/lib/leads/types";
 
 const skin = getSkin("barbearia-editorial")!;
@@ -73,14 +75,118 @@ it("valida alts por slot declarado, incluindo vazio decorativo", () => {
     dados: { imagensAlt: { desconhecido: "Foto" } } })).toThrow();
 });
 
-it("oliva resolve para vinho na leitura, montagem e escrita", async () => {
-  const { getVariante } = await import('../variantes');
-  expect(getTheme(skin, 'oliva')).toBe(getTheme(skin, 'vinho'));
-  expect(getVariante(skin, 'oliva')?.id).toBe('vinho');
-  expect(exemploDaSkin(skin, 'oliva')).toBe(exemploDaSkin(skin, 'vinho'));
-  expect(validateLeadDemoInput({skinId:skin.id,themeId:'oliva',dados:{}}).themeId).toBe('vinho');
-  expect(skin.themePresets.map(t=>t.id)).not.toContain('oliva');
-  expect(getTheme(getSkin('petshop-focinho-feliz')!, 'oliva').id).not.toBe('vinho');
+describe("demos salvas com os ids antigos", () => {
+  const ANTIGOS = { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" };
+
+  it.each(Object.entries(ANTIGOS))("%s abre como %s, na leitura e na escrita", async (antigo, novo) => {
+    const { getVariante } = await import("../variantes");
+    expect(getTheme(skin, antigo)).toBe(getTheme(skin, novo));
+    expect(getVariante(skin, antigo)?.id).toBe(novo);
+    expect(exemploDaSkin(skin, antigo)).toBe(exemploDaSkin(skin, novo));
+    expect(validateLeadDemoInput({ skinId: skin.id, themeId: antigo, dados: {} }).themeId).toBe(novo);
+    expect(skin.themePresets.map((t) => t.id)).not.toContain(antigo);
+  });
+
+  it("o apelido é só desta skin", () => {
+    expect(getTheme(getSkin("petshop-focinho-feliz")!, "oliva").id).not.toBe("cadeira");
+  });
+
+  /** O que o editor antigo gravava: cor, fonte, ordem, textos, numeração e depoimento. */
+  const salva = {
+    themeId: "vinho",
+    tema: { destaque: "#ffe600", fonteDisplay: "playfair", raio: "0px", intro: true, heroTitulo: { escala: 1.2 } },
+    dados: {
+      ordemSecoes: ["contato", "equipe", "servicos", "filosofia", "ritual", "depoimentos", "agendamento", "agendamentoRapido"],
+      servicos: [{ nome: "Corte do Zé", preco: "R$ 45", descricao: "Do jeito dele." }],
+      depoimentos: [{ autor: "Cliente real", texto: "Gostei muito.", nota: 5 }],
+      secoes: {
+        hero: { titulo: "O melhor da vila", cta: "CHAMA NO ZAP" },
+        filosofia: { titulo: "NOSSO JEITO", itens: [{ titulo: "UM", subtitulo: "01", texto: "Texto um." }] },
+        ritual: { texto: "Uma frase só", animacaoEntrada: "typewriter" as const },
+        equipe: { itens: [1, 2, 3, 4].map((n) => ({ titulo: `Pessoa ${n}`, subtitulo: "x", detalhe: "Desde 2019", texto: "t" })) },
+        contato: { texto: "Rodapé editado." },
+      },
+    },
+  };
+
+  it("cor, fonte, ordem e textos editados continuam na página", () => {
+    const { dados } = validateLeadDemoInput({ skinId: skin.id, ...salva });
+    const data = montarDemoData(exemploDaSkin(skin, salva.themeId), { ...lead, telefone: "44999990000" }, dados, skin.id);
+    const theme = aplicarTema(getTheme(skin, salva.themeId), salva.tema);
+    const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, { data, theme }))).window.document;
+    const texto = normalizar(doc.body.textContent!);
+    for (const t of [
+      "O melhor da vila", "CHAMA NO ZAP", "Corte do Zé", "R$ 45", "Do jeito dele.", "Cliente real", "Gostei muito.",
+      "NOSSO JEITO", "Texto um.", "Uma frase só", "Pessoa 4", "Desde 2019", "Rodapé editado.",
+    ]) expect(texto, t).toContain(t);
+    expect([...doc.querySelectorAll("[data-d-secao]")].map((e) => e.getAttribute("data-d-secao"))).toEqual(["hero", ...salva.dados.ordemSecoes]);
+    const estilo = doc.querySelector(".be")!.getAttribute("style")!;
+    expect(estilo).toContain("--d-accent:#ffe600");
+    expect(estilo).toContain("--d-hero-escala:1.2");
+    // Fonte trocada entra com a medida mais larga, para não passar da borda.
+    expect(estilo).toContain("--be-letra:");
+    // A numeração decorativa de antes não volta como texto solto.
+    expect(doc.querySelector('[data-demo-slot="secoes.filosofia.itens.0.subtitulo"]')).toBeNull();
+  });
+
+  it("destaque escuro sobre fundo escuro não vira letra ilegível", () => {
+    for (const { theme } of skin.variantes!) {
+      const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, {
+        data: montarDemoData(exemploDaSkin(skin, theme.id), lead, undefined, skin.id),
+        theme: aplicarTema(theme, { destaque: theme.paleta.fundo }),
+      }))).window.document;
+      const realce = /--be-realce:(#[0-9a-f]{6})/i.exec(doc.querySelector(".be")!.getAttribute("style")!)![1];
+      for (const fundo of [theme.paleta.fundo, theme.paleta.fundoAlt, theme.paleta.fundoElevado])
+        expect(contrasteWcag(realce, fundo), theme.id).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("conteúdo de exemplo", () => {
+  const html = (id: string, patch?: Parameters<typeof montarDemoData>[2]) =>
+    new JSDOM(renderToStaticMarkup(createElement(Componente, {
+      data: montarDemoData(exemploDaSkin(skin, id), lead, patch, skin.id), theme: getTheme(skin, id),
+    }))).window.document;
+
+  it.each(alvos)("%s: depoimentos nasce vazio e só aparece quando alguém cadastra", (id) => {
+    expect(exemploDaSkin(skin, id).depoimentos).toEqual([]);
+    const vazio = html(id);
+    expect(vazio.querySelector('[data-d-secao="depoimentos"]')!.textContent).toBe("");
+    expect(vazio.querySelector('a[href="#depoimentos"]')).toBeNull();
+    const cheio = html(id, { depoimentos: [{ autor: "Ana", texto: "Voltarei.", nota: 5 }] });
+    expect(cheio.querySelector('[data-d-secao="depoimentos"]')!.textContent).toContain("Voltarei.");
+    expect(cheio.querySelector('a[href="#depoimentos"]')).not.toBeNull();
+  });
+
+  it.each(alvos)("%s: não afirma o que o lead não disse e fica na escada de preços", (id) => {
+    const exemplo = exemploDaSkin(skin, id);
+    expect(JSON.stringify(exemplo)).not.toMatch(/\banos\b|\bavô\b|Alan|Rogério|João|premiad|melhor da|desde \d/i);
+    for (const s of exemplo.servicos) expect([99, 199, 499, 999]).toContain(s.precoValor);
+  });
+
+  it.each(alvos)("%s: sem JavaScript, nada nasce escondido", (id) => {
+    const doc = html(id, { telefone: "44999990000", depoimentos: [{ autor: "Ana", texto: "Voltarei.", nota: 5 }] });
+    for (const el of doc.querySelectorAll<HTMLElement>("main *")) {
+      expect(el.style.opacity, el.className).not.toBe("0");
+      expect(el.style.visibility, el.className).not.toBe("hidden");
+    }
+  });
+
+  it.each(alvos)("%s: sem canal de contato os botões somem e os textos ficam", (id) => {
+    const doc = html(id);
+    expect(doc.querySelector('[data-demo-slot="secoes.agendamentoRapido.cta"]')).toBeNull();
+    expect(doc.querySelector('[data-demo-slot="secoes.agendamentoRapido.titulo"]')).not.toBeNull();
+    expect(doc.querySelector('a[href=""], a[href="#"]')).toBeNull();
+  });
+});
+
+it.each(alvos)("%s: texto, texto suave e botão passam 4,5:1 na paleta", (id) => {
+  const { paleta: p } = getTheme(skin, id);
+  for (const fundo of [p.fundo, p.fundoAlt, p.fundoElevado]) {
+    expect(contrasteWcag(p.texto, fundo)).toBeGreaterThanOrEqual(4.5);
+    expect(contrasteWcag(p.textoSuave, fundo)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(contrasteWcag(p.destaqueInk, p.destaque)).toBeGreaterThanOrEqual(4.5);
 });
 
 it("variantes preservam campos internos de conteúdo e alts, não só IDs de seção", () => {

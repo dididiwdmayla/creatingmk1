@@ -39,6 +39,7 @@ export const ESPELHO_CSS = `
 .be .be-gotas i::after { content: ""; position: absolute; left: 50%; bottom: -.04em; width: .1em; height: .13em; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #0d2f3a; transform: translateX(-50%); }
 .be .be-gotas i:nth-child(2) { left: -.6em; height: .8em; }
 .be .be-gotas i:nth-child(3) { left: -.42em; height: .32em; }
+.be .be-nome[data-be-porte="curto"] { font-size: calc(var(--d-hero-escala) * min(13rem, (min(100vw - 2 * var(--be-gutter), 34rem) - 2.6rem) / (var(--be-palavra) * var(--be-l)))); }
 @keyframes be-escorre { from { transform: scaleY(.05); } }
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) .be-gotas i { animation: be-escorre 3.2s .5s cubic-bezier(.5,.05,.4,1) backwards; } .be:not([data-d-anim="nenhuma"]) .be-gotas i:nth-child(2) { animation-duration: 4.6s; } .be:not([data-d-anim="nenhuma"]) .be-gotas i:nth-child(3) { animation-duration: 2.4s; animation-delay: 1.2s; } }
 .be .be-hero-texto { position: relative; margin-inline: -.6rem; padding: 1.9rem .6rem 0; }
@@ -119,7 +120,10 @@ export const ESPELHO_CSS = `
   .be .be-hero-grade { display: grid; grid-template-columns: 34rem 1fr; gap: 4rem; align-items: end; }
   .be .be-hero-peca { height: 38rem; border-radius: 17rem 17rem 1rem 1rem; }
   .be .be-hero-texto { margin: 0 0 0 -4rem; padding: 3rem 0 0 4rem; }
-  .be .be-hero-texto { text-align: left !important; justify-items: start !important; }
+  .be .be-hero-texto { padding-top: 0; text-align: left !important; justify-items: start !important; }
+  .be .be-hero-texto .be-acoes { justify-content: flex-start !important; }
+  .be .be-hero-texto::before { position: static; justify-self: stretch; margin: -.4rem 0 .6rem -4rem; }
+  .be :is(.be-hero-slogan, .be-hero-apoio) { order: -1; font-size: clamp(3.4rem, 6.4vw, 6rem); line-height: .92; }
   .be .be-rapido { grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
   .be .be-rapido .be-foto { width: 20rem; margin: 0 auto; }
   .be .be-servicos-topo { grid-template-columns: 1fr 15rem; }

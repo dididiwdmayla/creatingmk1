@@ -15,31 +15,27 @@ Cada slot listado é editável pelo usuário no editor da Forja (aba Imagens) �
 
 ## Barbearia Editorial (`barbearia-editorial`)
 
-**Tema padrão:** `norte` — **escuro**. `--d-bg: #1A1411` (madeira quase preta) · `--d-accent: #B8862D` (dourado).
+**Quatro identidades, o mesmo arquivo por slot:** `cadeira` (couro bordô), `espelho` (azul-petróleo), `espuma` (claro, verde) e `rolo` (lona ocre). O recorte é da folha de cada uma (`src/components/demos/barbearia/desenhos/`), nunca do arquivo.
 
-**Tratamento CSS:** a skin trata sozinha. **Todas** as imagens (hero, agendamento, serviços, equipe) passam pelo mesmo componente `Placeholder`/`TeamCard`, que aplica sempre:
-```css
-filter: contrast(0.95) saturate(0.9);
-```
-Um amaciamento sutil de contraste/saturação — não é preto-e-branco. **Entregar a foto em cor normal, bem exposta**; a skin já suaviza.
+**Tratamento CSS:** quase nenhum. Só o hero muda: a `espelho` desfoca a foto atrás do vidro embaçado e a `espuma` tira parte da cor. **Entregar a foto em cor normal, bem exposta**, com o assunto no terço central: os recortes vão de faixa larga a oval em pé.
 
 Total: **7 slots**.
 
 | Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
 |---|---|---|---|---|
-| `hero` | `hero.webp` | "Ambiente de {nome}" | sem aspect fixo — preenche coluna alta (60vh mobile / 80vh desktop) | Hero |
-| `agendamento-rapido` | `agendamento-rapido.webp` | "Cliente sendo atendido na cadeira" | `aspect-square` mobile → `aspect-[4/3]` desktop | Agendamento rápido |
-| `servicos` | `servicos.webp` | "Ferramentas do ofício" | `aspect-[4/3]` mobile → `aspect-[3/4]` desktop | Serviços (sidebar) |
-| `equipe-1` | `equipe-1.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `equipe-2` | `equipe-2.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `equipe-3` | `equipe-3.webp` | nome do membro (TeamCard) | `aspect-[3/4]` | Equipe |
-| `mapa` | `mapa.webp` | "Mapa de {endereço}" | `aspect-square` mobile → `aspect-[4/5]` desktop | Contato/rodapé |
+| `hero` | `hero.webp` | vazio (decorativa) | faixa larga (`cadeira`, `espuma`), arco em pé (`espelho`), retrato em pé (`rolo`) | Hero |
+| `agendamento-rapido` | `agendamento-rapido.webp` | vazio (decorativa) | faixa, redondo ou 4:3 | Agendamento rápido |
+| `servicos` | `servicos.webp` | vazio (decorativa) | faixa larga ou redondo pequeno | Serviços |
+| `equipe-1` | `equipe-1.webp` | vazio (a legenda é a especialidade, ao lado) | faixa a oval em pé | Equipe |
+| `equipe-2` | `equipe-2.webp` | vazio (a legenda é a especialidade, ao lado) | faixa a oval em pé | Equipe |
+| `equipe-3` | `equipe-3.webp` | vazio (a legenda é a especialidade, ao lado) | faixa a oval em pé | Equipe |
+| `mapa` | `mapa.webp` | vazio (decorativa) | faixa, redondo ou 4:3 | Contato/rodapé |
 
 **Lista de produção:**
 
 | Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
 |---|---|---|---|---|
-| `hero.webp` | Interior de barbearia vazia, cadeiras de couro e espelhos, luz quente pontual, sem pessoas | Retrato, ~3:4 a 4:5 | 1600px | Escura/quente (harmoniza com o fundo #1A1411) |
+| `hero.webp` | Interior de barbearia vazia, cadeiras de couro e espelhos, luz quente pontual, sem pessoas | Retrato, ~3:4 a 4:5 | 1600px | Escura/quente |
 | `agendamento-rapido.webp` | Barbeiro cortando cabelo de cliente na cadeira, ângulo lateral, rosto do cliente fora de foco | Quadrada a 4:3 | 1200px | Escura/quente |
 | `servicos.webp` | Navalha, tesoura e pente apoiados numa bancada de couro, close, luz lateral | Retrato 3:4 | 1200px | Escura |
 | `equipe-1.webp` | Barbeiro de perfil, rosto fora de foco, avental de couro, luz de estúdio quente | Retrato 3:4 | 1000px | Escura/quente, tom médio |
@@ -372,7 +368,7 @@ Skins do mesmo nicho compartilham o propósito de alguns slots — a mesma foto 
 
 | Slots | Skins | Por quê dá pra reaproveitar |
 |---|---|---|
-| `equipe-1`, `equipe-2` | `barbearia-editorial` ↔ `barbearia2-sul` | Ambas pedem retrato de barbeiro em ambiente de trabalho, sem rosto identificável, proporção próxima (3:4). A editorial aplica só um leve `contrast(0.95) saturate(0.9)`; a Sul converte pra P&B por padrão (`grayscale(1) brightness(0.85)`) e revela cor no hover — a mesma foto em cor serve às duas, cada uma trata do seu jeito. |
+| `equipe-1`, `equipe-2` | `barbearia-editorial` ↔ `barbearia2-sul` | Ambas pedem retrato de barbeiro em ambiente de trabalho, sem rosto identificável, proporção próxima (3:4). A editorial não aplica filtro nestes slots; a Sul converte pra P&B por padrão (`grayscale(1) brightness(0.85)`) e revela cor no hover — a mesma foto em cor serve às duas, cada uma trata do seu jeito. |
 | `portfolio-1` … `portfolio-8` | `tatuagem-editorial` ↔ `tatuagem-pigmento-vivo` | Ambas pedem foto de tatuagem finalizada na pele, close, sem rosto no quadro, proporção retrato próxima (4:5/3:4). A editorial converte tudo pra P&B de alto contraste (`grayscale(100%) contrast(1.25) brightness(0.75)`); a Pigmento Vivo mostra a cor original sem tratamento — a mesma foto colorida e bem exposta funciona nas duas (a editorial "apaga" a cor sozinha). |
 
 Fora esses dois pares (mesmo nicho, mesma pose/objeto), os demais slots de mesmo nome entre skins diferentes (ex.: `hero` em barbearia/tatuagem/lancheria/imobiliária/petshop) **não são intercambiáveis** — o assunto muda por completo de nicho para nicho (ambiente de barbearia ≠ estúdio de tatuagem ≠ fachada de imóvel ≠ pet).

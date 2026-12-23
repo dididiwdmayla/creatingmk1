@@ -84,7 +84,7 @@ function semear(tema) {
         atualizadoEm: a,
         demo: {
           skinId: "barbearia-editorial",
-          themeId: "norte",
+          themeId: "cadeira",
           dados: {},
           tema,
           criadoEm: a,

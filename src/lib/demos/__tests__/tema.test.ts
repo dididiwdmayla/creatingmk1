@@ -59,10 +59,11 @@ describe("aplicarTema", () => {
     expect(TEMA_RAIOS.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("intro liga/desliga por cima do preset (default ligada)", () => {
-    expect(PRESET.intro).toBe(true);
-    expect(aplicarTema(PRESET, { intro: false }).intro).toBe(false);
-    expect(aplicarTema(PRESET, {}).intro).toBe(true);
+  it("intro liga/desliga por cima do preset", () => {
+    const comIntro = { ...PRESET, intro: true };
+    expect(aplicarTema(comIntro, { intro: false }).intro).toBe(false);
+    expect(aplicarTema(comIntro, {}).intro).toBe(true);
+    expect(aplicarTema({ ...PRESET, intro: false }, {}).intro).toBe(false);
   });
 
   it("hover/clique/fundoEfeito sobrescrevem; valores fora do menu caem no preset", () => {
