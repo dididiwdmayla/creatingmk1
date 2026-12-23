@@ -35,6 +35,7 @@ import {
   PETSHOP_THEME_DEFAULT,
   PETSHOP_THEME_PRESETS,
 } from "@/components/demos/petshop/themes";
+import { fontesTatuagem } from "@/components/demos/tatuagem/fontes";
 import { TATUAGEM_SECOES } from "@/components/demos/tatuagem/secoes";
 import { TATUAGEM_VARIANTES } from "@/components/demos/tatuagem/variantes";
 import { fontesTatuagemPigmentoVivo } from "@/components/demos/tatuagem2/fontes";
@@ -163,21 +164,22 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_TATUAGEM,
     nome: "Tatuagem Editorial Sombria",
     descricao:
-      "Quatro estúdios editoriais: Sangue (fechamento), Vesperal (ateliê autoral), Cripta (mural coletivo) e Marfim (arquivo claro). Vídeo dentro das letras do título nas quatro.",
+      "O sombrio em quatro objetos: Vitral (vidro vermelho e chumbo), Decalque (papel de transferência roxo), Botica (frasco de veneno, em verde) e Xilogravura (bloco talhado, em cinza de osso). Vídeo dentro das letras do título nas quatro.",
     componente: () => import("@/components/demos/tatuagem/Skin").then((m) => m.TatuagemEditorial),
     variantes: TATUAGEM_VARIANTES,
-    // Sem `themeAliases`: os quatro ids são os mesmos de antes da migração
-    // (`sangue`/`vesperal`/`cripta`/`marfim`), então nenhuma demo publicada
-    // precisa de tradução na leitura nem de migração no banco.
+    // Ids das variantes anteriores, gravados em demo publicada: as três
+    // escuras abrem nas duas escuras, a clara numa clara.
+    themeAliases: { sangue: "vitral", vesperal: "decalque", cripta: "decalque", marfim: "xilogravura" },
     themeDefault: TATUAGEM_VARIANTES[0].theme,
     themePresets: TATUAGEM_VARIANTES.map((v) => v.theme),
     demoDataExemplo: TATUAGEM_VARIANTES[0].exemplo,
     secoes: TATUAGEM_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.7 },
     thumbnail: "/demos/tatuagem/thumb.svg",
-    // Fiel ao material bruto: vídeo rodando dentro das letras do wordmark.
+    // Vídeo dentro das letras do nome: a assinatura da skin.
     videoSlots: ["titulo"],
-    // Góticas/brutalist/condensadas — o tom sombrio-editorial da skin.
+    // Fonte DEFAULT por variante (ver components/demos/tatuagem/fontes.ts).
+    fontesVariante: fontesTatuagem,
     fontesRecomendadas: ["pirata", "archivo-black", "oswald", "bebas", "cinzel", "abril"],
   },
   {

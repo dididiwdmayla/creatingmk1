@@ -6,8 +6,8 @@ A branch padrão é `claude/radar-architecture-setup-49czui` (não existe `main`
 ## Andamento
 
 - [x] Plano
-- [ ] Item 1: `vitral` e `decalque`, da abertura ao rodapé
-- [ ] Item 2: `botica` e `xilogravura`, e a prova de identidade (oito sites)
+- [x] Item 1: `vitral` e `xilogravura` (uma escura e uma clara), da abertura ao rodapé
+- [ ] Item 2: `decalque` e `botica`, e a prova de identidade (oito sites)
 - [ ] Item 3: textos, demos antigas, listas, testes e verificação visual
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
