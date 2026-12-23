@@ -7,6 +7,7 @@ import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
 import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { fontesEstetica } from "@/components/demos/estetica/fontes";
+import { fontesBarbearia } from "@/components/demos/barbearia/fontes";
 import { ESTETICA_REGRAS_TEXTO } from "@/components/demos/estetica/regras";
 import { ESTETICA_SECOES } from "@/components/demos/estetica/secoes";
 import { ESTETICA_VARIANTES } from "@/components/demos/estetica/variantes";
@@ -124,10 +125,12 @@ export const SKINS: SkinDefinition[] = [
     nicho: "barbearia",
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Editorial",
-    descricao: "Quatro composições editoriais: Norte, Meia-noite, Creme e Vinho. Ofício, serviços com preço, equipe e ritual.",
+    descricao: "Barbearia de ofício em quatro identidades: a cadeira de couro e níquel, o espelho embaçado, a passada da navalha na espuma e o rolo de ferramentas. Serviços com preço, equipe por especialidade e ritual.",
     componente: () => import("@/components/demos/barbearia/Skin").then((m) => m.BarbeariaEditorial),
     variantes: BARBEARIA_VARIANTES,
-    themeAliases: { oliva: "vinho" },
+    // Ids anteriores ao refazimento: cada um abre na identidade de mesma
+    // luminância. `oliva` já era apelido de `vinho`.
+    themeAliases: { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" },
     themeDefault: BARBEARIA_VARIANTES[0].theme,
     themePresets: BARBEARIA_VARIANTES.map(v => v.theme),
     demoDataExemplo: BARBEARIA_VARIANTES[0].exemplo,
@@ -136,6 +139,7 @@ export const SKINS: SkinDefinition[] = [
     thumbnail: "/demos/barbearia/thumb.svg",
     // Sem videoSlots: vídeo-no-título é opt-in por skin, e a barbearia não
     // porta o efeito (o material bruto dela não tinha esse recurso).
+    fontesVariante: fontesBarbearia,
     // Serifas clássicas/vintage — o registro editorial da barbearia.
     fontesRecomendadas: ["playfair", "cormorant", "libre-baskerville", "merriweather", "lora", "cinzel"],
   },

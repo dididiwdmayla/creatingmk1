@@ -51,13 +51,13 @@ import type {
  * lead já tem a seção de capturas na ficha, que é de onde o operador
  * trabalha; a avulsa não tem ficha, e o editor é o único lugar dela.
  */
-export type Aba = "conteudo" | "imagens" | "tema" | "estrutura" | "capturas";
+export type Aba = "conteudo" | "imagens" | "tema" | "estrutura" | "simulacao" | "capturas";
 
 type Atualizar = (fn: (atual: DemoData) => DemoData) => void;
 
-const INPUT_CLS =
+export const INPUT_CLS =
   "w-full rounded border border-line bg-surface-2 px-2.5 py-2 text-sm text-foreground outline-none focus:border-accent";
-const LABEL_CLS = "flex flex-col gap-1 text-xs text-ink-muted";
+export const LABEL_CLS = "flex flex-col gap-1 text-xs text-ink-muted";
 
 function Campo({
   slot,
@@ -338,9 +338,12 @@ export function PainelConteudo({
         </button>
       </Grupo>
 
-      {/* Skin sem depoimento no exemplo não desenha a seção: sem lista a
-          editar, o grupo só ofereceria um botão que não muda a página. */}
-      {(skin.demoDataExemplo.depoimentos.length > 0 || dados.depoimentos.length > 0) && (
+      {/* Skin sem depoimento no exemplo e sem a seção no contrato não desenha
+          a lista: o grupo só ofereceria um botão que não muda a página. Com a
+          seção declarada (barbearia-editorial), é aqui que nasce o primeiro. */}
+      {(skin.demoDataExemplo.depoimentos.length > 0 ||
+        dados.depoimentos.length > 0 ||
+        skin.secoes.some((secao) => secao.id === "depoimentos")) && (
       <Grupo
         id="depoimentos"
         titulo={`Depoimentos (${dados.depoimentos.length})`}

@@ -22,7 +22,9 @@ import type {
   SkinDefinition,
   TemaPatch,
 } from "@/lib/demos/types";
+import { resumirHorarios } from "@/lib/leads/horarios";
 import type { Lead } from "@/lib/leads/types";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 /**
  * O editor visual serve DUAS famílias de demo — a de um lead e a avulsa
@@ -52,6 +54,11 @@ export interface RegistroDemo {
   pais?: string;
   /** Última geração de capturas — o estado inicial da aba "Capturas". */
   capturas?: LeadCapturas;
+  /**
+   * Funcionamento real, já em texto — só o lead tem. Presente, a agenda da
+   * apresentação sai dele, e a aba "Simulação" não pergunta o horário.
+   */
+  horarioReal?: string;
 }
 
 export interface CorpoSalvar {
@@ -60,6 +67,7 @@ export interface CorpoSalvar {
   dados: DemoDataPatch;
   tema?: TemaPatch;
   idioma?: string;
+  simulacao?: SimulacaoDemo;
 }
 
 export interface ClienteDemo {
@@ -128,6 +136,7 @@ function doLead(lead: Lead): RegistroDemo & { lead: Lead } {
     idiomaPadrao: idiomaPadraoDoLead(lead),
     moeda: moedaDaDemo(lead),
     capturas: lead.capturas,
+    horarioReal: resumirHorarios(lead.horarios?.faixas ?? []),
     lead,
   };
 }

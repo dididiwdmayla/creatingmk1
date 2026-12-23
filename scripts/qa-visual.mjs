@@ -159,8 +159,8 @@ const FPS_CORES_DO_MODO = {
 const SKIN_PADRAO = "barbearia-editorial";
 /** Presets da skin acima: um escuro, um claro (ver components/demos/barbearia/themes.ts). */
 const TEMAS = [
-  { id: "norte", rotulo: "escuro" },
-  { id: "creme", rotulo: "claro" },
+  { id: "cadeira", rotulo: "escuro" },
+  { id: "espuma", rotulo: "claro" },
 ];
 const EFEITOS = [
   "aura",
@@ -1509,7 +1509,7 @@ async function main() {
 
     // Guarda: se o cookie deixar de ser aceito (mudança em auth.ts/proxy.ts),
     // toda captura viraria a tela de login sem ninguém perceber.
-    await page.goto(url({ preset: "norte" }), { waitUntil: "domcontentloaded" });
+    await page.goto(url({ preset: "cadeira" }), { waitUntil: "domcontentloaded" });
     if (new URL(page.url()).pathname !== "/interno/demo-qa") {
       throw new Error(`sessão recusada — caiu em ${page.url()} (ver criarSessaoToken em src/lib/auth.ts)`);
     }
@@ -1840,7 +1840,7 @@ async function main() {
       /* Motor vivo e PAUSADO: sai da seção animada, espera, volta — as
          partículas têm que retomar de onde pararam, não reiniciar. */
       await page.goto(
-        url({ efeito: "particulas", intensidade: 3, preset: "norte", led: "desligado", semAnim: SECAO_ALVO }),
+        url({ efeito: "particulas", intensidade: 3, preset: "cadeira", led: "desligado", semAnim: SECAO_ALVO }),
         { waitUntil: "networkidle" },
       );
       await page.waitForTimeout(900);

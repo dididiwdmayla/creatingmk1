@@ -1,6 +1,8 @@
 import type { Tema as TemaLancheria, DadosLancheria, Casa } from "@radar/lancheria-rx/contrato";
 import type { ComponentType } from "react";
 
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+
 /**
  * Contratos centrais da Forja de Demos.
  *
@@ -391,16 +393,13 @@ export interface CoresModoValor {
   cores?: string[];
 }
 
-/** Composição editorial nativa: knobs do desenho, nunca conteúdo do lead. */
+/**
+ * Composição da `barbearia-editorial`: um DESENHO por variante, cada um com a
+ * própria folha (`src/components/demos/barbearia/desenhos/`). Os knobs por
+ * seção saíram porque, no celular, deixavam as quatro com a mesma página.
+ */
 export interface BarbeariaComposicao {
-  abertura: "oficio" | "urbana" | "almanaque" | "salao";
-  textura: "fibra" | "registro" | "papel" | "fosco";
-  servicos: "lateral" | "tabela";
-  equipe: "cartoes" | "perfis";
-  filosofia: "colunas" | "linhas";
-  moldura: "simples" | "dupla";
-  sombra: number;
-  saturacao: number;
+  desenho: "cadeira" | "espelho" | "espuma" | "rolo";
 }
 
 /**
@@ -1030,6 +1029,12 @@ export interface LeadDemo {
    * `IDIOMAS_SUPORTADOS` (`@/lib/idioma`).
    */
   idioma?: string;
+  /**
+   * Aba "Simulação" do editor: como a demo se comporta no modo Apresentação
+   * (ver lib/simulacao). Ausente = padrão do nicho; toda demo de antes desta
+   * feature continua válida sem o campo.
+   */
+  simulacao?: SimulacaoDemo;
   /** Primeiro save da demo — preservado entre edições (ver saveDemo em repo.ts). */
   criadoEm: string;
   /** Usuário do primeiro save — preservado entre edições (métricas por usuário). */

@@ -1,0 +1,41 @@
+import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
+import { formatarQuando } from "@/lib/simulacao/formato";
+import type { Agendamento, ConfigAgendamento } from "@/lib/simulacao/modulos/agendamento";
+
+import type { ContextoRecado, Recado, TelaModulo } from "../comum";
+import { FolhaAgendamento } from "./Folha";
+import { PainelAgendamento } from "./Painel";
+
+function recado(
+  titulo: string,
+  { id, item, inicio }: Agendamento,
+  config: ConfigAgendamento,
+  { textos, idioma, agora }: ContextoRecado,
+): Recado {
+  const hoje = diaDe(minutoLocal(agora, config.offsetMin));
+  return {
+    id,
+    titulo,
+    texto: `${config.itens[item].nome} · ${formatarQuando(inicio, hoje, idioma, textos)}`,
+  };
+}
+
+/** Agendamento na tela: a folha, a seção do painel e os dois recados. */
+export const telaAgendamento: TelaModulo<"agendamento"> = {
+  Folha: FolhaAgendamento,
+  Painel: PainelAgendamento,
+  chegou(antes, { config, estado }, contexto) {
+    const conhecidos = new Set(antes.estado.lista.map((a) => a.id));
+    const novo = estado.lista.filter((a) => !conhecidos.has(a.id)).pop();
+    return novo && recado(config.cliente, novo, config, contexto);
+  },
+  respondeu(antes, { config, estado }, contexto) {
+    const mudou = estado.lista
+      .filter((a) => {
+        const velho = antes.estado.lista.find((v) => v.id === a.id);
+        return velho && (velho.status !== a.status || velho.inicio !== a.inicio);
+      })
+      .pop();
+    return mudou && recado(contexto.textos[mudou.status], mudou, config, contexto);
+  },
+};

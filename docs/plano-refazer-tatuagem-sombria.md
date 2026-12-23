@@ -9,7 +9,7 @@ A branch padrão é `claude/radar-architecture-setup-49czui` (não existe `main`
 - [x] Item 1: `vitral` e `xilogravura` (uma escura e uma clara), da abertura ao rodapé
 - [x] Item 2: `decalque` e `botica`, e a prova de identidade (oito sites)
 - [x] Item 3: textos, demos antigas, listas, testes e verificação visual
-- [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## O sombrio, em quatro objetos
 

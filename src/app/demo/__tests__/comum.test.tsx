@@ -28,6 +28,9 @@ vi.mock("../fonts", () => ({
   demoCoreFontsClassName: "fonts-stub",
   resolveExtraFontClassNames: async () => "",
 }));
+// Cada variante carrega a própria fonte com next/font/local, que também só
+// existe sob o plugin do Next.
+vi.mock("next/font/local", () => ({ default: (o: { src: string }) => ({ className: "", variable: o.src }) }));
 
 beforeEach(() => {
   headerRecebido = null;
@@ -106,5 +109,19 @@ describe("resolverDemo — demo salva com id antigo de variante", () => {
       }
       espiao.mockRestore();
     }
+  });
+});
+
+describe("resolverDemo — demo salva com id antigo", () => {
+  // O tema já resolvia o apelido, mas a fonte era buscada pelo id cru: a demo
+  // "creme" abria na espuma escrita com a fonte da variante default.
+  it.each(Object.entries(DEFAULT_SKIN.themeAliases!))("%s carrega a fonte de %s", async (antigo, novo) => {
+    const { resolverDemo } = await import("../comum");
+    const fonte = fonteComIntroLigada();
+    const abrir = (themeId: string) => resolverDemo({ ...fonte, demo: { ...fonte.demo, themeId } });
+    const [velha, nova] = [await abrir(antigo), await abrir(novo)];
+    expect(velha?.theme).toEqual(nova?.theme);
+    const { fontesBarbearia } = await import("@/components/demos/barbearia/fontes");
+    expect(velha?.varianteFontClassName).toBe(await fontesBarbearia(novo));
   });
 });

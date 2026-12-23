@@ -1,12 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Miniatura: Barbearia Editorial">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#241B14"/>
-      <stop offset="1" stop-color="#1A1411"/>
-    </linearGradient>
+    <linearGradient id="couro" x2="0" y2="1"><stop offset="0" stop-color="#a42b38"/><stop offset="1" stop-color="#5d141d"/></linearGradient>
+    <linearGradient id="aco" x2="0" y2="1"><stop offset="0" stop-color="#eef1f2"/><stop offset="1" stop-color="#7f8b91"/></linearGradient>
+    <pattern id="gomo" width="26" height="34" patternUnits="userSpaceOnUse">
+      <path d="M13 0 26 17 13 34 0 17Z" fill="none" stroke="#4a0f17" stroke-width="2"/>
+      <circle cx="13" cy="0" r="2.4" fill="#d9636e"/><circle cx="13" cy="34" r="2.4" fill="#d9636e"/>
+      <circle cx="0" cy="17" r="2.4" fill="#d9636e"/><circle cx="26" cy="17" r="2.4" fill="#d9636e"/>
+    </pattern>
   </defs>
-  <rect width="400" height="300" fill="url(#bg)"/>
-  <circle cx="200" cy="150" r="70" fill="none" stroke="#B8862D" stroke-width="4" stroke-opacity="0.7"/>
-  <path d="M170 120 L230 180 M230 120 L170 180" stroke="#B8862D" stroke-width="6" stroke-linecap="round"/>
-  <text x="200" y="250" font-family="Georgia, serif" text-anchor="middle" fill="#E8DCC4" font-size="20" letter-spacing="4">BARBEARIA</text>
+  <rect width="400" height="300" fill="#2c0a0e"/>
+  <rect x="168" y="56" width="8" height="18" fill="url(#aco)"/><rect x="224" y="56" width="8" height="18" fill="url(#aco)"/>
+  <rect x="150" y="28" width="100" height="32" rx="16" fill="url(#couro)" stroke="#d5dadd" stroke-width="3"/>
+  <path d="M126 180V112q0-42 74-42t74 42v68Z" fill="url(#couro)" stroke="#d5dadd" stroke-width="4"/>
+  <path d="M130 178V113q0-39 70-39t70 39v65Z" fill="url(#gomo)"/>
+  <rect x="68" y="142" width="16" height="50" fill="url(#aco)"/><rect x="316" y="142" width="16" height="50" fill="url(#aco)"/>
+  <rect x="50" y="126" width="88" height="26" rx="13" fill="#ece6db"/><rect x="262" y="126" width="88" height="26" rx="13" fill="#ece6db"/>
+  <rect x="86" y="174" width="228" height="40" rx="20" fill="url(#couro)"/>
+  <rect x="40" y="220" width="320" height="12" rx="6" fill="url(#aco)"/>
+  <rect x="40" y="258" width="320" height="12" rx="6" fill="url(#aco)"/>
 </svg>

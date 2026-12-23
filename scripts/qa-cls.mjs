@@ -287,7 +287,7 @@ function semear() {
       atualizadoEm: iso(1),
       demo: {
         skinId: "barbearia-editorial",
-        themeId: "norte",
+        themeId: "cadeira",
         dados: {},
         criadoEm: iso(3),
         atualizadoEm: iso(1),

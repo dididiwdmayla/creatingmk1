@@ -1,0 +1,25 @@
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+
+import type { AparenciaSimulacao } from "./aparencia";
+import type { EstadoApresentacao } from "./tipos";
+
+/**
+ * O que o servidor entrega à camada (site do cliente) e ao painel. Tudo
+ * pronto e serializável: textos no idioma certo, cores conferidas e o estado
+ * sem nada que o aparelho não precise.
+ */
+export interface DadosDaCamada {
+  segredo: string;
+  estado: EstadoApresentacao;
+  /** O outro celular já estava por perto quando a página saiu? */
+  outro: boolean;
+  textos: MicrocopiaSimulacao;
+  idioma: string;
+  negocio: string;
+  aparencia: AparenciaSimulacao;
+}
+
+export interface DadosDaApresentacao extends DadosDaCamada {
+  /** Um celular só: nada sai deste aparelho. */
+  um: boolean;
+}

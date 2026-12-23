@@ -1,5 +1,8 @@
 # Barbearia Editorial — fechamento da validação
 
+> Registro da versão anterior da skin (Norte, Meia-noite, Creme e Vinho). As quatro identidades atuais estão em
+> [docs/plano-refazer-barbearia-editorial.md](../../docs/plano-refazer-barbearia-editorial.md).
+
 Data: 2026-09-21. Branch: `codex/barbearia-editorial-validacao`.
 Base: `464b431ef5975b1252275442e58dca7dd837d1fc`.
 A migração anterior já foi integrada pelos PRs #100 e #102. Este fechamento não faz merge.

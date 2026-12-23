@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { BotaoApresentar } from "@/components/apresentar/BotaoApresentar";
 import { Button } from "@/components/Button";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { NovaDemoAvulsaDialog } from "@/components/demos/NovaDemoAvulsaDialog";
@@ -436,8 +437,16 @@ export default function DemosPage() {
           </div>
         </div>
 
-        <div className="mt-1.5">
-          <SeloProntidao pendencias={item.pendencias} />
+        <div className="mt-1.5 flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <SeloProntidao pendencias={item.pendencias} />
+          </div>
+          <BotaoApresentar
+            demoId={item.id}
+            avulsa={item.origem === "avulsa"}
+            nome={item.nome}
+            className="-my-1 shrink-0 rounded border border-line px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent"
+          />
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
