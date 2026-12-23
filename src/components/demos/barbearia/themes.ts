@@ -1,139 +1,117 @@
-import type { Theme, ThemeFontes } from "@/lib/demos/types";
+import type { Theme } from "@/lib/demos/types";
 
 /**
- * Presets de tema da skin de barbearia. As fontes referenciam as CSS vars
- * carregadas via next/font em src/app/demo/fonts.ts (--font-demo-*), com
- * fallback de sistema para o caso de a var não estar definida.
+ * Paleta e tipografia das variantes da `barbearia-editorial`. O desenho de
+ * cada uma mora em ./desenhos/. Contrastes conferidos em
+ * __tests__/barbearia-contrato.test.tsx.
+ *
+ * `destaque` só pinta superfície (botão), sempre com `destaqueInk` por cima:
+ * o operador pode trocá-lo por qualquer cor sem apagar texto nenhum.
+ *
+ * `--font-be-display`/`--font-be-corpo` vêm do módulo da variante ativa
+ * (./fontes.ts); só a dela é baixada.
  */
-
-const FONTES_EDITORIAIS: ThemeFontes = {
-  display: "var(--font-demo-bebas), 'Arial Narrow', sans-serif",
-  corpo: "var(--font-demo-inter), system-ui, sans-serif",
-  mono: "var(--font-demo-mono), ui-monospace, monospace",
-  serif: "var(--font-demo-crimson), Georgia, serif",
-  decorativa: "var(--font-demo-limelight), 'Georgia', serif",
-  citacao: "var(--font-demo-cormorant), Georgia, serif",
-  destaque: "var(--font-demo-playfair), Georgia, serif",
-};
-
-/**
- * Paleta original do material bruto: madeira escura, couro e dourado.
- * `acentoSecundario`/`acentoTerciario` são os oxblood/forest do original
- * (listra do poste do footer, linha decorativa do Ritual) — fiéis ao hex.
- */
-/**
- * Micro-interações default de todos os presets — fiéis ao material bruto:
- * intro (navalha) existia e ficava ligada; o hover dos cards era lift; não
- * havia animação de clique nem efeito de fundo. O editor sobrescreve via
- * TemaPatch.
- */
-const INTERACOES_ORIGINAIS = {
-  intro: true,
-  hover: "lift",
+const BASE = {
+  densidade: "confortavel",
+  animacao: "sutil",
+  intro: false,
+  hover: "brilho",
   clique: "nenhum",
   fundoEfeito: "nenhum",
-  // fonte "" = herda fontes.display do próprio preset (alguns presets, como
-  // Creme, sobrescrevem display — o hero acompanha sem ficar preso a uma
-  // fonte fixa aqui). Hero nasce à esquerda, fiel ao material bruto.
   heroTitulo: { fonte: "", escala: 1, espacamento: 0, alinhamento: "esquerda" },
   led: "desligado",
   ledEstilo: "barra",
 } as const;
 
-const NORTE: Theme = {
-  id: "norte",
-  nome: "Norte (madeira e ouro)",
-  ...INTERACOES_ORIGINAIS,
+function fontes(display: string, corpo: string): Theme["fontes"] {
+  return { display, corpo, mono: corpo, serif: display, decorativa: display, citacao: display, destaque: corpo };
+}
+
+/** Couro (escuro): vermelho-café na parede, couro curtido na tira, lona crua no verso. */
+export const COURO: Theme = {
+  id: "couro",
+  nome: "Couro (vermelho-café e couro curtido)",
+  ...BASE,
+  raio: "0.35rem",
   paleta: {
-    fundo: "#1A1411",
-    fundoAlt: "#2B2118",
-    fundoElevado: "#3D3025",
-    destaque: "#B8862D",
-    destaqueInk: "#1A1411",
-    texto: "#E8DCC4",
-    textoSuave: "#A89882",
-    borda: "rgba(232, 220, 196, 0.10)",
-    acentoSecundario: "#C04A2B",
-    acentoTerciario: "#5D6B4A",
+    fundo: "#2c120e",
+    fundoAlt: "#3a1a14",
+    fundoElevado: "#4b241b",
+    destaque: "#f0b07a",
+    destaqueInk: "#2c120e",
+    texto: "#f7e8da",
+    textoSuave: "#dcbca6",
+    borda: "#6e3a2a",
+    acentoSecundario: "#c67f47",
+    acentoTerciario: "#d5cbb2",
   },
-  fontes: FONTES_EDITORIAIS,
-  raio: "0px",
-  densidade: "confortavel",
-  animacao: "marcante",
+  fontes: fontes("var(--font-be-display), Georgia, serif", "var(--font-be-corpo), Georgia, serif"),
+  barbearia: { desenho: "couro" },
 };
 
-const MEIA_NOITE: Theme = {
-  id: "meia-noite",
-  nome: "Meia-noite (aço e prata)",
-  ...INTERACOES_ORIGINAIS,
+/** Vapor (claro): névoa fria, chumbo e uma brasa no botão. */
+export const VAPOR: Theme = {
+  id: "vapor",
+  nome: "Vapor (névoa e chumbo)",
+  ...BASE,
+  raio: "2rem",
   paleta: {
-    fundo: "#10131A",
-    fundoAlt: "#171C26",
-    fundoElevado: "#232B3A",
-    destaque: "#A9BDD3",
-    destaqueInk: "#10131A",
-    texto: "#E4E9F0",
-    textoSuave: "#93A0B3",
-    borda: "rgba(228, 233, 240, 0.10)",
-    acentoSecundario: "#B3495F",
-    acentoTerciario: "#4E7F73",
+    fundo: "#dbe3e3",
+    fundoAlt: "#cad5d5",
+    fundoElevado: "#f3f7f6",
+    destaque: "#9c3216",
+    destaqueInk: "#fff5ee",
+    texto: "#14262a",
+    textoSuave: "#374c51",
+    borda: "#a3b4b5",
+    acentoSecundario: "#14262a",
+    acentoTerciario: "#6f8587",
   },
-  fontes: FONTES_EDITORIAIS,
-  raio: "4px",
-  densidade: "compacta",
-  animacao: "sutil",
+  fontes: fontes("var(--font-be-display), 'Comic Sans MS', cursive", "var(--font-be-corpo), system-ui, sans-serif"),
+  barbearia: { desenho: "vapor" },
 };
 
-const CREME: Theme = {
-  id: "creme",
-  nome: "Creme (clássico claro)",
-  ...INTERACOES_ORIGINAIS,
+/** Pente (escuro): azul de esterilizador, osso e um coral só no botão. */
+export const PENTE: Theme = {
+  id: "pente",
+  nome: "Pente (azul de esterilizador e osso)",
+  ...BASE,
+  raio: "999px",
   paleta: {
-    fundo: "#F4EDE0",
-    fundoAlt: "#ECE1CC",
-    fundoElevado: "#E2D4B8",
-    destaque: "#8C4A2B",
-    destaqueInk: "#F7F1E6",
-    texto: "#2B2118",
-    textoSuave: "#6E5F4B",
-    borda: "rgba(43, 33, 24, 0.14)",
-    acentoSecundario: "#A33B2E",
-    acentoTerciario: "#5F6E45",
+    fundo: "#143a9c",
+    fundoAlt: "#0f2c7a",
+    fundoElevado: "#0f2c7a",
+    destaque: "#ff9a76",
+    destaqueInk: "#0e2363",
+    texto: "#f5eedc",
+    textoSuave: "#ced6f0",
+    borda: "#5c79cc",
+    acentoSecundario: "#f2ead6",
+    acentoTerciario: "#0e2363",
   },
-  fontes: {
-    ...FONTES_EDITORIAIS,
-    display: "var(--font-demo-playfair), Georgia, serif",
-    serif: "var(--font-demo-cormorant), Georgia, serif",
-  },
-  raio: "0px",
-  densidade: "arejada",
-  animacao: "sutil",
+  fontes: fontes("var(--font-be-display), 'Arial Narrow', sans-serif", "var(--font-demo-archivo), system-ui, sans-serif"),
+  barbearia: { desenho: "pente" },
 };
 
-const VINHO: Theme = {
-  id: "vinho",
-  nome: "Vinho (bordô e ouro rosé)",
-  ...INTERACOES_ORIGINAIS,
+/** Frasco (claro): loção verde contra a luz, papel e carmim. */
+export const FRASCO: Theme = {
+  id: "frasco",
+  nome: "Frasco (loção verde e carmim)",
+  ...BASE,
+  raio: "0.9rem",
+  heroTitulo: { ...BASE.heroTitulo, alinhamento: "centro" },
   paleta: {
-    fundo: "#160C10",
-    fundoAlt: "#241318",
-    fundoElevado: "#32191F",
-    destaque: "#C5788E",
-    destaqueInk: "#160C10",
-    texto: "#F0E1E4",
-    textoSuave: "#A98D93",
-    borda: "rgba(240, 225, 228, 0.10)",
-    acentoSecundario: "#C9A227",
-    acentoTerciario: "#4A5D42",
+    fundo: "#d6e4a0",
+    fundoAlt: "#c6d984",
+    fundoElevado: "#fbfbef",
+    destaque: "#8e1b2e",
+    destaqueInk: "#ffffff",
+    texto: "#12301f",
+    textoSuave: "#2b4830",
+    borda: "#8fa85a",
+    acentoSecundario: "#8db52f",
+    acentoTerciario: "#17645f",
   },
-  fontes: {
-    ...FONTES_EDITORIAIS,
-    serif: "var(--font-demo-cormorant), Georgia, serif",
-  },
-  raio: "8px",
-  densidade: "confortavel",
-  animacao: "marcante",
+  fontes: fontes("var(--font-be-display), Georgia, serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
+  barbearia: { desenho: "frasco" },
 };
-
-export const BARBEARIA_THEME_DEFAULT: Theme = NORTE;
-export const BARBEARIA_THEME_PRESETS: Theme[] = [NORTE, MEIA_NOITE, CREME, VINHO];

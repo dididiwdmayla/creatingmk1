@@ -5,6 +5,7 @@ import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { fontesAutomotivaReflexo } from "@/components/demos/automotiva/fontes";
 import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
 import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
+import { fontesBarbearia } from "@/components/demos/barbearia/fontes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
 import { fontesEstetica } from "@/components/demos/estetica/fontes";
 import { ESTETICA_REGRAS_TEXTO } from "@/components/demos/estetica/regras";
@@ -123,15 +124,19 @@ export const SKINS: SkinDefinition[] = [
     nicho: "barbearia",
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Editorial",
-    descricao: "Quatro composições editoriais: Norte, Meia-noite, Creme e Vinho. Ofício, serviços com preço, equipe e ritual.",
+    descricao:
+      "Quatro barbearias de ofício: Couro (a tira de afiar), Vapor (o espelho embaçado), Pente (o pente de osso) e Frasco (a loção na prateleira). O nome do negócio está dentro de cada objeto.",
     componente: () => import("@/components/demos/barbearia/Skin").then((m) => m.BarbeariaEditorial),
     variantes: BARBEARIA_VARIANTES,
-    themeAliases: { oliva: "vinho" },
+    // As quatro identidades anteriores (e o `oliva`, que já era apelido) abrem
+    // na nova de mesma luminância: ver docs/plano-refazer-barbearia-editorial.md.
+    themeAliases: { norte: "couro", vinho: "couro", oliva: "couro", "meia-noite": "pente", creme: "vapor" },
+    fontesVariante: fontesBarbearia,
     themeDefault: BARBEARIA_VARIANTES[0].theme,
-    themePresets: BARBEARIA_VARIANTES.map(v => v.theme),
+    themePresets: BARBEARIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: BARBEARIA_VARIANTES[0].exemplo,
     secoes: BARBEARIA_SECOES,
-    heroEscalaLimites: { min: 0.8, max: 1.2 },
+    heroEscalaLimites: { min: 0.7, max: 1.2 },
     thumbnail: "/demos/barbearia/thumb.svg",
     // Sem videoSlots: vídeo-no-título é opt-in por skin, e a barbearia não
     // porta o efeito (o material bruto dela não tinha esse recurso).

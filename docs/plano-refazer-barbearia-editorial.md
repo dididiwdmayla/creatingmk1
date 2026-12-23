@@ -6,7 +6,7 @@ principal deste repositório, `claude/radar-architecture-setup-49czui`.
 ## Andamento
 
 - [x] Plano
-- [ ] Item 1: contrato, `couro` e `vapor`
+- [x] Item 1: contrato, `couro` e `vapor`
 - [ ] Item 2: `pente`, `frasco` e prova de identidade
 - [ ] Item 3: textos, demos salvas, listas, testes e miniaturas
 - [ ] Verificação visual e portões

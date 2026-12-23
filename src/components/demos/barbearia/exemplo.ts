@@ -1,190 +1,112 @@
-import type { DemoData } from "@/lib/demos/types";
+import type { DemoData, DemoServico } from "@/lib/demos/types";
 
 /**
- * DemoData de exemplo da skin de barbearia — a base que a ficha do lead
- * pré-preenche e sobrescreve. O copy editorial vem do material bruto
- * (skins-raw/barbearia), com marca e fotos genéricas: nada aqui identifica
- * o cliente original.
+ * Conteúdo de exemplo da `barbearia-editorial` (base = variante `couro`).
+ *
+ * Regras de cópia, valem aqui e em ./variantes.ts:
+ *
+ * 1. **Nada que o lead não disse**: sem nome de pessoa, ano de casa, prêmio,
+ *    café, estacionamento, promessa de prazo ou de resultado.
+ * 2. **Serve para um barbeiro sozinho e para uma casa com equipe.** A seção
+ *    `equipe` fala do trabalho (tesoura, navalha, máquina), não de gente.
+ * 3. **Nenhum depoimento de exemplo.** A lista nasce vazia e a seção só
+ *    aparece quando o operador cadastra um real.
+ * 4. Preços na escada 99/199/499/999; são ponto de partida para o operador.
  */
+const CATALOGO: readonly (readonly [nome: string, precoValor: number])[] = [
+  ["Corte", 99],
+  ["Barba", 99],
+  ["Corte e barba", 199],
+  ["Acabamento", 99],
+  ["Pigmentação de barba", 199],
+  ["Dia do noivo", 499],
+];
+
+/** O mesmo catálogo nas quatro variantes; a descrição é a voz de cada uma. */
+export function servicos(descricoes: readonly string[]): DemoServico[] {
+  return CATALOGO.map(([nome, precoValor], i) => ({ nome, preco: "", precoValor, descricao: descricoes[i] }));
+}
+
 export const BARBEARIA_EXEMPLO: DemoData = {
-  nome: "BARBEARIA NORTE",
-  slogan: "Ofício, tesoura e navalha.",
-  servicos: [
-    {
-      nome: "CORTE CLÁSSICO",
-      preco: "",
-      precoValor: 89,
-      descricao: "Tesoura e navalha. Acabamento limpo no pescoço e contornos.",
-    },
-    {
-      nome: "CORTE + BARBA",
-      preco: "",
-      precoValor: 159,
-      descricao:
-        "Combinação completa. Corte personalizado seguido de barba artesanal com toalha quente, óleo essencial e finalização.",
-    },
-    {
-      nome: "BARBA TRADICIONAL",
-      preco: "",
-      precoValor: 69,
-      descricao:
-        "Barba feita com navalha, toalha quente, óleo de barba e hidratação. 40 minutos de ritual.",
-    },
-    {
-      nome: "NAVALHA COMPLETA",
-      preco: "",
-      precoValor: 99,
-      descricao: "Barba inteira removida com navalha tradicional. Para quem quer recomeçar.",
-    },
-    {
-      nome: "SOBRANCELHA MASCULINA",
-      preco: "",
-      precoValor: 39,
-      descricao: "Design discreto. Apenas o necessário.",
-    },
-    {
-      nome: "PIGMENTAÇÃO DE BARBA",
-      preco: "",
-      precoValor: 129,
-      descricao:
-        "Disfarce de falhas, intensificação de tom. Resultado natural, duração de 4 a 6 semanas.",
-    },
-  ],
-  depoimentos: [
-    {
-      autor: "Ricardo M.",
-      texto:
-        "Corte impecável e atendimento no horário marcado. Café bom e conversa melhor ainda.",
-      nota: 5,
-    },
-    {
-      autor: "Felipe A.",
-      texto: "A barba nunca esteve tão bem cuidada. Toalha quente muda tudo.",
-      nota: 5,
-    },
-    {
-      autor: "Marcos V.",
-      texto: "Ambiente de respeito, sem pressa. Saio novo toda vez.",
-      nota: 5,
-    },
-  ],
+  nome: "Barbearia Norte",
+  slogan: "O fio se faz com calma.",
+  servicos: servicos([
+    "Tesoura, máquina ou as duas. A nuca é fechada na navalha.",
+    "Toalha quente, espuma batida no pincel e lâmina nos dois sentidos.",
+    "Os dois na mesma sentada, sem pressa de levantar.",
+    "Contorno, nuca e costeleta entre um corte e outro.",
+    "Tom ajustado ao pelo, para fechar as falhas.",
+    "Corte, barba e pele prontos antes da cerimônia.",
+  ]),
+  depoimentos: [],
   secoes: {
     hero: {
-      texto:
-        "Cortes clássicos, barbas artesanais e atendimento sob agendamento. Sem fila, sem pressa.",
-      cta: "AGENDAR HORÁRIO",
-      ctaSecundaria: "VER SERVIÇOS",
+      rotulo: "Início",
+      texto: "Corte e barba feitos à mão, com a lâmina assentada antes de cada rosto.",
+      cta: "Marcar horário",
+      ctaSecundaria: "Ver serviços",
     },
     agendamentoRapido: {
-      rotulo: "AGENDAMENTO",
-      titulo: "QUER SÓ AGENDAR? OBJETIVO.",
-      texto: "Sem precisar percorrer o site todo.",
-      cta: "AGENDAR HORÁRIO PELO WHATSAPP",
+      rotulo: "Agendar",
+      titulo: "Já sabe o que quer?",
+      texto: "Diga o serviço e o dia. O horário é combinado na conversa.",
+      cta: "Combinar agora",
     },
     filosofia: {
-      rotulo: "FILOSOFIA",
-      titulo: "TRÊS COISAS NÃO NEGOCIÁVEIS",
+      rotulo: "A casa",
+      titulo: "O que não muda de um corte para o outro",
       itens: [
-        {
-          titulo: "OFÍCIO",
-          subtitulo: "01",
-          texto:
-            "Não somos técnicos. Somos artesãos. Cada corte é decidido junto ao cliente, considerando rosto, estilo de vida e tempo. Aqui não tem máquina sem propósito.",
-        },
-        {
-          titulo: "RITUAL",
-          subtitulo: "02",
-          texto:
-            "Toalha quente, conversa baixa, café preto. O atendimento dura o tempo certo, não o tempo do relógio. Você sai diferente de quando entrou.",
-        },
-        {
-          titulo: "TEMPO",
-          subtitulo: "03",
-          texto:
-            "Trabalhamos sob agendamento. Sem fila, sem pressa. Quem entra aqui tem um horário reservado pra ele — e nada nem ninguém toma esse tempo.",
-        },
+        { titulo: "Olhar antes", texto: "O redemoinho, a linha do cabelo e o formato do rosto decidem por onde começar." },
+        { titulo: "Lâmina no ponto", texto: "Navalha que puxa irrita a pele. O fio é assentado antes, não no meio." },
+        { titulo: "Terminar direito", texto: "Nuca, orelha e costeleta conferidas no espelho, dos dois lados." },
       ],
     },
     servicos: {
-      rotulo: "SERVIÇOS",
-      titulo: "O QUE FAZEMOS, COM AS MÃOS.",
-      cta: "AGENDAR ESSE SERVIÇO",
+      rotulo: "Serviços",
+      titulo: "Na tira, um serviço por passada",
+      cta: "Perguntar sobre um serviço",
     },
     equipe: {
-      rotulo: "EQUIPE",
-      titulo: "TRÊS HOMENS DE OFÍCIO.",
-      cta: "VER PERFIL",
+      rotulo: "Mãos",
+      titulo: "Três jeitos de trabalhar",
       itens: [
-        {
-          titulo: "Alan",
-          subtitulo: "Cortes clássicos, navalha tradicional, barba longa",
-          detalhe: "14 ANOS DE OFÍCIO",
-          texto:
-            "Aprendeu o ofício com o avô. Trabalha com navalha de barbeiro tradicional e tem mão firme nos cortes clássicos masculinos — pompadour, side part, slick back.",
-        },
-        {
-          titulo: "Rogério",
-          subtitulo: "Barbas artísticas, design de barba, sobrancelha",
-          detalhe: "9 ANOS DE OFÍCIO",
-          texto:
-            "Vem do mundo das tatuagens e trouxe o olhar de artista pro design de barbas. Especialista em barbas longas, lineup preciso e hidratação artesanal.",
-        },
-        {
-          titulo: "João",
-          subtitulo: "Cortes modernos, fades complexos, texturização",
-          detalhe: "7 ANOS DE OFÍCIO",
-          texto:
-            "Formação internacional. Domina fades complexos, taper, texturização e cortes modernos inspirados em barbearia europeia contemporânea.",
-        },
+        { titulo: "Tesoura", subtitulo: "Corte clássico", texto: "Comprimento, camada e caimento." },
+        { titulo: "Máquina", subtitulo: "Degradê", texto: "Transição limpa, sem marca." },
+        { titulo: "Navalha", subtitulo: "Barba e contorno", texto: "Rosto, nuca e acabamento." },
       ],
     },
     ritual: {
-      rotulo: "RITUAL",
-      texto: "Você entra com pressa. Sai com calma.",
-      ctaSecundaria: "ATENDIMENTO POR AGENDAMENTO",
+      rotulo: "Ritual",
+      texto: "A navalha descansa na tira. Você, na cadeira.",
+      ctaSecundaria: "Corte, barba e o tempo que eles pedem.",
     },
-    depoimentos: {
-      rotulo: "DEPOIMENTOS",
-      titulo: "QUEM SENTA NA CADEIRA, VOLTA.",
-    },
+    depoimentos: { rotulo: "Depoimentos", titulo: "Quem já sentou aqui" },
     agendamento: {
-      rotulo: "COMO FUNCIONA",
-      titulo: "TRÊS PASSOS, NADA MAIS.",
-      cta: "AGENDAR PELO WHATSAPP",
+      rotulo: "Como marcar",
+      titulo: "Três furos até a cadeira",
+      cta: "Marcar horário",
       itens: [
-        {
-          titulo: "ESCOLHA",
-          subtitulo: "01",
-          texto: "Pelo Instagram ou WhatsApp, escolha o barbeiro e o serviço.",
-        },
-        {
-          titulo: "CONFIRME",
-          subtitulo: "02",
-          texto: "Agendamos via WhatsApp com data, horário e detalhes da sua preferência.",
-        },
-        {
-          titulo: "APAREÇA",
-          subtitulo: "03",
-          texto: "Chegue 10 minutos antes. Café por nossa conta.",
-        },
+        { titulo: "Escolha", texto: "Corte, barba ou os dois." },
+        { titulo: "Combine", texto: "Mande o dia e a hora que servem para você." },
+        { titulo: "Sente", texto: "Chegue como está. O resto começa na cadeira." },
       ],
     },
     contato: {
-      rotulo: "CONTATO",
-      titulo: "ONDE A MÁGICA ACONTECE.",
-      cta: "TRAÇAR ROTA",
-      ctaSecundaria: "FALE CONOSCO",
-      texto: "TODOS OS DIREITOS RESERVADOS.",
+      rotulo: "Contato",
+      titulo: "A cadeira fica aqui",
+      cta: "Traçar rota",
+      ctaSecundaria: "Falar com a barbearia",
+      texto: "Todos os direitos reservados.",
     },
   },
   imagensAlt: {
-    hero: "Ambiente da barbearia",
-    "agendamento-rapido": "Atendimento na cadeira de barbeiro",
-    servicos: "Ferramentas do ofício",
-    "equipe-1": "Retrato do primeiro profissional",
-    "equipe-2": "Retrato do segundo profissional",
-    "equipe-3": "Retrato do terceiro profissional",
-    mapa: "Mapa de localização",
+    hero: "Interior da barbearia, com cadeiras e espelhos",
+    "agendamento-rapido": "Máquina acertando o degradê na nuca",
+    servicos: "Tesouras e navalha sobre a bancada",
+    "equipe-1": "Barbeiro preparando a capa do cliente",
+    "equipe-2": "Barbeiro trabalhando de costas",
+    "equipe-3": "Mãos com navalha e pente sobre a cadeira de couro",
+    mapa: "Mão apontando um lugar no mapa",
   },
   imagens: {
     hero: "/demos/barbearia/hero.svg",

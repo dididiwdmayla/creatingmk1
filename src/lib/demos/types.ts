@@ -391,16 +391,13 @@ export interface CoresModoValor {
   cores?: string[];
 }
 
-/** Composição editorial nativa: knobs do desenho, nunca conteúdo do lead. */
+/**
+ * Composição da `barbearia-editorial`: um DESENHO por variante, cada um com a
+ * própria folha (`src/components/demos/barbearia/desenhos/`), pelo mesmo
+ * motivo da `EsteticaComposicao`: as identidades não trocam peças entre si.
+ */
 export interface BarbeariaComposicao {
-  abertura: "oficio" | "urbana" | "almanaque" | "salao";
-  textura: "fibra" | "registro" | "papel" | "fosco";
-  servicos: "lateral" | "tabela";
-  equipe: "cartoes" | "perfis";
-  filosofia: "colunas" | "linhas";
-  moldura: "simples" | "dupla";
-  sombra: number;
-  saturacao: number;
+  desenho: "couro" | "vapor" | "pente" | "frasco";
 }
 
 /**
