@@ -6,7 +6,7 @@ const LETRA = 0.76;
 const ALTURA = 1.42;
 
 /**
- * O nome fundido no apoio de pé (`cadeira`): cada linha fica entre dois
+ * O nome fundido em níquel (`cadeira`): cada linha fica entre dois
  * trilhos e `textLength` estica a palavra de ponta a ponta, em qualquer
  * fonte e em qualquer largura de tela, sem script e sem medir nada. Nome de
  * até quatro letras não estica: fica no tamanho natural, com as hastes ao lado.
@@ -17,7 +17,7 @@ export function NomeFundido({ nome }: { nome: string }) {
     const corpo = Math.min(430, (1000 / (Math.max(5, linha.length) * LETRA)) * ALTURA);
     // Acento e cedilha não podem sumir atrás do trilho: a linha cresce por eles.
     const decomposta = linha.normalize("NFD");
-    const acento = /[\u0300-\u0326]/.test(decomposta) ? corpo * 0.17 : 0;
+    const acento = /[\u0300-\u0326]/.test(decomposta) ? corpo * 0.24 : 0;
     const cedilha = /\u0327/.test(decomposta) ? corpo * 0.16 : 0;
     const base = acento + corpo * 0.8;
     const altura = Math.round(base + corpo * 0.06 + cedilha);

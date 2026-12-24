@@ -1,9 +1,10 @@
 /**
  * Junta as palavras do nome em linhas de tamanho parecido, sem partir
- * palavra: cada linha é um trilho do apoio de pé ou uma passada da navalha.
- * Palavra curta ("do", "e", "Seu") nunca fica sozinha quando cabe ao lado.
+ * palavra. Palavra curta ("do", "e", "Seu") nunca fica sozinha quando cabe ao
+ * lado. Nome comprido ganha linhas mais longas: três no lugar de quatro
+ * deixam o botão de agendar na primeira tela.
  */
-export function linhasDoNome(nome: string, minimo = 9): string[] {
+export function linhasDoNome(nome: string, minimo = nome.trim().length > 24 ? 13 : 9): string[] {
   const palavras = nome.trim().split(/\s+/);
   const teto = Math.max(minimo, ...palavras.map((p) => p.length));
   const linhas: string[] = [];

@@ -1,13 +1,16 @@
 /**
- * Cadeira: a cadeira de ferro da barbearia, de cima a baixo. O encosto em
- * capitonê abre a página, o nome é o apoio de pé fundido, cada serviço é um
- * gomo do estofado, os princípios são o pedestal de louça e o contato é a
- * chapa rebitada no piso.
+ * Cadeira: as matérias da cadeira de ferro, sem desenhar cadeira nenhuma. Ela
+ * aparece na FOTO da loja, que abre a página; o nome é letra de níquel entre
+ * trilhos e o primeiro trilho é a borda da foto. Cada serviço é uma faixa de
+ * couro, os princípios são blocos de louça, cada passo do "como funciona" fica
+ * entre dois trilhos e o contato é a chapa rebitada no piso.
  *
- * Movimento só dela: o apoio de pé bascula e trava. O primeiro quadro já
- * mostra o nome inteiro, inclinado.
+ * Movimento só dela: o nome bascula preso no trilho da foto e trava. O
+ * primeiro quadro já mostra o nome inteiro, inclinado.
  */
 const NIQUEL = "linear-gradient(#fff, #a7b2b7 40%, #5f6b71 58%, #d5dbde)";
+/** O mesmo metal num trilho em pé. */
+const NIQUEL_EM_PE = NIQUEL.replace("(", "(90deg, ");
 const COURO = "linear-gradient(#4f131a, #9a313a 26%, #7f232c 60%, #3d0c12)";
 /** Um losango do capitonê, para os painéis grandes. */
 const CAPITONE = `url("data:image/svg+xml,${encodeURIComponent(
@@ -23,24 +26,25 @@ export const CADEIRA_CSS = `
 .be .be-botao-linha { border-color: var(--d-border); box-shadow: none; }
 .be .be-nav { border-bottom: 1px solid var(--d-border); }
 
-.be .be-hero { padding-top: 1.25rem; }
-.be .be-encosto { display: block; width: min(100%, 27rem); margin: 0 auto -.35rem; }
-.be .be-hero-peca { perspective: 900px; }
+.be .be-hero .be-foto { height: clamp(12rem, 41svh - max(0, var(--be-linhas) - 2) * 4.5rem, 24rem); margin-inline: var(--be-fora); }
+.be .be-hero .be-foto img { object-position: 50% 100%; }
+.be .be-hero .be-foto img[src$=".svg"] { object-position: 50% 55%; }
+.be .be-hero .be-foto::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(#3d101680, #5a141c2e 45%, #3d10168c); }
+.be .be-hero .be-foto::after, .be .be-passos > li::before, .be .be-passos > li:last-child::after { content: ""; position: absolute; z-index: 1; height: .8rem; background: ${NIQUEL}; }
+.be .be-hero .be-foto::after { inset: auto 0 0; }
 .be .be-nome { display: grid; justify-items: center; width: min(100vw - 1rem, 100% * var(--d-hero-escala)); margin-inline: calc((100% - min(100vw - 1rem, 100% * var(--d-hero-escala))) / 2); transform-origin: 50% 0; text-transform: uppercase; }
-.be .be-trilho { position: relative; display: block; width: 100%; padding: .8rem 1.1rem .1rem; }
-.be .be-trilho::before { content: ""; position: absolute; inset: 0 0 auto; height: .8rem; border-radius: .4rem; background: ${NIQUEL}; box-shadow: 0 5px 8px #0007; }
+.be .be-trilho { position: relative; display: block; width: 100%; box-sizing: border-box; padding: .8rem 1.1rem .1rem; }
+.be .be-trilho:first-child { padding-top: .1rem; }
+.be .be-trilho + .be-trilho::before { content: ""; position: absolute; inset: 0 0 auto; height: .8rem; border-radius: .4rem; background: ${NIQUEL}; box-shadow: 0 5px 8px #0007; }
 .be .be-trilho:last-child { padding-bottom: .9rem; }
 .be .be-trilho:last-child::after { content: ""; position: absolute; inset: auto 0 0; height: .8rem; border-radius: .4rem; background: ${NIQUEL}; box-shadow: 0 8px 14px #0009; }
 .be .be-trilho svg { display: block; width: 100%; overflow: visible; }
 .be .be-trilho text { fill: var(--be-realce); font-family: var(--d-hero-font); filter: drop-shadow(0 4px 0 #6f7b81) drop-shadow(0 9px 6px #000a); }
-.be .be-hero-peca::after { content: ""; display: block; height: 1.1rem; margin: -.2rem auto 0; width: 86%; background: radial-gradient(closest-side, #0009, #0000); }
-@keyframes be-bascula { 0% { transform: rotateX(-42deg); } 62% { transform: rotateX(9deg); } 82% { transform: rotateX(-3deg); } 100% { transform: none; } }
+@keyframes be-bascula { 0% { transform: perspective(900px) rotateX(-42deg); } 62% { transform: perspective(900px) rotateX(9deg); } 82% { transform: perspective(900px) rotateX(-3deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) .be-nome { animation: be-bascula .95s .15s cubic-bezier(.3,.7,.4,1) backwards; } }
-.be .be-hero-texto { padding-block: 1.1rem 2rem; }
+.be .be-hero-texto { padding-block: 1.25rem 2.5rem; }
 .be .be-hero-slogan, .be .be-hero-apoio { font-family: var(--d-display); font-size: clamp(1.5rem, 6.3vw, 2.4rem); line-height: 1.12; text-wrap: balance; }
 .be .be-hero-cidade { color: var(--d-muted); }
-.be .be-hero .be-foto { height: 15rem; margin-inline: var(--be-fora); border-block: .5rem solid var(--d-bg-elev); }
-.be .be-hero .be-foto img { object-position: 50% 96%; }
 
 .be .be-servicos { background: var(--d-bg-alt); }
 .be .be-servicos > .be-caixa { display: flex; flex-direction: column; align-items: flex-start; }
@@ -89,12 +93,14 @@ export const CADEIRA_CSS = `
 .be .be-falas p { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-top: .6rem; color: #f3dad3; }
 
 .be .be-agendamento { background: var(--d-bg-alt); }
-.be .be-passos { position: relative; display: grid; gap: 1.6rem; margin-top: 1.75rem; }
-.be .be-passos::before { content: ""; position: absolute; left: 1.2rem; top: .4rem; bottom: .4rem; width: 1.1rem; background: repeating-linear-gradient(#0000 0 6px, var(--d-bg-alt) 6px 9px) 100% 0 / 45% 100% no-repeat, linear-gradient(90deg, #6d797f, #eef1f2 40%, #8b979d); border-radius: 3px; }
-.be .be-passos > li { position: relative; display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; }
-.be .be-passo-numero { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff, #d5dbde 45%, #87939a); color: #2c0a0e; font-family: var(--d-display); font-size: 1.5rem; box-shadow: 0 3px 6px #0008; }
-.be .be-passos h3 { font-size: 1.5rem; }
-.be .be-passos p { margin-top: .25rem; }
+.be .be-passos { margin-top: 1.75rem; }
+.be .be-passos > li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center; padding-block: 1.9rem 1.2rem; }
+.be .be-passos > li::before { inset: 0 var(--be-fora) auto; }
+.be .be-passos > li:last-child { padding-bottom: 2rem; }
+.be .be-passos > li:last-child::after { inset: auto var(--be-fora) 0; }
+.be .be-passo-numero { order: 1; min-width: 4.5rem; text-align: right; font-family: var(--d-display); font-size: 6rem; line-height: .86; color: var(--be-realce); text-shadow: 0 3px 0 #6f7b81, 0 7px 8px #000a; }
+.be .be-passos h3 { font-size: 1.6rem; }
+.be .be-passos p { margin-top: .3rem; }
 
 .be .be-contato-grade { display: grid; }
 .be .be-contato .be-foto { height: 11rem; margin-inline: .9rem; border: .5rem solid var(--d-bg-elev); border-bottom: 0; border-radius: 1.5rem 1.5rem 0 0; }
@@ -108,10 +114,16 @@ export const CADEIRA_CSS = `
 .be .be-rodape-nome { font-family: var(--d-display); font-size: 1.25rem !important; }
 
 @media (min-width: 56rem) {
-  .be .be-hero-grade { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 4rem; align-items: center; padding-bottom: 3.5rem; }
-  .be .be-hero-peca { grid-row: 1 / 3; justify-self: center; width: calc(100% - max(0, var(--be-linhas) - 2) * 4.75rem); }
-  .be .be-hero-texto { padding-bottom: 1.5rem; }
-  .be .be-hero .be-foto { height: 17rem; margin: 0; border: 4px solid var(--d-accent-3); border-radius: 5rem 5rem 1.2rem 1.2rem; }
+  .be .be-hero-grade { display: grid; grid-template-columns: min(52vw, 42rem - max(0, var(--be-linhas) - 2) * 4.75rem) 1fr; grid-template-rows: 1fr auto auto 1fr; }
+  .be .be-hero-peca { display: contents; }
+  .be .be-hero .be-foto { grid-area: 1 / 2 / 5 / 3; height: clamp(34rem, 100svh - 3.5rem, 46rem); margin: 0 var(--be-fora) 0 0; }
+  .be .be-hero .be-foto::after { inset: 0 auto 0 0; width: .8rem; height: auto; background: ${NIQUEL_EM_PE}; }
+  .be .be-nome { grid-area: 2 / 1; width: 100%; margin: 0; }
+  .be .be-trilho { padding-inline: 0 1.4rem; }
+  .be .be-trilho:first-child { padding-top: .8rem; }
+  .be .be-trilho:first-child::before { content: ""; position: absolute; inset: 0 0 auto; height: .8rem; background: ${NIQUEL}; box-shadow: 0 5px 8px #0007; }
+  .be .be-trilho::before, .be .be-trilho:last-child::after { border-radius: .4rem 0 0 .4rem !important; }
+  .be .be-hero-texto { grid-area: 3 / 1; padding: 1.75rem 3rem 0 0; }
   .be .be-servicos .be-foto { height: 13rem; border-radius: 6.5rem; }
   .be .be-lista { margin-inline: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
   .be .be-servico { padding: 1.6rem 2.2rem 1.8rem; border-radius: 3rem; }
@@ -124,9 +136,11 @@ export const CADEIRA_CSS = `
   .be .be-ritual-peca { padding-block: 8rem; }
   .be .be-rapido { grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
   .be .be-rapido .be-foto { height: 18rem; margin-right: 0; border-radius: 0 9rem 9rem 0; }
-  .be .be-passos { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-  .be .be-passos::before { left: 0; right: 0; bottom: auto; top: 1.2rem; width: auto; height: 1.1rem; background: repeating-linear-gradient(90deg, #0000 0 6px, var(--d-bg-alt) 6px 9px) 0 100% / 100% 45% no-repeat, linear-gradient(#eef1f2, #8b979d); }
-  .be .be-passos > li { grid-template-columns: 1fr; }
+  .be .be-passos { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 3.5rem; }
+  .be .be-passos > li { align-items: start; padding-block: 2.4rem 2.6rem; }
+  .be .be-passos > li:not(:first-child)::before { display: none; }
+  .be .be-passos > li::before { right: auto; width: 100vw; }
+  .be .be-passos > li:last-child::after { left: auto; width: 100vw; }
   .be .be-falas { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
   .be .be-contato-grade { grid-template-columns: 1fr 1.3fr; align-items: center; }
   .be .be-contato .be-foto { height: 24rem; margin: 0 -1rem 0 0; border-bottom: .5rem solid var(--d-bg-elev); border-radius: 1.5rem 0 0 1.5rem; }

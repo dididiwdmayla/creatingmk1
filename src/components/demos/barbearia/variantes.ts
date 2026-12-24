@@ -31,7 +31,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: CADEIRA,
     nome: "Cadeira — Couro e Níquel",
     descricao:
-      "A cadeira de ferro da barbearia: couro sangue de boi em capitonê e o nome da casa fundido no apoio de pé. Serviços nos gomos do estofado. Peso e calma; é o default.",
+      "A foto da loja abre a página e o nome vem logo abaixo, em letra de níquel entre trilhos. Serviços em faixas de couro sangue de boi. Peso e calma; é o default.",
     fundo: "escuro",
     ordem: ["hero", "servicos", "filosofia", "equipe", "ritual", "agendamentoRapido", "depoimentos", "agendamento", "contato"],
   },

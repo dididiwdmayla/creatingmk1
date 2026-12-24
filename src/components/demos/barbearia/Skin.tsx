@@ -15,7 +15,6 @@ import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { TypewriterText } from "./interactive/TypewriterText";
-import { Encosto } from "./pecas/Encosto";
 import { Ferramenta } from "./pecas/Ferramentas";
 import { linhasDoNome } from "./pecas/linhas";
 import { Navalha } from "./pecas/Navalha";
@@ -301,7 +300,6 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       <section id="topo" className="be-hero">
         <div className="be-caixa be-hero-grade">
           <div className="be-hero-peca">
-            {desenho === "cadeira" && <Encosto />}
             {desenho === "rolo" && (
               <div className="be-bolsos" aria-hidden="true">
                 {[2, 0, 1, 3, 4].map((indice, i) => (
@@ -311,7 +309,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
                 ))}
               </div>
             )}
-            {desenho !== "cadeira" && <Foto slot="hero" data={data} desenho={desenho} eager />}
+            <Foto slot="hero" data={data} desenho={desenho} eager />
             <h1 data-demo-slot="nome" data-be-porte={porte} className="be-nome">
               {nomeDoHero()}
             </h1>
@@ -346,7 +344,6 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </p>
             )}
           </div>
-          {desenho === "cadeira" && <Foto slot="hero" data={data} desenho={desenho} eager />}
         </div>
       </section>
     ),
