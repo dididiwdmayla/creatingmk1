@@ -11,9 +11,9 @@ trabalho: `claude/gracious-clarke-k0dsq7`, a partir da padrão
 - [x] Item 1: `cadeira` sem o desenho
 - [x] Item 2: `fachada` (escura) e `tabela` (clara)
 - [x] Item 3: prova de olhar
-- [ ] Item 4: demos salvas, listas, regra no repositório, medição de `<svg>`
-- [ ] Verificação completa
-- [ ] Fechamento: padrão na branch, suíte, ARCHITECTURE, PR
+- [x] Item 4: demos salvas, listas, regra no repositório, medição de `<svg>`
+- [ ] Verificação completa (faltam fps e apresentação)
+- [ ] Fechamento: padrão na branch (feito, não tinha andado), suíte, ARCHITECTURE, PR sem merge
 
 ## A regra
 
@@ -102,3 +102,41 @@ ficou menos torta e sobre fundo mais escuro.
 | `espelho`, `meia-noite` | `fachada` |
 | `espuma`, `creme` | `tabela` |
 | `norte`, `vinho`, `oliva` | `cadeira` |
+
+Conferido no app de verdade (banco falso, fora do repositório): uma demo de
+`espelho` e uma de `espuma`, com cor, fonte, ordem de seções, slogan e título
+editados, mais as mesmas duas sem fonte editada. Rota pública, apresentação
+(site e painel) e editor abrem com tudo; salvar no editor grava o id novo e
+mantém as edições.
+
+## Verificação (24/12/2026)
+
+| O quê | Resultado |
+|---|---|
+| `rolo`, 8 capturas de página inteira em 390 e 1440 | idênticas byte a byte às de antes |
+| `vitest`, tsc, lint, build | verdes |
+| `qa-barbearia.mjs`: 4 variantes × 4 larguras × nome curto e longo × com e sem JavaScript | 64 casos verdes; 5.522 a 7.065 px em 390 |
+| Contraste do que foi pintado, em 390 e 1440, com a foto padrão e com uma foto quase branca | 2.308 textos, nenhum abaixo de 4,5:1 |
+| Passa da borda; WhatsApp sobre botão ou preço em 390 × 844 | nenhum |
+| CLS | até 0,018 |
+| `qa-visual.mjs --so=desenho,colapso` | verde |
+| fps com CPU 4× | medindo |
+| `qa-apresentacao.mjs` | medindo com o código final |
+
+O que a verificação achou e foi corrigido: na `tabela`, o slogan entrava atrás
+da foto entre 900 e 1200 px e o preço de três dígitos encostava na borda; na
+`fachada`, o nome longo entrava atrás do bloco de texto no desktop, o terceiro
+número dos passos tinha 4,38:1 e a frase sobre foto clara, 3,22:1.
+
+## Desenho grande nas outras skins (só lista, nada foi mexido)
+
+Pela medição (`<svg>` sem `<text>` acima de 96 px, em 390):
+
+- `tatuagem-editorial`: `botica` (frasco na abertura e um por serviço),
+  `vitral` (ogivas, janelas e rosácea), `decalque` (serpente), `xilogravura`
+  (raios entalhados, é textura e não objeto).
+- `lancheria-2`: `lancheria-diner` (hambúrguer com rosto, na abertura e no rodapé).
+- `tatuagem-pigmento-vivo`: `aquarela`, `boreal` e `terra`, só linhas soltas.
+
+A olho, porque são CSS, arquivo de imagem ou SVG com texto, que a medição não
+alcança: lista em preparo.
