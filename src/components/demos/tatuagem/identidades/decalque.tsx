@@ -301,7 +301,12 @@ const CSS = `
 .ts .de-risco { stroke-width: 2.6; } .ts .de-fino { stroke-width: 1.15; } .ts .de-vao { fill: #ece4fb; stroke: none; }
 
 /* O canto levanta: corta a folha e mostra o avesso de carbono. */
-.ts .de-dobra { --c: 3.2rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); animation: de-levanta 7s ease-in-out infinite; }
+.ts .de-dobra { --c: 3.2rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); animation: de-levanta 7s ease-in-out 2; }
+/* A ponta levanta duas vezes e descansa: sem fim, ela repintava a folha
+   inteira a cada quadro com a página parada. No verso, quem levanta é a
+   rolagem; onde isso não existe, ela fica no lugar. */
+.ts .de-verso.de-dobra { animation: none; }
+@supports (animation-timeline: view()) { .ts .de-verso.de-dobra { animation: de-levanta linear both; animation-timeline: view(); } }
 .ts .de-dobra::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--c); height: var(--c); background: linear-gradient(135deg, #6a3fe0, #34108a 38%, #1f0b4f 50%, transparent 50%); }
 @keyframes de-levanta { 0%, 45%, 100% { --c: 3.2rem; } 62% { --c: 7.5rem; } 74% { --c: 6.4rem; } 84% { --c: 2.6rem; } }
 

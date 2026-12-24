@@ -12,6 +12,31 @@
  * texto quando a PROP muda, e ao terminar (ou ao desmontar) o nó volta ao
  * valor que o React conhece.
  */
+/**
+ * Prende a caixa no tamanho do valor FINAL enquanto o número corre. "R$ 38.888"
+ * é mais largo que "R$ 39.900" em fonte proporcional: sem isto a coluna do
+ * preço alargava e estreitava no meio da contagem, o nome do carro ao lado
+ * pulava de linha, e a página inteira subia e descia sob o dedo.
+ */
+function prenderCaixa(el: HTMLElement, no: Text): () => void {
+  const caixa = getComputedStyle(el).display === "inline" && el.parentElement ? el.parentElement : el;
+  const trecho = document.createRange();
+  trecho.selectNodeContents(no);
+  // jsdom não mede texto; lá não há caixa para pular.
+  const linhas = trecho.getClientRects?.().length ?? 1;
+  const { minHeight, minWidth, maxWidth, whiteSpace } = caixa.style;
+  const { offsetWidth, offsetHeight } = caixa;
+  caixa.style.minHeight = `${offsetHeight}px`;
+  caixa.style.minWidth = caixa.style.maxWidth = `${offsetWidth}px`;
+  if (linhas <= 1) caixa.style.whiteSpace = "nowrap";
+  return () => {
+    caixa.style.minHeight = minHeight;
+    caixa.style.minWidth = minWidth;
+    caixa.style.maxWidth = maxWidth;
+    caixa.style.whiteSpace = whiteSpace;
+  };
+}
+
 export function contarAoEntrar(
   el: HTMLElement,
   final: string,
@@ -24,6 +49,7 @@ export function contarAoEntrar(
 
   let raf = 0;
   let armada = false;
+  let soltar = () => {};
   const observador = new IntersectionObserver(
     ([entrada]) => {
       if (!armada) {
@@ -32,6 +58,7 @@ export function contarAoEntrar(
           return;
         }
         armada = true;
+        soltar = prenderCaixa(el, no);
         no.data = textoEm(0);
         return;
       }
@@ -46,6 +73,7 @@ export function contarAoEntrar(
         if (t === 1) no.data = final;
         else if (quadro++ % 2 === 0) no.data = textoEm(curva(t));
         if (t < 1) raf = requestAnimationFrame(passo);
+        else soltar();
       };
       raf = requestAnimationFrame(passo);
     },
@@ -56,5 +84,6 @@ export function contarAoEntrar(
     observador.disconnect();
     cancelAnimationFrame(raf);
     no.data = final;
+    soltar();
   };
 }

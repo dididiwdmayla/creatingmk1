@@ -396,7 +396,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                           <Placeholder
                             src={data.imagens[`imovel-${i + 1}`] ?? data.imagens.hero}
                             alt={servico.nome}
-                            sizes="(max-width: 1023px) 660px, 760px"
+                            sizes="(max-width: 1023px) 400px, 760px"
                             slot={`imagens.imovel-${i + 1}`}
                           />
                         </div>
