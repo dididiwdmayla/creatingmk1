@@ -1,5 +1,6 @@
 import type { EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ModuloSimulacao } from "./contrato";
+import { nomeDigitado } from "../nome";
 import { indiceDe, recusa, soTemChaves, umDe } from "./dados";
 
 /**
@@ -28,6 +29,7 @@ export interface Ficha {
   urgencia: Urgencia;
   em: number;
   lida?: true;
+  cliente?: string;
 }
 
 export interface EstadoTriagem {
@@ -47,11 +49,12 @@ function aplicar({ fichas }: EstadoTriagem, { id, tipo, em, dados }: EventoSimul
   const cidade = umDe(dados.cidade, LUGARES);
   const urgencia = umDe(dados.urgencia, URGENCIAS);
   const certo =
-    soTemChaves(dados, ["assunto", "cidade", "urgencia"]) && (assunto === undefined || indiceDe(assunto, assuntos));
-  if (!certo || !cidade || !urgencia) return recusa("invalido");
+    soTemChaves(dados, ["assunto", "cidade", "urgencia", "nome"]) && (assunto === undefined || indiceDe(assunto, assuntos));
+  const cliente = nomeDigitado(dados.nome);
+  if (!certo || !cidade || !urgencia || cliente === null) return recusa("invalido");
   return {
     ok: true,
-    estado: { fichas: [...fichas, { id, ...(assunto !== undefined && { assunto }), cidade, urgencia, em }] },
+    estado: { fichas: [...fichas, { id, ...(assunto !== undefined && { assunto }), cidade, urgencia, em, ...(cliente && { cliente }) }] },
   };
 }
 

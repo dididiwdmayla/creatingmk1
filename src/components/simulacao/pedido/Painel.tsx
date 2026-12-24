@@ -34,6 +34,7 @@ export function PainelPedido({ canal, ambientacao }: PropsPainelModulo) {
   const cabeca = (p: Pedido) =>
     [
       preencher(f.numero, { n: p.numero }),
+      p.cliente,
       f[p.modo],
       formatarHora(minutoLocal(p.em, offset), idioma),
       cobrancaAprovada(estado, p.id) && f.pago,

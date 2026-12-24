@@ -35,7 +35,7 @@ export function PainelTriagem({ canal, ambientacao }: PropsPainelModulo) {
               <article key={x.id} className={x.lida ? "apx-cartao apx-pilha" : "apx-cartao apx-novo apx-pilha"}>
                 <p className="apx-quando">{f[x.urgencia]}</p>
                 <p className="apx-det">
-                  {[cliente, nomeDoLugar(x.cidade, config, f), formatarHora(minutoLocal(x.em, offsetMin), ambientacao.idioma)].join(
+                  {[x.cliente ?? cliente, nomeDoLugar(x.cidade, config, f), formatarHora(minutoLocal(x.em, offsetMin), ambientacao.idioma)].join(
                     " · ",
                   )}
                 </p>

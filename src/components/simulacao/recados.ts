@@ -36,7 +36,12 @@ export function useRecados(
 ): void {
   const avisar = useEffectEvent((antes: EstadoApresentacao, depois: EstadoApresentacao) => {
     for (const id of depois.config.modulos) {
-      const recado = comparar(id, oQue, antes, depois, { textos, idioma, agora: agoraDaSessao(depois, Date.now()) });
+      const recado = comparar(id, oQue, antes, depois, {
+        textos,
+        idioma,
+        agora: agoraDaSessao(depois, Date.now()),
+        sessao: depois,
+      });
       if (recado) aoRecado(recado, id);
     }
   });

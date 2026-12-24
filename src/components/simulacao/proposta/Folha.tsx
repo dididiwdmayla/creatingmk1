@@ -7,6 +7,7 @@ import { itemDoToque } from "@/lib/simulacao/itens";
 import { limitesDaProposta, naMesa, negociavel, vezDe, type Negociacao } from "@/lib/simulacao/modulos/proposta";
 import { preencher } from "@/lib/simulacao/texto";
 
+import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type PropsFolha } from "../comum";
 import { diferencaEmTexto, emDinheiroRedondo, EscolherValor } from "../EscolherValor";
 import { Lances, Responder } from "./Mesa";
@@ -17,6 +18,7 @@ import { Lances, Responder } from "./Mesa";
  */
 export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao } = useCanal(canal);
+  const nome = useNome(estado, ambientacao.idioma);
   const { textos } = ambientacao;
   const config = estado.config.proposta!;
   const { itens, vocabulario } = estado.config.agendamento!;
@@ -65,9 +67,10 @@ export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbr
   const cent = valor ?? anunciado ?? 0;
 
   async function propor() {
+    if (!nome.conferir()) return;
     setEnviando(true);
     setRecusa(undefined);
-    const r = await canal.enviar("proposta", "propor", { item, valorCent: cent });
+    const r = await canal.enviar("proposta", "propor", { item, valorCent: cent, ...nome.dados });
     setEnviando(false);
     if (r.tipo === "recusado") return setRecusa(textoDaRecusa(r.motivo, textos, config.idioma));
     setRegistro(r.id);
@@ -113,6 +116,7 @@ export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbr
             f={f}
           />
         )}
+        {anunciado !== undefined && nome.campo}
         {estado.config.conversa && (
           <div className="apx-links">
             <button

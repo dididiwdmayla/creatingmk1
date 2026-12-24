@@ -636,6 +636,8 @@ export interface Theme {
    * cor acima, é escolha do editor.
    */
   barraCor?: BarraCorValor;
+  /** Só `false`: a demo não mostra o botão flutuante de WhatsApp. */
+  botaoWhatsapp?: false;
 }
 
 /** Props que TODO componente de skin recebe. */
@@ -847,6 +849,8 @@ export interface TemaPatch {
    * Ausente/`{ modo: "automatico" }` = a barra acompanha a seção em foco.
    */
   barraCor?: BarraCorValor;
+  /** Só `false` é gravado: esconde o botão flutuante de WhatsApp. */
+  botaoWhatsapp?: false;
   /** Ajustes do título hero por cima do preset (fonte/escala/alinhamento). */
   heroTitulo?: Partial<HeroTituloTema>;
   led?: LedPreset;

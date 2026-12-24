@@ -52,9 +52,9 @@ export function horariosDoDia(config: ConfigAgendamento, dia: number): number[] 
       const abre = domingo + semana + faixa.de;
       const fecha = domingo + semana + faixa.ate;
       if (fecha <= inicioDia || abre >= fimDia) continue;
-      const passo = config.duracaoMin;
+      const passo = config.duracaoMin + (config.folgaMin ?? 0);
       const pulos = Math.max(0, Math.ceil((inicioDia - abre) / passo));
-      for (let h = abre + pulos * passo; h + passo <= fecha && h < fimDia; h += passo) {
+      for (let h = abre + pulos * passo; h + config.duracaoMin <= fecha && h < fimDia; h += passo) {
         horarios.add(h);
       }
     }
@@ -86,7 +86,7 @@ export function vagaEm(
   const cadeiras = Math.max(1, config.profissionais.length);
   const tomadas = new Set<number>();
   for (const agendamento of lista) {
-    if (agendamento.id !== ignorar && ocupa(agendamento, inicio, config.duracaoMin)) {
+    if (agendamento.id !== ignorar && ocupa(agendamento, inicio, config.duracaoMin + (config.folgaMin ?? 0))) {
       tomadas.add(agendamento.profissional ?? 0);
     }
   }
@@ -98,6 +98,16 @@ export function vagaEm(
   return undefined;
 }
 
+/** Daqui para a frente dá para marcar: agora, mais a antecedência pedida. */
+export function primeiroMinuto(config: ConfigAgendamento, agora: number): number {
+  return minutoLocal(agora, config.offsetMin) + (config.antecedenciaMin ?? 0);
+}
+
+/** A mesma agenda sem a antecedência: quem está no balcão encaixa na hora. */
+export function semAntecedencia(config: ConfigAgendamento): ConfigAgendamento {
+  return config.antecedenciaMin ? { ...config, antecedenciaMin: 0 } : config;
+}
+
 /** Os horários que a tela oferece: do dia, ainda por vir, com vaga. */
 export function horariosLivres(
   config: ConfigAgendamento,
@@ -106,7 +116,7 @@ export function horariosLivres(
   agora: number,
   filtro: { pedido?: number; ignorar?: string } = {},
 ): number[] {
-  const corte = minutoLocal(agora, config.offsetMin);
+  const corte = primeiroMinuto(config, agora);
   return horariosDoDia(config, dia).filter(
     (h) => h > corte && vagaEm(config, lista, h, filtro) !== undefined,
   );
@@ -114,8 +124,8 @@ export function horariosLivres(
 
 /** Os próximos dias em que o negócio atende, a partir de hoje. */
 export function diasAbertos(config: ConfigAgendamento, agora: number): number[] {
-  const corte = minutoLocal(agora, config.offsetMin);
-  const hoje = diaDe(corte);
+  const corte = primeiroMinuto(config, agora);
+  const hoje = diaDe(minutoLocal(agora, config.offsetMin));
   const dias: number[] = [];
   for (let d = hoje; d < hoje + HORIZONTE_DIAS && dias.length < DIAS_OFERECIDOS; d += 1) {
     if (horariosDoDia(config, d).some((h) => h > corte)) dias.push(d);
@@ -129,9 +139,9 @@ export function situacaoDoHorario(
   inicio: number,
   agora: number,
 ): "ok" | "passou" | "invalido" {
-  const corte = minutoLocal(agora, config.offsetMin);
+  const corte = primeiroMinuto(config, agora);
   const dia = diaDe(inicio);
-  if (dia > diaDe(corte) + HORIZONTE_DIAS) return "invalido";
+  if (dia > diaDe(minutoLocal(agora, config.offsetMin)) + HORIZONTE_DIAS) return "invalido";
   if (!horariosDoDia(config, dia).includes(inicio)) return "invalido";
   return inicio + TOLERANCIA_PASSADO_MIN < corte ? "passou" : "ok";
 }
@@ -164,7 +174,11 @@ export function agendaDeExemplo(
   agora: number,
   semente: string,
 ): Agendamento[] {
+  if (config.vazia) return [];
   const sortear = sorteador(semente);
+  const nomes = config.exemplos ?? [];
+  // Começa em um nome diferente a cada sessão, sem repetir enquanto der.
+  const primeiro = nomes.length > 0 ? Math.floor(sorteador(`${semente}nomes`)() * nomes.length) : 0;
   const corte = minutoLocal(agora, config.offsetMin);
   const cadeiras = Math.max(1, config.profissionais.length);
   const lista: Agendamento[] = [];
@@ -176,8 +190,10 @@ export function agendaDeExemplo(
       const numero = lista.length;
       lista.push({
         id: `exemplo${numero}`,
-        item: Math.floor(sortear() * config.itens.length),
+        // Em roda, e não no sorteio: quatro "Corte" seguidos não parecem uma agenda.
+        item: (primeiro + numero) % config.itens.length,
         ...(config.profissionais.length > 0 && { profissional: numero % cadeiras }),
+        ...(nomes.length > 0 && { cliente: nomes[(primeiro + numero) % nomes.length] }),
         inicio,
         status: "confirmado",
         em: agora,

@@ -2,6 +2,16 @@ import type { DemoData } from "@/lib/demos/types";
 import type { FaixaHorario } from "@/lib/places/client";
 
 import { MIN_DIA, type FaixaSemana } from "./agenda";
+import {
+  ANTECEDENCIAS,
+  antecedenciaValida,
+  COBRANCAS,
+  CONFIRMACOES,
+  FOLGAS,
+  folgaValida,
+  metodosValidos,
+} from "./ajustes";
+import { nomesDeExemplo } from "./falas";
 import { itensComOrigem, semOrigem } from "./itens";
 import type { ConfigConversa } from "./modulos/conversa";
 import { SINAL_LIMITES, SINAL_PADRAO_PCT, type Metodo } from "./modulos/pagamento";
@@ -90,6 +100,12 @@ function metodosDaMoeda(moeda: string): Metodo[] {
   return moeda === "BRL" ? ["pix", "cartao"] : ["cartao"];
 }
 
+/** Só o que está ligado E vale neste país; desligar tudo que vale não desliga nada. */
+function metodosLigados(pedidos: readonly Metodo[] | undefined, possiveis: Metodo[]): Metodo[] {
+  const certos = possiveis.filter((m) => !pedidos || pedidos.includes(m));
+  return certos.length > 0 ? certos : possiveis;
+}
+
 export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
   const padrao = padraoDoNicho(fonte.nicho);
   const { simulacao = {} } = fonte;
@@ -133,7 +149,9 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ...(modulos.includes("pagamento") && {
       pagamento: {
         percentual: simulacao.sinalPct ?? SINAL_PADRAO_PCT,
-        metodos: metodosDaMoeda(moeda),
+        metodos: metodosLigados(simulacao.metodos, metodosDaMoeda(moeda)),
+        possiveis: metodosDaMoeda(moeda),
+        ...(simulacao.cobranca && { cobranca: simulacao.cobranca }),
         idioma,
         moeda,
         negocio: textoSeguro(negocio, 60),
@@ -153,6 +171,15 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       faixas,
       offsetMin: fonte.offsetMin,
       cliente: fonte.cliente,
+      confirmacao:
+        simulacao.confirmacao === "pago" && !modulos.includes("pagamento")
+          ? "hora"
+          : (simulacao.confirmacao ?? "dono"),
+      exemplos: nomesDeExemplo(idioma),
+      ...(simulacao.pedirNome !== false && { pedirNome: true as const }),
+      ...(simulacao.antecedenciaMin && { antecedenciaMin: simulacao.antecedenciaMin }),
+      ...(simulacao.folgaMin && { folgaMin: simulacao.folgaMin }),
+      ...(simulacao.agendaVazia && { vazia: true as const }),
     },
   };
 }
@@ -160,6 +187,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
 /** O que a aba do editor manda gravar: sem linha em branco e sem campo vazio. */
 export function limparSimulacao(simulacao: SimulacaoDemo): SimulacaoDemo | undefined {
   const { modulos, duracaoMin, funcionamento, sinalPct } = simulacao;
+  const { confirmacao, cobranca, metodos, antecedenciaMin, folgaMin, pedirNome, agendaVazia } = simulacao;
   const profissionais = simulacao.profissionais?.map((p) => p.trim()).filter(Boolean) ?? [];
   const limpa: SimulacaoDemo = {
     ...(modulos && { modulos }),
@@ -167,9 +195,31 @@ export function limparSimulacao(simulacao: SimulacaoDemo): SimulacaoDemo | undef
     ...(profissionais.length > 0 && { profissionais }),
     ...(funcionamento && { funcionamento }),
     ...(sinalPct && { sinalPct }),
+    ...(confirmacao && { confirmacao }),
+    ...(cobranca && { cobranca }),
+    ...(metodos?.length && { metodos }),
+    ...(antecedenciaMin && { antecedenciaMin }),
+    ...(folgaMin && { folgaMin }),
+    ...(pedirNome === false && { pedirNome }),
+    ...(agendaVazia && { agendaVazia }),
   };
   return Object.keys(limpa).length > 0 ? limpa : undefined;
 }
+
+const CHAVES = [
+  "modulos",
+  "duracaoMin",
+  "profissionais",
+  "funcionamento",
+  "sinalPct",
+  "confirmacao",
+  "cobranca",
+  "metodos",
+  "antecedenciaMin",
+  "folgaMin",
+  "pedirNome",
+  "agendaVazia",
+];
 
 /** Mesma regra do resto de validate.ts: chave desconhecida é erro, nunca silêncio. */
 export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoDemo | undefined {
@@ -180,7 +230,7 @@ export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoD
   const v = valor as Record<string, unknown>;
   const antes = problemas.length;
   for (const chave of Object.keys(v)) {
-    if (!["modulos", "duracaoMin", "profissionais", "funcionamento", "sinalPct"].includes(chave)) {
+    if (!CHAVES.includes(chave)) {
       problemas.push(`simulacao.${chave}: chave desconhecida`);
     }
   }
@@ -210,6 +260,35 @@ export function validaSimulacao(valor: unknown, problemas: string[]): SimulacaoD
       problemas.push(`simulacao.sinalPct deve ser inteiro entre ${min} e ${max}`);
     }
     saida.sinalPct = v.sinalPct as number;
+  }
+
+  if (v.confirmacao !== undefined) {
+    saida.confirmacao = CONFIRMACOES.find((c) => c === v.confirmacao);
+    if (!saida.confirmacao) problemas.push(`simulacao.confirmacao deve ser: ${CONFIRMACOES.join(", ")}`);
+  }
+  if (v.cobranca !== undefined) {
+    saida.cobranca = COBRANCAS.find((c) => c === v.cobranca);
+    if (!saida.cobranca) problemas.push(`simulacao.cobranca deve ser: ${COBRANCAS.join(", ")}`);
+  }
+  if (v.metodos !== undefined) {
+    saida.metodos = metodosValidos(v.metodos);
+    if (!saida.metodos) problemas.push("simulacao.metodos deve ter pix, cartao ou os dois");
+  }
+  if (v.antecedenciaMin !== undefined) {
+    saida.antecedenciaMin = antecedenciaValida(v.antecedenciaMin);
+    if (saida.antecedenciaMin === undefined) problemas.push(`simulacao.antecedenciaMin deve ser: ${ANTECEDENCIAS.join(", ")}`);
+  }
+  if (v.folgaMin !== undefined) {
+    saida.folgaMin = folgaValida(v.folgaMin);
+    if (saida.folgaMin === undefined) problemas.push(`simulacao.folgaMin deve ser: ${FOLGAS.join(", ")}`);
+  }
+  if (v.pedirNome !== undefined) {
+    if (v.pedirNome !== false) problemas.push("simulacao.pedirNome só aceita false");
+    saida.pedirNome = false;
+  }
+  if (v.agendaVazia !== undefined) {
+    if (v.agendaVazia !== true) problemas.push("simulacao.agendaVazia só aceita true");
+    saida.agendaVazia = true;
   }
 
   if (v.profissionais !== undefined) {

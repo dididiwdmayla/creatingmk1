@@ -111,7 +111,7 @@ export function criarPassosDosModulos(f) {
       await quando(a.page, () => document.querySelector(".msg-sub[data-vivo]"));
       await b.page.locator(".msg-manda").tap();
       await quando(a.page, () => document.body.innerText.includes("aqui é da equipe"));
-      await quando(b.page, () => /Lido/.test(document.querySelector(".msg-estado")?.textContent ?? ""));
+      await quando(b.page, () => document.querySelector(".msg-recibo[data-lido]"));
       await conferir(b.page, "p4-lido");
       await a.page.locator(".msg-quem").tap();
       await conferir(a.page, "c4-perfil");
@@ -166,7 +166,7 @@ export function criarPassosDosModulos(f) {
     await foto(c.page, "tres-3-quem-paga");
     // Sobrou no painel desde o "Recebido hoje": o valor só muda aprovado.
     const aprovado = [a, b].map(({ page }, i) =>
-      quando(page, (painel) => (painel ? document.body.innerText.includes("Garantido") : !!document.querySelector(".apx-certo")), i === 1),
+      quando(page, (painel) => (painel ? document.body.innerText.includes("Sinal pago") : !!document.querySelector(".apx-certo")), i === 1),
     );
     await tocar(c.page.getByRole("button", { name: "Pagar", exact: true }));
     const [emA, emB] = await Promise.all(aprovado);

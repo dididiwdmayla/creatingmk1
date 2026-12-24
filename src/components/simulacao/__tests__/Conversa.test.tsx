@@ -121,7 +121,7 @@ describe("no celular do cliente", () => {
     expect(texto()).toContain("está agendado: Corte + barba");
     await passar(1_200);
     await tocar(textos.notificacaoToque);
-    expect(frente().querySelector(".apx-numero b")!.textContent).toBe("1");
+    expect(frente().querySelectorAll(".apx-novo")).toHaveLength(1);
   });
 
   it("voltar devolve ao site; a resposta que chega depois desce como aviso, e tocar abre a conversa", async () => {

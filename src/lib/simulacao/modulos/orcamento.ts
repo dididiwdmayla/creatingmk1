@@ -2,6 +2,7 @@ import { situacaoDoHorario, vagaEm } from "../agenda";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ItemAgenda } from "./agendamento";
 import type { ModuloSimulacao } from "./contrato";
+import { nomeDigitado } from "../nome";
 import { indiceDe, inteiro, recusa, soTemChaves } from "./dados";
 
 /**
@@ -37,6 +38,7 @@ export interface Orcamento {
   /** Id do horário que nasceu quando o cliente aceitou. */
   agendamento?: string;
   em: number;
+  cliente?: string;
 }
 
 export interface EstadoOrcamento {
@@ -60,7 +62,8 @@ type Resultado = { ok: true; estado: EstadoOrcamento } | { ok: false; motivo: Mo
 
 function pedir({ orcamentos }: EstadoOrcamento, { id, em, dados }: EventoSimulacao, itens: readonly ItemAgenda[]): Resultado {
   const { servicos, porte, foto } = dados;
-  if (!soTemChaves(dados, ["servicos", "porte", "foto"]) || !Array.isArray(servicos)) return recusa("invalido");
+  const cliente = nomeDigitado(dados.nome);
+  if (cliente === null || !soTemChaves(dados, ["servicos", "porte", "foto", "nome"]) || !Array.isArray(servicos)) return recusa("invalido");
   const unicos = new Set(servicos).size === servicos.length && inteiro(servicos.length, 1, MAX_SERVICOS);
   if (!unicos || !servicos.every((s) => indiceDe(s, itens.length)) || !indiceDe(porte, PORTES.length)) {
     return recusa("invalido");
@@ -73,6 +76,7 @@ function pedir({ orcamentos }: EstadoOrcamento, { id, em, dados }: EventoSimulac
     ...(foto !== undefined && { foto }),
     status: "pedido",
     em,
+    ...(cliente && { cliente }),
   };
   return { ok: true, estado: { orcamentos: [...orcamentos, novo] } };
 }

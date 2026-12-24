@@ -8,7 +8,7 @@ import { falasDe } from "@/lib/simulacao/falas";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
-import type { ConfigPorModulo, EstadoPorModulo, ModuloId, MotivoRecusa, RotulosRecursos } from "@/lib/simulacao/tipos";
+import type { ConfigPorModulo, EstadoApresentacao, EstadoPorModulo, ModuloId, MotivoRecusa, RotulosRecursos } from "@/lib/simulacao/tipos";
 
 /** O que toda tela da simulação precisa saber sobre o site em volta dela. */
 export interface Ambientacao {
@@ -65,6 +65,8 @@ export interface PropsPainelModulo {
   ambientacao: Ambientacao;
   /** Hora da SESSÃO, já com o que se avançou no tempo. */
   agora: number;
+  /** Abre a ficha de um horário, no painel completo. */
+  aoAbrirHorario?(id: string): void;
 }
 
 /**
@@ -81,7 +83,11 @@ export interface TelaModulo<Id extends ModuloId> {
   respondeu(antes: Dados<Id>, depois: Dados<Id>, contexto: ContextoRecado): Recado | undefined;
 }
 
-export type ContextoRecado = Pick<Ambientacao, "textos" | "idioma"> & { agora: number };
+export type ContextoRecado = Pick<Ambientacao, "textos" | "idioma"> & {
+  agora: number;
+  /** A sessão inteira como ficou: é dela que sai o nome de quem fez. */
+  sessao: EstadoApresentacao;
+};
 
 export function useCanal(canal: CanalSimulacao): InstantaneoCanal {
   return useSyncExternalStore(canal.assinar, canal.ler, canal.ler);

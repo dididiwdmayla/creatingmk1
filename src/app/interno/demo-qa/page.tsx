@@ -18,6 +18,7 @@ import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
 import type { Alinhamento, CoresModoValor, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
+import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
 /**
  * Harness interno de AVALIAÇÃO VISUAL da camada decorativa (efeitos de
@@ -292,6 +293,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
       {/* Mesma cadeia da rota pública — ver lib/demos/barra/plano.ts. */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <Skin data={dados} theme={theme} />
+      <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} />
       {barraModoEfetivo(theme) === "automatico" && (
         <BarraNavegador corInicial={corDaBarra(theme)} />
       )}

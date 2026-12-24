@@ -41,7 +41,7 @@ export function PainelProposta({ canal, ambientacao }: PropsPainelModulo) {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <Lances negociacao={n} papel="painel" nomes={{ cliente, painel: ambientacao.negocio }} canal={canal} />
+            <Lances negociacao={n} papel="painel" nomes={{ cliente: n.cliente ?? cliente, painel: ambientacao.negocio }} canal={canal} />
             {minhaVez ? (
               <Responder key={n.lances.length} negociacao={n} papel="painel" canal={canal} ambientacao={ambientacao} />
             ) : (

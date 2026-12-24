@@ -41,7 +41,7 @@ const DEPOIS_MIN = 60;
 /** Os horários do próprio cliente da sessão, do mais novo ao mais velho. */
 export function horariosDoCliente(sessao: Pick<EstadoApresentacao, "modulos">): Agendamento[] {
   return (sessao.modulos.agendamento?.lista ?? [])
-    .filter((a) => !a.exemplo)
+    .filter((a) => !a.exemplo && !a.doDono)
     .reverse();
 }
 

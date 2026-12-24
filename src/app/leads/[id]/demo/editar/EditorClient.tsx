@@ -884,7 +884,16 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
               />
             )}
             {aba === "estrutura" && (
-              <PainelEstrutura dados={dados} skin={skin} atualizar={atualizar} />
+              <PainelEstrutura
+                dados={dados}
+                skin={skin}
+                atualizar={atualizar}
+                tema={tema}
+                setTema={(patch) => {
+                  setTema(patch);
+                  setSujo(true);
+                }}
+              />
             )}
             {aba === "simulacao" && (
               <PainelSimulacao

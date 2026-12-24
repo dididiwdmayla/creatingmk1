@@ -68,6 +68,7 @@ function agendarOrcamento(
     item,
     ...(tambem.length > 0 && { tambem }),
     valorCent: aceito.valorCent!,
+    ...(aceito.cliente && { cliente: aceito.cliente }),
     ...(agenda.profissionais.length > 0 && { profissional: vagaEm(agenda, lista, inicio) ?? 0 }),
     inicio,
     status: "confirmado",

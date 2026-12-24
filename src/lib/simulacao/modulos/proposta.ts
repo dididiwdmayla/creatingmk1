@@ -1,6 +1,7 @@
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa, PapelApresentacao } from "../tipos";
 import type { ItemAgenda } from "./agendamento";
 import type { ModuloSimulacao } from "./contrato";
+import { nomeDigitado } from "../nome";
 import { indiceDe, inteiro, recusa, soTemChaves } from "./dados";
 
 /**
@@ -28,6 +29,7 @@ export interface Negociacao {
   status: "aberta" | "aceita" | "recusada";
   /** Nunca vazia; o último é o que está na mesa. */
   lances: Lance[];
+  cliente?: string;
 }
 
 export interface EstadoProposta {
@@ -63,7 +65,8 @@ function aplicar(
 ): Resultado {
   if (tipo === "propor") {
     const { item, valorCent } = dados;
-    if (!soTemChaves(dados, ["item", "valorCent"]) || !indiceDe(item, itens.length)) return recusa("invalido");
+    const cliente = nomeDigitado(dados.nome);
+    if (cliente === null || !soTemChaves(dados, ["item", "valorCent", "nome"]) || !indiceDe(item, itens.length)) return recusa("invalido");
     const alvo = itens[item];
     if (!negociavel(alvo)) return recusa("invalido");
     const { min, max } = limitesDaProposta(alvo.valorCent);
@@ -71,7 +74,7 @@ function aplicar(
     if (negociacoes.some((n) => n.item === item && n.status === "aberta")) return recusa("mudou");
     return {
       ok: true,
-      estado: { negociacoes: [...negociacoes, { id, item, status: "aberta", lances: [{ de: autor, valorCent, em }] }] },
+      estado: { negociacoes: [...negociacoes, { id, item, status: "aberta", lances: [{ de: autor, valorCent, em }], ...(cliente && { cliente }) }] },
     };
   }
 

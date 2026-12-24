@@ -1044,17 +1044,19 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
         })}
       </IntroExperience>
 
-      <OrderCta
-        whatsapp={data.whatsapp}
-        mensagem={mensagemAgendar}
-        idioma={idioma}
-        aria-label={m.conversarNoWhatsapp}
-        className="d-cta-round fixed bottom-5 right-5 z-[70]"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={WHATSAPP_ICON_PATH} />
-        </svg>
-      </OrderCta>
+      {theme.botaoWhatsapp !== false && (
+        <OrderCta
+          whatsapp={data.whatsapp}
+          mensagem={mensagemAgendar}
+          idioma={idioma}
+          aria-label={m.conversarNoWhatsapp}
+          className="d-cta-round fixed bottom-5 right-5 z-[70]"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={WHATSAPP_ICON_PATH} />
+          </svg>
+        </OrderCta>
+      )}
     </div>
   );
 }

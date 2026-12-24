@@ -1,3 +1,4 @@
+import { nomeDigitado } from "../nome";
 import { textoSeguro } from "../texto";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ItemAgenda } from "./agendamento";
@@ -39,6 +40,8 @@ export interface Pedido {
   status: StatusPedido;
   em: number;
   mudouEm: number;
+  /** O nome de quem pediu, quando disse. */
+  cliente?: string;
 }
 
 export interface EstadoPedido {
@@ -99,8 +102,9 @@ function lerLinha(crua: unknown, itens: readonly ItemAgenda[]): LinhaPedido | un
 function pedir(estado: EstadoPedido, { id, em, dados }: EventoSimulacao, sessao: EstadoApresentacao): Resultado {
   const agenda = sessao.config.agendamento;
   const { linhas, modo } = dados;
-  const chavesCertas = Object.keys(dados).every((c) => c === "linhas" || c === "modo");
-  if (!agenda || !chavesCertas || !Array.isArray(linhas) || !inteiro(linhas.length, 1, MAX_LINHAS)) return recusa("invalido");
+  const chavesCertas = Object.keys(dados).every((c) => ["linhas", "modo", "nome"].includes(c));
+  const cliente = nomeDigitado(dados.nome);
+  if (!agenda || !chavesCertas || cliente === null || !Array.isArray(linhas) || !inteiro(linhas.length, 1, MAX_LINHAS)) return recusa("invalido");
   const qual = MODOS_PEDIDO.find((m) => m === modo);
   const lidas = linhas.map((l) => lerLinha(l, agenda.itens));
   if (!qual || lidas.some((l) => !l)) return recusa("invalido");
@@ -122,6 +126,7 @@ function pedir(estado: EstadoPedido, { id, em, dados }: EventoSimulacao, sessao:
           status: "recebido",
           em,
           mudouEm: em,
+          ...(cliente && { cliente }),
         },
       ],
     },

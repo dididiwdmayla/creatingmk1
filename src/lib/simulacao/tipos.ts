@@ -1,7 +1,8 @@
+import type { ModoCobranca, ModoConfirmacao } from "./ajustes";
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
 import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
 import type { ConfigOrcamento, EstadoOrcamento } from "./modulos/orcamento";
-import type { ConfigPagamento, EstadoPagamento } from "./modulos/pagamento";
+import type { ConfigPagamento, EstadoPagamento, Metodo } from "./modulos/pagamento";
 import type { ConfigPedido, EstadoPedido } from "./modulos/pedido";
 import type { ConfigProposta, EstadoProposta } from "./modulos/proposta";
 import type { ConfigSite, EstadoSite } from "./modulos/site";
@@ -210,4 +211,16 @@ export interface SimulacaoDemo {
   funcionamento?: FuncionamentoSimulacao;
   /** Quanto do preço é o sinal, em %. */
   sinalPct?: number;
+  /** Quem confirma o horário. Ausente: o dono toca em Confirmar. */
+  confirmacao?: ModoConfirmacao;
+  /** O que se cobra pelo site. Ausente: o cliente escolhe, sinal ou tudo. */
+  cobranca?: ModoCobranca;
+  /** Ausente: Pix e cartão (Pix só onde se cobra em real). */
+  metodos?: Metodo[];
+  antecedenciaMin?: number;
+  folgaMin?: number;
+  /** Só `false` é gravado: não perguntar o nome de quem marca. */
+  pedirNome?: false;
+  /** A agenda começa sem os horários de exemplo. */
+  agendaVazia?: true;
 }

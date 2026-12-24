@@ -5,6 +5,7 @@ import { DE } from "./de";
 import { EN } from "./en";
 import { ES } from "./es";
 import { FR } from "./fr";
+import { GESTAO, NOMES_DE_EXEMPLO } from "./gestao";
 import { IT } from "./it";
 import { NL } from "./nl";
 import { ORCAMENTO } from "./orcamento";
@@ -24,6 +25,7 @@ export interface Falas extends FalasBase {
   orc: (typeof ORCAMENTO)[RaizFalas];
   site: (typeof SITE)[RaizFalas];
   res: (typeof RESUMO)[RaizFalas];
+  ges: (typeof GESTAO)[RaizFalas];
   /** Uma por recurso, em "O que você viu". */
   frases: (typeof FRASES_RESUMO)[RaizFalas];
 }
@@ -39,6 +41,7 @@ const juntar = (raiz: RaizFalas): Falas => ({
   orc: ORCAMENTO[raiz],
   site: SITE[raiz],
   res: RESUMO[raiz],
+  ges: GESTAO[raiz],
   frases: FRASES_RESUMO[raiz],
 });
 
@@ -56,6 +59,11 @@ export const FALAS_POR_RAIZ: Record<RaizFalas, Falas> = {
 export function raizDasFalas(idioma: string | undefined): RaizFalas {
   const raiz = (idioma ?? IDIOMA_PADRAO).split("-")[0];
   return Object.hasOwn(FALAS_POR_RAIZ, raiz) ? (raiz as RaizFalas) : "pt";
+}
+
+/** Quem aparece nos horários de exemplo, na língua da demo. */
+export function nomesDeExemplo(idioma: string | undefined): string[] {
+  return [...NOMES_DE_EXEMPLO[raizDasFalas(idioma)]];
 }
 
 export function falasDe(idioma: string | undefined): Falas {

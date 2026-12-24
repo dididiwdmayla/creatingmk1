@@ -9,6 +9,7 @@ import { fontesEscolhidas } from "@/lib/demos/fontes";
 import { getSkin } from "@/lib/demos/registry";
 import type { DemoData, SkinProps, TemaPatch, Theme } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "../demo/fonts";
+import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
 /**
  * Preview AO VIVO do editor de demos — carregada num iframe por
@@ -185,6 +186,7 @@ export default function DemoPreviewPage() {
         }
       `}</style>
       <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} />
+      <BotaoWhatsapp skinId={skin.id} theme={estado.theme} whatsapp={estado.data.whatsapp} idioma={estado.idioma} />
       {efeitoFundo && (
         <EfeitoCamada
           id={efeitoFundo.efeito.id}

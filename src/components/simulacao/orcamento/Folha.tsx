@@ -8,6 +8,7 @@ import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
 import { MAX_SERVICOS, PORTES, type Orcamento, type Porte } from "@/lib/simulacao/modulos/orcamento";
 
+import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { prepararFoto } from "../conversa/foto";
 import { emDinheiro } from "../pagamento/pecas";
@@ -51,6 +52,7 @@ export function FolhaOrcamento(props: PropsFolha) {
 
 function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado } = useCanal(canal);
+  const nome = useNome(estado, ambientacao.idioma);
   const { textos } = ambientacao;
   const config = estado.config.orcamento!;
   const { itens } = estado.config.agendamento!;
@@ -81,9 +83,10 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
     else setRecusa(falas.app.arquivoFalhou);
   }
   async function pedir() {
+    if (!nome.conferir()) return;
     setEnviando(true);
     setRecusa(undefined);
-    const r = await canal.enviar("orcamento", "pedir", { servicos, porte, ...(foto && { foto }) });
+    const r = await canal.enviar("orcamento", "pedir", { servicos, porte, ...(foto && { foto }), ...nome.dados });
     if (r.tipo !== "recusado") return aoRegistrar(r.id);
     setEnviando(false);
     setRecusa(textoDaRecusa(r.motivo, textos, config.idioma));
@@ -153,6 +156,7 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
             })}
           </ul>
         </section>
+        {nome.campo}
         {estado.config.conversa && (
           <div className="apx-links">
             <button

@@ -25,7 +25,7 @@ export interface PropsBalao {
   /** A mensagem respondida: quem disse e o quê. Textos soltos, por causa do `memo`. */
   citadaDe?: string;
   citada?: string;
-  /** "Entregue", "Lido"… só na última que saiu daqui. */
+  /** "Entregue", "Lido"… nas que saíram daqui. Vira o recibo ao lado da hora. */
   estado?: string;
   itens: readonly ItemAgenda[];
   /** Do negócio; é o destino do "ver no mapa". */
@@ -159,7 +159,10 @@ export const Balao = memo(function Balao({
               {falas.verMapa}
             </a>
           )}
-          <time className="msg-hora">{hora}</time>
+          <span className="msg-hora">
+            <time>{hora}</time>
+            {meu && estado && <Recibo estado={estado} falas={falas} />}
+          </span>
         </div>
       </div>
       {marcadas.length > 0 && (
@@ -169,10 +172,34 @@ export const Balao = memo(function Balao({
           ))}
         </div>
       )}
-      {estado && <span className="msg-estado">{estado}</span>}
     </div>
   );
 });
+
+/** Um risco: saiu. Dois: chegou. Dois em azul: leu. Relógio: ainda sem sinal. */
+function Recibo({ estado, falas }: { estado: string; falas: Falas["app"] }) {
+  const lido = estado === falas.lido;
+  return (
+    <svg
+      className="msg-recibo"
+      data-lido={lido ? "" : undefined}
+      viewBox="0 0 17 11"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={estado}
+    >
+      {estado === falas.enviando ? (
+        <path d="M8.5 1a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM8.5 3.2v2.5l1.6 1" />
+      ) : (
+        <path d={lido || estado === falas.entregue ? "M1.2 6l2.8 3L10 2M7.4 8.2l.8.8L14.5 2" : "M3.5 6l2.8 3L12.5 2"} />
+      )}
+    </svg>
+  );
+}
 
 function Imagem({ id, arquivos, falas }: { id: string; arquivos: ArquivosDoCanal; falas: Falas["app"] }) {
   const url = useArquivo(id, arquivos);
@@ -243,8 +270,8 @@ function Mapa() {
           <path d="M-10 58L250 30M96-10l22 132" strokeWidth="13" />
           <path d="M-10 92l260-22M40-10l18 132M176-10l22 132" strokeWidth="7" />
         </g>
-        <path d="M120 66s-15-13.400-15-24.600a15 15 0 0 1 30 0C135 52.600 120 66 120 66Z" fill="#7a2e5d" />
-        <circle cx="120" cy="41.500" r="5.400" fill="#fff" />
+        <path d="M120 66s-15-13.4-15-24.6a15 15 0 0 1 30 0C135 52.6 120 66 120 66Z" fill="#127245" />
+        <circle cx="120" cy="41.5" r="5.4" fill="#fff" />
       </svg>
     </span>
   );

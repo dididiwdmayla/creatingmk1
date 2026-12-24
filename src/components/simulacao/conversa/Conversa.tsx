@@ -113,7 +113,6 @@ export function Conversa(props: PropsConversa) {
   const quem = (m: Mensagem) => (ehMeu(m) ? f.voce : contato.nome);
   const previa = (m: Mensagem | undefined) => m && previaDe(m, itens, f);
 
-  const ultimaMinha = mensagens.findLast(ehMeu);
   const ultimasOpcoes = mensagens.findLast((m) => m.opcoes);
   const respondidaDepois =
     !!ultimasOpcoes && mensagens.indexOf(ultimasOpcoes) < mensagens.findLastIndex((m) => m.de === "cliente");
@@ -130,7 +129,8 @@ export function Conversa(props: PropsConversa) {
   };
 
   function estadoDa(m: Mensagem): string | undefined {
-    if (exemplo || m !== ultimaMinha || m.via) return undefined;
+    if (!ehMeu(m) || m.via) return undefined;
+    if (exemplo) return f.lido;
     if (pendentes.some((id) => m.id.startsWith(id))) return f.enviando;
     if (sinais.lido >= m.seq) return f.lido;
     return sinais.recebido >= m.seq ? f.entregue : f.enviado;
