@@ -44,6 +44,23 @@ const MEDIDAS: Record<string, readonly [number, number]> = {
 };
 const RETRATO = [1200, 1500] as const;
 
+/**
+ * Largura da caixa de cada foto, para o navegador escolher a versão (ver
+ * ImagemDemo). Medida em 360 a 1920 px, já com a ampliação do recorte.
+ */
+function larguraDaFoto(slot: string, classe: string | undefined, desenho: string): string {
+  if (classe === "bs-faixa" || classe === "bs-lado") return "100vw";
+  if (slot === "hero") {
+    const celular = { lateral: "300px", parede: "60vw", risca: "122vw" }[desenho] ?? "100vw";
+    return `(max-width: 900px) ${celular}, 105vh`;
+  }
+  if (slot.startsWith("equipe-")) return desenho === "pedido" ? "340px" : "(max-width: 900px) 72vw, 55vw";
+  if (desenho === "pedido") return "360px";
+  if (desenho === "lateral") return "62vw";
+  if (desenho === "risca") return "(max-width: 900px) 100vw, 46vw";
+  return slot === "galeria-1" || slot === "casa" ? "(max-width: 900px) 100vw, 50vw" : "50vw";
+}
+
 /** Quantos serviços cabem tocáveis na primeira tela da `pedido`. */
 const NA_ABERTURA = 4;
 
@@ -83,12 +100,14 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
 function Quadro({
   slot,
   data,
+  desenho,
   eager,
   repetida,
   classe,
 }: {
   slot: string;
   data: SkinProps["data"];
+  desenho: string;
   eager?: boolean;
   repetida?: boolean;
   classe?: string;
@@ -107,6 +126,7 @@ function Quadro({
         alt={repetida ? "" : (data.imagensAlt?.[slot] ?? "")}
         width={largura}
         height={altura}
+        sizes={larguraDaFoto(slot, classe, desenho)}
         eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
@@ -265,17 +285,17 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             ))}
           </h1>
         </div>
-        <Quadro slot="hero" data={data} eager classe="bs-foto-hero" />
+        <Quadro slot="hero" data={data} desenho={desenho} eager classe="bs-foto-hero" />
         {desenho === "parede" && (
           <>
-            <Quadro slot="galeria-5" data={data} eager repetida classe="bs-foto-b" />
-            <Quadro slot="casa" data={data} eager repetida classe="bs-foto-c" />
+            <Quadro slot="galeria-5" data={data} desenho={desenho} eager repetida classe="bs-foto-b" />
+            <Quadro slot="casa" data={data} desenho={desenho} eager repetida classe="bs-foto-c" />
           </>
         )}
         {desenho === "lateral" && (
           <>
-            <Quadro slot="galeria-4" data={data} eager repetida classe="bs-foto-b" />
-            <Quadro slot="galeria-5" data={data} eager repetida classe="bs-foto-c" />
+            <Quadro slot="galeria-4" data={data} desenho={desenho} eager repetida classe="bs-foto-b" />
+            <Quadro slot="galeria-5" data={data} desenho={desenho} eager repetida classe="bs-foto-c" />
           </>
         )}
         <div className="bs-hero-texto">
@@ -320,7 +340,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     manifesto: () =>
       (s.manifesto?.titulo || s.manifesto?.texto) && (
         <section {...secao("manifesto")}>
-          {desenho === "pedido" && <Quadro slot="galeria-4" data={data} repetida classe="bs-faixa" />}
+          {desenho === "pedido" && <Quadro slot="galeria-4" data={data} desenho={desenho} repetida classe="bs-faixa" />}
           <div className="bs-caixa">
             {titulo("manifesto")}
             {lide("manifesto")}
@@ -331,7 +351,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     servicos: () =>
       data.servicos.length > 0 && (
         <section {...secao("servicos")}>
-          {desenho === "pedido" && <Quadro slot="galeria-2" data={data} repetida classe="bs-faixa" />}
+          {desenho === "pedido" && <Quadro slot="galeria-2" data={data} desenho={desenho} repetida classe="bs-faixa" />}
           <div className="bs-caixa">
             {titulo("servicos")}
             {lide("servicos")}
@@ -339,7 +359,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               <div className="bs-lado">
                 <div className="bs-tira">
                   {["galeria-2", "casa", "galeria-1"].map((slot) => (
-                    <Quadro key={slot} slot={slot} data={data} repetida />
+                    <Quadro key={slot} slot={slot} data={data} desenho={desenho} repetida />
                   ))}
                 </div>
               </div>
@@ -419,7 +439,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                 const nomeDoCorte = <span data-demo-slot={`secoes.galeria.itens.${i}.titulo`}>{it.titulo}</span>;
                 return (
                   <li key={slot} style={{ "--i": i } as CSSProperties}>
-                    <Quadro slot={slot} data={data} />
+                    <Quadro slot={slot} data={data} desenho={desenho} />
                     {it.titulo && (
                       <div className="bs-corte">
                         {it.detalhe && (
@@ -461,7 +481,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="bs-barbeiros-lista">
               {s.barbeiros.itens!.map((it, i) => (
                 <li key={i} style={{ "--i": i } as CSSProperties}>
-                  <Quadro slot={`equipe-${i + 1}`} data={data} />
+                  <Quadro slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
                   <div className="bs-barbeiro-texto">{item("barbeiros", i, it)}</div>
                 </li>
               ))}
@@ -485,7 +505,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
       s.contato && (
         <section {...secao("contato")}>
           <div className="bs-caixa">
-            <Quadro slot="casa" data={data} classe="bs-lado" />
+            <Quadro slot="casa" data={data} desenho={desenho} classe="bs-lado" />
             <div className="bs-contato-corpo">
               {titulo("contato")}
               {dados.length > 0 && (

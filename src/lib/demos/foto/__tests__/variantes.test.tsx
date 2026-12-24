@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { ImagemDemo } from "../ImagemDemo";
@@ -35,6 +36,20 @@ describe("versões menores das fotos de exemplo", () => {
     );
     expect(semVersao).toEqual([]);
   });
+
+  it("versão menor é da MESMA foto: trocou o original, rode `node scripts/variantes-foto.mjs --tudo`", async () => {
+    const diferentes: string[] = [];
+    const cor = (arquivo: string) =>
+      sharp(path.join(PUBLIC, arquivo)).resize(8, 8, { fit: "fill" }).flatten({ background: "#808080" }).raw().toBuffer();
+    for (const foto of fotos) {
+      const menor = srcSetDaFoto(foto)?.split(" ")[0];
+      if (!menor || menor === foto) continue;
+      const [a, b] = await Promise.all([cor(foto), cor(menor)]);
+      const distancia = a.reduce((soma, v, i) => soma + Math.abs(v - b[i]), 0) / a.length;
+      if (distancia > 6) diferentes.push(`${menor} (${distancia.toFixed(1)})`);
+    }
+    expect(diferentes).toEqual([]);
+  }, 60_000);
 
   it("a menor versão que serve a um celular cabe em 230 KB (a foto de bairro mais densa)", () => {
     for (const foto of fotos) {
