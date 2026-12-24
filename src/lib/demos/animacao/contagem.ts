@@ -10,7 +10,9 @@
  *
  * Mexer em `Text.data` é seguro com o React dono do nó: ele só reescreve o
  * texto quando a PROP muda, e ao terminar (ou ao desmontar) o nó volta ao
- * valor que o React conhece.
+ * valor que o React conhece. Se a prop mudou (preço editado ao vivo na
+ * apresentação), o React já escreveu o novo quando a limpeza roda: por isso
+ * só se desfaz o que saiu daqui.
  */
 /**
  * Prende a caixa no tamanho do valor FINAL enquanto o número corre. "R$ 38.888"
@@ -50,6 +52,11 @@ export function contarAoEntrar(
   let raf = 0;
   let armada = false;
   let soltar = () => {};
+  let escrito = final;
+  const escrever = (texto: string) => {
+    escrito = texto;
+    no.data = texto;
+  };
   const observador = new IntersectionObserver(
     ([entrada]) => {
       if (!armada) {
@@ -59,7 +66,7 @@ export function contarAoEntrar(
         }
         armada = true;
         soltar = prenderCaixa(el, no);
-        no.data = textoEm(0);
+        escrever(textoEm(0));
         return;
       }
       if (!entrada.isIntersecting) return;
@@ -70,8 +77,8 @@ export function contarAoEntrar(
         const t = Math.min(1, (agora - t0) / duracaoMs);
         // Quadro sim, quadro não: trocar o texto recalcula o layout do
         // cartão, e a 30 trocas por segundo ninguém vê a diferença.
-        if (t === 1) no.data = final;
-        else if (quadro++ % 2 === 0) no.data = textoEm(curva(t));
+        if (t === 1) escrever(final);
+        else if (quadro++ % 2 === 0) escrever(textoEm(curva(t)));
         if (t < 1) raf = requestAnimationFrame(passo);
         else soltar();
       };
@@ -83,7 +90,7 @@ export function contarAoEntrar(
   return () => {
     observador.disconnect();
     cancelAnimationFrame(raf);
-    no.data = final;
+    if (no.data === escrito) no.data = final;
     soltar();
   };
 }
