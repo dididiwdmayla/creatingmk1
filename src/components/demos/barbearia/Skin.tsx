@@ -62,8 +62,8 @@ function larguraDaFoto(slot: string, desenho: Desenho): string {
   if (slot.startsWith("equipe")) return EQUIPE[desenho];
   if (desenho === "cadeira" && slot === "servicos") return "92vw";
   if (desenho === "tabela" && (slot === "hero" || slot === "servicos")) return "(max-width: 900px) 60vw, 33vw";
-  // A foto da fachada cobre a tela inteira: em pé no celular, a largura útil passa da tela.
-  if (desenho === "fachada") return slot === "hero" ? "max(100vw, 64svh)" : "100vw";
+  // A foto da fachada cobre a tela inteira e, no celular, entra aproximada.
+  if (desenho === "fachada") return slot === "hero" ? "(max-width: 900px) 150vw, 100vw" : "100vw";
   return "(max-width: 900px) 100vw, 45vw";
 }
 
@@ -260,13 +260,21 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     },
   ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
 
+  /** Todos os números da tabela no mesmo corpo: o que cabe para o preço mais comprido. */
+  const digitos = {
+    "--digitos": Math.max(
+      2,
+      ...data.servicos.map((item) => partesDoPreco(formatarPrecoServico(item, idioma, moeda))?.numero.length ?? 0),
+    ),
+  } as CSSProperties;
+
   /** Preço com o número separado, para as folhas que o põem grande. */
   const precoGrande = (preco: string) => {
     const partes = partesDoPreco(preco);
     return partes ? (
       <>
         <small>{partes.antes}</small>
-        <b style={{ "--digitos": Math.max(2, partes.numero.length) } as CSSProperties}>{partes.numero}</b>
+        <b>{partes.numero}</b>
         <small>{partes.depois}</small>
       </>
     ) : (
@@ -334,7 +342,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       .slice(0, 3);
     if (!lista.length || !visiveis.includes("servicos")) return null;
     return (
-      <ul className="be-hero-precos">
+      <ul className="be-hero-precos" style={digitos}>
         {lista.map((item, i) => (
           <li key={i}>
             <a href="#servicos">
@@ -419,6 +427,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       secao(
         "filosofia",
         <>
+          {desenho === "fachada" && <FotoDeApoio slot="servicos" data={data} sizes="100vw" />}
           {cabeca("filosofia")}
           <ul className="be-principios">
             {(s.filosofia.itens ?? []).map((it, i) => (
@@ -445,7 +454,9 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
             {cabeca("servicos")}
             <Foto slot="servicos" data={data} desenho={desenho} />
           </div>
-          <ul className="be-lista">{data.servicos.map(servico)}</ul>
+          <ul className="be-lista" style={desenho === "tabela" ? digitos : undefined}>
+            {data.servicos.map(servico)}
+          </ul>
           <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
         </>,
       ),

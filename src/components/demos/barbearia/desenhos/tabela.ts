@@ -48,7 +48,7 @@ export const TABELA_CSS = `
 .be .be-hero-precos a:active { background: var(--d-text); color: var(--d-bg); }
 .be .be-preco { display: flex; align-items: flex-start; font-weight: 900; line-height: .85; letter-spacing: -.045em; }
 .be .be-preco small { flex: none; font-size: .95rem; font-weight: 800; line-height: 1; letter-spacing: -.01em; white-space: pre; }
-.be .be-preco b { font-weight: 900; font-size: calc(min(3.2rem, 8rem / var(--digitos, 2))); }
+.be .be-preco b { font-weight: 900; font-size: calc(min(3.2rem, 8.7rem / var(--digitos, 2))); }
 .be .be-hero-texto { gap: .75rem; padding-block: 1.25rem 2.5rem; }
 .be .be-hero-slogan, .be .be-hero-apoio { font-weight: 900; font-size: clamp(1.45rem, 6vw, 2.2rem); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
 .be .be-hero-cidade { font-weight: 600; color: var(--d-muted); }
@@ -60,13 +60,13 @@ export const TABELA_CSS = `
 .be .be-servicos .be-foto img { position: absolute; inset: 0; object-position: 40% 45%; }
 .be .be-lista { margin-inline: var(--be-fora); }
 .be .be-servico { border-top: ${REGUA}; }
-.be .be-servico-corpo { display: grid; grid-template-columns: 1fr 7.6rem; height: 100%; }
+.be .be-servico-corpo { display: grid; grid-template-columns: 1fr 8.5rem; height: 100%; }
 .be .be-servico-topo { display: contents; }
 .be .be-servico h3 { padding: 1.1rem 1rem 0 var(--be-borda); }
-.be .be-servico .be-preco { grid-area: 1 / 2 / 4 / 3; display: grid; grid-template-columns: auto auto; place-content: center; padding: .75rem .5rem; border-left: ${REGUA}; background: var(--d-accent-2); color: #11161b; white-space: normal; text-align: center; }
+.be .be-servico .be-preco { grid-area: 1 / 2 / 4 / 3; display: grid; grid-template-columns: auto auto; place-content: center start; padding: .75rem .4rem .75rem .9rem; border-left: ${REGUA}; background: var(--d-accent-2); color: #11161b; white-space: normal; }
 .be .be-servico .be-preco small { font-size: .9rem; text-align: left; }
 .be .be-servico .be-preco small:first-child { grid-column: 1 / -1; margin-bottom: .3rem; }
-.be .be-servico .be-preco b { font-size: calc(min(4rem, 8.6rem / var(--digitos, 2))); }
+.be .be-servico .be-preco b { font-size: calc(min(4rem, 9.6rem / var(--digitos, 2))); }
 .be .be-servico-texto { grid-column: 1; padding: .35rem 1rem 0 var(--be-borda); color: var(--d-muted); line-height: 1.35; }
 .be .be-servico-texto:last-child { padding-bottom: 1.1rem; }
 .be .be-servico-agendar { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; margin: .75rem 0 1.1rem var(--be-borda); padding-inline: 1.1rem; border: 2px solid var(--d-text); font-weight: 800; transition: background-color .2s, color .2s; }
@@ -74,6 +74,8 @@ export const TABELA_CSS = `
 .be .be-servicos .be-caixa > .be-botao, .be .be-equipe .be-caixa > .be-botao, .be .be-agendamento .be-caixa > .be-botao, .be .be-rapido .be-botao { display: flex; margin: 0 var(--be-fora); min-height: 4.75rem; border: 0; border-top: ${REGUA}; border-radius: 0; font-size: 1.3rem; }
 
 .be .be-equipe { padding-block: 0; }
+.be .be-equipe .be-caixa > .be-botao { background: var(--d-accent-2); color: #11161b; }
+.be .be-equipe .be-caixa > .be-botao:is(:hover, :active) { background: #11161b; color: #fff; }
 .be .be-equipe .be-cabeca { padding-block: 1.75rem 1.25rem; }
 .be .be-equipe-lista { margin-inline: var(--be-fora); }
 .be .be-equipe-lista > li { display: grid; grid-template-columns: 43% 57%; min-height: 11.5rem; border-top: ${REGUA}; }
@@ -156,6 +158,7 @@ export const TABELA_CSS = `
   .be .be-servico:nth-child(even) { --be-borda: 1.75rem; border-left: ${REGUA}; }
   .be .be-servico:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .be .be-servico h3 { padding-top: 1.75rem; }
+  .be .be-servico .be-preco { padding-left: 1.5rem; }
   .be .be-servico-agendar { margin-block: 1.25rem 1.75rem; }
   .be .be-servico .be-preco b { font-size: calc(min(7rem, 15.5rem / var(--digitos, 2))); }
   .be .be-servico .be-preco small { font-size: 1.15rem; }

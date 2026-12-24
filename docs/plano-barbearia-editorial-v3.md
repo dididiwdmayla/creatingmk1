@@ -10,7 +10,7 @@ trabalho: `claude/gracious-clarke-k0dsq7`, a partir da padrão
 - [x] Plano
 - [x] Item 1: `cadeira` sem o desenho
 - [x] Item 2: `fachada` (escura) e `tabela` (clara)
-- [ ] Item 3: prova de olhar
+- [x] Item 3: prova de olhar
 - [ ] Item 4: demos salvas, listas, regra no repositório, medição de `<svg>`
 - [ ] Verificação completa
 - [ ] Fechamento: padrão na branch, suíte, ARCHITECTURE, PR
@@ -54,6 +54,46 @@ Ordem das seções:
   `data-demo-slot`) é permitida e segue a foto enviada pelo lead.
 - **Agendar a partir do serviço**: nas duas novas cada serviço tem o próprio
   botão, com o nome do serviço na mensagem do WhatsApp. Sem canal, some.
+
+## Prova de olhar
+
+Dois subagentes diferentes, um por rodada, só com as imagens (390 px, "Barbearia
+Central": abertura, serviços e página inteira das oito variantes, com letras
+embaralhadas no lugar dos nomes).
+
+**Rodada 1**
+
+1. Desenho ou brincadeira: `rolo` ("clip-art chapado ao lado de uma foto
+   real"), `pente` e `couro` em parte, `folhinha` um pouco. Nenhuma das três
+   mexidas.
+2. Acreditaria: `fachada` ("a mais crível"), `tabela`, `folhinha`, `degrade`.
+   `cadeira` com ressalva: "metal e botões inchados lembram site de 2008".
+   Não acreditaria: `rolo`, `pente`, `couro`.
+3. Vazia: `degrade`, `pente`, `couro`; na `fachada`, só o bloco "O que você
+   pode esperar".
+4. Mais parecidas: `couro` e `rolo` (costura e tira de couro com furos). Em
+   segundo, `tabela` e `fachada`.
+
+Corrigido: botões da `cadeira` lisos, folga entre o nome e os trilhos, foto do
+contato mais alta; na `tabela`, todos os preços no mesmo corpo; na `fachada`,
+o recorte ao lado do bloco ficou largo de propósito, preço e botão a uma
+distância fixa e foto grande em "O que você pode esperar".
+
+**Rodada 2**
+
+1. `rolo` "é o pior caso"; `pente` em parte; `folhinha` e `couro` pouco.
+   Nenhuma das três mexidas.
+2. Acreditaria: `fachada` ("o mais convincente"), `tabela` ("direto, preço na
+   cara"), `cadeira` ("retrô meio brega, mas barbearia é assim") e `degrade`.
+   `folhinha` com ressalva. Não acreditaria: `rolo`, `couro`, `pente`.
+3. Nenhuma vazia no todo. "`tabela` é a mais seca, mas parece escolha."
+4. Mais parecidas: `fachada` e `cadeira`, pela abertura (mesma foto, quase o
+   mesmo recorte, dois botões lado a lado).
+
+Corrigido depois da rodada 2, sem terceira rodada: a `fachada` abre com uma
+cadeira só, de perto, e os botões ocupam a largura toda; os preços da `tabela`
+alinham à esquerda; o couro da `cadeira` perdeu o brilho e a frase do capitonê
+ficou menos torta e sobre fundo mais escuro.
 
 ## Ids antigos
 
