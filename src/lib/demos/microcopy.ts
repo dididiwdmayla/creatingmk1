@@ -35,8 +35,6 @@ export interface DemoMicrocopia {
    * fiel ao material bruto — mas ainda traduz nas demais raízes).
    */
   scrollEstilizado: string;
-  /** Indicador de scroll em frase (ex.: barbearia2 "↓ Desça" — a seta é decorativa, fica no componente). */
-  desca: string;
   /** "Todos os direitos reservados." — frase de rodapé; UPPERCASE fica a cargo do componente. */
   direitosReservados: string;
   /** `"${nota} de 5 estrelas"` — aria-label de avaliação por estrelas. */
@@ -154,7 +152,6 @@ const PT: DemoMicrocopia = {
   pular: "Pular",
   role: "ROLE",
   scrollEstilizado: "SCROLL",
-  desca: "Desça",
   direitosReservados: "Todos os direitos reservados.",
   avaliacaoEstrelas: (nota) => `${nota} de 5 estrelas`,
   galeria: "Galeria",
@@ -230,7 +227,6 @@ const EN: DemoMicrocopia = {
   pular: "Skip",
   role: "SCROLL",
   scrollEstilizado: "SCROLL",
-  desca: "Scroll",
   direitosReservados: "All rights reserved.",
   avaliacaoEstrelas: (nota) => `${nota} out of 5 stars`,
   galeria: "Gallery",
@@ -306,7 +302,6 @@ const ES: DemoMicrocopia = {
   pular: "Omitir",
   role: "DESLIZA",
   scrollEstilizado: "SCROLL",
-  desca: "Desliza",
   direitosReservados: "Todos los derechos reservados.",
   avaliacaoEstrelas: (nota) => `${nota} de 5 estrellas`,
   galeria: "Galería",
@@ -382,7 +377,6 @@ const FR: DemoMicrocopia = {
   pular: "Passer",
   role: "DÉFILEZ",
   scrollEstilizado: "SCROLL",
-  desca: "Défiler",
   direitosReservados: "Tous droits réservés.",
   avaliacaoEstrelas: (nota) => `${nota} sur 5 étoiles`,
   galeria: "Galerie",
@@ -458,7 +452,6 @@ const DE: DemoMicrocopia = {
   pular: "Überspringen",
   role: "SCROLLEN",
   scrollEstilizado: "SCROLL",
-  desca: "Scrollen",
   direitosReservados: "Alle Rechte vorbehalten.",
   avaliacaoEstrelas: (nota) => `${nota} von 5 Sternen`,
   galeria: "Galerie",
@@ -534,7 +527,6 @@ const IT: DemoMicrocopia = {
   pular: "Salta",
   role: "SCORRI",
   scrollEstilizado: "SCROLL",
-  desca: "Scorri",
   direitosReservados: "Tutti i diritti riservati.",
   avaliacaoEstrelas: (nota) => `${nota} su 5 stelle`,
   galeria: "Galleria",
@@ -610,7 +602,6 @@ const NL: DemoMicrocopia = {
   pular: "Overslaan",
   role: "SCROLL",
   scrollEstilizado: "SCROLL",
-  desca: "Scrollen",
   direitosReservados: "Alle rechten voorbehouden.",
   avaliacaoEstrelas: (nota) => `${nota} van 5 sterren`,
   galeria: "Galerij",

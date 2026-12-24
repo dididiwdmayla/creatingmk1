@@ -371,97 +371,20 @@ src/
           LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
       barbearia3/                   # barbearia-brasileira: Skin.tsx, desenhos/ (uma folha por identidade), calendario.ts, lua.ts, niveis.ts
       barbearia2/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
+        Skin.tsx                    # uma marcação só; `theme.barbearia2.desenho` escolhe a folha
         secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          FadeUp.tsx                  # stagger granular item a item (manifesto, ritual, hero)
-          RevealLine.tsx              # linha divisória que abre da esquerda (scaleX), antes de cada etiqueta
-          DragGallery.tsx             # galeria com arraste por mouse + momentum ao soltar (pointer events puros)
-          IntroExperience.tsx        # splash opcional (Theme.intro; o material bruto não tinha uma) + sessionStorage
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
-      tatuagem2/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          FadeUp.tsx                 # stagger granular item a item
-          Parallax.tsx               # parallax sutil de imagem/blob (fiel ao <Parallax> original)
-          Nav.tsx                    # header translúcido fixo + ponto de pigmento da seção + CTA com gradiente no hover
-          CustomCursor.tsx           # ponto sólido mix-blend-multiply, cor = pigmento da seção atual
-          PigmentTracker.tsx         # observa a seção em foco e escreve a cor dela em --d-pigment (nav dot + cursor)
-          SplashTitle.tsx            # título com hover letra-a-letra + última palavra em itálico na cor de acento
-          ManifestoReveal.tsx        # manifesto que "acende" palavra a palavra conforme o progresso do scroll
-          ScrollGallery.tsx          # portfólio em trilha horizontal pinada (scroll vertical → translateX); scroll nativo em touch
-          LineDraw.tsx               # traço SVG que se desenha ao entrar no viewport (rabiscos de artista, linha do processo)
-          FaqAccordion.tsx           # acordeão com um item aberto por vez (primeiro já aberto, fiel ao original)
-          IntroExperience.tsx        # splash opcional (Theme.intro; o material bruto não tinha uma) + sessionStorage
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
-      imobiliaria/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        propriedade.ts              # parseImovel (convenção "Selo • especificações") + formatarPreco ("Sob consulta")
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao (+ className p/ item de grid)
-          Reveal.tsx                  # stagger fino fiel ao data-reveal original (fade+translateY, atraso em ms)
-          Nav.tsx                     # nav fixa que troca claro/escuro conforme a seção sob ela (data-nav-theme)
-          ParallaxHero.tsx            # parallax sutil da imagem do hero no scroll, gateado por theme.animacao
-          ManifestoReveal.tsx        # manifesto que "acende" palavra a palavra no scroll (roda mesmo com animacao "nenhuma", fiel ao original)
-          Carousel.tsx                # vitrine de bairros arrastável por pointer events puros
-          CustomCursor.tsx           # ponto na cor de destaque que cresce sobre card de imóvel, gateado por theme.animacao
-          ContatoForm.tsx             # captação de e-mail com submit fake (sem request de verdade, fiel ao original)
-          IntroExperience.tsx        # splash opcional (Theme.intro; o material bruto não tinha uma) + sessionStorage
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
-      multimarcas/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          logic.ts                    # funções puras (parse de número formatado, wa.me, categorias) — testadas isoladamente
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
-          introContext.tsx           # sinaliza pro Hero quando o preloader terminou (revelação escalonada do título)
-          Preloader.tsx              # velocímetro que sobe -120°→120° com mola simples, fiel ao original
-          IntroExperience.tsx        # orquestra cursor + preloader + sessionStorage
-          CustomCursor.tsx           # ponto + anel com spring, cresce sobre link/botão/card de veículo
-          Nav.tsx                    # nav fixa (fundo ao rolar) + burger fullscreen; links a partir das seções visíveis
-          Hero.tsx                   # título revelado palavra a palavra + velocímetro decorativo reage à velocidade do scroll
-          ProgressBar.tsx            # barra de progresso de leitura no topo
-          ThemeColorSync.tsx         # sincroniza <meta theme-color> com a seção mais próxima do topo
-          CarFilterGrid.tsx          # pills de filtro (pílula ativa desliza via layoutId) + grid com reflow animado
-          CarCard.tsx                # card do veículo: imagem do slot, chips, painel "detalhes", preço com contagem
-          StatCounter.tsx            # contador do zero ao alvo no viewport (prefixo/sufixo na cor de destaque)
-          Simulador.tsx              # calculadora de financiamento com odômetro de dígitos
-          Marquee.tsx                # faixa de marcas em loop, pausa no hover/touch
-          TestimonialCarousel.tsx    # carrossel de depoimentos arrastável + autoplay
-          WhatsAppFloat.tsx          # botão flutuante que aparece após o hero, pulsa a cada 8s
-          FooterEgg.tsx              # easter egg: 3 cliques na marca do rodapé
-      petshop/
-        Skin.tsx                    # composição { data, theme }, sem hooks próprios
-        secoes.ts                   # contrato SkinSecaoDef[]
-        themes.ts                   # default + presets de tema
-        exemplo.ts                  # DemoData de exemplo (base da ficha)
-        interactive/                # ✅ subcomponentes "use client" (animações/interação)
-          SectionReveal.tsx          # entrada de seção por scroll, intensidade = theme.animacao
-          Header.tsx                 # header translúcido fixo ao rolar + CTA de agendamento
-          IntroExperience.tsx        # splash "au au / miau miau" fiel ao original + sessionStorage
-          OrderCta.tsx               # CTA de agendamento neutro: WhatsApp (data.whatsapp) ou toast "disponível na versão completa"
-          Counter.tsx                # contagem animada ao entrar no viewport (números da seção "Números")
-          contador.ts                # parser puro do texto do contador (prefixo/alvo/casas decimais/sufixo) — testado
-          LedEdges.tsx               # ✅ reexporta o componente único (src/lib/demos/led/LedEdges.tsx)
+        themes.ts                   # as quatro variantes como tema (paleta, fontes, desenho, ordem)
+        variantes.ts                # as quatro como SkinVariante, com o texto de cada uma
+        exemplo.ts                  # catálogo comum e DemoData da variante padrão (`parede`)
+        fontes.ts                   # um import() de fonte por variante
+        desenhos/                   # base.ts + uma folha inteira por identidade
+        interactive/                # ✅ Nav, Pedido (marcar serviços e somar), SectionReveal, LedEdges
 public/
   demos/barbearia/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/tatuagem/*.svg              # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/lancheria/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/barbearia3/*.svg             # ✅ placeholders por slot + thumb.svg; fotos em barbearia3/foto/
-  demos/barbearia2/*.svg            # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
+  demos/barbearia2/*.svg            # ✅ placeholders por slot + thumb.svg; miniatura .jpg por variante; fotos em barbearia2/foto/
   demos/tatuagem2/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/imobiliaria/*.svg           # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/multimarcas/*.svg           # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
@@ -1268,6 +1191,40 @@ no lugar de `mapa`. Cada identidade nasce de uma ideia do ofício:
   `node scripts/qa-barbearia.mjs --skin=barbearia-brasileira`. Harness:
   `/interno/demo-qa?skin=barbearia-brasileira&preset=<variante>`.
 
+### Barbearia Sul (`barbearia2-sul`) — parede, risca, lateral e pedido
+
+A barbearia jovem e urbana, na pasta `barbearia2/` (prefixo `.bs-`). Refeita
+em 24/12/2026; antes eram quatro cores da mesma página. **Nenhum objeto do ramo
+é desenhado**: ele aparece em foto, e a ideia de cada identidade é a estrutura
+da página.
+
+| Variante | Ideia | Como o nome aparece | Movimento só dela | Fundo |
+|---|---|---|---|---|
+| `parede` | parede de fotos encostadas, cada foto abre um serviço com preço | num bloco vermelho encaixado entre as fotos | as peças da abertura assentam uma a uma | cinza, claro |
+| `risca` | um corte na diagonal separa foto de informação até o rodapé | inclinado, com uma risca em cada linha | a risca corre pelo nome uma vez | laranja, claro |
+| `lateral` | a foto fica numa coluna na borda e o texto passa ao lado | empilhado na coluna larga | a foto desliza dentro da moldura | verde-garrafa, escuro |
+| `pedido` | a página é um pedido: tocar num serviço soma no total | entre a foto e os serviços tocáveis | a barra do pedido sobe no primeiro toque | verde-limão, claro |
+
+- **Uma marcação, quatro folhas** (`barbearia2/desenhos/`), como nas outras duas.
+- **Contrato**: as oito seções de sempre; os slots cresceram de sete para nove,
+  com `hero` e `casa`. A mesma foto pode aparecer mais de uma vez na página
+  (`repetida` em `Quadro`): só a primeira é editável.
+- **Foto e preço se ligam pelo nome** (`precoDoCorte`): o `subtitulo` do item da
+  galeria é o nome de um serviço. Se o serviço foi editado e não casa mais, a
+  foto fica sem preço, nunca com o errado.
+- **O pedido** (`interactive/Pedido.tsx`): os atalhos da abertura e a lista são a
+  mesma escolha. O total e a mensagem do WhatsApp saem dela. Sem JavaScript, a
+  lista e o botão continuam lá, com a mensagem geral.
+- **O `h1` é sempre o nome.** `secoes.hero.titulo` editado vira a linha de apoio.
+- **Sem endereço nem história de exemplo**: a equipe aparece por especialidade.
+- **Ids antigos** (`themeAliases`, por luminância): `musgo`, `ardosia` e
+  `ouro-da-meia-noite` abrem na `lateral`; `marfim`, na `parede`.
+- **Teste próprio**: `barbearia2-contrato.test.tsx`. Portões em
+  [qa/barbearia-sul/STATUS.md](qa/barbearia-sul/STATUS.md); no navegador,
+  `node scripts/qa-barbearia.mjs --skin=barbearia2-sul`. Plano e prova de olhar em
+  [docs/plano-refazer-barbearia-sul.md](docs/plano-refazer-barbearia-sul.md).
+  Harness: `/interno/demo-qa?skin=barbearia2-sul&preset=<variante>`.
+
 O diff de ordem compara com a BASE da variante, não com o contrato neutro:
 abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.
 
@@ -1287,8 +1244,8 @@ arquivos e relatórios. São 36 combinações no registro atual (9 × 4). O test
 sem sobreposição ou ID duplicado. `--skin=<id>` filtra explicitamente o alvo;
 sem filtro, o laço percorre todas as combinações.
 
-**Para as próximas QUATRO migrações** (a tatuagem foi a segunda, a chapa
-burger a terceira, a multimarcas a quarta): remover a
+**Para as DUAS migrações que faltam** (`imobiliaria-curada` e
+`petshop-focinho-feliz`; a última feita foi a Barbearia Sul): remover a
 entrada de `PRESETS_SEM_VARIANTES`, adicionar suas variantes em
 `VARIANTES_POR_SKIN` e manter o teste verde. Não
 reintroduzir uma lista só de skins nem confiar que quatro presets existem só
@@ -1305,11 +1262,11 @@ neste bloco, conforme escopo aprovado. `CAMPOS_IDENTIDADE_DEMO` não inclui
 
 | Skin | Endereço do exemplo que aparece no HTML sem dado do lead |
 |---|---|
-| `barbearia2-sul` | Av. Brasil, 500 — Zona 3 |
 | `imobiliaria-curada` | Rua Principal, 100 — Centro |
 | `petshop-focinho-feliz` | Rua das Begônias, 240 — Jardim das Flores |
 
-A `tatuagem-editorial` saiu desta tabela na migração dela (ver abaixo):
+A `barbearia2-sul` saiu ao ser refeita (ver "Barbearia Sul" acima). A
+`tatuagem-editorial` saiu desta tabela na migração dela (ver abaixo):
 `TATUAGEM_EXEMPLO` não declara mais `endereco`, e o contrato SSR da skin
 cobre isso por variante. A `lancheria-chapa-burger` saiu na migração dela
 (ver "Lancheria Chapa Burger" abaixo), pelo mesmo motivo. A
@@ -2652,7 +2609,7 @@ O destino pode ser outro efeito ou **`"nenhum"`** — removido sem substituto, e
 - **`veios` → `nenhum`**: era o último violador da regra de superfície. Saiu **sem substituto**: nenhum efeito do registro tem a mesma leitura de traço, e inventar um não estava no pedido. Junto com ele saíram `veios/geometria.ts` e o `fita.ts` compartilhado, que ficou sem nenhum consumidor. Uma demo publicada com `veios` renderiza sem camada decorativa (o teste cobra que ela **não** herde o efeito do preset), o PUT dela continua válido e o editor abre com "Nenhum" marcado.
 
 - **Teste de contrato** (`__tests__/registry.test.ts`): ids únicos, campos obrigatórios (`nome`/`nichosRecomendados`) e — renderizando cada componente RAW direto via `react-dom/server` (fora do wrapper `next/dynamic`, que sempre devolve `null` no server) — intensidade `0` não renderiza nada, intensidade `1` renderiza o overlay; mais `intensidadePadrao`/`resolverEfeitoFundo` (inclusive o caso de compatibilidade: id antigo sem intensidade persistida cai no default do nicho, nunca em "nada").
-- **Teste de compatibilidade** (`__tests__/compat.test.ts`): o preset "ouro-da-meia-noite" da barbearia sul tinha `fundoEfeito: "particulas"` hardcoded desde antes deste registro existir — roda o pipeline real (`aplicarTema` ← preset/patch, depois `resolverEfeitoFundo`) sem `TemaPatch`/intensidade nenhuma (o formato mais antigo possível) e confirma que ainda resolve pro mesmo efeito.
+- **Teste de compatibilidade** (`__tests__/compat.test.ts`): um tema de `fundoEfeito: "particulas"` no formato anterior a este registro (hoje montado sobre o petshop; antes era um preset da Barbearia Sul, que saiu) — roda o pipeline real (`aplicarTema` ← preset/patch, depois `resolverEfeitoFundo`) sem `TemaPatch`/intensidade nenhuma (o formato mais antigo possível) e confirma que ainda resolve pro mesmo efeito.
 - **Harness de teste** (`/interno/efeitos`, fora do `(app)` e fora do passo de escolha de skin, protegida por sessão como o resto do app): cada efeito registrado sobre fundo claro e escuro, com slider de intensidade (0–3) e toggle do sinal `pausado`, pra avaliação visual no celular e no desktop.
 - **Render na demo** (`src/app/demo/[leadId]/page.tsx` e `src/app/demo-preview/page.tsx`): `resolverEfeitoFundo` roda no `loadDemo`/postMessage (mesmo dado que resolve `theme`), e `<EfeitoCamada>` (que resolve o componente dinâmico por dentro, mais o modo de cor e o fade por seção — ver "Modos de cor" e "Animação por seção") é renderizado como **sibling** de `<Skin>`, nunca por dentro dela; as cores vêm de `resolverCamadaEfeito`, a mesma função nos três pontos de render. Import dinâmico sem SSR: não atrasa o first paint (a skin já está visível quando o chunk do efeito carrega) e não toca no `VisitaTracker` (componente separado, sem overlap de listeners/DOM). Nenhum dos dois pontos de render precisa saber de posicionamento — `fixed`/`z-index` é sempre do próprio efeito (ver "Cobertura de viewport" acima), então preview e rota pública ficam automaticamente fiéis um ao outro.
 

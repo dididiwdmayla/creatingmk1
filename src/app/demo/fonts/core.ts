@@ -99,9 +99,7 @@ const fugaz = Fugaz_One({
   weight: "400",
 });
 
-// Serif variável (eixo óptico), compartilhada por duas skins: display do
-// hero/headlines/logotipo do rodapé da barbearia2 (pesos 400/500, normal
-// only) e da imobiliária (pesos 300/400/500/600 + itálico — o material
+// Serif variável (eixo óptico): display da imobiliária (pesos 300/400/500/600 + itálico — o material
 // bruto dela usa Fraunces variável ital,opsz,wght@0,9..144,300..700;1,
 // 9..144,300..700, com itálico de verdade nos destaques do H1/citações e
 // peso 300 nos números/preços; aproximamos para os cortes estáticos do
@@ -140,8 +138,8 @@ const dmSerif = DM_Serif_Display({
   style: ["normal", "italic"],
 });
 
-// Sans neutra compartilhada por duas skins: corpo de texto da barbearia2
-// (Archivo 400/500, nunca itálico no material bruto dela) e corpo/rótulos/
+// Sans neutra compartilhada: corpo de texto da `parede` (barbearia2), de
+// uma variante da barbearia3 e da multimarcas, e corpo/rótulos/
 // preços da "Tatuagem Pigmento Vivo" (400/500/600/700 + itálico — sem
 // família monoespaçada separada lá, `mono`/`destaque` reaproveitam esta
 // mesma fonte). Pesos e itálico somados cobrem os dois usos.

@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Miniatura: Barbearia Sul">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#17201B"/>
-      <stop offset="1" stop-color="#101613"/>
-    </linearGradient>
-  </defs>
-  <rect width="400" height="300" fill="url(#bg)"/>
-  <line x1="60" y1="150" x2="150" y2="150" stroke="#B8863B" stroke-width="2" stroke-opacity="0.6"/>
-  <line x1="250" y1="150" x2="340" y2="150" stroke="#B8863B" stroke-width="2" stroke-opacity="0.6"/>
-  <text x="200" y="158" font-family="Georgia, serif" text-anchor="middle" fill="#EDE6D6" font-size="30" letter-spacing="1">BARBEARIA</text>
-  <text x="200" y="210" font-family="ui-monospace, monospace" text-anchor="middle" fill="#8A9186" font-size="13" letter-spacing="6">SUL</text>
+  <rect width="400" height="300" fill="#d9dad6"/>
+  <rect width="164" height="300" fill="#6f6a64"/>
+  <rect x="168" width="94" height="86" fill="#8f8a83"/>
+  <rect x="266" width="134" height="86" fill="#55504b"/>
+  <rect x="168" y="90" width="232" height="126" fill="#cc2418"/>
+  <text x="182" y="146" font-family="Impact, 'Arial Narrow', sans-serif" font-size="52" fill="#ffffff">Barbearia</text>
+  <text x="182" y="202" font-family="Impact, 'Arial Narrow', sans-serif" font-size="52" fill="#ffffff">Sul</text>
+  <rect x="168" y="220" width="94" height="80" fill="#161718"/>
+  <rect x="266" y="220" width="134" height="80" fill="#ffffff"/>
+  <rect x="280" y="238" width="96" height="9" fill="#161718"/>
+  <rect x="280" y="255" width="74" height="6" fill="#9a9d98"/>
+  <rect x="280" y="267" width="84" height="6" fill="#9a9d98"/>
 </svg>
