@@ -9,12 +9,12 @@ import { estiloVarredura } from "./estilo";
 /**
  * Brilho diagonal atravessando a parte de cima da viewport (onde o título
  * hero normalmente está) periodicamente. Cor: branco misturado com
- * `cores.destaque` (`color-mix`, nunca uma cor fixa) somado por cima via
- * `mix-blend-mode: screen` — só ADICIONA luz, nunca escurece nem inverte
- * matiz, por isso lê igualmente bem sobre um destaque dourado (quente) ou
- * cromado/prateado (frio): o brilho em si é neutro, a cor de baixo só
- * "brilha" através dele. `transform: translateX` é a única propriedade
- * animada (nunca `filter`).
+ * `cores.destaque` (`color-mix`, nunca uma cor fixa), em alfa baixo — lê
+ * igualmente bem sobre um destaque dourado (quente) ou cromado/prateado
+ * (frio). `transform: translateX` é a única propriedade animada (nunca
+ * `filter`). O feixe tinha um `mix-blend-mode: screen` que não fazia nada
+ * além de custar: a raiz é `fixed` com `z-index`, um contexto de
+ * empilhamento, e ali dentro não há outra camada com que misturar.
  */
 export function VarreduraDeLuz({ intensidade, cores, pausado }: EfeitoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -57,7 +57,6 @@ export function VarreduraDeLuz({ intensidade, cores, pausado }: EfeitoProps) {
           WebkitMaskImage:
             "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 26%, rgba(0,0,0,1) 46%, rgba(0,0,0,0.6) 72%, transparent 100%)",
           opacity: reducedMotion ? estilo.opacidade * 0.5 : estilo.opacidade,
-          mixBlendMode: "screen",
           // reduced motion: sem @keyframes, congela a meio caminho da passada — ainda visível, não só fora da tela.
           transform: reducedMotion ? "rotate(18deg) translateX(150vw)" : undefined,
           animationName: estilo.animationName,
