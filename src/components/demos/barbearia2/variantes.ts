@@ -101,7 +101,7 @@ const DECLARACOES: readonly Declaracao[] = [
     ],
     textos: {
       hero: {
-        texto: "Um horário por vez, com calma para conversar sobre o corte antes da máquina ligar.",
+        texto: "Escolha o serviço, combine a altura do corte e reserve pelo WhatsApp.",
         cta: "Reservar horário",
         ctaSecundaria: "Serviços e preços",
       },

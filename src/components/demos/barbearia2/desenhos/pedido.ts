@@ -13,10 +13,10 @@ export const PEDIDO_CSS = `
 .bs .bs-lide { margin-top: .8rem; font-size: 1.12rem; }
 .bs .bs-botao { border-radius: 99px; }
 
-.bs .bs-hero { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 5.25rem; }
+.bs .bs-hero { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 5.5rem; }
 .bs .bs-hero > * { margin-inline: var(--goteira); }
 .bs .bs-topo { order: 0; padding: 0; }
-.bs .bs-foto-hero { order: 1; flex: 1 1 15rem; min-height: 13rem; max-height: 24rem; border-radius: var(--r); }
+.bs .bs-foto-hero { order: 1; flex: 1 1 9rem; min-height: 9rem; max-height: 24rem; border-radius: var(--r); }
 .bs .bs-foto-hero[data-bs-padrao] img { object-position: 50% 28%; }
 .bs .bs-hero > .bs-nome-caixa { order: 2; margin-top: 1rem; }
 .bs .bs-hero > .bs-hero-texto { order: 3; }
@@ -29,9 +29,9 @@ export const PEDIDO_CSS = `
 .bs .bs-hero-p { display: none; }
 
 .bs .bs-caixa-servico { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.bs .bs-atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .8rem; }
+.bs .bs-atalhos { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .5rem; margin-top: .8rem; }
 .bs .bs-atalhos li { position: relative; }
-.bs .bs-atalhos label { position: relative; display: grid; align-content: center; min-height: 3.6rem; padding: .45rem 2.4rem .45rem 1rem; border-radius: min(var(--r), 1.1rem); background: var(--d-bg-elev); line-height: 1.2; }
+.bs .bs-atalhos label { position: relative; display: grid; align-content: center; height: 100%; min-height: 3.6rem; padding: .45rem 2.4rem .45rem 1rem; border-radius: min(var(--r), 1.1rem); background: var(--d-bg-elev); line-height: 1.2; }
 .bs .bs-atalhos b { font-weight: 800; }
 .bs .bs-atalhos label::after, .bs .bs-servicos-lista h3::before { content: ""; background: var(--d-accent); clip-path: polygon(43% 10%, 57% 10%, 57% 43%, 90% 43%, 90% 57%, 57% 57%, 57% 90%, 43% 90%, 43% 57%, 10% 57%, 10% 43%, 43% 43%); }
 .bs .bs-atalhos label::after { position: absolute; right: .9rem; top: 50%; width: 1.15rem; height: 1.15rem; margin-top: -.575rem; }
@@ -58,6 +58,10 @@ export const PEDIDO_CSS = `
 .bs .bs-barra-itens span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
 .bs .bs-barra-itens strong { font-size: 1.1rem; }
 .bs .bs-barra-cta { flex: none; display: grid; place-items: center; max-width: 9rem; min-height: 42px; padding: .2rem .95rem; border-radius: 21px; background: var(--d-bg); color: var(--d-text); font-weight: 700; font-size: .95rem; line-height: 1.1; text-align: center; }
+/* Com a barra no ar, o botão fixo de WhatsApp fica só com o ícone (no alto da
+   página ele é largo e cairia sobre a barra) e o rodapé ganha a altura dela. */
+body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; animation: none; }
+.bs:has(.bs-barra) .bs-contato { padding-bottom: 6rem; }
 @keyframes bs-sobe { from { transform: translateY(150%); } }
 @media (prefers-reduced-motion: no-preference) { .bs:not([data-d-anim="nenhuma"]) .bs-barra { animation: bs-sobe .35s cubic-bezier(.2, .9, .3, 1); } }
 
@@ -112,13 +116,13 @@ export const PEDIDO_CSS = `
   .bs .bs-nome { --base: 6.2vw; }
   .bs .bs-hero > .bs-hero-texto { grid-area: 3 / 2; }
   .bs .bs-hero > .bs-atalhos { grid-area: 4 / 2; margin-top: 1.4rem; }
-  .bs .bs-hero > .bs-acoes { grid-area: 5 / 2; display: flex; }
+  .bs .bs-hero > .bs-acoes { grid-area: 5 / 2; display: flex; gap: 1.6rem; margin-top: 1.2rem; }
   .bs .bs-hero .bs-botao { width: auto; padding-inline: 2.4rem; }
   .bs .bs-atalhos label { min-height: 4.6rem; padding-left: 1.3rem; }
   .bs .bs-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
   .bs .bs-servicos-lista li:nth-child(n):not(:has(:checked)) { background: var(--d-bg-alt); }
   .bs .bs-ritual-lista { grid-template-columns: repeat(3, 1fr); }
-  .bs .bs-ritual-lista li { grid-template-columns: 1fr; padding-right: 2rem; }
+  .bs .bs-ritual-lista li { grid-template-columns: 1fr; align-content: start; padding-right: 2rem; }
   .bs .bs-ritual-lista li:not(:last-child)::before { left: 3rem; right: 0; top: calc(1.5rem - 2px); bottom: auto; width: auto; height: 4px; }
   .bs .bs-barbeiros-lista { grid-template-columns: 1fr 1fr; }
   .bs .bs-barbeiros-lista li { min-height: 22rem; }

@@ -116,6 +116,7 @@ export const PAREDE_CSS = `
   .bs .bs-nome { --base: min(10.5vw, 25svh / var(--linhas) * 1.6); }
   .bs .bs-hero-texto { grid-area: 4 / 9 / 5 / 13; padding-bottom: 5.5rem; }
   .bs .bs-hero .bs-acoes { grid-area: 4 / 6 / 5 / 9; grid-template-columns: 1fr; grid-template-rows: 2fr 1fr; }
+  .bs .bs-hero .bs-botao { height: 100%; }
   .bs .bs-corte h3 { font-size: 1.7rem; }
   .bs .bs-barbeiros-lista { grid-template-columns: 1fr 1fr; }
   .bs .bs-barbeiros-lista li { grid-template: 1fr / 1fr 1fr; }

@@ -3,13 +3,13 @@
  * na borda, a foto fica parada (`sticky`); na larga, o texto passa. A coluna
  * existe em TODA seção: onde não há foto ela é uma faixa de cor, então a
  * divisa nunca some. Na galeria os papéis se trocam: a coluna larga é foto e
- * o título é que fica parado na estreita.
+ * o nome do corte, com preço, fica na estreita.
  *
  * A coluna estreita fica à direita: é onde mora o botão fixo de WhatsApp, que
  * assim cai sobre a foto e não sobre preço.
  */
 export const LATERAL_CSS = `
-.bs { --lado: 35vw; --ar: clamp(1.25rem, 4vw, 4.5rem); --av: .62; }
+.bs { --lado: 38vw; --ar: clamp(1rem, 4vw, 4.5rem); --av: .545; }
 .bs .bs-secao, .bs .bs-hero { display: grid; grid-template-columns: minmax(0, 1fr); padding-right: var(--lado); position: relative; border-top: 1px solid var(--d-border); }
 .bs .bs-secao::after { content: ""; position: absolute; z-index: 0; inset: 0 0 0 auto; width: var(--lado); background: var(--faixa, var(--d-bg-elev)); }
 .bs .bs-caixa { position: static; width: 100%; padding: var(--d-sec-y) var(--ar); }
@@ -26,10 +26,10 @@ export const LATERAL_CSS = `
 .bs .bs-topo-cidade { order: 2; color: var(--d-muted); }
 .bs .bs-menu { margin: 0; }
 .bs .bs-menu nav { right: auto; left: 0; }
-.bs .bs-hero > .bs-nome-caixa { grid-row: 2; align-self: center; margin: 1.5rem var(--ar); }
-.bs .bs-nome { --base: min(19vw, 11rem); line-height: 1.02; letter-spacing: calc(-.02em + var(--d-hero-espaco)); }
+.bs .bs-hero > .bs-nome-caixa { grid-row: 2; align-self: start; margin: clamp(1.75rem, 7svh, 5rem) var(--ar) 1.5rem; }
+.bs .bs-nome { --base: min(21vw, 11rem); line-height: 1.02; letter-spacing: calc(-.02em + var(--d-hero-espaco)); }
 .bs .bs-hero-texto { grid-row: 3; padding-inline: var(--ar); }
-.bs .bs-slogan { font-size: 1.3rem; line-height: 1.25; font-weight: 600; }
+.bs .bs-slogan { font-family: var(--d-display); font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.12; text-wrap: balance; }
 .bs .bs-apoio { margin-top: .5rem; font-weight: 600; }
 .bs .bs-hero-p { margin-top: .6rem; color: var(--d-muted); }
 .bs .bs-hero .bs-acoes { grid-row: 4; display: grid; justify-items: start; gap: .3rem; padding: 1.4rem var(--ar) 1.6rem; }
@@ -37,7 +37,7 @@ export const LATERAL_CSS = `
 .bs .bs-hero .bs-botao { width: 100%; }
 /* Na abertura a foto não é parada: ela já tem o tamanho da tela. */
 .bs .bs-foto-hero { position: absolute; inset: 0 0 0 auto; width: var(--lado); }
-.bs .bs-foto-hero[data-bs-padrao] img { object-position: 78% 50%; }
+.bs .bs-foto-hero[data-bs-padrao] img { object-position: 44% 50%; }
 /* O movimento: a foto da coluna corre um pouco dentro da moldura com a rolagem. */
 @keyframes bs-desliza { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1.12) translateY(3%); } }
 @supports (animation-timeline: view()) {
@@ -67,19 +67,18 @@ export const LATERAL_CSS = `
 .bs :is(.bs-item-sub, .bs-item-detalhe) { margin-top: .5rem; font-weight: 700; }
 .bs .bs-item-texto { margin-top: .4rem; color: var(--d-muted); }
 
-/* Galeria: os papéis se trocam. */
-.bs .bs-galeria { padding: 0; }
-.bs .bs-galeria::after { display: none; }
-.bs .bs-galeria .bs-caixa { display: grid; grid-template-columns: minmax(0, 1fr) var(--lado); padding: 0; }
-.bs .bs-galeria-titulo { grid-column: 2; grid-row: 1; position: sticky; top: 0; align-self: start; padding: 1.2rem 1rem; }
-.bs .bs-galeria-titulo .bs-titulo { font-size: clamp(1.9rem, 7.4vw, 5rem); }
-.bs .bs-galeria-lista { grid-column: 1; grid-row: 1; }
-.bs .bs-galeria-lista .bs-quadro { aspect-ratio: 4 / 5; }
-.bs .bs-corte { padding: 1rem var(--ar) 2rem; }
-.bs .bs-corte h3 { font-size: 1.7rem; }
-.bs .bs-corte-selo { width: fit-content; margin-bottom: .5rem; padding: .1rem .55rem; background: var(--d-accent-2); color: var(--d-accent-3); font-weight: 700; }
-.bs .bs-corte-servico { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .3rem; color: var(--d-muted); }
-.bs .bs-corte-servico b { color: var(--d-text); font-weight: 700; }
+/* Galeria: os papéis se trocam. A foto toma a coluna larga e o texto vai para a estreita. */
+.bs .bs-galeria { --faixa: var(--d-bg-elev); padding: 0; }
+.bs .bs-galeria .bs-caixa { max-width: none; padding: 0; }
+.bs .bs-galeria-titulo { width: calc(100% - var(--lado)); padding: var(--d-sec-y) var(--ar) 2rem; }
+.bs .bs-galeria-lista li { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--lado); border-top: 1px solid var(--d-border); }
+.bs .bs-galeria-lista .bs-quadro { aspect-ratio: 5 / 6; }
+.bs .bs-corte { display: grid; align-content: end; padding: 1rem clamp(.8rem, 2.5vw, 2.5rem) 1.2rem; }
+.bs .bs-corte h3 { font-size: clamp(1.5rem, 6.2vw, 3rem); }
+.bs .bs-corte-selo { width: fit-content; margin-bottom: auto; padding: .1rem .55rem; background: var(--d-accent-2); color: var(--d-accent-3); font-weight: 700; line-height: 1.2; }
+.bs .bs-corte:has(.bs-corte-selo) { align-content: stretch; grid-template-rows: 1fr auto auto; }
+.bs .bs-corte-servico { display: grid; margin-top: .5rem; line-height: 1.3; color: var(--d-text); }
+.bs .bs-corte-servico b { font-weight: 700; font-size: 1.2rem; }
 
 .bs .bs-ritual-lista { margin-top: 2rem; display: grid; gap: 1.8rem; }
 .bs .bs-ritual-lista li { display: grid; grid-template-columns: 2.6rem 1fr; }
@@ -100,7 +99,6 @@ export const LATERAL_CSS = `
 @media (min-width: 720px) {
   .bs { --lado: 38vw; }
   .bs .bs-caixa { max-width: 62rem; }
-  .bs .bs-galeria .bs-caixa, .bs .bs-galeria { max-width: none; }
   .bs .bs-hero .bs-acoes { display: flex; padding-bottom: 3rem; gap: 1.8rem; }
   .bs .bs-hero .bs-botao, .bs .bs-agendamento .bs-botao { width: auto; }
   .bs .bs-topo { display: flex; justify-content: flex-start; gap: 2rem; }
@@ -111,9 +109,9 @@ export const LATERAL_CSS = `
   .bs .bs-servico-texto { grid-column: 1; }
   .bs .bs-barbeiros-lista li { min-height: 30rem; }
   .bs .bs-barbeiros-lista { margin-right: calc(-1 * var(--ar)); }
-  .bs .bs-galeria-lista { display: grid; grid-template-columns: 1fr 1fr; }
-  .bs .bs-galeria-lista li:first-child { grid-column: 1 / -1; }
-  .bs .bs-galeria-titulo { padding: var(--ar); }
-  .bs .bs-galeria-lista li:first-child .bs-quadro { aspect-ratio: 6 / 5; }
+  .bs .bs-galeria-lista .bs-quadro { aspect-ratio: 8 / 5; }
+  .bs .bs-corte { padding-block: 2rem; }
+  .bs .bs-corte-servico { font-size: 1.2rem; }
+  .bs .bs-corte-servico b { font-size: 1.5rem; }
 }
 `;

@@ -55,13 +55,13 @@ export const BASE_CSS = `
 .bs .bs-quadro img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 /* A foto nunca dá tamanho à moldura: quem dá é a folha. */
 /* Recorte de cada foto padrão: o assunto fica dentro em qualquer proporção. */
-.bs .bs-quadro[data-bs-slot="hero"][data-bs-padrao] img { object-position: 72% 30%; }
-.bs .bs-quadro[data-bs-slot="galeria-1"][data-bs-padrao] img { object-position: 45% 30%; }
-.bs .bs-quadro[data-bs-slot="galeria-3"][data-bs-padrao] img { object-position: 40% 60%; }
-.bs .bs-quadro[data-bs-slot="galeria-4"][data-bs-padrao] img { object-position: 40% 35%; }
-.bs .bs-quadro[data-bs-slot="galeria-5"][data-bs-padrao] img { object-position: 45% 32%; }
-.bs .bs-quadro[data-bs-slot="equipe-1"][data-bs-padrao] img { object-position: 45% 25%; }
-.bs .bs-quadro[data-bs-slot="casa"][data-bs-padrao] img { object-position: 60% 70%; }
+.bs :where(.bs-quadro[data-bs-slot="hero"][data-bs-padrao]) img { object-position: 72% 30%; }
+.bs :where(.bs-quadro[data-bs-slot="galeria-1"][data-bs-padrao]) img { object-position: 45% 30%; }
+.bs :where(.bs-quadro[data-bs-slot="galeria-3"][data-bs-padrao]) img { object-position: 40% 60%; }
+.bs :where(.bs-quadro[data-bs-slot="galeria-4"][data-bs-padrao]) img { object-position: 40% 35%; }
+.bs :where(.bs-quadro[data-bs-slot="galeria-5"][data-bs-padrao]) img { object-position: 45% 32%; }
+.bs :where(.bs-quadro[data-bs-slot="equipe-1"][data-bs-padrao]) img { object-position: 45% 25%; }
+.bs :where(.bs-quadro[data-bs-slot="casa"][data-bs-padrao]) img { object-position: 60% 70%; }
 
 /* O bloco inteiro é tocável: a mensagem sai com o nome do serviço ou do corte. */
 .bs :is(.bs-servicos-lista, .bs-galeria-lista) li { position: relative; }
