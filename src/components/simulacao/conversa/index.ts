@@ -1,3 +1,4 @@
+import { comoChamar } from "@/lib/simulacao/clientes";
 import { falasDe } from "@/lib/simulacao/falas";
 import type { ConfigConversa, EstadoConversa, Mensagem } from "@/lib/simulacao/modulos/conversa";
 
@@ -19,14 +20,14 @@ function recado(titulo: string, m: Mensagem, config: ConfigConversa, extra: Part
 export const telaConversa: TelaModulo<"conversa"> = {
   Folha: FolhaConversa,
   Painel: PainelConversa,
-  chegou(antes, { config, estado }, { textos }) {
+  chegou(antes, { config, estado }, { sessao }) {
     const nova = novas(antes.estado, estado, (m) => m.de === "cliente").at(-1);
     if (!nova) return undefined;
     // Com o automático dando conta, o dono não precisa ser interrompido a
     // cada mensagem: só na primeira, e quando a vez é dele.
     const importa =
       antes.estado.mensagens.length === 0 || estado.modo === "pessoa" || (!!estado.chamou && !antes.estado.chamou);
-    return recado(textos.clienteTeste, nova, config, { mensagem: true, discreto: !importa });
+    return recado(comoChamar(sessao), nova, config, { mensagem: true, discreto: !importa });
   },
   respondeu(antes, { config, estado }) {
     // O que já saiu no aplicativo de verdade não desce de novo aqui.

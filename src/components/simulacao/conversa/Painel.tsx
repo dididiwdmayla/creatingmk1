@@ -6,6 +6,7 @@ import { minutoLocal } from "@/lib/simulacao/agenda";
 import { contextoDaSessao } from "@/lib/simulacao/atendente/atalhos";
 import { conversasDeExemplo } from "@/lib/simulacao/atendente/exemplos";
 import { respostasProntas } from "@/lib/simulacao/atendente/prontas";
+import { comoChamar } from "@/lib/simulacao/clientes";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarHora } from "@/lib/simulacao/formato";
 import { resolvidoSemNinguem, type Mensagem } from "@/lib/simulacao/modulos/conversa";
@@ -53,21 +54,47 @@ export function PainelConversa(props: PropsPainelModulo) {
         </div>
       </div>
       {aberto && (
-        <Janela rotulo={f.nome} aoFechar={() => setAberto(undefined)}>
-          {(fechar) => (
-            <Aplicativo nome={f.nome} demonstracao={ambientacao.textos.demonstracao}>
-              <AppDoNegocio
-                {...props}
-                comecarNoCliente={aberto === "cliente"}
-                lidas={lidas}
-                aoLer={setLidas}
-                aoFechar={fechar}
-              />
-            </Aplicativo>
-          )}
-        </Janela>
+        <JanelaDaConversa
+          {...props}
+          comecarNoCliente={aberto === "cliente"}
+          lidas={lidas}
+          aoLer={setLidas}
+          aoFechar={() => setAberto(undefined)}
+        />
       )}
     </section>
+  );
+}
+
+/** O aplicativo aberto por cima do painel, de qualquer aba. */
+export function JanelaDaConversa({
+  aoFechar,
+  comecarNoCliente = true,
+  lidas = 0,
+  aoLer = () => undefined,
+  ...props
+}: PropsPainelModulo & {
+  comecarNoCliente?: boolean;
+  lidas?: number;
+  aoLer?(seq: number): void;
+  aoFechar(): void;
+}) {
+  const { textos, idioma } = props.ambientacao;
+  const { nome } = falasDe(idioma).app;
+  return (
+    <Janela rotulo={nome} aoFechar={aoFechar}>
+      {(fechar) => (
+        <Aplicativo nome={nome} demonstracao={textos.demonstracao}>
+          <AppDoNegocio
+            {...props}
+            comecarNoCliente={comecarNoCliente}
+            lidas={lidas}
+            aoLer={aoLer}
+            aoFechar={fechar}
+          />
+        </Aplicativo>
+      )}
+    </Janela>
   );
 }
 
@@ -93,10 +120,9 @@ function AppDoNegocio({
   const [aberta, setAberta] = useState<string | undefined>(comecarNoCliente ? "cliente" : undefined);
   const config = estado.config.conversa!;
   const conversa = estado.modulos.conversa!;
-  const agenda = estado.config.agendamento;
   const falas = falasDe(config.idioma);
   const { idioma } = ambientacao;
-  const nomeCliente = agenda?.cliente ?? ambientacao.textos.clienteTeste;
+  const nomeCliente = comoChamar(estado) || ambientacao.textos.clienteTeste;
   const [exemplos] = useState(() =>
     conversasDeExemplo(contextoDaSessao(estado), agora),
   );
@@ -190,7 +216,7 @@ function ContatoDaSessao({
   const etiqueta = etiquetaDoCliente(estado);
   return (
     <Contato
-      nome={estado.config.agendamento?.cliente ?? ""}
+      nome={comoChamar(estado)}
       ultima={conversa.mensagens.at(-1)!}
       estado={estado}
       idioma={idioma}
