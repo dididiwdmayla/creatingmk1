@@ -66,7 +66,10 @@ export const PAREDE_CSS = `
 .bs .bs-manifesto .bs-titulo { font-size: clamp(3.2rem, 15.5vw, 9rem); line-height: 1.02; }
 .bs .bs-manifesto .bs-lide { max-width: 32rem; padding: 0; font-size: 1.2rem; }
 
-.bs .bs-barbeiros-lista { display: grid; grid-template-columns: 1fr 1fr; gap: var(--junta); }
+/* A junta é borda, e não vão: a lista inteira pinta de branco, e a barra do navegador acompanha. */
+.bs .bs-barbeiros-lista { display: grid; grid-template-columns: 1fr 1fr; background: var(--d-bg-elev); }
+.bs .bs-barbeiros-lista li:nth-child(even) { border-left: var(--junta) solid var(--d-bg); }
+.bs .bs-barbeiros-lista li:nth-child(n + 3) { border-top: var(--junta) solid var(--d-bg); }
 .bs .bs-barbeiros-lista li { display: grid; grid-template-rows: auto 1fr; }
 .bs .bs-barbeiros-lista .bs-quadro { aspect-ratio: 3 / 4; }
 .bs .bs-barbeiro-texto { padding: var(--peca); background: var(--d-bg-elev); }
