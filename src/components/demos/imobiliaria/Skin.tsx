@@ -1,895 +1,587 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
-import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
-import { Carousel } from "./interactive/Carousel";
-import { ContatoFormClient } from "./interactive/ContatoForm";
-import { CustomCursor } from "./interactive/CustomCursor";
-import { IntroExperience } from "./interactive/IntroExperience";
+import { linhaDeApoio } from "@/lib/demos/montar";
+import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
+
+import { linkDoWhatsapp } from "../barbearia3/mensagem";
+import { medirNome } from "../barbearia3/nome";
+import { IMOBILIARIA_DESENHOS } from "./desenhos";
+import { BotoesDoFiltro, Contagem, ImovelDaLista, Posicao, ProvedorDoFiltro } from "./interactive/Filtro";
 import { LedEdges } from "./interactive/LedEdges";
-import { ManifestoReveal } from "./interactive/ManifestoReveal";
 import { Nav } from "./interactive/Nav";
-import { ParallaxHero } from "./interactive/ParallaxHero";
-import { Reveal } from "./interactive/Reveal";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
-import { formatarPreco, parseImovel } from "./propriedade";
+import { lerImovel, precoDoImovel } from "./propriedade";
 import { IMOBILIARIA_SECOES } from "./secoes";
+import { descreverImovel, textosImobiliaria } from "./textos";
 
 /**
- * Skin "Imobiliária Curada" — conversão fiel do material bruto
- * (skins-raw/imobiliaria/demo-imobiliaria): imobiliária boutique
- * editorial, serif calorosa (Fraunces) + sans neutra (Hanken Grotesk),
- * nav que troca de tema claro/escuro conforme a seção sob ela, manifesto
- * que acende palavra a palavra no scroll, bento de imóveis com selo e
- * hover de lente, vitrine de bairros arrastável e blobs flutuantes na
- * seção final.
+ * Skin "Imobiliária Curada": quatro imobiliárias de cidade média, cada uma com
+ * uma ESTRUTURA de página própria. A pergunta que abre a página, um imóvel por
+ * tela, a tabela por preço e a página partida entre comprar e alugar.
  *
- * Componente PURO: todo texto/imagem vem de `data`, toda cor/fonte/raio/
- * densidade vem de `theme` (aplicado como CSS vars no wrapper). Estrutura
- * editável igual às demais skins — ver lib/demos/estrutura.ts. Botões são
- * SEMPRE pílula (border-radius total), fiel ao original — `theme.raio`
- * (`--d-radius`) só governa cards/imagens, nunca os CTAs.
+ * A marcação é quase toda uma só, e `theme.imobiliaria.desenho` escolhe a folha
+ * (./desenhos/); só a ativa vai para o HTML. Nada do ramo é desenhado: o imóvel
+ * aparece em foto, e nenhum texto fica por cima dela sem fundo próprio.
+ *
+ * Todo imóvel tem botão, e o botão diz qual é. O que some inteiro sem o dado:
+ * cada linha de contato, o CRECI, a foto que falta e a seção de depoimento.
  */
 
 const SECTION_PAD: Record<Densidade, string> = {
-  compacta: "4rem",
-  confortavel: "6rem",
-  arejada: "8.5rem",
+  compacta: "clamp(2.25rem, 6vw, 5rem)",
+  confortavel: "clamp(3rem, 8vw, 6.5rem)",
+  arejada: "clamp(4rem, 11vw, 9rem)",
 };
 
-const ANIM_DURATION: Record<Animacao, string> = {
-  nenhuma: "0ms",
-  sutil: "250ms",
-  marcante: "550ms",
+/** Largura/altura do arquivo padrão de cada slot (o SVG tem as mesmas). */
+const MEDIDAS: Record<string, readonly [number, number]> = {
+  hero: [1400, 1750],
+  "imovel-2": [1000, 1424],
+  "imovel-5": [1120, 840],
+  "bairro-5": [740, 1050],
+  anunciar: [600, 600],
+  "depoimento-1": [600, 600],
 };
-const ANIM_HOVER_SCALE: Record<Animacao, string> = {
-  nenhuma: "1",
-  sutil: "1.03",
-  marcante: "1.05",
-};
-const ANIM_HOVER_LIFT: Record<Animacao, string> = {
-  nenhuma: "0px",
-  sutil: "-2px",
-  marcante: "-6px",
-};
-/** Velocidade do selo giratório do hero — o original expunha isso como um
- * slider (`velocidadeSelo`, 6–40s); aqui vira parte do nível de animação
- * geral (mais rápido em "marcante"), o mesmo critério de reaproveitar
- * `Theme.animacao` em vez de inventar um controle novo. */
-const BADGE_SPIN_DURATION: Record<Animacao, string> = {
-  nenhuma: "0s",
-  sutil: "26s",
-  marcante: "15s",
-};
+const PADRAO_DE = { imovel: [1400, 1050], bairro: [1000, 1424] } as const;
 
-const BADGE_CORES = ["var(--d-accent)", "var(--d-accent-3)", "var(--d-accent-2)"] as const;
-const BADGE_INK = ["var(--d-bg)", "var(--d-bg)", "var(--d-text)"] as const;
-const BAIRRO_CORES = ["var(--d-accent)", "var(--d-accent-3)", "var(--d-accent-2)"] as const;
-const BAIRRO_INK = ["var(--d-bg)", "var(--d-bg)", "var(--d-text)"] as const;
+/** Largura da caixa de cada foto, para o navegador escolher a versão (ver ImagemDemo). */
+function larguraDaFoto(slot: string, desenho: string): string {
+  if (slot === "depoimento-1") return "96px";
+  if (slot.startsWith("bairro-")) return desenho === "busca" ? "(max-width: 900px) 96px, 20vw" : "(max-width: 900px) 80vw, 30rem";
+  if (slot.startsWith("imovel-") && desenho === "busca") return "(max-width: 900px) 60vw, 34vw";
+  return "(max-width: 900px) 100vw, 62vw";
+}
 
-const COMO_ICONES = [
-  <path key="a" d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z" />,
-  <Fragment key="b">
-    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-    <circle cx="12" cy="12" r="3" />
-  </Fragment>,
-  <Fragment key="c">
-    <circle cx="7.5" cy="15.5" r="4.5" />
-    <path d="M10.7 12.3 21 2" />
-    <path d="M17 6l3 3" />
-    <path d="M14 9l2 2" />
-  </Fragment>,
-];
+function medidasDe(slot: string): readonly [number, number] {
+  return MEDIDAS[slot] ?? (slot.startsWith("bairro-") ? PADRAO_DE.bairro : PADRAO_DE.imovel);
+}
 
-function Placeholder({
-  src,
-  alt,
-  sizes,
-  priority,
-  slot,
-  className = "object-cover",
-}: {
-  src: string;
-  alt: string;
-  sizes: string;
-  priority?: boolean;
-  slot?: string;
-  className?: string;
-}) {
+function telefoneHref(telefone: string | undefined): string | undefined {
+  const limpo = (telefone ?? "").replace(/[^\d+]/g, "");
+  return limpo ? `tel:${limpo}` : undefined;
+}
+
+function Botao({ href, slot, linha, children }: { href?: string; slot: string; linha?: boolean; children?: ReactNode }) {
+  if (!href || !children) return null;
   return (
-    <ImagemDemo
-      src={src}
-      alt={alt}
-      fill
+    <a
+      href={href}
       data-demo-slot={slot}
-      className={className}
-      sizes={sizes}
-      eager={priority}
-    />
+      className={linha ? "im-link" : "im-botao"}
+      {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+    >
+      {children}
+    </a>
   );
 }
 
-/** Título com a última palavra em itálico na cor de destaque — fiel ao
- * padrão editorial do original (`Morar bem é uma <em>arte</em>.`). */
-function TituloDestaque({ texto, as: As = "h2", className, style, slot }: {
-  texto: string;
-  as?: "h1" | "h2";
-  className?: string;
-  style?: CSSProperties;
-  slot?: string;
+/** `repetida`: a mesma foto já aparece com descrição em outra parte da página. */
+function Quadro({
+  slot,
+  data,
+  desenho,
+  eager,
+  repetida,
+  classe,
+}: {
+  slot: string;
+  data: SkinProps["data"];
+  desenho: string;
+  eager?: boolean;
+  repetida?: boolean;
+  classe?: string;
 }) {
-  const partes = texto.trim().split(" ");
-  if (partes.length <= 1) {
-    return (
-      <As data-demo-slot={slot} className={className} style={style}>
-        <em style={{ fontStyle: "italic", color: "var(--d-accent)" }}>{texto}</em>
-      </As>
-    );
-  }
-  const ultima = partes.pop() as string;
-  const m = ultima.match(/^(.*?)([.!?]*)$/);
-  const palavra = m ? m[1] : ultima;
-  const pontuacao = m ? m[2] : "";
+  const src = data.imagens[slot];
+  if (!src) return null;
+  const [largura, altura] = medidasDe(slot);
   return (
-    <As data-demo-slot={slot} className={className} style={style}>
-      {partes.join(" ")}{" "}
-      <em style={{ fontStyle: "italic", color: "var(--d-accent)" }}>{palavra}</em>
-      {pontuacao}
-    </As>
+    <div
+      className={classe ? `im-quadro ${classe}` : "im-quadro"}
+      data-im-slot={slot}
+      data-im-padrao={src.startsWith("/demos/imobiliaria/") ? "" : undefined}
+    >
+      <ImagemDemo
+        src={src}
+        alt={repetida ? "" : (data.imagensAlt?.[slot] ?? "")}
+        width={largura}
+        height={altura}
+        sizes={larguraDaFoto(slot, desenho)}
+        eager={eager}
+        data-demo-slot={`imagens.${slot}`}
+      />
+    </div>
   );
 }
 
 export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
-  const { paleta, fontes } = theme;
+  const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
+  const t = textosImobiliaria(idioma);
+  const desenho = theme.imobiliaria?.desenho ?? "busca";
+  const s = data.secoes;
+
+  const nome = data.nome.trim();
+  const medido = medirNome(nome, desenho === "busca" ? [22, 44] : [12, 24]);
+  // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
+  const fonteDoNome = heroTitulo.fonte || fontes.display;
+  const fonteTrocada = !fonteDoNome.includes("--font-im-display");
+
   const vars = {
     "--d-bg": paleta.fundo,
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
     "--d-accent-ink": paleta.destaqueInk,
+    "--d-accent-2": paleta.acentoSecundario,
+    "--d-accent-3": paleta.acentoTerciario,
     "--d-text": paleta.texto,
     "--d-muted": paleta.textoSuave,
     "--d-border": paleta.borda,
-    "--d-accent-2": paleta.acentoSecundario,
-    "--d-accent-3": paleta.acentoTerciario,
     "--d-radius": theme.raio,
     "--d-display": fontes.display,
     "--d-corpo": fontes.corpo,
-    "--d-mono": fontes.mono,
-    "--d-serif": fontes.serif,
-    "--d-deco": fontes.decorativa,
-    "--d-citacao": fontes.citacao,
-    "--d-destaque": fontes.destaque,
-    "--d-hero-font": theme.heroTitulo.fonte || fontes.display,
-    "--d-hero-escala": theme.heroTitulo.escala,
+    "--d-hero-font": fonteDoNome,
+    "--d-hero-escala": heroTitulo.escala,
+    "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
-    "--d-anim-duration": ANIM_DURATION[theme.animacao],
-    "--d-anim-ease": "cubic-bezier(0.22, 0.61, 0.21, 1)",
-    "--d-hover-scale": ANIM_HOVER_SCALE[theme.animacao],
-    "--d-hover-lift": ANIM_HOVER_LIFT[theme.animacao],
-    "--d-badge-spin": BADGE_SPIN_DURATION[theme.animacao],
+    "--linhas": medido.linhas.length,
+    "--maior": medido.maior,
+    "--folga": fonteTrocada ? 1.3 : 1,
+    "--espaco": heroTitulo.espacamento,
   } as CSSProperties;
 
-  const HERO_ALINHAMENTO: Record<string, string> = {
-    esquerda: "items-start text-left",
-    centro: "items-center text-center",
-    direita: "items-end text-right",
+  /**
+   * Por onde se fala: WhatsApp → telefone → WhatsApp sem número, que abre com
+   * a mensagem pronta para a pessoa escolher o contato (o mesmo que o botão
+   * fixo de toda demo já faz). Por isso todo botão existe sempre.
+   */
+  const digitos = (data.whatsapp ?? "").replace(/\D/g, "");
+  const soTelefone = digitos ? undefined : telefoneHref(data.telefone);
+  const falar = (mensagem: string) => soTelefone ?? linkDoWhatsapp(digitos, mensagem);
+
+  const imoveis = data.servicos.map((servico, i) => {
+    const ficha = lerImovel(servico.descricao);
+    const soAluguel = ficha.negocios.length === 1 && ficha.negocios[0] === "aluguel";
+    const preco = precoDoImovel(servico, idioma, moeda, soAluguel ? m.simPorMes : undefined);
+    const foto = data.imagens[`imovel-${i + 1}`] ? `imovel-${i + 1}` : undefined;
+    return { ...ficha, servico, preco, foto, que: descreverImovel(ficha, servico.nome.trim(), idioma) };
+  });
+  type ImovelNaPagina = (typeof imoveis)[number];
+
+  /** Dois imóveis que a frase não separa levam o nome junto. */
+  const mensagemDo = ({ que, preco, servico }: ImovelNaPagina) => {
+    const valor = preco.valor && [preco.prefixo?.toLocaleLowerCase(), `${preco.valor}${preco.sufixo ?? ""}`].filter(Boolean).join(" ");
+    const iguais = imoveis.filter((x) => x.que === que && x.preco.valor === preco.valor).length > 1;
+    return t.doImovel(iguais ? `${que} (${servico.nome.trim()})` : que, valor);
   };
 
-  const s = data.secoes;
   const visiveis = secoesVisiveis(IMOBILIARIA_SECOES, data);
-  const centro = (id: string): boolean => s[id]?.alinhamento === "centro";
-  const entradaDe = (id: string) => s[id]?.animacaoEntrada;
-  const wrapperTipo = (id: string): RevealTipo | null => {
-    const entrada = entradaDe(id);
-    if (entrada === undefined) return "padrao";
+  const apoio = linhaDeApoio(s.hero?.titulo, nome);
+  const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
+  const temDepoimento = data.depoimentos.length > 0;
+
+  const revealDe = (id: string): RevealTipo | null => {
+    if (id === "hero" || !secaoAnimada(data, id)) return null;
+    const entrada = s[id]?.animacaoEntrada;
     if (entrada === "nenhuma") return null;
     if (entrada === "deslizar-esquerda") return "esquerda";
     if (entrada === "deslizar-direita") return "direita";
-    return "fade";
+    return entrada === "fade" ? "fade" : "padrao";
   };
 
-  const navItens = (
-    [
-      ["imoveis", s.imoveis?.rotulo ?? "Imóveis"],
-      ["bairros", s.bairros?.rotulo ?? "Bairros"],
-      ["como", s.como?.rotulo ?? "Como funciona"],
-      ["contato", s.contato?.rotulo ?? "Contato"],
-    ] as const
-  )
-    .filter(([id]) => visiveis.includes(id))
-    .map(([id, label]) => ({ href: `#${id}`, label }));
+  /** Atributos comuns de toda seção: âncora, classe e o alinhamento pedido no editor. */
+  const secao = (id: string) => ({
+    id,
+    className: `im-secao im-${id}`,
+    "data-im-centro": s[id]?.alinhamento === "centro" ? "" : undefined,
+  });
 
-  const manifesto =
-    s.imoveis?.texto ??
-    "Acreditamos que uma casa não se mede em metros quadrados — se mede em manhãs de sol, em jantares que atravessam a noite e em silêncios que abraçam.";
+  const titulo = (id: string) =>
+    s[id]?.titulo && (
+      <h2 data-demo-slot={`secoes.${id}.titulo`} className="im-titulo">
+        {s[id].titulo}
+      </h2>
+    );
+
+  /** Texto corrido opcional de uma seção; o exemplo nem sempre traz, o editor sempre aceita. */
+  const lide = (id: string) =>
+    s[id]?.texto && (
+      <p data-demo-slot={`secoes.${id}.texto`} className="im-lide">
+        {s[id].texto}
+      </p>
+    );
+
+  const linhasDoItem = (id: string, i: number, { subtitulo, detalhe, texto }: DemoItem) =>
+    Object.entries({ subtitulo, detalhe, texto }).map(
+      ([campo, valor]) =>
+        valor && (
+          <p key={campo} data-demo-slot={`secoes.${id}.itens.${i}.${campo}`} className={`im-item-${campo}`}>
+            {valor}
+          </p>
+        ),
+    );
+
+  const creci = data.registroProfissional?.trim();
+  const rotuloCreci = m.registroProfissional === microcopiaDemo("pt-BR").registroProfissional ? "CRECI" : m.registroProfissional;
+
+  const dados = [
+    data.endereco && { slot: "endereco", rotulo: m.endereco, valor: data.endereco, href: mapa },
+    data.horarios && { slot: "horarios", rotulo: m.horario, valor: data.horarios },
+    data.whatsapp && { slot: "whatsapp", rotulo: "WhatsApp", valor: data.whatsapp, href: falar(t.procurar(nome)) },
+    data.telefone &&
+      data.telefone !== data.whatsapp && {
+        slot: "telefone",
+        rotulo: m.telefone,
+        valor: data.telefone,
+        href: telefoneHref(data.telefone),
+      },
+    data.instagram && {
+      slot: "instagram",
+      rotulo: "Instagram",
+      valor: data.instagram,
+      href: `https://instagram.com/${data.instagram.trim().replace(/^@/, "")}`,
+    },
+    creci && { slot: "registroProfissional", rotulo: rotuloCreci, valor: creci },
+  ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
+
+  const precoNaFicha = ({ prefixo, valor, sufixo }: ImovelNaPagina["preco"], i: number) => (
+    <p data-demo-slot={`servicos.${i}.preco`} className="im-preco">
+      {valor ? (
+        <>
+          {prefixo && <small>{prefixo} </small>}
+          <strong>{valor}</strong>
+          {sufixo && <small>{sufixo}</small>}
+        </>
+      ) : (
+        <em>{prefixo ?? m.semPreco}</em>
+      )}
+    </p>
+  );
+
+  /** Um imóvel. O miolo é o mesmo nas quatro; cada folha o arruma do seu jeito. */
+  const cartao = (i: number) => {
+    const imovel = imoveis[i];
+    const fatos = [imovel.quartos, imovel.vagas, imovel.area].filter((f) => f !== undefined);
+    return (
+      <ImovelDaLista key={i} i={i} semFoto={!imovel.foto}>
+        {imovel.foto && <Quadro slot={imovel.foto} data={data} desenho={desenho} />}
+        <div className="im-ficha">
+          {desenho === "catalogo" && <Posicao i={i} idioma={idioma} />}
+          <h3 data-demo-slot={`servicos.${i}.nome`}>{imovel.servico.nome}</h3>
+          {precoNaFicha(imovel.preco, i)}
+          {imovel.servico.descricao && (
+            <div data-demo-slot={`servicos.${i}.descricao`} className="im-descricao">
+              {imovel.selo && <p className="im-selo">{imovel.selo}</p>}
+              {fatos.length > 0 && (
+                <p className="im-fatos">
+                  {fatos.map(({ numero, rotulo }, j) => (
+                    <span key={j}>
+                      <b>{numero}</b> {rotulo}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {imovel.extras.length > 0 && <p className="im-extras">{imovel.extras.join(" · ")}</p>}
+            </div>
+          )}
+          <Botao href={falar(mensagemDo(imovel))} slot="secoes.imoveis.ctaSecundaria">
+            {s.imoveis?.ctaSecundaria}
+          </Botao>
+        </div>
+      </ImovelDaLista>
+    );
+  };
+
+  const textoDaAbertura = (
+    <div className="im-hero-texto">
+      {s.hero?.rotulo && (
+        <p data-demo-slot="secoes.hero.rotulo" className="im-hero-rotulo">
+          {s.hero.rotulo}
+        </p>
+      )}
+      {data.slogan && (
+        <p data-demo-slot="slogan" className="im-slogan">
+          {data.slogan}
+        </p>
+      )}
+      {apoio && (
+        <p data-demo-slot="secoes.hero.titulo" className="im-apoio">
+          {apoio}
+        </p>
+      )}
+      {s.hero?.texto && (
+        <p data-demo-slot="secoes.hero.texto" className="im-hero-p">
+          {s.hero.texto}
+        </p>
+      )}
+      {creci && (
+        <p className="im-creci">
+          {!/creci/i.test(creci) && `${rotuloCreci} `}
+          <span data-demo-slot="registroProfissional">{creci}</span>
+        </p>
+      )}
+    </div>
+  );
+
+  const acoesDaAbertura = (
+    <div className="im-acoes">
+      {visiveis.includes("imoveis") && imoveis.length > 0 && (
+        <Botao href="#imoveis" slot="secoes.hero.cta">
+          {s.hero?.cta}
+        </Botao>
+      )}
+      {visiveis.includes("anunciar") && (
+        <Botao href="#anunciar" slot="secoes.hero.ctaSecundaria" linha>
+          {s.hero?.ctaSecundaria}
+        </Botao>
+      )}
+    </div>
+  );
 
   const secoes: Record<string, () => ReactNode> = {
-    /* ── Hero (fixa) ─────────────────────────────────────────── */
     hero: () => (
-      <header
-        id="topo"
-        data-nav-theme="light"
-        className="relative overflow-hidden px-5 sm:px-10"
-        style={{ backgroundColor: "var(--d-bg)" }}
-      >
-        <div className="mx-auto grid min-h-screen max-w-[1320px] items-center gap-14 pb-16 pt-[90px] md:grid-cols-[1.15fr_0.85fr] md:gap-16">
-          <div className={`flex flex-col ${HERO_ALINHAMENTO[theme.heroTitulo.alinhamento]}`}>
-            {s.hero?.rotulo && (
-              <Reveal abertura animacao={theme.animacao}>
-                <p
-                  data-demo-slot="secoes.hero.rotulo"
-                  className="mb-7 font-[family-name:var(--d-destaque)] text-sm font-semibold uppercase tracking-[0.22em]"
-                  style={{ color: "var(--d-accent)" }}
-                >
-                  {s.hero.rotulo}
-                </p>
-              </Reveal>
-            )}
-            <Reveal abertura animacao={theme.animacao} atraso={80}>
-              <TituloDestaque
-                texto={s.hero?.titulo ?? data.nome}
-                as="h1"
-                slot="secoes.hero.titulo"
-                className="mb-9 whitespace-pre-line font-[family-name:var(--d-hero-font)] font-normal leading-[0.98] tracking-[-0.03em] text-[var(--d-text)]"
-                style={{ fontSize: "calc(clamp(3.5rem, 8.5vw, 8.625rem) * var(--d-hero-escala))" }}
-              />
-            </Reveal>
-            {s.hero?.texto && (
-              <Reveal abertura animacao={theme.animacao} atraso={160}>
-                <p
-                  data-demo-slot="secoes.hero.texto"
-                  className="mb-10 max-w-[440px] text-lg leading-relaxed"
-                  style={{ color: "var(--d-muted)" }}
-                >
-                  {s.hero.texto}
-                </p>
-              </Reveal>
-            )}
-            <Reveal abertura animacao={theme.animacao} atraso={240} className="flex flex-wrap items-center gap-7">
-              {s.hero?.cta && (
-                <a href="#imoveis" data-cta className="d-cta-pill d-arrow-cta">
-                  {s.hero.cta}
-                  <span className="d-arrow-cta-tail">&nbsp;→</span>
-                </a>
-              )}
-              {s.hero?.ctaSecundaria && (
-                <a href="#como" className="d-link-underline text-base font-semibold">
-                  {s.hero.ctaSecundaria}
-                </a>
-              )}
-            </Reveal>
-          </div>
-
-          <Reveal abertura animacao={theme.animacao} atraso={200} className="relative">
-            <ParallaxHero animacao={theme.animacao}>
-              <div className="relative">
-                <div
-                  className="relative aspect-[4/5] w-full overflow-hidden"
-                  style={{
-                    borderRadius: "58% 42% 55% 45% / 46% 55% 45% 54%",
-                    backgroundColor: "var(--d-bg-elev)",
-                  }}
-                >
-                  <Placeholder
-                    src={data.imagens.hero}
-                    alt={`Fachada de imóvel de ${data.nome}`}
-                    sizes="(max-width: 768px) 92vw, 534px"
-                    priority
-                    slot="imagens.hero"
-                  />
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -left-11 -top-8 h-[150px] w-[150px] d-badge-spin"
-                  style={{ filter: "drop-shadow(0 10px 24px rgba(0,0,0,0.18))" }}
-                >
-                  <svg viewBox="0 0 100 100" width="100%" height="100%">
-                    <circle cx="50" cy="50" r="50" fill="var(--d-accent-2)" />
-                    <defs>
-                      <path id="d-badge-circ" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
-                    </defs>
-                    <text
-                      style={{
-                        fontFamily: "var(--d-corpo)",
-                        fontWeight: 700,
-                        fontSize: "8.1px",
-                        letterSpacing: "2px",
-                        fill: "var(--d-text)",
-                      }}
-                    >
-                      <textPath href="#d-badge-circ">
-                        {data.nome.toUpperCase()} •{" "}
-                        {(data.slogan ?? "CURADORIA DE IMÓVEIS").toUpperCase()} •{" "}
-                      </textPath>
-                    </text>
-                    <circle cx="50" cy="50" r="5" fill="var(--d-accent)" />
-                  </svg>
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-4 -right-3 -z-10 h-24 w-24"
-                  style={{
-                    backgroundColor: "var(--d-accent-3)",
-                    borderRadius: "62% 38% 50% 50% / 50% 60% 40% 50%",
-                  }}
-                />
-              </div>
-            </ParallaxHero>
-          </Reveal>
+      <section id="topo" className="im-hero" data-im-sem-foto={data.imagens.hero ? undefined : ""}>
+        <Nav
+          cidade={data.cidade}
+          menuTexto={m.menu}
+          links={visiveis
+            .filter((id) => id !== "hero" && s[id]?.rotulo && (id !== "depoimento" || temDepoimento))
+            .map((id) => ({ href: `#${id}`, label: s[id].rotulo! }))}
+        />
+        <div className="im-nome-caixa">
+          <h1 data-demo-slot="nome" className="im-nome">
+            {medido.linhas.map((linha, i) => (
+              <span key={i} className="im-linha">
+                {linha}
+                {i < medido.linhas.length - 1 && " "}
+              </span>
+            ))}
+          </h1>
         </div>
-      </header>
+        <Quadro slot="hero" data={data} desenho={desenho} eager classe="im-foto-hero" />
+        <div className="im-hero-folha">
+          {textoDaAbertura}
+          {desenho === "busca" && <BotoesDoFiltro eixos={["negocio", "tipo", "quartos"]} idioma={idioma} />}
+          {acoesDaAbertura}
+        </div>
+      </section>
     ),
 
-    /* ── Manifesto (fixo, sem toggle de visibilidade — abertura do bloco de imóveis) ── */
-
-    /* ── Imóveis em destaque ─────────────────────────────────── */
     imoveis: () =>
-      data.servicos.length > 0 && (
-        <>
-          <section data-nav-theme="dark" className="px-5 py-[var(--d-sec-y)] sm:px-10" style={{ backgroundColor: "var(--d-accent-3)" }}>
-            <div className="mx-auto max-w-[1100px]">
-              <Reveal animacao={theme.animacao}>
-                <p
-                  className="mb-10 font-[family-name:var(--d-destaque)] text-[13px] font-semibold uppercase tracking-[0.24em]"
-                  style={{ color: "var(--d-accent-2)" }}
-                >
-                  Nosso manifesto
-                </p>
-              </Reveal>
-              <ManifestoReveal texto={manifesto} slot="secoes.imoveis.texto" />
-            </div>
-          </section>
-
-          <section id="imoveis" data-nav-theme="light" className="px-5 py-[var(--d-sec-y)] sm:px-10">
-            <div className="mx-auto max-w-[1320px]">
-              <div className="mb-16 flex flex-wrap items-end justify-between gap-6">
-                <Reveal animacao={theme.animacao}>
-                  <TituloDestaque
-                    texto={s.imoveis?.titulo ?? "Imóveis em destaque"}
-                    slot="secoes.imoveis.titulo"
-                    className="font-[family-name:var(--d-display)] text-[clamp(2.75rem,5.5vw,5.25rem)] font-normal leading-[1] tracking-[-0.025em] text-[var(--d-text)]"
-                  />
-                </Reveal>
-                {s.imoveis?.cta && (
-                  <Reveal animacao={theme.animacao} atraso={100}>
-                    <a href="#contato" className="d-link-underline whitespace-nowrap text-base font-semibold">
-                      {s.imoveis.cta}
-                    </a>
-                  </Reveal>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-12">
-                {data.servicos.map((servico, i) => {
-                  const { selo, especificacoes } = parseImovel(servico.descricao);
-                  // Padrão bento 7/5/5/7 (soma 24 = duas linhas de 12 colunas)
-                  // repetido a cada 4 imóveis — classes completas e estáticas
-                  // (Tailwind não gera classe a partir de string interpolada).
-                  const SPAN_CLASSES = [
-                    "lg:col-span-7",
-                    "lg:col-span-5",
-                    "lg:col-span-5",
-                    "lg:col-span-7",
-                  ] as const;
-                  const spanClasse = SPAN_CLASSES[i % 4];
-                  const alto = i % 4 === 0 || i % 4 === 3;
-                  const cor = BADGE_CORES[i % BADGE_CORES.length];
-                  const ink = BADGE_INK[i % BADGE_INK.length];
-                  return (
-                    <SectionReveal
-                      key={i}
-                      animacao={theme.animacao}
-                      tipo="padrao"
-                      className={spanClasse}
-                    >
-                      <div
-                        data-card
-                        className={`group relative overflow-hidden ${alto ? "h-[420px] sm:h-[500px]" : "h-[380px] sm:h-[420px]"}`}
-                        style={{ borderRadius: "var(--d-radius)", backgroundColor: "var(--d-bg-elev)" }}
-                      >
-                        <div className="absolute inset-0 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,0.61,0.21,1)] group-hover:scale-105">
-                          <Placeholder
-                            src={data.imagens[`imovel-${i + 1}`] ?? data.imagens.hero}
-                            alt={servico.nome}
-                            sizes="(max-width: 1023px) 400px, 760px"
-                            slot={`imagens.imovel-${i + 1}`}
-                          />
-                        </div>
-                        <div
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%]"
-                          style={{ background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.72))" }}
-                        />
-                        {selo && (
-                          <span
-                            data-demo-slot={`servicos.${i}.descricao`}
-                            className="pointer-events-none absolute left-5 top-5 rounded-full px-[14px] py-[7px] text-[13px] font-bold uppercase tracking-[0.08em]"
-                            style={{ backgroundColor: cor, color: ink }}
-                          >
-                            {selo}
-                          </span>
-                        )}
-                        <div className="pointer-events-none absolute inset-x-6 bottom-6" style={{ color: "var(--d-bg)" }}>
-                          <p data-demo-slot={`servicos.${i}.nome`} className="mb-1 text-xl font-semibold">
-                            {servico.nome}
-                          </p>
-                          {especificacoes && <p className="mb-3 text-sm opacity-80">{especificacoes}</p>}
-                          <div className="flex items-center justify-between gap-4">
-                            <span
-                              data-demo-slot={`servicos.${i}.preco`}
-                              className="font-[family-name:var(--d-display)] text-[30px] font-light"
-                            >
-                              {formatarPreco(servico, idioma, moeda, m.semPreco)}
-                            </span>
-                            <a
-                              href="#contato"
-                              className="pointer-events-auto translate-y-2 rounded-full px-5 py-[10px] text-sm font-semibold opacity-0 transition-[opacity,transform] duration-[450ms] ease-[cubic-bezier(0.22,0.61,0.21,1)] group-hover:translate-y-0 group-hover:opacity-100"
-                              style={{ backgroundColor: "var(--d-bg)", color: "var(--d-text)" }}
-                            >
-                              Ver imóvel
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </SectionReveal>
-                  );
-                })}
-              </div>
-
-              {(s.imoveis?.itens?.[0] || s.imoveis?.ctaSecundaria) && (
-                <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {s.imoveis?.itens?.[0] && (
-                    <SectionReveal animacao={theme.animacao} tipo="fade">
-                      <div
-                        className="flex h-[240px] flex-col justify-between p-8"
-                        style={{ borderRadius: "var(--d-radius)", backgroundColor: "var(--d-accent-2)", color: "var(--d-text)" }}
-                      >
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M3 11l9-8 9 8" />
-                          <path d="M5 9.5V21h14V9.5" />
-                          <path d="M9 21v-6h6v6" />
-                        </svg>
-                        <div>
-                          <p data-demo-slot="secoes.imoveis.itens.0.titulo" className="mb-2 font-[family-name:var(--d-display)] text-6xl font-light tracking-[-0.03em]">
-                            {s.imoveis.itens[0].titulo}
-                          </p>
-                          <p data-demo-slot="secoes.imoveis.itens.0.texto" className="text-[17px] font-semibold leading-snug">
-                            {s.imoveis.itens[0].texto}
-                          </p>
-                        </div>
-                      </div>
-                    </SectionReveal>
-                  )}
-                  {s.imoveis?.ctaSecundaria && (
-                    <SectionReveal animacao={theme.animacao} tipo="fade">
-                      <div className="flex h-[240px] flex-col justify-center px-1">
-                        {s.imoveis.itens?.[1]?.titulo && (
-                          <p
-                            data-demo-slot="secoes.imoveis.itens.1.titulo"
-                            className="mb-[18px] font-[family-name:var(--d-citacao)] text-2xl italic leading-snug"
-                            style={{ color: "var(--d-accent-3)" }}
-                          >
-                            {s.imoveis.itens[1].titulo}
-                          </p>
-                        )}
-                        <a href="#contato" data-demo-slot="secoes.imoveis.ctaSecundaria" className="text-[15px] font-semibold" style={{ color: "var(--d-text)" }}>
-                          {s.imoveis.ctaSecundaria}
-                        </a>
-                      </div>
-                    </SectionReveal>
-                  )}
-                </div>
+      imoveis.length > 0 && (
+        <section {...secao("imoveis")}>
+          <div className="im-caixa">
+            <div className="im-cabeca">
+              {titulo("imoveis")}
+              {lide("imoveis")}
+              {(s.imoveis?.itens?.length ?? 0) > 0 && (
+                <ul className="im-notas">
+                  {s.imoveis.itens!.map((it, i) => (
+                    <li key={i}>
+                      <p data-demo-slot={`secoes.imoveis.itens.${i}.titulo`} className="im-item-nome">
+                        {it.titulo}
+                      </p>
+                      {linhasDoItem("imoveis", i, it)}
+                    </li>
+                  ))}
+                </ul>
               )}
+              {desenho !== "busca" && <BotoesDoFiltro eixos={["negocio"]} idioma={idioma} />}
+              <Contagem idioma={idioma} />
             </div>
-          </section>
-        </>
+            <ul className="im-lista">{imoveis.map((_, i) => cartao(i))}</ul>
+            <div className="im-fim">
+              <Botao href={falar(t.procurar(nome))} slot="secoes.imoveis.cta" linha>
+                {s.imoveis?.cta}
+              </Botao>
+            </div>
+          </div>
+        </section>
       ),
 
-    /* ── Bairros ─────────────────────────────────────────────── */
     bairros: () =>
       (s.bairros?.itens?.length ?? 0) > 0 && (
-        <section id="bairros" data-nav-theme="light" className="py-16 pb-[var(--d-sec-y)]">
-          <div className="mx-auto mb-12 flex max-w-[1320px] flex-wrap items-end justify-between gap-6 px-5 sm:px-10">
-            <Reveal animacao={theme.animacao}>
-              <TituloDestaque
-                texto={s.bairros?.titulo ?? "Bairros"}
-                slot="secoes.bairros.titulo"
-                className="font-[family-name:var(--d-display)] text-[clamp(2.75rem,5.5vw,5.25rem)] font-normal leading-[1] tracking-[-0.025em] text-[var(--d-text)]"
-              />
-            </Reveal>
-            {s.bairros?.texto && (
-              <Reveal animacao={theme.animacao} atraso={100}>
-                <p data-demo-slot="secoes.bairros.texto" className="text-[15px]" style={{ color: "var(--d-muted)" }}>
-                  {s.bairros.texto}
-                </p>
-              </Reveal>
-            )}
+        <section {...secao("bairros")}>
+          <div className="im-caixa">
+            <div className="im-cabeca">
+              {titulo("bairros")}
+              {lide("bairros")}
+            </div>
+            <ul className="im-bairros-lista">
+              {s.bairros.itens!.map((it, i) => (
+                <li key={i} style={{ "--i": i } as CSSProperties}>
+                  <Quadro slot={`bairro-${i + 1}`} data={data} desenho={desenho} />
+                  <div className="im-bairro-texto">
+                    <h3>
+                      <a
+                        href={falar(t.noLugar(it.titulo))}
+                        className="im-toque"
+                        data-demo-slot={`secoes.bairros.itens.${i}.titulo`}
+                        {...(!soTelefone && { target: "_blank", rel: "noopener noreferrer" })}
+                      >
+                        {it.titulo}
+                      </a>
+                    </h3>
+                    {linhasDoItem("bairros", i, it)}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Carousel>
-            {(s.bairros?.itens ?? []).map((bairro, i) => {
-              const cor = BAIRRO_CORES[i % BAIRRO_CORES.length];
-              const ink = BAIRRO_INK[i % BAIRRO_INK.length];
-              return (
-                <div
-                  key={bairro.titulo}
-                  className="relative h-[470px] w-[330px] shrink-0 overflow-hidden"
-                  style={{ borderRadius: "var(--d-radius)", backgroundColor: "var(--d-bg-elev)" }}
-                >
-                  <div className="pointer-events-none absolute inset-0">
-                    <Placeholder
-                      src={data.imagens[`bairro-${i + 1}`] ?? data.imagens.hero}
-                      alt={bairro.titulo}
-                      sizes="470px"
-                      slot={`imagens.bairro-${i + 1}`}
-                    />
-                  </div>
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{ background: `linear-gradient(180deg, transparent 38%, ${cor} 100%)`, opacity: 0.9 }}
-                  />
-                  <div className="pointer-events-none absolute inset-x-6 bottom-[26px]" style={{ color: ink }}>
-                    <p data-demo-slot={`secoes.bairros.itens.${i}.titulo`} className="mb-2 font-[family-name:var(--d-display)] text-[44px] font-normal leading-none tracking-[-0.02em]">
-                      {bairro.titulo}
-                    </p>
-                    {bairro.subtitulo && (
-                      <p data-demo-slot={`secoes.bairros.itens.${i}.subtitulo`} className="text-sm font-medium opacity-85">
-                        {bairro.subtitulo}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </Carousel>
         </section>
       ),
 
-    /* ── Como funciona ───────────────────────────────────────── */
     como: () =>
       (s.como?.itens?.length ?? 0) > 0 && (
-        <section id="como" data-nav-theme="light" className="px-5 pb-[var(--d-sec-y)] sm:px-10">
-          <div className="mx-auto max-w-[1320px]">
-            <Reveal animacao={theme.animacao} className="mb-[70px]">
-              <TituloDestaque
-                texto={s.como?.titulo ?? "Como funciona"}
-                slot="secoes.como.titulo"
-                className="font-[family-name:var(--d-display)] text-[clamp(2.75rem,5.5vw,5.25rem)] font-normal leading-[1] tracking-[-0.025em] text-[var(--d-text)]"
-              />
-            </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-3">
-              {(s.como?.itens ?? []).map((passo, i) => (
-                <SectionReveal key={passo.titulo} animacao={theme.animacao} tipo="padrao">
-                  <div
-                    className={`h-full py-2 pr-11 ${i > 0 ? "border-t pt-9 md:border-l md:border-t-0 md:pl-11 md:pt-2" : ""}`}
-                    style={i > 0 ? { borderColor: "var(--d-border)" } : undefined}
-                  >
-                    <p
-                      className="mb-[22px] font-[family-name:var(--d-display)] text-[92px] font-light leading-none tracking-[-0.04em] sm:text-[110px]"
-                      style={{ color: "var(--d-accent)" }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </p>
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--d-accent-3)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-4">
-                      {COMO_ICONES[i % COMO_ICONES.length]}
-                    </svg>
-                    <h3 data-demo-slot={`secoes.como.itens.${i}.titulo`} className="mb-3 text-[22px] font-semibold" style={{ color: "var(--d-text)" }}>
-                      {passo.titulo}
-                    </h3>
-                    {passo.texto && (
-                      <p data-demo-slot={`secoes.como.itens.${i}.texto`} className="text-base leading-relaxed" style={{ color: "var(--d-muted)" }}>
-                        {passo.texto}
-                      </p>
-                    )}
-                  </div>
-                </SectionReveal>
+        <section {...secao("como")}>
+          <div className="im-caixa">
+            <div className="im-cabeca">
+              {titulo("como")}
+              {lide("como")}
+            </div>
+            <ol className="im-como-lista">
+              {s.como.itens!.map((it, i) => (
+                <li key={i} style={{ "--i": i } as CSSProperties}>
+                  <h3 data-demo-slot={`secoes.como.itens.${i}.titulo`}>{it.titulo}</h3>
+                  {linhasDoItem("como", i, it)}
+                </li>
               ))}
+            </ol>
+          </div>
+        </section>
+      ),
+
+    anunciar: () =>
+      s.anunciar && (
+        <section {...secao("anunciar")}>
+          <div className="im-caixa">
+            <Quadro slot="anunciar" data={data} desenho={desenho} />
+            <div className="im-anunciar-texto">
+              {titulo("anunciar")}
+              {lide("anunciar")}
+              <Botao href={falar(t.anunciar(nome))} slot="secoes.anunciar.cta">
+                {s.anunciar.cta}
+              </Botao>
             </div>
           </div>
         </section>
       ),
 
-    /* ── Depoimento ──────────────────────────────────────────── */
     depoimento: () =>
-      data.depoimentos.length > 0 && (
-        <section data-nav-theme="dark" className="px-5 py-[var(--d-sec-y)] sm:px-10" style={{ backgroundColor: "var(--d-accent)" }}>
-          <div className="mx-auto max-w-[1000px]">
-            <Reveal animacao={theme.animacao} className="mb-9">
-              <svg width="56" height="42" viewBox="0 0 56 42" fill="var(--d-accent-2)">
-                <path d="M0 42V26C0 11 8 2 22 0l3 8c-8 2-12 6-13 12h12v22H0zm32 0V26C32 11 40 2 54 0l2 8c-8 2-12 6-13 12h13v22H32z" />
-              </svg>
-            </Reveal>
-            <Reveal animacao={theme.animacao} atraso={100}>
-              <p
-                data-demo-slot="depoimentos.0.texto"
-                className="mb-11 font-[family-name:var(--d-citacao)] text-[clamp(1.875rem,3.8vw,3.125rem)] font-normal italic leading-[1.3] tracking-[-0.01em]"
-                style={{ color: "var(--d-accent-ink)" }}
-              >
-                {data.depoimentos[0].texto}
-              </p>
-            </Reveal>
-            <Reveal animacao={theme.animacao} atraso={200} className="flex items-center gap-5">
-              <div
-                className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-full"
-                style={{ backgroundColor: "var(--d-bg-elev)" }}
-              >
-                <Placeholder
-                  src={data.imagens["depoimento-1"] ?? data.imagens.hero}
-                  alt={data.depoimentos[0].autor}
-                  sizes="72px"
-                  slot="imagens.depoimento-1"
-                  className="object-cover"
-                />
-              </div>
-              <p data-demo-slot="depoimentos.0.autor" className="text-[17px] font-bold" style={{ color: "var(--d-accent-ink)" }}>
-                {data.depoimentos[0].autor}
-              </p>
-            </Reveal>
+      temDepoimento && (
+        <section {...secao("depoimento")}>
+          <div className="im-caixa">
+            <div className="im-cabeca">
+              {titulo("depoimento")}
+              {lide("depoimento")}
+            </div>
+            <ul className="im-depoimentos">
+              {data.depoimentos.map((d, i) => (
+                <li key={i}>
+                  <blockquote data-demo-slot={`depoimentos.${i}.texto`}>{d.texto}</blockquote>
+                  <div className="im-autor">
+                    {i === 0 && <Quadro slot="depoimento-1" data={data} desenho={desenho} />}
+                    <div>
+                      <p data-demo-slot={`depoimentos.${i}.autor`}>{d.autor}</p>
+                      {d.contexto && <p data-demo-slot={`depoimentos.${i}.contexto`}>{d.contexto}</p>}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       ),
 
-    /* ── Contato (rodapé) ───────────────────────────────────── */
-    contato: () => (
-      <footer
-        id="contato"
-        className={`relative overflow-hidden ${centro("contato") ? "text-center" : "text-center md:text-left"}`}
-        style={{ backgroundColor: "var(--d-bg)" }}
-      >
-        <div data-nav-theme="light" className="relative px-5 py-[calc(var(--d-sec-y)*1.15)] sm:px-10">
-          <div aria-hidden="true" className="d-blob d-blob-1" style={{ backgroundColor: "var(--d-accent-2)" }} />
-          <div aria-hidden="true" className="d-blob d-blob-2" style={{ backgroundColor: "var(--d-accent)" }} />
-          <div aria-hidden="true" className="d-blob d-blob-3" style={{ backgroundColor: "var(--d-accent-3)" }} />
-
-          <div className="relative z-10 mx-auto max-w-[880px] text-center">
-            <Reveal animacao={theme.animacao}>
-              <TituloDestaque
-                texto={s.contato?.titulo ?? "Fale com a gente."}
-                slot="secoes.contato.titulo"
-                className="mb-7 font-[family-name:var(--d-display)] text-[clamp(3rem,6.5vw,6.375rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[var(--d-text)]"
-              />
-            </Reveal>
-            {s.contato?.texto && (
-              <Reveal animacao={theme.animacao} atraso={100}>
-                <p data-demo-slot="secoes.contato.texto" className="mx-auto mb-12 max-w-[520px] text-lg leading-relaxed" style={{ color: "var(--d-muted)" }}>
-                  {s.contato.texto}
-                </p>
-              </Reveal>
-            )}
-            {s.contato?.cta && (
-              <Reveal animacao={theme.animacao} atraso={200}>
-                <ContatoFormClient label={s.contato.cta} />
-              </Reveal>
-            )}
-          </div>
-        </div>
-
-        <div data-nav-theme="dark" className="relative px-5 pb-10 pt-16 sm:px-10" style={{ backgroundColor: "var(--d-bg-alt)", color: "var(--d-bg)" }}>
-          <div className="mx-auto max-w-[1320px]">
-            <p
-              data-demo-slot="nome"
-              className="mb-[70px] font-[family-name:var(--d-deco)] text-[clamp(4.5rem,10vw,9.375rem)] font-medium italic leading-none tracking-[-0.03em]"
-            >
-              {data.nome}
-            </p>
-            <div className="grid grid-cols-1 gap-12 border-b pb-16 sm:grid-cols-2 md:grid-cols-4" style={{ borderColor: "rgba(255,255,255,0.16)" }}>
-              <div className="text-left">
-                {data.slogan && (
-                  <p data-demo-slot="slogan" className="mb-6 max-w-[300px] text-base leading-relaxed opacity-70">
-                    {data.slogan}
-                  </p>
-                )}
-                {(data.endereco || data.cidade) && (
-                  <p data-demo-slot={data.endereco ? "endereco" : "cidade"} className="text-sm opacity-55">
-                    {data.endereco}
-                    {data.endereco && data.cidade ? <br /> : null}
-                    {data.cidade}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col gap-[14px] text-left">
-                <p className="mb-1 text-[13px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--d-accent-2)" }}>
-                  {m.navegue}
-                </p>
-                {navItens.map((item) => (
-                  <a key={item.href} href={item.href} className="text-[15px] opacity-85 transition-opacity hover:opacity-100">
-                    {item.label}
-                  </a>
+    contato: () =>
+      s.contato && (
+        <section {...secao("contato")}>
+          <div className="im-caixa">
+            <div className="im-cabeca">
+              {titulo("contato")}
+              {lide("contato")}
+              <Botao href={falar(t.procurar(nome))} slot="secoes.contato.cta">
+                {s.contato.cta}
+              </Botao>
+            </div>
+            {dados.length > 0 && (
+              <dl className="im-dados">
+                {dados.map((d) => (
+                  <div key={d.slot} data-im-dado={d.slot}>
+                    <dt>{d.rotulo}</dt>
+                    <dd>
+                      {d.href ? (
+                        <a
+                          href={d.href}
+                          data-demo-slot={d.slot}
+                          {...(d.href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+                        >
+                          {d.valor}
+                        </a>
+                      ) : (
+                        <span data-demo-slot={d.slot}>{d.valor}</span>
+                      )}
+                    </dd>
+                  </div>
                 ))}
-              </div>
-              {/* O RÓTULO acompanha o conteúdo: sem telefone nem horário, a
-                  coluna inteira sai — um "Fale com a gente" sozinho, sem
-                  nada por baixo, é pior que a ausência da coluna (ver
-                  `identidadeEmBranco`: campo vazio some da página). */}
-              {(data.telefone || data.horarios) && (
-              <div className="flex flex-col gap-[14px] text-left">
-                <p className="mb-1 text-[13px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--d-accent-2)" }}>
-                  {m.faleComAGente}
-                </p>
-                {data.telefone && (
-                  <a data-demo-slot="telefone" href={`tel:${data.telefone.replace(/\D/g, "")}`} className="text-[15px] opacity-85 transition-opacity hover:opacity-100">
-                    {data.telefone}
-                  </a>
-                )}
-                {data.horarios && (
-                  <p data-demo-slot="horarios" className="mt-1 text-[15px] leading-relaxed opacity-60">
-                    {data.horarios}
-                  </p>
-                )}
-              </div>
-              )}
-              {(data.instagram || data.whatsapp) && (
-              <div className="flex flex-col gap-[14px] text-left">
-                <p className="mb-1 text-[13px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--d-accent-2)" }}>
-                  {m.redes}
-                </p>
-                {data.instagram && (
-                  <a
-                    data-demo-slot="instagram"
-                    href={`https://instagram.com/${data.instagram.replace(/^@/, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[15px] opacity-85 transition-opacity hover:opacity-100"
-                  >
-                    Instagram
-                  </a>
-                )}
-                {data.whatsapp && (
-                  <a
-                    data-demo-slot="whatsapp"
-                    href={`https://wa.me/${data.whatsapp.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[15px] opacity-85 transition-opacity hover:opacity-100"
-                  >
-                    WhatsApp
-                  </a>
-                )}
-              </div>
-              )}
-            </div>
-            <div className="flex flex-wrap justify-between gap-5 pt-7 text-[13px] opacity-50">
-              <p>© {new Date().getFullYear()} {data.nome}. {m.direitosReservados}</p>
-              <p data-demo-slot="secoes.contato.ctaSecundaria">
-                {s.contato?.ctaSecundaria ?? "Feito com calma."}
-              </p>
-            </div>
+              </dl>
+            )}
           </div>
-        </div>
-      </footer>
-    ),
+          <footer className="im-rodape">
+            <p className="im-rodape-nome">{nome}</p>
+            <p>
+              © {new Date().getFullYear()} {nome}.{" "}
+              {s.contato.ctaSecundaria && <span data-demo-slot="secoes.contato.ctaSecundaria">{s.contato.ctaSecundaria}</span>}
+            </p>
+          </footer>
+        </section>
+      ),
   };
 
   return (
     <div
       style={vars}
+      data-im-desenho={desenho}
+      data-im-fonte={fontes.display.includes("--font-im-display") ? undefined : "trocada"}
+      data-im-alinha={heroTitulo.alinhamento}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
-      className="min-h-screen overflow-x-clip bg-[var(--d-bg)] font-[family-name:var(--d-corpo)] text-[var(--d-text)] selection:bg-[var(--d-accent)] selection:text-[var(--d-accent-ink)]"
+      className="im"
     >
-      <style>{`
-        html { scroll-behavior: smooth; }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Nav claro/escuro conforme a seção sob ela — ver interactive/Nav.tsx. */
-        .d-nav {
-          background: color-mix(in srgb, var(--d-bg) 82%, transparent);
-          color: var(--d-text);
-          border-bottom: 1px solid color-mix(in srgb, var(--d-text) 10%, transparent);
-          transition: background 0.5s, color 0.5s, border-color 0.5s;
-        }
-        .d-nav[data-theme="dark"] {
-          background: color-mix(in srgb, var(--d-text) 28%, transparent);
-          color: var(--d-bg);
-          border-bottom-color: color-mix(in srgb, var(--d-bg) 16%, transparent);
-        }
-        .d-nav-cta { background: var(--d-accent); color: var(--d-accent-ink); }
-        .d-nav[data-theme="dark"] .d-nav-cta { background: var(--d-bg); color: var(--d-accent); }
-
-        /* Botão pílula — SEMPRE 999px, independente de --d-radius (fiel ao original). */
-        .d-cta-pill {
-          display: inline-flex; align-items: center; background: var(--d-accent); color: var(--d-accent-ink);
-          padding: 17px 32px; border-radius: 999px; font-size: 16px; font-weight: 600;
-          transition: padding var(--d-anim-duration) var(--d-anim-ease), background 0.3s;
-        }
-        .d-cta-pill:hover { padding: 17px 38px; background: color-mix(in srgb, var(--d-accent) 82%, black); }
-        @media (prefers-reduced-motion: reduce) { .d-cta-pill:hover { padding: 17px 32px; } }
-
-        /* Link sublinhado (cor de marca, sublinhado no acento secundário). */
-        .d-link-underline { color: var(--d-text); border-bottom: 2px solid var(--d-accent-2); padding-bottom: 3px; transition: color var(--d-anim-duration) var(--d-anim-ease); }
-        .d-link-underline:hover { color: var(--d-accent); }
-
-        /* Seta que aparece no hover do CTA — fiel ao data-cta-arrow do original. */
-        .d-arrow-cta-tail { display: inline-block; overflow: hidden; width: 0; opacity: 0; transform: translateX(-8px); white-space: nowrap;
-          transition: width 0.4s var(--d-anim-ease), opacity 0.4s, transform 0.4s var(--d-anim-ease); }
-        .d-arrow-cta:hover .d-arrow-cta-tail { width: 24px; opacity: 1; transform: translateX(0); }
-        @media (prefers-reduced-motion: reduce) { .d-arrow-cta-tail { transition: none; } }
-
-        /* Selo giratório do hero — velocidade por nível de animação (ver BADGE_SPIN_DURATION). */
-        @keyframes d-badge-spin { to { transform: rotate(360deg); } }
-        .d-badge-spin { animation: d-badge-spin var(--d-badge-spin) linear infinite; }
-        [data-d-anim="nenhuma"] .d-badge-spin { animation: none; }
-        @media (prefers-reduced-motion: reduce) { .d-badge-spin { animation: none; } }
-
-        /* Blobs flutuantes da seção de contato — puro CSS, fiel ao original. */
-        @keyframes d-float-1 { 0%, 100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(14px,-20px) rotate(8deg); } }
-        @keyframes d-float-2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-18px,16px); } }
-        @keyframes d-float-3 { 0%, 100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(10px,14px) rotate(-10deg); } }
-        .d-blob { position: absolute; pointer-events: none; }
-        .d-blob-1 { top: 8%; left: 6%; width: 170px; height: 170px; border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%; opacity: 0.5; animation: d-float-1 11s ease-in-out infinite; }
-        .d-blob-2 { bottom: 10%; right: 7%; width: 220px; height: 220px; border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%; opacity: 0.25; animation: d-float-2 14s ease-in-out infinite; }
-        .d-blob-3 { top: 16%; right: 18%; width: 90px; height: 90px; border-radius: 55% 45% 60% 40% / 45% 55% 45% 55%; opacity: 0.3; animation: d-float-3 9s ease-in-out infinite; }
-        [data-d-anim="nenhuma"] .d-blob { animation: none; }
-        @media (prefers-reduced-motion: reduce) { .d-blob { animation: none; } }
-
-        /* ── Hover do tema (Theme.hover) — cards de imóvel; a lente de zoom
-           na foto (group-hover:scale-105) é sempre ligada, fiel ao
-           original — os presets acrescentam um efeito por cima dela. ──── */
-        [data-card] { transition: transform var(--d-anim-duration) var(--d-anim-ease), box-shadow var(--d-anim-duration) var(--d-anim-ease); }
-        [data-d-hover="lift"] [data-card]:hover { transform: translateY(var(--d-hover-lift)); }
-        [data-d-hover="brilho"] [data-card]:hover { box-shadow: 0 0 32px color-mix(in srgb, var(--d-accent) 45%, transparent); }
-        @media (prefers-reduced-motion: reduce) {
-          [data-card], [data-card] .absolute.inset-0 { transition: none !important; }
-          [data-card]:hover { transform: none !important; }
-        }
-
-        /* ── Animação de clique (Theme.clique) ──────────────── */
-        [data-d-clique="pressao"]:not([data-d-anim="nenhuma"]) a:active,
-        [data-d-clique="pressao"]:not([data-d-anim="nenhuma"]) button:active { transform: scale(0.96); transition-duration: 90ms; }
-        @keyframes d-clique-pulso { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
-        [data-d-clique="pulso"]:not([data-d-anim="nenhuma"]) a:active,
-        [data-d-clique="pulso"]:not([data-d-anim="nenhuma"]) button:active { animation: d-clique-pulso 280ms var(--d-anim-ease); }
-        @media (prefers-reduced-motion: reduce) {
-          [data-d-clique] a:active, [data-d-clique] button:active { transform: none; animation: none; }
-        }
-
-      `}</style>
-
-      <LedEdges
-        preset={theme.led}
-        estilo={theme.ledEstilo}
-        cores={theme.ledCores}
-        corBase={paleta.destaque}
-      />
-      <CustomCursor animacao={theme.animacao} />
-
-      <IntroExperience nome={data.nome} accent={paleta.destaque} ink={paleta.destaqueInk} ativa={theme.intro === true}>
-        <Nav
-          nome={data.nome}
-          itens={navItens}
-          ctaLabel={visiveis.includes("contato") ? m.faleComAGente : undefined}
-        />
-
-        {visiveis.map((id) => {
-          // Animação desligada nesta seção (aba Estrutura): sem wrapper de
-          // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
-          const animada = secaoAnimada(data, id);
-          // Hero é chrome fixo (própria seção define seu nav-theme); imóveis já
-          // embrulha CADA card com SectionReveal internamente (ver acima);
-          // contato (rodapé) nunca anima como bloco — só o conteúdo interno via Reveal.
-          // As três continuam MARCADAS: o marcador serve à camada
-          // decorativa (que não é wrapper de entrada nenhum), e sem elas o
-          // documento ficaria com buracos sem seção conhecida.
-          const semWrapper = id === "hero" || id === "imoveis" || id === "contato";
-          const tipo = semWrapper || !animada ? null : wrapperTipo(id);
-          return (
-            <SecaoMarcada key={id} id={id} animada={animada}>
-              {tipo === null ? (
-                secoes[id]?.()
-              ) : (
-                <SectionReveal animacao={theme.animacao} tipo={tipo}>
-                  {secoes[id]?.()}
-                </SectionReveal>
-              )}
-            </SecaoMarcada>
-          );
-        })}
-      </IntroExperience>
+      <style>{IMOBILIARIA_DESENHOS[desenho]}</style>
+      <noscript>
+        <style>{".im .im-filtro{display:none}"}</style>
+      </noscript>
+      <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
+      <ProvedorDoFiltro
+        fichas={imoveis.map(({ negocios, tipo, quartos }) => ({
+          negocios,
+          tipo,
+          quartos: quartos && Number(quartos.numero.replace(",", ".")),
+        }))}
+      >
+        <main>
+          {visiveis.map((id) => {
+            const tipo = revealDe(id);
+            return (
+              <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+                {tipo === null ? (
+                  secoes[id]?.()
+                ) : (
+                  <SectionReveal animacao={theme.animacao} tipo={tipo}>
+                    {secoes[id]?.()}
+                  </SectionReveal>
+                )}
+              </SecaoMarcada>
+            );
+          })}
+        </main>
+      </ProvedorDoFiltro>
     </div>
   );
 }

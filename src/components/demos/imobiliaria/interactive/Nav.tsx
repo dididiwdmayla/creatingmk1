@@ -1,77 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+import { useRef } from "react";
 
 /**
- * Nav fixa que troca de tema (claro/escuro) conforme a seção visível sob
- * ela — fiel ao original (`data-nav-theme` em cada `<section>` + o loop de
- * `getBoundingClientRect` a 50px do topo). As cores dos dois modos vêm de
- * `color-mix()` sobre os tokens do tema no `<style>` de Skin.tsx
- * (`.d-nav[data-theme="dark"]`), não hardcoded aqui — só a leitura de
- * scroll é imperativa (no barramento compartilhado, lib/demos/animacao/rolagem.ts).
+ * Faixa do alto: cidade (quando o lead tem) e menu. Rola com a página, porque
+ * o nome já é a primeira tela. É um `<details>`, que abre sem JavaScript; o
+ * script só fecha depois do toque.
  */
 export function Nav({
-  nome,
-  itens,
-  ctaLabel,
+  cidade,
+  links,
+  menuTexto,
 }: {
-  nome: string;
-  itens: { href: string; label: string }[];
-  ctaLabel: string | undefined;
+  cidade?: string;
+  links: { href: string; label: string }[];
+  menuTexto: string;
 }) {
-  const [tema, setTema] = useState<"light" | "dark">("light");
-  const navRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const secoes = document.querySelectorAll<HTMLElement>("[data-nav-theme]");
-    let proximo: "light" | "dark" = "light";
-    const ler = () => {
-      proximo = "light";
-      for (const secao of secoes) {
-        const r = secao.getBoundingClientRect();
-        if (r.top <= 50 && r.bottom > 50) {
-          proximo = (secao.dataset.navTheme as "light" | "dark") ?? "light";
-          break;
-        }
-      }
-    };
-    const escrever = () => setTema(proximo);
-    ler();
-    escrever();
-    return assinarRolagem({ ler, escrever });
-  }, []);
+  const menu = useRef<HTMLDetailsElement>(null);
 
   return (
-    <nav
-      ref={navRef}
-      data-theme={tema}
-      className="d-nav fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-[18px] backdrop-blur-md sm:px-10"
-    >
-      <a
-        href="#topo"
-        className="font-[family-name:var(--d-display)] text-2xl italic font-semibold tracking-tight"
-      >
-        {nome}
-      </a>
-      <div className="hidden items-center gap-8 text-[15px] font-medium md:flex">
-        {itens.map((item) => (
-          <a key={item.href} href={item.href} className="opacity-85 transition-opacity hover:opacity-100">
-            {item.label}
-          </a>
-        ))}
-      </div>
-      {ctaLabel && (
-        <a
-          href="#contato"
-          data-cta
-          className="d-nav-cta d-arrow-cta inline-flex items-center rounded-full px-[22px] py-[11px] text-[15px] font-semibold transition-[padding,background,color] duration-300 hover:pr-[26px]"
-        >
-          {ctaLabel}
-          <span className="d-arrow-cta-tail">&nbsp;→</span>
-        </a>
+    <header className="im-topo">
+      {cidade && (
+        <p data-demo-slot="cidade" className="im-topo-cidade">
+          {cidade}
+        </p>
       )}
-    </nav>
+      {links.length > 0 && (
+        <details ref={menu} className="im-menu">
+          <summary>
+            {menuTexto}
+            <span aria-hidden="true" className="im-menu-icone" />
+          </summary>
+          <nav>
+            {links.map((link) => (
+              <a key={link.href} href={link.href} onClick={() => menu.current?.removeAttribute("open")}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </details>
+      )}
+    </header>
   );
 }

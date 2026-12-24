@@ -78,7 +78,9 @@ describe("preços: precoValor formatado pelo locale/moeda da demo, nunca hardcod
           ).toBeGreaterThan(0);
 
           for (const servico of comValor) {
-            const esperado = formatarPrecoServico(servico, idioma, moeda);
+            const formatado = formatarPrecoServico(servico, idioma, moeda);
+            // Imóvel sai sem centavos: "R$ 499.000".
+            const esperado = skin.nicho === "imobiliaria" ? formatado.replace(/[.,]00(?!\d)/, "") : formatado;
             expect(html, `"${servico.nome}" (${esperado}) não apareceu no HTML`).toContain(esperado);
           }
         });

@@ -1,131 +1,115 @@
 import type { DemoData } from "@/lib/demos/types";
 
 /**
- * DemoData de exemplo da skin de imobiliária — a base que a ficha do lead
- * pré-preenche e sobrescreve. O copy segue o tom do material bruto
- * (skins-raw/imobiliaria), com marca e endereço genéricos: nada aqui
- * identifica o negócio original (Vivenda, São Paulo). Os imóveis mantêm
- * bairros reais de São Paulo só como pano de fundo realista de nicho — o
- * mesmo critério de "Maringá - PR" em tatuagem/exemplo.ts — não a
- * identidade do cliente.
+ * Exemplo base da `imobiliaria-curada`: o que as quatro variantes dividem. A
+ * cópia própria de cada uma entra por cima, em ./variantes.ts.
  *
- * `descricao` dos imóveis usa a convenção "Selo • especificações" (ver
- * ./propriedade.ts); o fallback "Sob consulta" para `preco` vazio é
- * exercitado no teste de ./propriedade.test.ts, não aqui — o exemplo
- * segue a regra geral do registro (todo `servico.preco` é truthy).
+ * Só entra aqui o que vale para qualquer imobiliária antes de alguém
+ * confirmar: nada de ano, número de famílias, prêmio, nome de pessoa ou
+ * depoimento. Os bairros são TIPOS de lugar, que servem em qualquer cidade e
+ * se trocam pelo nome real no editor. Os imóveis são os comuns de cidade
+ * média, com venda e aluguel, nos preços da escada neutra do projeto.
+ *
+ * `descricao` segue "Selo • especificações" (ver ./propriedade.ts).
  */
 export const IMOBILIARIA_EXEMPLO: DemoData = {
-  nome: "RAIZ IMÓVEIS",
-  slogan: "Curadoria de casas com história.",
-  endereco: "Rua Principal, 100 — Centro",
+  nome: "Imobiliária Central",
+  slogan: "Casas e apartamentos para comprar ou alugar.",
   servicos: [
     {
-      nome: "Casa-jardim em Alto de Pinheiros",
+      nome: "Casa com piscina",
       preco: "",
       precoValor: 499000,
-      descricao: "Casa • 4 suítes · 420 m² · piscina de borda verde",
+      descricao: "Casa à venda • 3 quartos · 2 vagas · 180 m² · piscina",
     },
     {
-      nome: "Cobertura com terraço no Itaim",
+      nome: "Apartamento com sacada",
       preco: "",
-      precoValor: 999000,
-      descricao: "Cobertura • 3 suítes · 280 m² · pôr do sol garantido",
+      precoValor: 1999,
+      descricao: "Apartamento para alugar • 2 quartos · 1 vaga · 68 m² · sacada",
     },
     {
-      nome: "Studio-ateliê na Vila Madalena",
+      nome: "Studio mobiliado",
       preco: "",
-      precoValor: 199000,
-      descricao: "Studio • 70 m² · pé-direito duplo · luz norte",
+      precoValor: 999,
+      descricao: "Studio para alugar • 1 quarto · 1 vaga · 45 m² · mobiliado",
     },
     {
-      nome: "Clássico reformado em Higienópolis",
+      nome: "Apartamento reformado",
       preco: "",
       precoValor: 299000,
-      descricao: "Apartamento • 3 quartos · 190 m² · piso de taco original",
+      descricao: "Apartamento à venda • 2 quartos · 1 vaga · 74 m² · piso de madeira",
     },
     {
-      nome: "Cobertura duplex em Moema",
+      nome: "Casa com jardim",
       preco: "",
-      precoValor: 699000,
-      descricao: "Cobertura • 4 suítes · 340 m² · vista para o parque",
+      precoValor: 999000,
+      descricao: "Casa à venda • 4 quartos · 4 vagas · 320 m² · gramado",
     },
   ],
-  depoimentos: [
-    {
-      autor: "Marina e Caio Duarte — compraram em 2025",
-      texto:
-        "A RAIZ não nos vendeu uma casa. Nos apresentou a uma vida que a gente nem sabia que cabia nesse bairro — com quintal, figueira e vizinho que dá bom-dia.",
-    },
-  ],
+  depoimentos: [],
   secoes: {
     hero: {
-      rotulo: "Imobiliária boutique",
-      texto:
-        "Curadoria de casas e apartamentos com história, luz e lugar. Poucos imóveis, escolhidos a dedo — e uma conversa de verdade antes de qualquer visita.",
+      texto: "Diga o que você procura e veja na hora.",
       cta: "Ver imóveis",
-      ctaSecundaria: "Como trabalhamos",
+      ctaSecundaria: "Anunciar meu imóvel",
     },
     imoveis: {
       rotulo: "Imóveis",
-      titulo: "Imóveis em destaque",
-      // Texto do bloco "Nosso manifesto" (fundo verde, revelado palavra a
-      // palavra no scroll — ver ManifestoReveal.tsx), não descrição da seção.
-      texto:
-        "Acreditamos que uma casa não se mede em metros quadrados — se mede em manhãs de sol na cozinha, em jantares que atravessam a noite e em silêncios que abraçam. Nós encontramos os lugares onde a vida acontece devagar, e bem.",
-      cta: "Receber a curadoria completa",
-      ctaSecundaria: "Falar com um curador →",
-      itens: [
-        { titulo: "340+", texto: "famílias moram melhor desde 2019." },
-        {
-          titulo:
-            "Curadoria enxuta, de verdade: nunca mais de trinta imóveis no portfólio.",
-        },
-      ],
+      titulo: "O que temos para você",
+      cta: "Não achei o que procuro",
+      ctaSecundaria: "Quero visitar",
     },
     bairros: {
-      rotulo: "Bairros",
-      titulo: "Bairros que a gente conhece pelo nome",
-      texto: "Arraste para o lado →",
+      rotulo: "Lugares",
+      titulo: "Ou comece pelo lugar",
       itens: [
-        { titulo: "Jardins", subtitulo: "Clássico, arborizado, eterno" },
-        { titulo: "Vila Madalena", subtitulo: "Ateliês, vielas e vida na calçada" },
-        { titulo: "Pinheiros", subtitulo: "O bairro que nunca fica pronto — ainda bem" },
-        { titulo: "Moema", subtitulo: "Calma de interior, a dez minutos do parque" },
-        { titulo: "Higienópolis", subtitulo: "Modernismo, padarias e prédios com nome" },
+        { titulo: "Rua tranquila", subtitulo: "Sombra e pouco carro" },
+        { titulo: "Perto do centro", subtitulo: "Dá para resolver tudo a pé" },
+        { titulo: "Perto do comércio", subtitulo: "Mercado, padaria e farmácia" },
+        { titulo: "Perto da praça", subtitulo: "Para caminhar no fim do dia" },
+        { titulo: "Mais verde", subtitulo: "Vista aberta e ar puro" },
       ],
     },
     como: {
       rotulo: "Como funciona",
-      titulo: "Como funciona",
+      titulo: "Do site até a visita",
       itens: [
-        {
-          titulo: "A conversa",
-          texto:
-            "Um café — presencial ou não — para entender seu momento: quem mora, como vive, o que a casa precisa abraçar.",
-        },
-        {
-          titulo: "A curadoria",
-          texto:
-            "No máximo cinco imóveis, visitados por nós antes de você. Nada de listas infinitas — só o que faz sentido.",
-        },
-        {
-          titulo: "A chave",
-          texto:
-            "Negociação, papelada e cartório com a gente do lado. Você só se preocupa com a mudança — e com a festa de inauguração.",
-        },
+        { titulo: "Você escolhe", texto: "Toque no imóvel que gostou. A mensagem já sai escrita." },
+        { titulo: "A gente marca", texto: "Dia e hora da visita saem na conversa do WhatsApp." },
+        { titulo: "Você decide", texto: "Gostou? A gente explica a proposta e o contrato, sem pressa." },
       ],
     },
-    depoimento: {},
+    anunciar: {
+      rotulo: "Anunciar imóvel",
+      titulo: "Tem um imóvel para vender ou alugar?",
+      texto: "Conte onde fica e como ele é. A gente responde com o próximo passo.",
+      cta: "Anunciar meu imóvel",
+    },
+    depoimento: { rotulo: "Depoimentos", titulo: "Quem já fechou com a gente" },
     contato: {
       rotulo: "Contato",
-      titulo: "Sua próxima casa está te esperando.",
-      texto:
-        "Deixe seu e-mail e receba a curadoria da semana — poucos imóveis, muita alma, zero spam.",
-      cta: "Quero receber",
-      ctaSecundaria: "Feito com calma.",
+      titulo: "Fale com a gente",
+      texto: "Pergunte de um imóvel, marque uma visita ou tire uma dúvida.",
+      cta: "Chamar no WhatsApp",
+      ctaSecundaria: "Todos os direitos reservados.",
     },
   },
-  ordemSecoes: ["imoveis", "bairros", "como", "depoimento", "contato"],
+  imagensAlt: {
+    hero: "Casa de dois andares com gramado na frente",
+    "imovel-1": "Casa térrea com piscina, iluminada no começo da noite",
+    "imovel-2": "Prédio de tijolos com sacada na esquina",
+    "imovel-3": "Studio claro com mesa, sofá e cozinha no mesmo ambiente",
+    "imovel-4": "Sala com sofá, piso de madeira e cozinha ao fundo",
+    "imovel-5": "Fachada de casa ampla com gramado",
+    "bairro-1": "Rua coberta pela copa das árvores",
+    "bairro-2": "Travessa de pedestres com piso colorido",
+    "bairro-3": "Rua de comércio com calçada larga",
+    "bairro-4": "Calçada arborizada ao lado de uma praça",
+    "bairro-5": "Varanda de madeira com vista para o verde",
+    anunciar: "Mão segurando um molho de chaves ao lado de uma escada",
+    "depoimento-1": "",
+  },
   imagens: {
     hero: "/demos/imobiliaria/hero.svg",
     "imovel-1": "/demos/imobiliaria/imovel-1.svg",
@@ -138,6 +122,7 @@ export const IMOBILIARIA_EXEMPLO: DemoData = {
     "bairro-3": "/demos/imobiliaria/bairro-3.svg",
     "bairro-4": "/demos/imobiliaria/bairro-4.svg",
     "bairro-5": "/demos/imobiliaria/bairro-5.svg",
+    anunciar: "/demos/imobiliaria/anunciar.svg",
     "depoimento-1": "/demos/imobiliaria/depoimento-1.svg",
   },
 };
