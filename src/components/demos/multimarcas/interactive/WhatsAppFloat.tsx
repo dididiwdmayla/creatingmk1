@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { waHref } from "./logic";
 
@@ -16,20 +17,14 @@ export function WhatsAppFloat({ whatsapp, idioma }: { whatsapp?: string; idioma?
   const href = waHref(whatsapp, microcopiaDemo(idioma).maisInformacoes);
 
   useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        setVisivel(window.scrollY > window.innerHeight * 0.75);
-      });
+    let passou = false;
+    const ler = () => {
+      passou = window.scrollY > window.innerHeight * 0.75;
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    const escrever = () => setVisivel(passou);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, []);
 
   useEffect(() => {

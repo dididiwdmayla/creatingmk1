@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 import type { Animacao } from "@/lib/demos/types";
 
 /**
@@ -26,21 +27,21 @@ export function ParallaxHero({
     const el = ref.current;
     if (!el) return;
 
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = Math.min(90, window.scrollY * 0.07);
-        el.style.transform = `translateY(${y}px)`;
-      });
+    // Passados os 90px o deslocamento satura; daí em diante (a página
+    // inteira menos o começo) não há o que escrever.
+    let y = 0;
+    let escrito = -1;
+    const ler = () => {
+      y = Math.min(90, window.scrollY * 0.07);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+    const escrever = () => {
+      if (y === escrito) return;
+      escrito = y;
+      el.style.transform = `translateY(${y}px)`;
     };
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, [animacao]);
 
   return (
