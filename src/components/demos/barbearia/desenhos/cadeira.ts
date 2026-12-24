@@ -28,7 +28,7 @@ export const CADEIRA_CSS = `
 .be .be-botao-linha:active { background: var(--d-accent-3); }
 .be .be-nav { border-bottom: 1px solid var(--d-border); }
 
-.be .be-hero .be-foto { height: clamp(12rem, 39.5svh - max(0, var(--be-linhas) - 2) * 4.5rem, 24rem); margin-inline: var(--be-fora); }
+.be .be-hero .be-foto { height: clamp(10rem, 31svh - max(0, var(--be-linhas) - 2) * 4.5rem, 24rem); margin-inline: var(--be-fora); }
 .be .be-hero .be-foto img { object-position: 50% 100%; }
 .be .be-hero .be-foto img[src$=".svg"] { object-position: 50% 55%; }
 .be .be-hero .be-foto::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(#3d101680, #5a141c2e 45%, #3d10168c); }
@@ -44,7 +44,7 @@ export const CADEIRA_CSS = `
 .be .be-trilho text { fill: var(--be-realce); font-family: var(--d-hero-font); filter: drop-shadow(0 4px 0 #6f7b81) drop-shadow(0 9px 6px #000a); }
 @keyframes be-bascula { 0% { transform: perspective(900px) rotateX(-42deg); } 62% { transform: perspective(900px) rotateX(9deg); } 82% { transform: perspective(900px) rotateX(-3deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) .be-nome { animation: be-bascula .95s .15s cubic-bezier(.3,.7,.4,1) backwards; } }
-.be .be-hero-texto { padding-block: 1.25rem 2.5rem; }
+.be .be-hero-texto { padding-block: 1rem 2.5rem; }
 .be .be-hero-slogan, .be .be-hero-apoio { font-family: var(--d-display); font-size: clamp(1.5rem, 6.3vw, 2.4rem); line-height: 1.12; text-wrap: balance; }
 .be .be-hero-cidade { color: var(--d-muted); }
 
