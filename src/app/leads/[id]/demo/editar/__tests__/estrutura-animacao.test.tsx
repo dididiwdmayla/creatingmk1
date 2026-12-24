@@ -15,7 +15,7 @@ import { PainelEstrutura } from "../paineis";
  */
 function markup(dados: DemoData) {
   return renderToStaticMarkup(
-    <PainelEstrutura dados={dados} skin={DEFAULT_SKIN} atualizar={() => {}} />,
+    <PainelEstrutura dados={dados} skin={DEFAULT_SKIN} atualizar={() => {}} tema={{}} setTema={() => {}} />,
   );
 }
 

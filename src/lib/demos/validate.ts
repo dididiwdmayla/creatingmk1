@@ -337,6 +337,7 @@ function validaTema(value: unknown, problemas: string[]): TemaPatch | undefined 
         "efeitoCores",
         "ledCores",
         "barraCor",
+        "botaoWhatsapp",
         "heroTitulo",
         "led",
         // "ledEstilo" já era validado logo abaixo, mas faltava aqui: o
@@ -556,6 +557,10 @@ function validaTema(value: unknown, problemas: string[]): TemaPatch | undefined 
         problemas.push('tema.barraCor.cor é obrigatória no modo "personalizada"');
       }
     }
+  }
+
+  if (value.botaoWhatsapp !== undefined && value.botaoWhatsapp !== false) {
+    problemas.push("tema.botaoWhatsapp só aceita false (ausente = mostra)");
   }
 
   return value as TemaPatch;

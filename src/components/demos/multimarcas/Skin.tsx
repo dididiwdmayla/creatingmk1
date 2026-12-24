@@ -807,7 +807,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
           })}
       </IntroExperience>
 
-      <WhatsAppFloat whatsapp={data.whatsapp} idioma={idioma} />
+      {theme.botaoWhatsapp !== false && <WhatsAppFloat whatsapp={data.whatsapp} idioma={idioma} />}
     </div>
   );
 }

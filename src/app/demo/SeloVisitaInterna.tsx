@@ -15,7 +15,8 @@ export function SeloVisitaInterna({ nomeUsuario }: { nomeUsuario?: string }) {
       style={{
         position: "fixed",
         bottom: "12px",
-        right: "12px",
+        // À esquerda: o canto direito é do botão de WhatsApp da demo.
+        left: "12px",
         zIndex: 2147483647,
         pointerEvents: "none",
         display: "flex",

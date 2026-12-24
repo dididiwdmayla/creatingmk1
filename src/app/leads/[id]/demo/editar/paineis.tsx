@@ -2084,10 +2084,14 @@ export function PainelEstrutura({
   dados,
   skin,
   atualizar,
+  tema,
+  setTema,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
   atualizar: Atualizar;
+  tema: TemaPatch;
+  setTema(patch: TemaPatch): void;
 }) {
   const naoFixas = skin.secoes.filter((def) => !def.fixa);
   // Ordem atual das não-fixas, extraída da ordem efetiva completa.
@@ -2110,6 +2114,27 @@ export function PainelEstrutura({
           "Desligar a animação de uma seção tira a entrada no scroll e apaga o efeito de fundo (com transição suave) enquanto ela estiver na tela. "}
         O template segue responsivo — sem posicionamento livre.
       </p>
+
+      <label className="flex min-h-11 cursor-pointer gap-2.5 rounded border border-line px-3 py-2.5">
+        <input
+          type="checkbox"
+          checked={tema.botaoWhatsapp !== false}
+          onChange={(e) => {
+            const novo = { ...tema };
+            delete novo.botaoWhatsapp;
+            setTema(e.target.checked ? novo : { ...novo, botaoWhatsapp: false });
+          }}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+        />
+        <span>
+          <span className="block text-sm text-foreground">Botão de WhatsApp</span>
+          <span className="block text-[11px] text-ink-muted">
+            Fica no canto da tela o tempo todo.
+            {!dados.whatsapp &&
+              " Esta demo está sem número: o WhatsApp abre com a mensagem pronta, sem destinatário. O número se preenche em Textos."}
+          </span>
+        </span>
+      </label>
 
       {skin.secoes
         .filter((def) => def.fixa)

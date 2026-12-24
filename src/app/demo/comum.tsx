@@ -28,6 +28,7 @@ import { getUsuario } from "@/lib/usuarios/repo";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
 import { SeloVisitaInterna } from "./SeloVisitaInterna";
 import { VisitaTracker } from "./VisitaTracker";
+import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
 /**
  * A PARTE COMUM das duas rotas públicas de demo: `/demo/{leadId}` (a demo
@@ -346,6 +347,7 @@ export function PaginaDemo({
       */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} />
+      <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
       {efeitoFundo && (
         // EfeitoCamada (client component) resolve E renderiza o efeito —
         // nunca chamar getEfeitoComponenteDinamico direto aqui: é uma

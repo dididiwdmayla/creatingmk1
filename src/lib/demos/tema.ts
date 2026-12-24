@@ -108,6 +108,7 @@ export function aplicarTema(
       ...(coresModoValido(patch.efeitoCores) && { efeitoCores: coresModoValido(patch.efeitoCores) }),
       ...(coresModoValido(patch.ledCores) && { ledCores: coresModoValido(patch.ledCores) }),
       ...(barraCorValida(patch.barraCor) && { barraCor: barraCorValida(patch.barraCor) }),
+    ...(patch.botaoWhatsapp === false && { botaoWhatsapp: false as const }),
     };
   }
 
@@ -177,5 +178,6 @@ export function aplicarTema(
     // nenhum preset declara, então o patch é a única fonte, e o modo
     // default (`automatico`) é representado pela AUSÊNCIA do campo.
     ...(barraCorValida(patch.barraCor) && { barraCor: barraCorValida(patch.barraCor) }),
+    ...(patch.botaoWhatsapp === false && { botaoWhatsapp: false as const }),
   };
 }
