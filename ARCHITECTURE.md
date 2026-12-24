@@ -340,8 +340,8 @@ src/
       barbearia/
         Skin.tsx                    # um HTML para as quatro identidades; `theme.barbearia.desenho` escolhe a folha
         variantes.ts / themes.ts / exemplo.ts / secoes.ts / fontes.ts
-        desenhos/                   # base.ts + uma folha de estilo inteira por identidade (cadeira, espelho, espuma, rolo)
-        pecas/                      # o que só um desenho tem: Encosto, NomeFundido, Navalha, Ferramentas; linhas.ts parte o nome
+        desenhos/                   # base.ts + uma folha de estilo inteira por identidade (cadeira, fachada, tabela, rolo)
+        pecas/                      # NomeFundido (`cadeira`), Ferramentas (`rolo`); linhas.ts parte o nome, preco.ts parte o preço
         interactive/                # Nav, SectionReveal, TypewriterText, LedEdges
       tatuagem/
         Skin.tsx                    # tokens, topo, ordem das seções; despacha para a identidade
@@ -1187,25 +1187,35 @@ Regras do sistema:
 
 ### Barbearia Editorial (`barbearia-editorial`) — a barbearia de ofício
 
-Quatro identidades, cada uma nascida de um objeto do ramo, sobre o mesmo
-contrato: nove seções (`hero`, `agendamentoRapido`, `filosofia`, `servicos`,
-`equipe`, `ritual`, `depoimentos`, `agendamento`, `contato`) e sete slots.
+Quatro identidades sobre o mesmo contrato: nove seções (`hero`,
+`agendamentoRapido`, `filosofia`, `servicos`, `equipe`, `ritual`,
+`depoimentos`, `agendamento`, `contato`) e sete slots.
 
-| Variante | Ideia | Como o nome aparece | Fundo |
+| Variante | Ideia, como estrutura | Como o nome aparece | Fundo |
 |---|---|---|---|
-| `cadeira` | a cadeira reclinável, couro e metal | fundido entre os trilhos do apoio de pé | bordô, escuro |
-| `espelho` | o espelho embaçado depois da toalha quente | escrito com o dedo no vapor, com a loja nítida dentro da letra | azul-petróleo, escuro |
-| `espuma` | a passada da navalha na espuma | dentro das faixas raspadas, uma linha por passada | branco e verde, claro |
+| `cadeira` | a foto da loja no alto e a página em gomos de couro | letra de níquel entre trilhos, encostada na borda da foto | vinho, escuro |
+| `fachada` | cada seção é uma foto de ponta a ponta com um bloco liso encaixado | letra larga e branca presa na foto da loja, que ocupa a abertura | verde-garrafa, escuro |
+| `tabela` | a página é a tabela de preços da casa, com a foto ocupando casas da grade | a maior letra que couber, com três preços já na primeira tela | branco e azul-claro, claro |
 | `rolo` | o estojo de lona com um bolso por ferramenta | a estêncil na frente do bolso | ocre e jeans |
 
+- **Nenhum objeto desenhado em tamanho grande** (regra no CLAUDE.md). A
+  segunda versão tinha cadeira, espelho e navalha em SVG e parecia brincadeira.
+  Objeto aparece em foto. As ferramentas da `rolo` são a única exceção.
+  Medição: `qa-visual.mjs --so=desenho`, com a lista de skins anteriores à
+  regra em `capturas/desenho.mjs`; skin fora dela reprova.
 - **Um HTML, quatro folhas** (`barbearia/desenhos/`): `theme.barbearia.desenho`
-  escolhe a folha e só ela sai no `<style>`, depois da `base`. Os antigos
-  parâmetros de composição saíram: no celular eles empilhavam tudo igual.
+  escolhe a folha e só ela sai no `<style>`, depois da `base`.
 - **O nome cabe sempre, sem medir nada em script**: `--be-palavra`,
   `--be-linha` e `--be-linhas` limitam o corpo do `h1` por largura e, no
   desktop, por altura. Na `cadeira`, `textLength` estica a palavra entre os
   trilhos. Fonte trocada no editor entra com `--be-letra` 0,86 (a mais larga
   da lista curada): encolhe, mas não passa da borda.
+- **Nome sobre foto** (`fachada`): o véu verde vai até `--be-fim-do-nome`, então
+  a letra branca passa 4,5:1 também sobre foto clara enviada pelo lead.
+- **Foto repetida como apoio** (`FotoDeApoio`) não leva `data-demo-slot`: segue
+  a foto enviada e não muda a lista de slots, que é igual nas quatro.
+- **Agendar a partir do serviço**: em `fachada` e `tabela` cada serviço tem o
+  próprio botão, com o nome dele na mensagem. Sem canal de contato, some.
 - **O `h1` é sempre o nome.** `secoes.hero.titulo` editado aparece logo abaixo
   (`linhaDeApoio`). `subtitulo` só com número ("01") de demo antiga não volta.
 - **Destaque como letra** (`--be-realce`): a cor do operador só vira texto
@@ -1214,21 +1224,19 @@ contrato: nove seções (`hero`, `agendamentoRapido`, `filosofia`, `servicos`,
   menu some. O grupo continua no editor porque a seção está no contrato, e o
   primeiro depoimento cadastrado faz a seção aparecer. Por isso a âncora de
   captura padrão é `equipe`.
-- **Ids antigos**: `norte`, `vinho` e `oliva` abrem na `cadeira`,
-  `meia-noite` no `espelho`, `creme` na `espuma` (`themeAliases`). Vale para
-  tema, exemplo, PUT **e fonte**: quem chama `fontesVariante` passa o id por
+- **Ids antigos** (`themeAliases`, sempre direto no destino, sem apelido de
+  apelido): `norte`, `vinho` e `oliva` abrem na `cadeira`; `espelho` e
+  `meia-noite` na `fachada`; `espuma` e `creme` na `tabela`. Vale para tema,
+  exemplo, PUT **e fonte**: quem chama `fontesVariante` passa o id por
   `idThemeAtual`, senão a demo abre no desenho certo com a fonte da default.
-- **Movimento por variante**, só em CSS e só de `transform`: o apoio de pé
-  bascula, a gota escorre, a navalha corre a faixa, as ferramentas sobem do
-  bolso. Nada disso existe com `prefers-reduced-motion`, e nada esconde
-  conteúdo no HTML.
-- **Portões** (23/12/2026): `qa-barbearia.mjs`, 64 casos verdes (4 variantes ×
-  360/390/540/1440 × nome curto e longo × com e sem JavaScript), 6.098 a
-  7.065 px de página em 390; fps 59 a 60 nas 20 células; CLS até 0,031;
-  28 imagens sem colapso. Plano e prova de identidade em
-  [docs/plano-refazer-barbearia-editorial.md](docs/plano-refazer-barbearia-editorial.md).
-  [qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md) é o
-  registro da versão anterior.
+- **Movimento por variante**, só em CSS e só de `transform` ou `opacity`: o nome
+  bascula, a foto acende, as réguas correm, as ferramentas sobem do bolso. Nada
+  disso existe com `prefers-reduced-motion`, e nada esconde conteúdo no HTML.
+- **Plano, prova de olhar e medições**:
+  [docs/plano-barbearia-editorial-v3.md](docs/plano-barbearia-editorial-v3.md).
+  A versão anterior está em
+  [docs/plano-refazer-barbearia-editorial.md](docs/plano-refazer-barbearia-editorial.md)
+  e [qa/barbearia-editorial/STATUS.md](qa/barbearia-editorial/STATUS.md).
 - **Teste próprio**: `barbearia-contrato.test.tsx`. Harness:
   `/interno/demo-qa?skin=barbearia-editorial&preset=<variante>`.
 

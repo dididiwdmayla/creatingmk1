@@ -89,7 +89,7 @@ export const FACHADA_CSS = `
 .be .be-passos { margin-top: 1.75rem; }
 .be .be-passos > li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 1rem; align-items: start; margin-right: var(--be-fora); margin-left: calc(var(--i) * 7vw); padding: 1.4rem 1.25rem 1.5rem; background: #1b5540; color: #fff; }
 .be .be-passos > li:nth-child(2) { background: #226449; }
-.be .be-passos > li:nth-child(n + 3) { background: #297352; }
+.be .be-passos > li:nth-child(n + 3) { background: #276c4e; }
 .be .be-passo-numero { font-family: var(--d-display); font-weight: 800; font-size: 3.6rem; line-height: .8; color: var(--d-accent-2); }
 .be .be-passos p { margin-top: .35rem; }
 
@@ -124,7 +124,7 @@ export const FACHADA_CSS = `
   .be .be-hero-grade > * { grid-area: 1 / 1; }
   .be .be-hero .be-foto img { object-position: 50% 78%; }
   .be .be-hero .be-acoes { justify-self: start; }
-  .be .be-hero-texto { align-self: end; width: 34rem; margin: 0 0 0 var(--be-fora); padding: 2rem 2.5rem 2.5rem calc(-1 * var(--be-fora)); box-sizing: content-box; }
+  .be .be-hero-texto { align-self: end; width: 34rem; margin: calc(var(--be-fim-do-nome) + .5rem) 0 0 var(--be-fora); padding: 2rem 2.5rem 2.5rem calc(-1 * var(--be-fora)); box-sizing: content-box; }
   .be .be-linha { text-shadow: ${LETREIRO(6)}; }
   .be .be-rapido .be-foto { height: 38rem; }
   .be .be-rapido .be-foto img { object-position: 50% 45%; }

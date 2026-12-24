@@ -138,6 +138,7 @@ export const TABELA_CSS = `
   .be h3 { font-size: 1.6rem; }
   .be .be-hero-grade { display: grid; grid-template-columns: 1fr; }
   .be .be-hero-peca { grid-template-columns: 1.35fr 1fr 17rem; grid-template-rows: 1fr auto; min-height: clamp(36rem, 100svh - 3.75rem, 50rem); }
+  .be .be-hero-peca::before { content: ""; grid-area: 1 / 1; width: 46vw; height: 0; }
   .be .be-nome { grid-area: 1 / 1; align-self: start; padding: 2rem 1.5rem 0 var(--be-borda); font-size: calc(var(--d-hero-escala) * min(10rem, (52vw - 4rem) / (max(3.4, var(--be-linha)) * (var(--be-l) - .045) * max(1, var(--d-hero-escala))))); }
   .be .be-nome { box-shadow: none; }
   .be .be-nome::after { display: none; }
@@ -147,8 +148,8 @@ export const TABELA_CSS = `
   .be .be-hero-precos a > span:first-child { font-size: 1.15rem; }
   .be .be-hero-precos .be-preco b { font-size: calc(min(6rem, 15rem / var(--digitos, 2))); }
   .be .be-hero-grade > * { grid-area: 1 / 1; }
-  .be .be-hero-texto { align-self: end; justify-self: start; width: 34rem; gap: 1rem; padding-bottom: 2.5rem; }
-  .be .be-hero-slogan, .be .be-hero-apoio { font-size: 3.1rem; line-height: .95; }
+  .be .be-hero-texto { align-self: end; justify-self: start; width: min(34rem, max(46vw, (100vw - 17rem) * .574) - var(--be-borda) - 1.5rem); gap: 1rem; padding-bottom: 2.5rem; }
+  .be .be-hero-slogan, .be .be-hero-apoio { font-size: min(3.1rem, 4.2vw); line-height: .95; }
 
   .be .be-servicos .be-foto { min-height: 17rem; }
   .be .be-servicos .be-cabeca { padding-bottom: 2rem; }

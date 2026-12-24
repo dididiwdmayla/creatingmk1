@@ -15,15 +15,15 @@ Cada slot listado é editável pelo usuário no editor da Forja (aba Imagens) �
 
 ## Barbearia Editorial (`barbearia-editorial`)
 
-**Quatro identidades, o mesmo arquivo por slot:** `cadeira` (couro bordô), `espelho` (azul-petróleo), `espuma` (claro, verde) e `rolo` (lona ocre). O recorte é da folha de cada uma (`src/components/demos/barbearia/desenhos/`), nunca do arquivo.
+**Quatro identidades, o mesmo arquivo por slot:** `cadeira` (couro vinho), `fachada` (verde-garrafa), `tabela` (claro, azul) e `rolo` (lona ocre). O recorte é da folha de cada uma (`src/components/demos/barbearia/desenhos/`), nunca do arquivo.
 
-**Tratamento CSS:** quase nenhum. Só o hero muda: a `espelho` desfoca a foto atrás do vidro embaçado e a `espuma` tira parte da cor. **Entregar a foto em cor normal, bem exposta**, com o assunto no terço central: os recortes vão de faixa larga a oval em pé.
+**Tratamento CSS:** quase nenhum. Só o hero muda: a `cadeira` põe um véu vinho parado por cima e a `fachada`, um véu verde atrás do nome. **Entregar a foto em cor normal, bem exposta**, com o assunto no terço central: os recortes vão de faixa larga a oval em pé.
 
 Total: **7 slots**.
 
 | Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
 |---|---|---|---|---|
-| `hero` | `hero.webp` | vazio (decorativa) | faixa larga (`cadeira`, `espuma`), arco em pé (`espelho`), retrato em pé (`rolo`) | Hero |
+| `hero` | `hero.webp` | vazio (decorativa) | metade de cima da tela (`cadeira`), tela inteira (`fachada`), retrato em pé (`tabela`, `rolo`) | Hero |
 | `agendamento-rapido` | `agendamento-rapido.webp` | vazio (decorativa) | faixa, redondo ou 4:3 | Agendamento rápido |
 | `servicos` | `servicos.webp` | vazio (decorativa) | faixa larga ou redondo pequeno | Serviços |
 | `equipe-1` | `equipe-1.webp` | vazio (a legenda é a especialidade, ao lado) | faixa a oval em pé | Equipe |
