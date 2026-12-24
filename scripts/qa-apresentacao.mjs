@@ -77,7 +77,7 @@ const CELULAR = { width: 390, height: 844 };
 /** [skin, variante clara (ou de cor forte), variante escura]. */
 const SKINS = [
   ["barbearia-editorial", "espuma", "cadeira"],
-  ["barbearia2-sul", "marfim", "musgo"],
+  ["barbearia2-sul", "parede", "lateral"],
   ["tatuagem-editorial", "xilogravura", "vitral"],
   ["tatuagem-pigmento-vivo", "aquarela", "meia-noite"],
   ["lancheria-chapa-burger", "balcao", "chapa"],

@@ -12,22 +12,22 @@ export const PAREDE_CSS = `
 .bs h3 { line-height: 1.14; }
 .bs .bs-link { text-decoration: none; }
 
-.bs .bs-hero { display: grid; gap: var(--junta); min-height: 100svh; padding-bottom: var(--junta); grid-template-columns: repeat(6, 1fr); grid-template-rows: auto minmax(9rem, 1.15fr) auto auto auto minmax(7rem, 1fr); }
+.bs .bs-hero { display: grid; gap: var(--junta); min-height: 100svh; padding-bottom: var(--junta); grid-template-columns: repeat(10, 1fr); grid-template-rows: auto minmax(9rem, 1.15fr) auto auto auto minmax(7rem, 1fr); }
 .bs .bs-topo { grid-column: 1 / -1; padding-inline: var(--peca); margin-bottom: calc(-1 * var(--junta)); }
-.bs .bs-foto-hero { grid-area: 2 / 3 / 3 / 7; }
-.bs .bs-foto-b { grid-area: 2 / 1 / 3 / 3; }
-.bs .bs-hero .bs-nome-caixa { grid-area: 3 / 1 / 4 / 7; padding: calc(var(--peca) * .8) var(--peca); background: var(--d-accent); color: var(--d-accent-ink); }
+.bs .bs-foto-hero { grid-area: 2 / 5 / 3 / 11; }
+.bs .bs-foto-b { grid-area: 2 / 1 / 3 / 5; }
+.bs .bs-hero .bs-nome-caixa { grid-area: 3 / 1 / 4 / 11; padding: calc(var(--peca) * .8) var(--peca); background: var(--d-accent); color: var(--d-accent-ink); }
 .bs .bs-nome { --base: min(26vw, 9rem); line-height: 1.08; }
-.bs .bs-hero-texto { grid-area: 4 / 1 / 5 / 7; padding: var(--peca); background: var(--d-bg-elev); }
+.bs .bs-hero-texto { grid-area: 4 / 1 / 5 / 11; padding: var(--peca); background: var(--d-bg-elev); }
 .bs .bs-slogan { font-weight: 700; font-size: 1.2rem; line-height: 1.25; }
 .bs .bs-apoio { margin-top: .3rem; font-weight: 600; }
 .bs .bs-hero-p { margin-top: .35rem; color: var(--d-muted); }
-.bs .bs-hero .bs-acoes { grid-area: 5 / 1 / 6 / 7; display: grid; grid-template-columns: 2fr 1fr; gap: var(--junta); }
+.bs .bs-hero .bs-acoes { grid-area: 5 / 1 / 6 / 11; display: grid; grid-template-columns: 2fr 1fr; gap: var(--junta); }
 .bs .bs-hero .bs-acoes > :only-child { grid-column: 1 / -1; }
 .bs .bs-hero .bs-botao { min-height: 4rem; padding-inline: var(--peca); justify-content: flex-start; background: var(--d-accent-2); color: var(--d-accent-3); font-family: var(--d-display); font-size: 1.7rem; font-weight: 400; }
 .bs .bs-hero .bs-link { min-height: 100%; justify-content: center; padding-inline: .5rem; background: var(--d-bg-alt); text-align: center; line-height: 1.2; }
-.bs .bs-foto-c { grid-area: 6 / 1 / 7 / 7; }
-.bs .bs-foto-c[data-bs-padrao] img { object-position: 50% 48%; }
+.bs .bs-foto-c { grid-area: 6 / 1 / 7 / 11; }
+.bs .bs-foto-c[data-bs-padrao] img { object-position: 50% 34%; }
 @keyframes bs-assenta { from { transform: scale(1.06); } }
 @media (prefers-reduced-motion: no-preference) {
   .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-hero .bs-quadro img { animation: bs-assenta .9s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -52,12 +52,12 @@ export const PAREDE_CSS = `
 .bs .bs-corte-selo { font-weight: 700; }
 
 /* Serviços: blocos cheios, com o preço do tamanho do nome. */
-.bs .bs-servicos .bs-titulo, .bs .bs-barbeiros .bs-titulo, .bs .bs-ritual .bs-titulo { padding: calc(var(--peca) * 1.6) var(--peca) calc(var(--peca) * .6); }
+.bs .bs-servicos .bs-titulo, .bs .bs-barbeiros .bs-titulo, .bs .bs-ritual .bs-titulo { padding: calc(var(--peca) * 1.6) var(--peca) var(--peca); }
 .bs .bs-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; gap: var(--junta); }
-.bs .bs-servicos-lista li { display: grid; grid-template-rows: auto 1fr auto; min-height: 12.5rem; padding: var(--peca); background: var(--d-bg-elev); transition: background .2s; }
+.bs .bs-servicos-lista li { display: grid; grid-template-rows: auto 1fr auto; min-height: 13.25rem; padding: var(--peca); background: var(--d-bg-elev); transition: background .2s; }
 .bs .bs-servicos-lista h3 { font-size: 1.65rem; }
 .bs .bs-servicos-lista .bs-servico-texto { grid-row: 2; margin-top: .4rem; line-height: 1.35; }
-.bs .bs-servicos-lista .bs-preco { grid-row: 3; margin-top: .8rem; font-family: var(--d-display); font-size: clamp(1.75rem, 7.6vw, 2.5rem); line-height: 1; }
+.bs .bs-servicos-lista .bs-preco { grid-row: 3; margin-top: 1.2rem; font-family: var(--d-display); font-size: clamp(1.75rem, 7.6vw, 2.5rem); line-height: 1; }
 .bs .bs-servicos-lista li:nth-child(4n + 2), .bs .bs-servicos-lista li:nth-child(4n + 3) { background: var(--d-accent-2); color: var(--d-accent-3); }
 .bs .bs-servicos > .bs-caixa > .bs-link { min-height: 4rem; padding-inline: var(--peca); background: var(--d-bg-alt); }
 .bs .bs-lide { padding: 0 var(--peca) var(--peca); }

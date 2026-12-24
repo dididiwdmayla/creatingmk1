@@ -24,19 +24,20 @@ export const PEDIDO_CSS = `
 .bs .bs-hero > .bs-acoes { order: 5; }
 .bs .bs-nome { --base: min(14.5vw, 7rem); font-weight: 900; line-height: .98; letter-spacing: calc(-.045em + var(--d-hero-espaco)); }
 .bs .bs-hero-texto { margin-top: .55rem; }
-.bs .bs-slogan { font-weight: 600; line-height: 1.3; }
+.bs .bs-slogan { font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .bs .bs-apoio { font-weight: 600; }
 .bs .bs-hero-p { display: none; }
 
 .bs .bs-caixa-servico { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .bs .bs-atalhos { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .5rem; margin-top: .8rem; }
 .bs .bs-atalhos li { position: relative; }
-.bs .bs-atalhos label { position: relative; display: grid; align-content: center; height: 100%; min-height: 3.6rem; padding: .45rem 2.4rem .45rem 1rem; border-radius: min(var(--r), 1.1rem); background: var(--d-bg-elev); line-height: 1.2; }
+.bs .bs-atalhos label { position: relative; display: grid; align-content: center; height: 100%; min-height: 3.6rem; padding: .45rem 2.15rem .45rem .8rem; border-radius: min(var(--r), 1.1rem); background: var(--d-bg-elev); line-height: 1.2; font-size: 1rem; letter-spacing: -.01em; }
 .bs .bs-atalhos b { font-weight: 800; }
-.bs .bs-atalhos label::after, .bs .bs-servicos-lista h3::before { content: ""; background: var(--d-accent); clip-path: polygon(43% 10%, 57% 10%, 57% 43%, 90% 43%, 90% 57%, 57% 57%, 57% 90%, 43% 90%, 43% 57%, 10% 57%, 10% 43%, 43% 43%); }
-.bs .bs-atalhos label::after { position: absolute; right: .9rem; top: 50%; width: 1.15rem; height: 1.15rem; margin-top: -.575rem; }
+/* Caixa de marcar de verdade: quadrado vazio, e cheio com o visto. */
+.bs .bs-atalhos label::after, .bs .bs-servicos-lista h3::before { content: ""; box-sizing: border-box; border: 2px solid var(--d-text); border-radius: .35rem; }
+.bs .bs-atalhos label::after { position: absolute; right: .65rem; top: 50%; width: 1.3rem; height: 1.3rem; margin-top: -.65rem; }
 .bs .bs-atalhos :checked + label { background: var(--d-accent); color: var(--d-accent-ink); }
-.bs .bs-atalhos :checked + label::after, .bs .bs-servicos-lista li:has(:checked) h3::before { background: currentColor; clip-path: polygon(8% 52%, 20% 40%, 39% 59%, 80% 16%, 92% 28%, 39% 83%); }
+.bs .bs-atalhos :checked + label::after, .bs .bs-servicos-lista li:has(:checked) h3::before { border: 0; border-radius: 0; background: currentColor; clip-path: polygon(8% 52%, 20% 40%, 39% 59%, 80% 16%, 92% 28%, 39% 83%); }
 .bs .bs-caixa-servico:focus-visible + label { outline: 3px solid var(--d-text); outline-offset: 2px; }
 .bs .bs-hero .bs-acoes { margin-top: .8rem; display: grid; gap: .1rem; justify-items: center; }
 .bs .bs-hero .bs-botao { width: 100%; font-size: 1.15rem; }
@@ -50,7 +51,8 @@ export const PEDIDO_CSS = `
 .bs .bs-servico-texto { grid-column: 1 / -1; line-height: 1.35; color: var(--d-muted); }
 .bs .bs-servicos-lista li:has(:checked) { background: var(--d-accent); color: var(--d-accent-ink); }
 .bs .bs-servicos-lista li:has(:checked) .bs-servico-texto { color: inherit; }
-.bs .bs-servicos-lista li:nth-child(even):not(:has(:checked)) { background: var(--d-bg-alt); }
+.bs .bs-servicos-lista li + li::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: -1px; height: 1px; background: var(--d-border); }
+.bs .bs-servicos-lista li:has(:checked)::before, .bs .bs-servicos-lista li:has(:checked) + li::before { opacity: 0; }
 .bs .bs-servicos-lista li:has(:focus-visible) { outline: 3px solid var(--d-text); outline-offset: -3px; }
 
 .bs .bs-barra { position: fixed; z-index: 80; left: 14px; right: calc(14px + 52px + 10px); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 52px; padding: .3rem .35rem .3rem 1.1rem; border-radius: 26px; background: var(--d-text); color: var(--d-bg-elev); box-shadow: 0 .4rem 1.4rem rgb(0 0 0 / .3); }
@@ -77,9 +79,10 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs .bs-galeria-lista::-webkit-scrollbar { display: none; }
 .bs .bs-galeria-lista li { flex: 0 0 min(72vw, 21rem); scroll-snap-align: start; }
 .bs .bs-galeria-lista .bs-quadro { aspect-ratio: 3 / 4; border-radius: var(--r); }
+.bs .bs-galeria-lista li { position: relative; }
 .bs .bs-corte { display: grid; padding: .8rem .3rem 0; }
 .bs .bs-corte h3 { font-size: 1.35rem; }
-.bs .bs-corte-selo { order: 3; width: fit-content; margin-top: .5rem; padding: .2rem .8rem; border-radius: 99px; background: var(--d-accent); color: var(--d-accent-ink); font-weight: 700; }
+.bs .bs-corte-selo { position: absolute; top: .75rem; left: .75rem; padding: .2rem .8rem; border-radius: 99px; background: var(--d-accent); color: var(--d-accent-ink); font-weight: 700; }
 .bs .bs-corte-servico { display: flex; justify-content: space-between; gap: 1rem; }
 .bs .bs-corte-servico b { font-weight: 800; white-space: nowrap; }
 
@@ -91,9 +94,12 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs :is(.bs-item-sub, .bs-item-detalhe) { margin-top: .3rem; font-weight: 700; }
 .bs .bs-item-texto { margin-top: .3rem; color: var(--d-muted); }
 
+.bs .bs-agendamento { padding-bottom: 0; }
 .bs .bs-agendamento .bs-caixa { padding: 2.2rem 1.4rem 1.4rem; border-radius: calc(var(--r) + .5rem); background: var(--d-accent); color: var(--d-accent-ink); }
 .bs .bs-agendamento .bs-botao { width: 100%; margin-top: 1.6rem; min-height: 4rem; background: var(--d-bg); color: var(--d-text); font-size: 1.2rem; }
 
+/* O recado e o contato são um bloco só: sem faixa vazia entre os dois. */
+.bs .bs-manifesto { background: var(--d-bg-alt); }
 .bs .bs-manifesto .bs-titulo { font-size: clamp(2.7rem, 12vw, 6rem); }
 
 .bs .bs-contato { background: var(--d-bg-alt); padding-bottom: 1.5rem; }
@@ -119,8 +125,8 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
   .bs .bs-hero > .bs-acoes { grid-area: 5 / 2; display: flex; gap: 1.6rem; margin-top: 1.2rem; }
   .bs .bs-hero .bs-botao { width: auto; padding-inline: 2.4rem; }
   .bs .bs-atalhos label { min-height: 4.6rem; padding-left: 1.3rem; }
-  .bs .bs-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
-  .bs .bs-servicos-lista li:nth-child(n):not(:has(:checked)) { background: var(--d-bg-alt); }
+  .bs .bs-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  .bs .bs-servicos-lista li:nth-child(2)::before { display: none; }
   .bs .bs-ritual-lista { grid-template-columns: repeat(3, 1fr); }
   .bs .bs-ritual-lista li { grid-template-columns: 1fr; align-content: start; padding-right: 2rem; }
   .bs .bs-ritual-lista li:not(:last-child)::before { left: 3rem; right: 0; top: calc(1.5rem - 2px); bottom: auto; width: auto; height: 4px; }

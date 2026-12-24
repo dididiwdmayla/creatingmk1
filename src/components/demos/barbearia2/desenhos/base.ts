@@ -60,7 +60,7 @@ export const BASE_CSS = `
 .bs :where(.bs-quadro[data-bs-slot="galeria-3"][data-bs-padrao]) img { object-position: 40% 60%; }
 .bs :where(.bs-quadro[data-bs-slot="galeria-4"][data-bs-padrao]) img { object-position: 40% 35%; }
 .bs :where(.bs-quadro[data-bs-slot="galeria-5"][data-bs-padrao]) img { object-position: 45% 32%; }
-.bs :where(.bs-quadro[data-bs-slot="equipe-1"][data-bs-padrao]) img { object-position: 45% 25%; }
+.bs :where(.bs-quadro[data-bs-slot="equipe-1"][data-bs-padrao]) img { object-position: 55% 40%; }
 .bs :where(.bs-quadro[data-bs-slot="casa"][data-bs-padrao]) img { object-position: 60% 70%; }
 
 /* O bloco inteiro é tocável: a mensagem sai com o nome do serviço ou do corte. */

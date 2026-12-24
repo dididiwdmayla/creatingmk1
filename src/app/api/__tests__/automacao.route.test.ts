@@ -381,7 +381,7 @@ describe("unidade demo", () => {
     config({ alvoEstoque: 1 });
     semear(lead("a"));
     const { execucaoId } = await (await planejar()).json();
-    const manual = { skinId: "barbearia2-sul", themeId: "marfim", dados: {}, criadoEm: "x", atualizadoEm: "x" };
+    const manual = { skinId: "barbearia2-sul", themeId: "parede", dados: {}, criadoEm: "x", atualizadoEm: "x" };
     semear({ ...leadSalvo("a"), demo: manual });
     const r = await (await passo(execucaoId)).json();
     expect(r.unidade).toMatchObject({ estado: "pulada", motivo: "o lead já tem demo" });

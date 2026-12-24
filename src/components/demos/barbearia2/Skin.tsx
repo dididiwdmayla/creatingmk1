@@ -39,7 +39,7 @@ const SECTION_PAD: Record<Densidade, string> = {
 /** Largura/altura do arquivo padrão de cada slot (o SVG tem as mesmas). */
 const MEDIDAS: Record<string, readonly [number, number]> = {
   hero: [1200, 1200],
-  "equipe-1": [1200, 1600],
+  "equipe-1": [960, 1000],
   "equipe-2": [1200, 1600],
 };
 const RETRATO = [1200, 1500] as const;
@@ -271,7 +271,13 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
         {desenho === "parede" && (
           <>
             <Quadro slot="galeria-5" data={data} eager repetida classe="bs-foto-b" />
-            <Quadro slot="equipe-2" data={data} eager repetida classe="bs-foto-c" />
+            <Quadro slot="galeria-4" data={data} eager repetida classe="bs-foto-c" />
+          </>
+        )}
+        {desenho === "lateral" && (
+          <>
+            <Quadro slot="galeria-4" data={data} eager repetida classe="bs-foto-b" />
+            <Quadro slot="galeria-5" data={data} eager repetida classe="bs-foto-c" />
           </>
         )}
         <div className="bs-hero-texto">
@@ -329,7 +335,15 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
           <div className="bs-caixa">
             {titulo("servicos")}
             {lide("servicos")}
-            {desenho === "lateral" && <Quadro slot="galeria-2" data={data} repetida classe="bs-lado" />}
+            {desenho === "lateral" && (
+              <div className="bs-lado">
+                <div className="bs-tira">
+                  {["galeria-1", "galeria-2", "galeria-3"].map((slot) => (
+                    <Quadro key={slot} slot={slot} data={data} repetida />
+                  ))}
+                </div>
+              </div>
+            )}
             <ul className="bs-servicos-lista">
               {data.servicos.map((servico, i) => {
                 const preco = formatarPrecoServico(servico, idioma, moeda);

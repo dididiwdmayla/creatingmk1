@@ -99,9 +99,7 @@ const fugaz = Fugaz_One({
   weight: "400",
 });
 
-// Serif variável (eixo óptico), compartilhada por duas skins: display do
-// hero/headlines/logotipo do rodapé da barbearia2 (pesos 400/500, normal
-// only) e da imobiliária (pesos 300/400/500/600 + itálico — o material
+// Serif variável (eixo óptico): display da imobiliária (pesos 300/400/500/600 + itálico — o material
 // bruto dela usa Fraunces variável ital,opsz,wght@0,9..144,300..700;1,
 // 9..144,300..700, com itálico de verdade nos destaques do H1/citações e
 // peso 300 nos números/preços; aproximamos para os cortes estáticos do

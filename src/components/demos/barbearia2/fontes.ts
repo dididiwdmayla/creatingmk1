@@ -1,7 +1,8 @@
 /**
  * Fontes de cada variante da `barbearia2-sul` (ver
  * `SkinDefinition.fontesVariante`). Um `import()` por variante: a fonte de
- * uma nunca é baixada na página da outra.
+ * uma nunca é baixada na página da outra. Quem chama já resolveu o id antigo
+ * (`idThemeAtual`).
  */
 const CARREGADORES: Record<string, () => Promise<string>> = {
   parede: () => import("@/app/demo/fonts/local/barbearia2/parede").then((m) => m.barbearia2FontClassName),

@@ -138,7 +138,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: PEDIDO,
     nome: "Pedido — Toque e Marque",
     descricao:
-      "A página é um pedido de horário aberto: tocar num serviço soma no total, e a mensagem sai pronta com a escolha. Lilás, prática e fácil de usar.",
+      "A página é um pedido de horário aberto: tocar num serviço soma no total, e a mensagem sai pronta com a escolha. Verde-limão, prática e fácil de usar.",
     fundo: "claro",
     ordem: ["hero", "servicos", "ritual", "galeria", "agendamento", "barbeiros", "manifesto", "contato"],
     slogan: "Corte, barba e degradê. Toque no que você quer.",

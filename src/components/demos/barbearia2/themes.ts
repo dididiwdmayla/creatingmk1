@@ -95,22 +95,22 @@ export const LATERAL: Theme = {
   barbearia2: { desenho: "lateral" },
 };
 
-/** Pedido (claro): lilás claro, folha branca e ameixa. */
+/** Pedido (claro): verde-limão, folha branca e tinta quase preta. */
 export const PEDIDO: Theme = {
   id: "pedido",
-  nome: "Pedido (lilás, branco e ameixa)",
+  nome: "Pedido (verde-limão, branco e preto)",
   ...BASE,
-  raio: "1.25rem",
+  raio: "0.875rem",
   paleta: {
-    fundo: "#cdc4f5",
-    fundoAlt: "#e6e1fb",
+    fundo: "#c9ed5f",
+    fundoAlt: "#e8f6bd",
     fundoElevado: "#ffffff",
-    destaque: "#2a1247",
+    destaque: "#14180d",
     destaqueInk: "#ffffff",
-    texto: "#23103a",
-    textoSuave: "#4b3a63",
-    borda: "#a697dd",
-    acentoSecundario: "#2a1247",
+    texto: "#14180d",
+    textoSuave: "#414a30",
+    borda: "#c3cfa2",
+    acentoSecundario: "#14180d",
     acentoTerciario: "#ffffff",
   },
   fontes: fontes("var(--font-bs-display), system-ui, sans-serif", "var(--font-bs-display), system-ui, sans-serif"),

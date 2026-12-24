@@ -81,8 +81,8 @@ export const BARBEARIA2_EXEMPLO: DemoData = {
       rotulo: "Quem corta",
       titulo: "Na máquina e na tesoura",
       itens: [
-        { titulo: "Tesoura e barba", subtitulo: "Forma e acabamento", texto: "Topo com textura, barba no desenho do rosto." },
-        { titulo: "Degradê e risca", subtitulo: "Máquina e navalha", texto: "Transição sem marca e linha reta." },
+        { titulo: "Tesoura e barba", subtitulo: "Topo e contorno", texto: "Topo com textura e barba no desenho." },
+        { titulo: "Degradê e risca", subtitulo: "Máquina e navalha", texto: "Transição sem marca e linha reta na navalha." },
       ],
     },
     agendamento: {

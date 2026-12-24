@@ -21,17 +21,19 @@ export const RISCA_CSS = `
 .bs .bs-nome { --base: min(25vw, 13rem); position: relative; width: fit-content; max-width: 100%; margin-left: -.03em; font-weight: 900; font-style: italic; line-height: .9; letter-spacing: calc(-.02em + var(--d-hero-espaco)); padding-block: .06em .1em; }
 .bs[data-bs-alinha="centro"] .bs-nome { margin-inline: auto; }
 .bs[data-bs-alinha="direita"] .bs-nome { margin-inline: auto 0; }
-/* As duas riscas atravessam a última linha, finas o bastante para o nome seguir inteiro. */
+/* Duas riscas finas atravessam CADA linha pelo meio, no ângulo da página: o corte
+   se lê como letra cortada, e não como falha numa palavra só. */
 .bs .bs-linha { position: relative; }
-.bs .bs-linha:last-child::before, .bs .bs-linha:last-child::after { content: ""; position: absolute; left: 6%; width: 98%; top: 88%; height: max(2px, .038em); background: var(--d-bg); transform: rotate(var(--ang)); transform-origin: 0 50%; }
-.bs .bs-linha:last-child::after { left: 14%; width: 92%; top: 94%; margin-top: .06em; }
-@keyframes bs-risca { from { transform: rotate(var(--ang)) scaleX(0); } }
+.bs .bs-linha::before, .bs .bs-linha::after { content: ""; position: absolute; left: -2%; width: 104%; top: 50%; height: max(1.5px, .03em); background: var(--d-bg); transform: rotate(var(--ang)); }
+.bs .bs-linha::before { margin-top: -.055em; }
+.bs .bs-linha::after { margin-top: .055em; }
+@keyframes bs-risca { from { transform: rotate(var(--ang)) translateX(-105%); } }
 @media (prefers-reduced-motion: no-preference) {
-  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha:last-child::before { animation: bs-risca .5s .35s cubic-bezier(.6, 0, .2, 1) backwards; }
-  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha:last-child::after { animation: bs-risca .45s .6s cubic-bezier(.6, 0, .2, 1) backwards; }
+  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha::before { animation: bs-risca .5s .35s cubic-bezier(.6, 0, .2, 1) backwards; }
+  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha::after { animation: bs-risca .45s .6s cubic-bezier(.6, 0, .2, 1) backwards; }
 }
 .bs .bs-hero-texto { margin-top: .9rem; }
-.bs .bs-slogan { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.bs .bs-slogan { font-size: 1.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .bs .bs-apoio { margin-top: .35rem; font-weight: 700; }
 .bs .bs-hero-p { margin-top: .4rem; }
 .bs .bs-hero .bs-acoes { margin-top: 1.1rem; position: relative; z-index: 1; }
@@ -47,28 +49,29 @@ export const RISCA_CSS = `
 .bs .bs-servicos .bs-link { margin-top: 1.6rem; }
 
 /* Galeria: cinco fotos que se encaixam, com a legenda deitada no corte entre elas. */
-.bs .bs-galeria { --faixa: 4.6rem; --alto: 82vw; padding-bottom: calc(var(--d) + 1rem); }
+.bs .bs-galeria { --faixa: 5.4rem; --alto: 82vw; padding-bottom: calc(var(--d) + 1rem); }
 .bs .bs-galeria .bs-caixa { width: 100%; }
 .bs .bs-galeria-titulo { width: min(100% - 2 * var(--goteira), 76rem); margin-inline: auto; }
 .bs .bs-galeria-lista { margin-top: .75rem; }
 .bs .bs-galeria-lista li { padding-bottom: 0; margin-bottom: calc(var(--faixa) - var(--d)); }
 .bs .bs-galeria-lista .bs-quadro { height: var(--alto); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }
-.bs .bs-corte { position: absolute; left: 0; top: calc(100% + var(--faixa) / 2); width: calc(100% / cos(12.4deg)); padding-inline: var(--goteira) calc(var(--goteira) + .5rem); transform: translateY(-50%) rotate(var(--ang)); transform-origin: 0 50%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; line-height: 1.15; }
-.bs .bs-corte h3 { grid-column: 1; font-size: 1.45rem; line-height: 1.05; }
-.bs .bs-corte-selo { grid-area: 1 / 1; font-weight: 700; }
-.bs .bs-corte-servico { grid-area: 1 / 2 / span 2; display: grid; justify-items: end; font-weight: 600; }
-.bs .bs-corte-servico b { order: -1; font-size: 1.2rem; font-weight: 800; }
+.bs .bs-corte { position: absolute; left: 0; top: calc(100% + var(--faixa) / 2); width: calc(100% / cos(12.4deg)); padding-inline: var(--goteira) calc(var(--goteira) + .5rem); transform: translateY(-50%) rotate(var(--ang)); transform-origin: 0 50%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .1rem 1rem; line-height: 1.15; }
+.bs .bs-corte h3 { grid-area: 1 / 1; font-size: clamp(1.6rem, 6.8vw, 2rem); line-height: 1.05; }
+.bs .bs-corte-servico { display: contents; }
+.bs .bs-corte-servico span { grid-area: 2 / 1; font-size: 1.1rem; font-weight: 600; }
+.bs .bs-corte-servico b { grid-area: 1 / 2; justify-self: end; font-size: 1.35rem; font-weight: 800; }
+.bs .bs-corte-selo { grid-area: 2 / 2; justify-self: end; font-size: 1.1rem; font-weight: 600; }
 
 .bs .bs-ritual { --fundo-s: var(--d-bg-elev); }
 .bs .bs-ritual-lista { margin-top: 1.8rem; display: grid; gap: 1.5rem; }
-.bs .bs-ritual-lista li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; margin-left: calc((2 - var(--i)) * 2.2rem); }
-.bs [data-bs-centro] .bs-ritual-lista li { margin-left: 0; justify-content: center; }
+.bs .bs-ritual-lista li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; }
+.bs [data-bs-centro] .bs-ritual-lista li { justify-content: center; }
 .bs .bs-passo { display: grid; place-items: center; width: 3.6rem; height: 3.2rem; background: var(--d-bg); clip-path: polygon(.7rem 0, 100% 0, calc(100% - .7rem) 100%, 0 100%); font-family: var(--d-display); font-weight: 900; font-style: italic; font-size: 1.8rem; line-height: 1; }
 .bs .bs-ritual-lista h3 { font-size: 1.8rem; line-height: 1.1; }
 
 /* Quem corta: duas fotos divididas pela mesma diagonal, virada de pé. */
 .bs .bs-barbeiros { --corte: 3.4rem; }
-.bs .bs-barbeiros-lista { margin-top: 1.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
+.bs .bs-barbeiros-lista { margin-top: 1.6rem; display: grid; grid-template-columns: .82fr 1fr; gap: 0 1.2rem; }
 .bs .bs-barbeiros-lista li { display: grid; grid-template-rows: auto 1fr; gap: 1rem; }
 .bs .bs-barbeiros-lista .bs-quadro { height: 66vw; max-height: 34rem; }
 .bs .bs-barbeiros-lista li:nth-child(odd) .bs-quadro { margin-left: calc(-1 * var(--goteira)); margin-right: calc(-.6rem - var(--corte) / 2 + 3px); clip-path: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%); }
@@ -87,7 +90,7 @@ export const RISCA_CSS = `
 .bs .bs-dados { margin-top: 1.5rem; display: grid; gap: 1.1rem; }
 .bs .bs-dados dt { font-weight: 600; }
 .bs .bs-dados dd { font-size: 1.25rem; font-weight: 700; }
-.bs [data-bs-dado="endereco"] dd { font-family: var(--d-display); font-weight: 900; font-style: italic; font-size: clamp(1.9rem, 8.4vw, 4rem); line-height: 1.02; letter-spacing: -.02em; }
+.bs [data-bs-dado="endereco"] dd { font-family: var(--d-display); font-weight: 900; font-style: italic; font-size: clamp(1.9rem, 8.4vw, 4rem); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
 .bs [data-bs-dado="endereco"] a { text-decoration: none; }
 .bs .bs-contato .bs-caixa { display: flex; flex-direction: column; }
 .bs .bs-contato .bs-quadro { order: 2; width: 100vw; height: 84vw; max-height: 44rem; margin-top: calc(1.5rem - var(--d) * .4); margin-left: calc(50% - 50vw); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }
@@ -106,7 +109,7 @@ export const RISCA_CSS = `
   .bs .bs-galeria-lista li:nth-child(-n + 2) .bs-quadro { height: 30rem; }
   .bs .bs-corte { position: static; width: auto; transform: none; padding: .9rem 1rem 1.6rem 0; }
   .bs .bs-ritual-lista { grid-template-columns: repeat(3, 1fr); }
-  .bs .bs-ritual-lista li { margin-left: 0; margin-top: calc((2 - var(--i)) * 3rem); align-content: start; }
+  .bs .bs-ritual-lista li { margin-top: calc((2 - var(--i)) * 3rem); align-content: start; }
   .bs .bs-barbeiros-lista .bs-quadro { height: 34rem; }
   .bs .bs-barbeiros { --corte: 7rem; }
 }
