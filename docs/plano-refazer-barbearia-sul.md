@@ -9,7 +9,7 @@ trabalho: `claude/gallant-shannon-nwhnw7`, a partir da padrão
 - [x] Item 1: base nova, `parede` e `risca`
 - [x] Item 2: `lateral`, `pedido` e a prova de olhar
 - [x] Item 3: textos, demos salvas, listas, testes
-- [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
