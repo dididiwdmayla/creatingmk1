@@ -1244,8 +1244,8 @@ arquivos e relatórios. São 36 combinações no registro atual (9 × 4). O test
 sem sobreposição ou ID duplicado. `--skin=<id>` filtra explicitamente o alvo;
 sem filtro, o laço percorre todas as combinações.
 
-**Para as próximas QUATRO migrações** (a tatuagem foi a segunda, a chapa
-burger a terceira, a multimarcas a quarta): remover a
+**Para as DUAS migrações que faltam** (`imobiliaria-curada` e
+`petshop-focinho-feliz`; a última feita foi a Barbearia Sul): remover a
 entrada de `PRESETS_SEM_VARIANTES`, adicionar suas variantes em
 `VARIANTES_POR_SKIN` e manter o teste verde. Não
 reintroduzir uma lista só de skins nem confiar que quatro presets existem só
