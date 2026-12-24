@@ -7,7 +7,7 @@ trabalho: `claude/gallant-shannon-nwhnw7`, a partir da padrão
 ## Andamento
 
 - [x] Item 1: base nova, `parede` e `risca`
-- [ ] Item 2: `lateral`, `pedido` e a prova de olhar
+- [x] Item 2: `lateral`, `pedido` e a prova de olhar
 - [ ] Item 3: textos, demos salvas, listas, testes
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
@@ -20,17 +20,17 @@ aparece em foto. A ideia de cada uma é a ESTRUTURA da página.
 | | `parede` | `risca` | `lateral` | `pedido` |
 |---|---|---|---|---|
 | Ideia, como estrutura | A página é uma parede de fotos encostadas, sem margem, e cada foto abre um serviço com preço. | Um corte na diagonal, sempre no mesmo ângulo, separa foto de informação da abertura ao rodapé. | A foto fica parada numa coluna na borda da tela e o texto passa ao lado dela. | A página é um pedido de horário aberto: tocar num serviço soma no total, e o total acompanha até o fim. |
-| O nome na primeira tela | dentro de um bloco vermelho encaixado entre as fotos, como mais uma peça da parede | gigante e inclinado, com duas riscas finas atravessando as letras | em linhas empilhadas na coluna larga, na altura da tela | grande, logo abaixo da foto e acima dos serviços que já dá para tocar |
-| Fundo | cinza de concreto (claro) | laranja (claro) | verde-garrafa (escuro) | lilás claro (claro) |
-| Outras cores | tinta quase preta, vermelho, branco | preto, branco | amarelo-manteiga, branco quente | branco, ameixa quase preta |
+| O nome na primeira tela | dentro de um bloco vermelho encaixado entre as fotos, como mais uma peça da parede | gigante e inclinado, com uma risca fina cortando cada linha | em linhas empilhadas na coluna larga, na altura da tela | grande, logo abaixo da foto e acima dos serviços que já dá para tocar |
+| Fundo | cinza de concreto (claro) | laranja (claro) | verde-garrafa (escuro) | verde-limão (claro) |
+| Outras cores | tinta quase preta, vermelho, branco | preto, branco | amarelo-manteiga, branco quente | branco, tinta quase preta |
 | Título | Anton | Kanit 900 itálica | Gloock | Onest 900 |
 | Corpo | Archivo | Hanken Grotesk | Instrument Sans | Onest |
 | Abertura | mosaico: foto, nome, foto, botão como peça | nome em cima, foto sangrada cortada na diagonal embaixo | coluna de texto e coluna de foto, de cima a baixo | foto no alto, nome, quatro serviços tocáveis, botão largo |
-| Serviços | parede de blocos de cor, dois por linha, preço grande | faixas com o preço num paralelogramo | nome, preço embaixo e foto parada ao lado | lista marcável numa folha branca, com total |
-| Galeria | mosaico de borda a borda, com serviço e preço sob a foto | cinco faixas na diagonal que se encaixam | a coluna larga vira foto e o título fica parado na estreita | fotos altas que passam para o lado, com "quero este" |
-| Equipe | duas fotos encostadas e um bloco de texto sob cada | uma foto cortada em duas metades na diagonal | foto na coluna, texto ao lado, um embaixo do outro | dois cartões deitados, foto redonda de canto |
+| Serviços | parede de blocos de cor, dois por linha, preço grande | faixas com o preço num paralelogramo | nome, preço embaixo e uma tira de fotos parada ao lado | lista marcável numa folha branca, com total |
+| Galeria | mosaico de borda a borda, com serviço e preço sob a foto | cinco faixas na diagonal que se encaixam | a coluna larga vira foto e o título fica parado na estreita | fotos altas que passam para o lado, sob o título "Quero igual a este" |
+| Equipe | duas fotos encostadas e um bloco de texto sob cada | uma foto cortada em duas metades na diagonal | foto na coluna, texto ao lado, um embaixo do outro | dois cartões deitados, foto num lado e texto no outro |
 | Contato | bloco de tinta e foto da casa encostados | endereço enorme no laranja, foto cortada | dados na coluna larga, casa na coluna parada | folha branca com linhas tocáveis |
-| Movimento só dela | as peças da abertura assentam, uma de cada vez | as duas riscas correm pelo nome uma vez | a foto da coluna desliza de leve dentro da moldura com a rolagem | a barra do pedido sobe quando o primeiro serviço é tocado |
+| Movimento só dela | as peças da abertura assentam, uma de cada vez | a risca corre pelo nome uma vez | a foto da coluna desliza de leve dentro da moldura com a rolagem | a barra do pedido sobe quando o primeiro serviço é tocado |
 
 Ordem das seções:
 
@@ -62,3 +62,55 @@ na `lateral` (escuras); `marfim` abre na `parede` (clara).
   Os rótulos de seção viram os links do menu, e não etiqueta acima do título.
 - Nenhum texto fica por cima de foto: legenda tem bloco próprio.
 - Serviços: oito, na escada 99/199/499/999.
+- O lilás da `pedido` virou verde-limão e os cantos ficaram retos: a prova leu
+  o lilás como salão ou clínica, e o redondo como aplicativo. Duas faixas de foto
+  de borda a borda trazem a barbearia para o meio do pedido.
+- `equipe-1.webp` foi recortada: a original mostrava um barbeiro de máscara.
+- O combo é "Degradê e barba" (199): "Corte e barba" saía mais caro que a soma.
+
+## Prova de olhar
+
+Subagente que só recebeu as imagens, sem código e com os nomes trocados por letras.
+
+### Rodada 1 (as doze variantes, nome "Barbearia Central", 390 px)
+
+1. **Parece desenho?** `espuma` (a pior), `espelho` e `rolo`; em parte `cadeira`,
+   `folhinha`, `couro` e `pente`. Nenhuma da Sul.
+2. **Acreditaria?** `parede` (a mais convincente), `risca`, `degrade`, `lateral`;
+   com ressalva `folhinha`, `pedido` ("tela de aplicativo", o lilás lembra salão)
+   e `pente`; dúvida em `cadeira` e `couro`; não em `espuma`, `espelho` e `rolo`.
+3. **Vazia ou simples?** `lateral` a mais vazia, `pedido` simples demais;
+   trechos de `degrade`, `pente` e `couro`.
+4. **Pares** (0 a 10): `couro`/`rolo` 6, `pente`/`degrade` 5, `cadeira`/`espelho` 5,
+   `folhinha`/`couro` 4, `espuma`/`pente` 4; nenhum é cópia. Entre as da Sul: `parede`/`risca` 4,
+   `lateral`/`pedido` 2.
+
+Notas: `parede` 8, `risca` 7,5, `folhinha` 7, `degrade` 7, `lateral` 6, `pedido` 6,
+`pente` 6, `couro` 5,5, `cadeira` 5, `rolo` 4,5, `espelho` 4, `espuma` 3.
+
+Corrigido na Sul: cortes do nome e legendas da `risca`; três fotos na abertura,
+tira de fotos nos serviços e blocos inteiros na `lateral`; caixas de marcar, cor e
+vãos da `pedido`; folga e preços da `parede`; foto do barbeiro de máscara.
+
+Visto fora da Sul, sem mexer: em `couro`, `pente` e `degrade` o link "Ver…" nasce
+sob o botão do WhatsApp; no `espelho` ele encosta em "O que fazemos"; em `cadeira`
+e `espuma` a barra fixa corta o título da seção.
+
+### Rodada 2 (as quatro da Sul e a primeira tela das outras oito)
+
+1. **Parece desenho?** Nenhuma da Sul.
+2. **Acreditaria?** `parede` e `lateral` sim; `risca` sim, com ressalva (muito
+   laranja); `pedido` "não de cara", ainda lembra aplicativo.
+3. **Vazia ou simples?** `pedido` sim; `lateral` em pontos; `parede` e `risca` não.
+4. **Pares:** `parede`/`risca` 4, `parede`/`lateral` 4, `risca`/`pedido` 3,
+   `parede`/`pedido` 3, os outros 2. Com as de fora, o mais próximo é
+   `risca`/`degrade`, 5.
+
+Notas: `parede` 7,5, `lateral` 7, `risca` 6,5, `pedido` 5. "Nenhuma passa de 8
+enquanto a equipe não tiver nome e rosto."
+
+Corrigido depois dela: uma risca só por linha; fotos da galeria recentradas;
+títulos da equipe alinhados; o salão no lugar da terceira foto da `parede`; a casa
+deitada no contato da `lateral` e outra tira nos serviços; cantos retos e faixas
+de foto na `pedido`; o preço do combo. Não houve terceira rodada, então estas
+notas são de antes dessas correções.

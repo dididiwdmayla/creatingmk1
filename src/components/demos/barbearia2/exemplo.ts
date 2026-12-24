@@ -10,7 +10,8 @@ import type { DemoData, DemoServico } from "@/lib/demos/types";
  * 2. **Serve para quem trabalha sozinho e para casa com equipe.** `barbeiros`
  *    fala de especialidade, nunca de quantas pessoas são.
  * 3. **Nenhum depoimento de exemplo.** A skin não tem seção para eles.
- * 4. Preços na escada 99/199/499/999; são ponto de partida para o operador.
+ * 4. Preços na escada 99/199/499/999; são ponto de partida para o operador. O
+ *    combo nunca sai mais caro que as partes (degradê 199 + barba 99).
  * 5. O `subtitulo` de cada item da galeria é o NOME de um serviço: é por ele
  *    que a foto encontra o preço (ver `precoDoCorte` em ./Skin.tsx). O
  *    `detalhe` marca o corte da semana, que é sempre o primeiro.
@@ -19,8 +20,8 @@ const CATALOGO: readonly (readonly [nome: string, precoValor: number])[] = [
   ["Degradê", 199],
   ["Corte social", 99],
   ["Barba", 99],
-  ["Risca ou desenho", 99],
-  ["Corte e barba", 199],
+  ["Risca", 99],
+  ["Degradê e barba", 199],
   ["Corte na tesoura", 199],
   ["Platinado", 499],
   ["Sobrancelha", 99],
@@ -74,7 +75,7 @@ export const BARBEARIA2_EXEMPLO: DemoData = {
         { titulo: "Topo na tesoura", subtitulo: "Corte na tesoura" },
         { titulo: "Barba alinhada", subtitulo: "Barba" },
         { titulo: "Degradê alto", subtitulo: "Degradê" },
-        { titulo: "Risca dupla", subtitulo: "Risca ou desenho" },
+        { titulo: "Risca dupla", subtitulo: "Risca" },
       ],
     },
     barbeiros: {

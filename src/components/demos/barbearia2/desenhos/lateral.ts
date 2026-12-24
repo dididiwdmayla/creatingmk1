@@ -11,7 +11,7 @@
 export const LATERAL_CSS = `
 .bs { --lado: 38vw; --ar: clamp(1rem, 4vw, 4.5rem); --av: .545; }
 .bs .bs-secao { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; border-top: 1px solid var(--d-border); }
-.bs :is(.bs-servicos, .bs-barbeiros, .bs-contato) { padding-right: var(--lado); }
+.bs :is(.bs-servicos, .bs-barbeiros) { padding-right: var(--lado); }
 .bs .bs-caixa { position: static; width: 100%; padding: var(--d-sec-y) var(--ar); }
 .bs .bs-lado { position: absolute; z-index: 1; inset: 0 0 0 auto; width: var(--lado); overflow: visible; }
 .bs .bs-lado > img { position: sticky; inset: auto; top: 0; height: 100svh; max-height: 100%; }
@@ -32,7 +32,7 @@ export const LATERAL_CSS = `
 .bs .bs-slogan { font-family: var(--d-display); font-size: clamp(1.75rem, 7.4vw, 2.6rem); line-height: 1.1; text-wrap: balance; }
 .bs .bs-apoio { margin-top: .5rem; font-weight: 600; }
 .bs .bs-hero-p { margin-top: .8rem; color: var(--d-muted); }
-.bs .bs-hero .bs-acoes { grid-area: 3 / 1; align-self: stretch; align-content: start; display: grid; justify-items: start; gap: .5rem; padding: 1.4rem var(--ar); border-top: 1px solid var(--d-border); }
+.bs .bs-hero .bs-acoes { grid-area: 3 / 1; align-self: stretch; align-content: center; display: grid; justify-items: start; gap: .5rem; padding: 1.4rem var(--ar); border-top: 1px solid var(--d-border); }
 .bs .bs-botao { padding-inline: 1.3rem; }
 .bs .bs-hero .bs-botao { width: 100%; min-height: 4.25rem; font-size: 1.15rem; }
 .bs .bs-foto-hero { grid-area: 1 / 2; }
@@ -77,7 +77,7 @@ export const LATERAL_CSS = `
 .bs .bs-galeria-lista .bs-quadro { aspect-ratio: 1; }
 .bs .bs-corte { display: grid; align-content: center; background: var(--d-bg-elev); padding: 1rem clamp(.8rem, 2.5vw, 2.5rem) 1.2rem; }
 .bs .bs-corte h3 { font-size: clamp(1.5rem, 6.2vw, 3rem); }
-.bs .bs-corte-selo { width: fit-content; margin-bottom: .8rem; padding: .1rem .55rem; background: var(--d-accent-2); color: var(--d-accent-3); font-weight: 700; line-height: 1.2; }
+.bs .bs-corte-selo { width: fit-content; margin-bottom: .8rem; padding: .15rem .45rem; font-size: clamp(.8rem, 3.35vw, 1.0625rem); white-space: nowrap; background: var(--d-accent-2); color: var(--d-accent-3); font-weight: 700; line-height: 1.2; }
 .bs .bs-corte-servico { display: grid; margin-top: .5rem; line-height: 1.3; color: var(--d-text); }
 .bs .bs-corte-servico b { font-weight: 700; font-size: 1.2rem; }
 
@@ -94,11 +94,18 @@ export const LATERAL_CSS = `
 .bs .bs-dados dt { color: var(--d-muted); }
 .bs .bs-dados dd { margin-top: .1rem; font-size: 1.2rem; text-wrap: balance; }
 .bs .bs-contato .bs-acoes { margin-top: 2rem; }
-.bs .bs-contato .bs-lado[data-bs-padrao] img { object-position: 68% 50%; }
+/* No celular a casa entra deitada, de borda a borda: na coluna estreita não se via o salão. */
+.bs .bs-contato .bs-caixa { padding-top: 0; }
+.bs .bs-contato .bs-lado { position: relative; width: calc(100% + 2 * var(--ar)); margin: 0 calc(-1 * var(--ar)) 2.5rem; aspect-ratio: 5 / 4; }
+.bs .bs-contato .bs-lado > img { position: absolute; height: 100%; }
 .bs .bs-rodape { width: 100%; padding: 0 var(--ar) 1.6rem; color: var(--d-muted); }
 
 @media (min-width: 720px) {
-  .bs { --lado: 38vw; }
+  .bs .bs-contato { padding-right: var(--lado); }
+  .bs .bs-contato .bs-caixa { padding-top: var(--d-sec-y); }
+  .bs .bs-contato .bs-lado { position: absolute; width: var(--lado); margin: 0; aspect-ratio: auto; }
+  .bs .bs-contato .bs-lado > img { position: sticky; height: 100svh; }
+  .bs .bs-contato .bs-lado[data-bs-padrao] img { object-position: 68% 50%; }
   .bs .bs-ritual .bs-caixa, .bs .bs-agendamento .bs-caixa, .bs .bs-manifesto .bs-caixa { padding-block: calc(var(--d-sec-y) * 1.1); }
   .bs .bs-ritual-lista h3 { font-size: 2.2rem; }
   .bs .bs-hero { grid-template-rows: auto 1fr auto auto; row-gap: 0; }

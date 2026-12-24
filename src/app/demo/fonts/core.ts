@@ -138,8 +138,8 @@ const dmSerif = DM_Serif_Display({
   style: ["normal", "italic"],
 });
 
-// Sans neutra compartilhada por duas skins: corpo de texto da barbearia2
-// (Archivo 400/500, nunca itálico no material bruto dela) e corpo/rótulos/
+// Sans neutra compartilhada: corpo do tema de origem da multimarcas (a
+// variante `parede` da barbearia2 usa arquivo próprio) e corpo/rótulos/
 // preços da "Tatuagem Pigmento Vivo" (400/500/600/700 + itálico — sem
 // família monoespaçada separada lá, `mono`/`destaque` reaproveitam esta
 // mesma fonte). Pesos e itálico somados cobrem os dois usos.

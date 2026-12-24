@@ -11,12 +11,16 @@ export const PEDIDO_CSS = `
 .bs h3 { font-weight: 800; letter-spacing: -.02em; }
 .bs .bs-titulo { font-size: clamp(2.3rem, 9.8vw, 4.5rem); line-height: 1.02; }
 .bs .bs-lide { margin-top: .8rem; font-size: 1.12rem; }
-.bs .bs-botao { border-radius: 99px; }
+.bs .bs-botao { border-radius: var(--r); }
+/* Faixa de foto de borda a borda: a barbearia aparece no meio do pedido. */
+.bs .bs-faixa { height: clamp(13rem, 58vw, 27rem); }
+.bs :is(.bs-servicos, .bs-manifesto) { padding-top: 0; }
+.bs .bs-faixa + .bs-caixa { padding-top: 2.4rem; }
 
 .bs .bs-hero { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 5.5rem; }
-.bs .bs-hero > * { margin-inline: var(--goteira); }
+.bs .bs-hero > :not(.bs-foto-hero) { margin-inline: var(--goteira); }
 .bs .bs-topo { order: 0; padding: 0; }
-.bs .bs-foto-hero { order: 1; flex: 1 1 9rem; min-height: 9rem; max-height: 24rem; border-radius: var(--r); }
+.bs .bs-foto-hero { order: 1; flex: 1 1 9rem; min-height: 9rem; max-height: 24rem; }
 .bs .bs-foto-hero[data-bs-padrao] img { object-position: 50% 28%; }
 .bs .bs-hero > .bs-nome-caixa { order: 2; margin-top: 1rem; }
 .bs .bs-hero > .bs-hero-texto { order: 3; }
@@ -43,7 +47,7 @@ export const PEDIDO_CSS = `
 .bs .bs-hero .bs-botao { width: 100%; font-size: 1.15rem; }
 
 /* A folha do pedido: linhas de marcar, com a escolhida pintada. */
-.bs .bs-servicos-lista { margin-top: 1.4rem; padding: .5rem; border-radius: calc(var(--r) + .5rem); background: var(--d-bg-elev); }
+.bs .bs-servicos-lista { margin-top: 1.4rem; padding: .5rem; border-radius: var(--r); background: var(--d-bg-elev); }
 .bs .bs-servicos-lista li { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; align-items: center; min-height: 4.75rem; padding: .8rem 1rem .8rem 3.4rem; border-radius: var(--r); transition: background .18s, color .18s; }
 .bs .bs-servicos-lista h3 { position: static; font-size: 1.25rem; line-height: 1.15; }
 .bs .bs-servicos-lista h3::before { position: absolute; left: 1.1rem; top: 50%; width: 1.4rem; height: 1.4rem; margin-top: -.7rem; }
@@ -55,11 +59,11 @@ export const PEDIDO_CSS = `
 .bs .bs-servicos-lista li:has(:checked)::before, .bs .bs-servicos-lista li:has(:checked) + li::before { opacity: 0; }
 .bs .bs-servicos-lista li:has(:focus-visible) { outline: 3px solid var(--d-text); outline-offset: -3px; }
 
-.bs .bs-barra { position: fixed; z-index: 80; left: 14px; right: calc(14px + 52px + 10px); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 52px; padding: .3rem .35rem .3rem 1.1rem; border-radius: 26px; background: var(--d-text); color: var(--d-bg-elev); box-shadow: 0 .4rem 1.4rem rgb(0 0 0 / .3); }
+.bs .bs-barra { position: fixed; z-index: 80; left: 14px; right: calc(14px + 52px + 10px); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 52px; padding: .3rem .35rem .3rem 1.1rem; border-radius: calc(var(--r) + .3rem); background: var(--d-text); color: var(--d-bg-elev); box-shadow: 0 .4rem 1.4rem rgb(0 0 0 / .3); }
 .bs .bs-barra-itens { display: grid; min-width: 0; line-height: 1.2; }
 .bs .bs-barra-itens span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
 .bs .bs-barra-itens strong { font-size: 1.1rem; }
-.bs .bs-barra-cta { flex: none; display: grid; place-items: center; max-width: 9rem; min-height: 42px; padding: .2rem .95rem; border-radius: 21px; background: var(--d-bg); color: var(--d-text); font-weight: 700; font-size: .95rem; line-height: 1.1; text-align: center; }
+.bs .bs-barra-cta { flex: none; display: grid; place-items: center; max-width: 9rem; min-height: 42px; padding: .2rem .95rem; border-radius: var(--r); background: var(--d-bg); color: var(--d-text); font-weight: 700; font-size: .95rem; line-height: 1.1; text-align: center; }
 /* Com a barra no ar, o botão fixo de WhatsApp fica só com o ícone (no alto da
    página ele é largo e cairia sobre a barra) e o rodapé ganha a altura dela. */
 body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; animation: none; }
@@ -70,7 +74,7 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs .bs-ritual-lista { margin-top: 1.4rem; display: grid; }
 .bs .bs-ritual-lista li { position: relative; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding-bottom: 1.6rem; }
 .bs .bs-ritual-lista li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.5rem - 2px); top: 3rem; bottom: 0; width: 4px; background: var(--d-accent); }
-.bs .bs-passo { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--d-accent); color: var(--d-accent-ink); font-weight: 900; font-size: 1.3rem; }
+.bs .bs-passo { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--r); background: var(--d-accent); color: var(--d-accent-ink); font-weight: 900; font-size: 1.3rem; }
 .bs .bs-ritual-lista h3 { font-size: 1.35rem; padding-top: .35rem; }
 
 /* Fotos altas que passam para o lado; a borda da seguinte sempre aparece. */
@@ -82,7 +86,7 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs .bs-galeria-lista li { position: relative; }
 .bs .bs-corte { display: grid; padding: .8rem .3rem 0; }
 .bs .bs-corte h3 { font-size: 1.35rem; }
-.bs .bs-corte-selo { position: absolute; top: .75rem; left: .75rem; padding: .2rem .8rem; border-radius: 99px; background: var(--d-accent); color: var(--d-accent-ink); font-weight: 700; }
+.bs .bs-corte-selo { position: absolute; top: .75rem; left: .75rem; padding: .2rem .7rem; border-radius: var(--r); background: var(--d-accent); color: var(--d-accent-ink); font-weight: 700; }
 .bs .bs-corte-servico { display: flex; justify-content: space-between; gap: 1rem; }
 .bs .bs-corte-servico b { font-weight: 800; white-space: nowrap; }
 
@@ -95,7 +99,7 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs .bs-item-texto { margin-top: .3rem; color: var(--d-muted); }
 
 .bs .bs-agendamento { padding-bottom: 0; }
-.bs .bs-agendamento .bs-caixa { padding: 2.2rem 1.4rem 1.4rem; border-radius: calc(var(--r) + .5rem); background: var(--d-accent); color: var(--d-accent-ink); }
+.bs .bs-agendamento .bs-caixa { padding: 2.2rem 1.4rem 1.4rem; border-radius: var(--r); background: var(--d-accent); color: var(--d-accent-ink); }
 .bs .bs-agendamento .bs-botao { width: 100%; margin-top: 1.6rem; min-height: 4rem; background: var(--d-bg); color: var(--d-text); font-size: 1.2rem; }
 
 /* O recado e o contato são um bloco só: sem faixa vazia entre os dois. */
@@ -114,10 +118,11 @@ body:has(.bs-barra) .d-zap b { max-width: 0; padding-inline: 0; opacity: 0; anim
 .bs .bs-rodape { margin-top: 2rem; }
 
 @media (min-width: 1000px) {
-  .bs .bs-hero { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr auto auto auto 1fr; column-gap: 3.5rem; min-height: min(100svh, 60rem); padding: 0 var(--goteira) 2rem; }
-  .bs .bs-hero > * { margin-inline: 0; }
+  .bs .bs-hero { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr auto auto auto 1fr; column-gap: 3.5rem; min-height: min(100svh, 60rem); padding: 0 var(--goteira) 0 0; }
+  .bs .bs-topo { padding-left: var(--goteira); }
+  .bs .bs-hero > :not(.bs-foto-hero) { margin-inline: 0; }
   .bs .bs-topo { grid-area: 1 / 1 / 2 / 3; }
-  .bs .bs-foto-hero { grid-area: 2 / 1 / 7 / 2; max-height: none; }
+  .bs .bs-foto-hero { grid-area: 2 / 1 / 7 / 2; max-height: none; border-radius: 0; }
   .bs .bs-hero > .bs-nome-caixa { grid-area: 2 / 2; align-self: end; }
   .bs .bs-nome { --base: 6.2vw; }
   .bs .bs-hero > .bs-hero-texto { grid-area: 3 / 2; }

@@ -100,7 +100,7 @@ export const PEDIDO: Theme = {
   id: "pedido",
   nome: "Pedido (verde-limão, branco e preto)",
   ...BASE,
-  raio: "0.875rem",
+  raio: "0.5rem",
   paleta: {
     fundo: "#c9ed5f",
     fundoAlt: "#e8f6bd",

@@ -27,7 +27,7 @@ export const PAREDE_CSS = `
 .bs .bs-hero .bs-botao { min-height: 4rem; padding-inline: var(--peca); justify-content: flex-start; background: var(--d-accent-2); color: var(--d-accent-3); font-family: var(--d-display); font-size: 1.7rem; font-weight: 400; }
 .bs .bs-hero .bs-link { min-height: 100%; justify-content: center; padding-inline: .5rem; background: var(--d-bg-alt); text-align: center; line-height: 1.2; }
 .bs .bs-foto-c { grid-area: 6 / 1 / 7 / 11; }
-.bs .bs-foto-c[data-bs-padrao] img { object-position: 50% 34%; }
+.bs .bs-foto-c[data-bs-padrao] img { object-position: 50% 76%; }
 @keyframes bs-assenta { from { transform: scale(1.06); } }
 @media (prefers-reduced-motion: no-preference) {
   .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-hero .bs-quadro img { animation: bs-assenta .9s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -70,7 +70,7 @@ export const PAREDE_CSS = `
 .bs .bs-barbeiros-lista li { display: grid; grid-template-rows: auto 1fr; }
 .bs .bs-barbeiros-lista .bs-quadro { aspect-ratio: 3 / 4; }
 .bs .bs-barbeiro-texto { padding: var(--peca); background: var(--d-bg-elev); }
-.bs .bs-barbeiro-texto h3 { font-size: 1.55rem; }
+.bs .bs-barbeiro-texto h3 { font-size: clamp(1.25rem, 5.7vw, 1.8rem); }
 .bs .bs-item-sub, .bs .bs-item-detalhe { margin-top: .2rem; font-weight: 700; }
 .bs .bs-item-texto { margin-top: .4rem; }
 

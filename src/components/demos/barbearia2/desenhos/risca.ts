@@ -21,16 +21,13 @@ export const RISCA_CSS = `
 .bs .bs-nome { --base: min(25vw, 13rem); position: relative; width: fit-content; max-width: 100%; margin-left: -.03em; font-weight: 900; font-style: italic; line-height: .9; letter-spacing: calc(-.02em + var(--d-hero-espaco)); padding-block: .06em .1em; }
 .bs[data-bs-alinha="centro"] .bs-nome { margin-inline: auto; }
 .bs[data-bs-alinha="direita"] .bs-nome { margin-inline: auto 0; }
-/* Duas riscas finas atravessam CADA linha pelo meio, no ângulo da página: o corte
-   se lê como letra cortada, e não como falha numa palavra só. */
+/* Uma risca fina corta CADA linha pelo meio, no ângulo da página: letra cortada
+   de propósito, e não falha numa palavra só. */
 .bs .bs-linha { position: relative; }
-.bs .bs-linha::before, .bs .bs-linha::after { content: ""; position: absolute; left: -2%; width: 104%; top: 50%; height: max(1.5px, .03em); background: var(--d-bg); transform: rotate(var(--ang)); }
-.bs .bs-linha::before { margin-top: -.055em; }
-.bs .bs-linha::after { margin-top: .055em; }
+.bs .bs-linha::after { content: ""; position: absolute; left: -2%; width: 104%; top: 50%; height: max(2px, .045em); background: var(--d-bg); transform: rotate(var(--ang)); }
 @keyframes bs-risca { from { transform: rotate(var(--ang)) translateX(-105%); } }
 @media (prefers-reduced-motion: no-preference) {
-  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha::before { animation: bs-risca .5s .35s cubic-bezier(.6, 0, .2, 1) backwards; }
-  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha::after { animation: bs-risca .45s .6s cubic-bezier(.6, 0, .2, 1) backwards; }
+  .bs:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .bs-linha::after { animation: bs-risca .5s .4s cubic-bezier(.6, 0, .2, 1) backwards; }
 }
 .bs .bs-hero-texto { margin-top: .9rem; }
 .bs .bs-slogan { font-size: 1.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
@@ -49,12 +46,14 @@ export const RISCA_CSS = `
 .bs .bs-servicos .bs-link { margin-top: 1.6rem; }
 
 /* Galeria: cinco fotos que se encaixam, com a legenda deitada no corte entre elas. */
-.bs .bs-galeria { --faixa: 5.4rem; --alto: 82vw; padding-bottom: calc(var(--d) + 1rem); }
+.bs .bs-galeria { --faixa: 5.4rem; --alto: 94vw; padding-bottom: calc(var(--d) + 1rem); }
 .bs .bs-galeria .bs-caixa { width: 100%; }
 .bs .bs-galeria-titulo { width: min(100% - 2 * var(--goteira), 76rem); margin-inline: auto; }
 .bs .bs-galeria-lista { margin-top: .75rem; }
 .bs .bs-galeria-lista li { padding-bottom: 0; margin-bottom: calc(var(--faixa) - var(--d)); }
 .bs .bs-galeria-lista .bs-quadro { height: var(--alto); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }
+.bs .bs-galeria-lista .bs-quadro[data-bs-slot="galeria-2"][data-bs-padrao] img { object-position: 60% 85%; }
+.bs .bs-galeria-lista .bs-quadro[data-bs-slot="galeria-3"][data-bs-padrao] img { object-position: 50% 48%; }
 .bs .bs-corte { position: absolute; left: 0; top: calc(100% + var(--faixa) / 2); width: calc(100% / cos(12.4deg)); padding-inline: var(--goteira) calc(var(--goteira) + .5rem); transform: translateY(-50%) rotate(var(--ang)); transform-origin: 0 50%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .1rem 1rem; line-height: 1.15; }
 .bs .bs-corte h3 { grid-area: 1 / 1; font-size: clamp(1.6rem, 6.8vw, 2rem); line-height: 1.05; }
 .bs .bs-corte-servico { display: contents; }
@@ -76,7 +75,7 @@ export const RISCA_CSS = `
 .bs .bs-barbeiros-lista .bs-quadro { height: 66vw; max-height: 34rem; }
 .bs .bs-barbeiros-lista li:nth-child(odd) .bs-quadro { margin-left: calc(-1 * var(--goteira)); margin-right: calc(-.6rem - var(--corte) / 2 + 3px); clip-path: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%); }
 .bs .bs-barbeiros-lista li:nth-child(even) .bs-quadro { margin-right: calc(-1 * var(--goteira)); margin-left: calc(-.6rem - var(--corte) / 2 + 3px); clip-path: polygon(var(--corte) 0, 100% 0, 100% 100%, 0 100%); }
-.bs .bs-barbeiro-texto h3 { font-size: clamp(1.4rem, 6vw, 2.4rem); line-height: 1.02; }
+.bs .bs-barbeiro-texto h3 { font-size: clamp(1.4rem, 6vw, 2.4rem); line-height: 1.02; min-height: 2.04em; }
 .bs .bs-item-sub, .bs .bs-item-detalhe { margin-top: .4rem; font-weight: 700; }
 .bs .bs-item-texto { margin-top: .4rem; }
 
@@ -112,6 +111,7 @@ export const RISCA_CSS = `
   .bs .bs-ritual-lista li { margin-top: calc((2 - var(--i)) * 3rem); align-content: start; }
   .bs .bs-barbeiros-lista .bs-quadro { height: 34rem; }
   .bs .bs-barbeiros { --corte: 7rem; }
+  .bs .bs-barbeiro-texto h3 { min-height: 0; }
 }
 @media (min-width: 1000px) {
   .bs .bs-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto 1fr; min-height: min(100svh, 60rem); padding-bottom: calc(var(--d) * .6); }

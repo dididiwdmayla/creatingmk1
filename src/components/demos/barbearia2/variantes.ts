@@ -35,7 +35,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: RISCA,
     nome: "Risca — Corte na Diagonal",
     descricao:
-      "Uma diagonal só, da abertura ao rodapé, separa foto de informação, e duas riscas finas atravessam o nome. Laranja, rápida e esportiva.",
+      "Uma diagonal só, da abertura ao rodapé, separa foto de informação, e uma risca fina corta cada linha do nome. Laranja, rápida e esportiva.",
     fundo: "claro",
     ordem: ["hero", "servicos", "galeria", "ritual", "barbeiros", "manifesto", "agendamento", "contato"],
     slogan: "Risca, degradê e barba no contorno.",
@@ -43,8 +43,8 @@ const DECLARACOES: readonly Declaracao[] = [
       "Transição limpa, na altura que você pedir.",
       "Curto do lado, alinhado em cima.",
       "Linha reta na navalha.",
-      "Uma, duas ou o desenho inteiro.",
-      "Tudo na mesma cadeira.",
+      "Uma, duas ou um desenho inteiro.",
+      "Os dois na mesma cadeira.",
       "Só tesoura, com textura no topo.",
       "Descolorido, tonalizado e cortado.",
       "Contorno limpo na navalha.",
@@ -55,7 +55,7 @@ const DECLARACOES: readonly Declaracao[] = [
         cta: "Marcar horário",
         ctaSecundaria: "Ver preços",
       },
-      manifesto: { titulo: "Linha torta, não.", texto: "O contorno é conferido nos dois lados antes de você levantar." },
+      manifesto: { titulo: "Risca reta de ponta a ponta.", texto: "O contorno é conferido nos dois lados antes de você levantar." },
       servicos: { titulo: "Quanto custa" },
       ritual: {
         titulo: "Rápido de marcar",

@@ -271,7 +271,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
         {desenho === "parede" && (
           <>
             <Quadro slot="galeria-5" data={data} eager repetida classe="bs-foto-b" />
-            <Quadro slot="galeria-4" data={data} eager repetida classe="bs-foto-c" />
+            <Quadro slot="casa" data={data} eager repetida classe="bs-foto-c" />
           </>
         )}
         {desenho === "lateral" && (
@@ -322,6 +322,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     manifesto: () =>
       (s.manifesto?.titulo || s.manifesto?.texto) && (
         <section {...secao("manifesto")}>
+          {desenho === "pedido" && <Quadro slot="galeria-4" data={data} repetida classe="bs-faixa" />}
           <div className="bs-caixa">
             {titulo("manifesto")}
             {lide("manifesto")}
@@ -332,13 +333,14 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     servicos: () =>
       data.servicos.length > 0 && (
         <section {...secao("servicos")}>
+          {desenho === "pedido" && <Quadro slot="galeria-2" data={data} repetida classe="bs-faixa" />}
           <div className="bs-caixa">
             {titulo("servicos")}
             {lide("servicos")}
             {desenho === "lateral" && (
               <div className="bs-lado">
                 <div className="bs-tira">
-                  {["galeria-1", "galeria-2", "galeria-3"].map((slot) => (
+                  {["galeria-2", "casa", "galeria-1"].map((slot) => (
                     <Quadro key={slot} slot={slot} data={data} repetida />
                   ))}
                 </div>
