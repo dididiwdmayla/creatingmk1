@@ -16,6 +16,7 @@ export const VARIANTES_POR_SKIN = /** @type {Record<string, string[]>} */ ({
   "advocacia-acervo": ["acervo", "gabinete", "beca", "cartorio"],
   "estetica-estudio-nove": ["dia", "leque", "azulejo", "toalha"],
   "barbearia-editorial": ["cadeira", "fachada", "tabela", "rolo"],
+  "barbearia2-sul": ["parede", "risca", "lateral", "pedido"],
   "barbearia-brasileira": ["couro", "folhinha", "pente", "degrade"],
   "tatuagem-editorial": ["vitral", "decalque", "botica", "xilogravura"],
   "tatuagem-pigmento-vivo": ["aquarela", "boreal", "meia-noite", "terra"],

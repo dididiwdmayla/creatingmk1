@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" role="img" aria-label="Foto do salão">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(118 .5 .5)">
+      <stop offset="0" stop-color="#8f9290"/>
+      <stop offset=".52" stop-color="#5d605f"/>
+      <stop offset=".53" stop-color="#494c4b"/>
+      <stop offset="1" stop-color="#2c2e2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#g)"/>
+</svg>

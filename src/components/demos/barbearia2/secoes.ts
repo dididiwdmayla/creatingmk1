@@ -1,14 +1,12 @@
 import type { AnimacaoEntrada, SkinSecaoDef } from "@/lib/demos/types";
 
 /**
- * Contrato de seções da skin de barbearia2, na ordem default de render.
- * O editor usa esta lista para reordenar/ocultar e oferecer alinhamento;
- * a skin renderiza pela ordem efetiva (ver lib/demos/estrutura.ts).
+ * Contrato de seções da `barbearia2-sul`, na ordem default de render. O editor
+ * usa esta lista para reordenar/ocultar e oferecer alinhamento; a skin
+ * renderiza pela ordem efetiva (ver lib/demos/estrutura.ts).
  *
- * `hero` é fixa (abertura, com a navegação por cima). O material bruto não
- * tinha máquina de escrever em nenhum título — a entrada padrão dele é
- * fade/slide simples (CSS puro), então nenhuma seção oferece "typewriter"
- * em `entradaOptions` (mesmo critério de lancheria/secoes.ts).
+ * `hero` é fixa. Nenhuma seção oferece "typewriter". As opções de entrada são
+ * as de antes do redesenho: demo salva com qualquer uma delas segue válida.
  */
 const ENTRADAS: readonly AnimacaoEntrada[] = [
   "nenhuma",
@@ -23,7 +21,7 @@ export const BARBEARIA2_SECOES: SkinSecaoDef[] = [
   { id: "servicos", nome: "Serviços", entradaOptions: ENTRADAS },
   {
     id: "ritual",
-    nome: "O ritual",
+    nome: "Como funciona",
     alignOptions: ["esquerda", "centro"],
     entradaOptions: ENTRADAS,
   },

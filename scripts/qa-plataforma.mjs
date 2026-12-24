@@ -6481,7 +6481,7 @@ const LEADS_AUTOMACAO = () => [
     "Barbearia Dom Bigode & Filhos — Unidade Centro Histórico de Maringá",
     "barbearia",
     "barbearia2-sul",
-    "ardosia",
+    "lateral",
     { estado: "rodando", execucaoId: "cap-2", pedidoEm: iso(0.01), iniciadoEm: new Date(AGORA.getTime() - 60000).toISOString() },
   ),
   leadAutomatico("auto-3", "Pet Shop Focinho Molhado", "petshop", "petshop-focinho-feliz", "menta", {

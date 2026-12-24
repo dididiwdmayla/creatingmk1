@@ -402,6 +402,11 @@ export interface BarbeariaComposicao {
   desenho: "cadeira" | "fachada" | "tabela" | "rolo";
 }
 
+/** Composição da `barbearia2-sul`: um desenho (uma folha inteira) por variante. */
+export interface Barbearia2Composicao {
+  desenho: "parede" | "risca" | "lateral" | "pedido";
+}
+
 /** Composição da `barbearia-brasileira`: um desenho (uma folha inteira) por variante. */
 export interface Barbearia3Composicao {
   desenho: "couro" | "folhinha" | "pente" | "degrade";
@@ -566,6 +571,7 @@ export interface Theme {
   /** Knobs da identidade, injetados pela definição da skin. Nunca por URL pública. */
   lancheria?: TemaLancheria;
   barbearia?: BarbeariaComposicao;
+  barbearia2?: Barbearia2Composicao;
   barbearia3?: Barbearia3Composicao;
   tatuagem?: TatuagemComposicao;
   chapa?: ChapaComposicao;

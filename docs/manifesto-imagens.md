@@ -67,38 +67,25 @@ Total: **7 slots**.
 
 ## Barbearia Sul (`barbearia2-sul`)
 
-**Tema padrão:** `musgo` — **escuro**. `--d-bg: #101613` (verde-musgo quase preto) · `--d-accent: #B8863B` (latão).
+**Quatro identidades, o mesmo arquivo por slot**, em `public/demos/barbearia2/foto/`: `parede` (cinza e vermelho), `risca` (laranja), `lateral` (verde-garrafa) e `pedido` (verde-limão). O recorte é da folha de cada uma (`src/components/demos/barbearia2/desenhos/`), nunca do arquivo.
 
-**Tratamento CSS:** a skin trata sozinha. Galeria e equipe usam a classe `.d-foto-img`:
-```css
-.d-foto-img { filter: grayscale(1) brightness(0.85); transition: filter 0.5s var(--d-anim-ease); }
-.d-foto:hover .d-foto-img, .group:hover .d-foto-img { filter: grayscale(0) brightness(1); }
-```
-Preto-e-branco por padrão, cor revelada no hover/toque. **Entregar a foto em cor** — a conversão para P&B é só visual e reversível.
+**Tratamento CSS:** nenhum. A foto aparece em cor, como foi entregue, e nenhum texto fica por cima dela.
 
-Total: **7 slots**.
+Total: **9 slots**.
 
-| Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
+| Slot (`imagens.*`) | Arquivo | Alt atual | Proporção CSS | Seção |
 |---|---|---|---|---|
-| `galeria-1` | `galeria-1.webp` | título do corte ("CORTE Nº 014") | `aspect-[4/5]` | Galeria (arraste) |
-| `galeria-2` | `galeria-2.webp` | título do corte ("CORTE Nº 022") | `aspect-[4/5]` | Galeria (arraste) |
-| `galeria-3` | `galeria-3.webp` | título do corte ("CORTE Nº 031") | `aspect-[4/5]` | Galeria (arraste) |
-| `galeria-4` | `galeria-4.webp` | título do corte ("CORTE Nº 047") | `aspect-[4/5]` | Galeria (arraste) |
-| `galeria-5` | `galeria-5.webp` | título do corte ("CORTE Nº 058") | `aspect-[4/5]` | Galeria (arraste) |
-| `equipe-1` | `equipe-1.webp` | nome do barbeiro ("Seu Vicente") | `aspect-[3/4]` | Barbeiros |
-| `equipe-2` | `equipe-2.webp` | nome do barbeiro ("Bruno") | `aspect-[3/4]` | Barbeiros |
+| `hero` | `hero.webp` | vazio (decorativa) | quadrada, faixa ou coluna em pé | Hero |
+| `galeria-1` | `galeria-1.webp` | nome do corte | 1:1, 4:5, coluna ou diagonal | Galeria (corte da semana) |
+| `galeria-2` | `galeria-2.webp` | nome do corte | 1:1, 4:5, coluna ou diagonal | Galeria |
+| `galeria-3` | `galeria-3.webp` | nome do corte | 1:1, 4:5, coluna ou diagonal | Galeria |
+| `galeria-4` | `galeria-4.webp` | nome do corte | 1:1, 4:5, coluna ou diagonal | Galeria |
+| `galeria-5` | `galeria-5.webp` | nome do corte | 1:1, 4:5, coluna ou diagonal | Galeria |
+| `equipe-1` | `equipe-1.webp` | especialidade | faixa a retrato em pé | Equipe |
+| `equipe-2` | `equipe-2.webp` | especialidade | faixa a retrato em pé | Equipe |
+| `casa` | `casa.webp` | nome do negócio | faixa a retrato em pé | Contato |
 
-**Lista de produção:**
-
-| Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
-|---|---|---|---|---|
-| `galeria-1.webp` | Nuca recém-cortada com acabamento na navalha, close, sem rosto no quadro | Retrato 4:5 | 1000px | Tom médio, bom contraste (a skin converte para P&B) |
-| `galeria-2.webp` | Lateral da cabeça com degradê recém-feito, close, sem rosto no quadro | Retrato 4:5 | 1000px | Tom médio, bom contraste |
-| `galeria-3.webp` | Barba aparada com navalha, close no queixo, sem rosto completo | Retrato 4:5 | 1000px | Tom médio, bom contraste |
-| `galeria-4.webp` | Corte clássico finalizado visto de cima, sem rosto no quadro | Retrato 4:5 | 1000px | Tom médio, bom contraste |
-| `galeria-5.webp` | Detalhe de risco/desenho raspado na lateral do cabelo, close | Retrato 4:5 | 1000px | Tom médio, bom contraste |
-| `equipe-1.webp` | Barbeiro fundador, visto de perfil sem foco no rosto, avental de trabalho | Retrato 3:4 | 1000px | Tom médio, bom contraste |
-| `equipe-2.webp` | Barbeiro mais jovem, mãos ajustando a máquina, sem rosto em foco | Retrato 3:4 | 1000px | Tom médio, bom contraste |
+**Vale trocar por foto própria:** `galeria-2` (a atual é escura e mostra mais o pente que o corte), `galeria-3` (barba, também escura), `equipe-1` e `equipe-2` (hoje só mãos e tronco: a equipe é o ponto que mais denuncia um modelo pronto) e `hero` (a mesma cabeça abre as quatro).
 
 ---
 
@@ -367,7 +354,7 @@ Total: **15 slots**.
 | Skin | Total de slots |
 |---|---|
 | `barbearia-editorial` | 7 |
-| `barbearia2-sul` | 7 |
+| `barbearia2-sul` | 9 |
 | `barbearia-brasileira` | 7 |
 | `tatuagem-editorial` | 10 |
 | `tatuagem-pigmento-vivo` | 8 |
@@ -375,7 +362,7 @@ Total: **15 slots**.
 | `imobiliaria-curada` | 12 |
 | `multimarcas-vortice` | 11 |
 | `petshop-focinho-feliz` | 15 |
-| **Total geral** | **97** |
+| **Total geral** | **99** |
 
 ---
 
@@ -385,7 +372,7 @@ Skins do mesmo nicho compartilham o propósito de alguns slots — a mesma foto 
 
 | Slots | Skins | Por quê dá pra reaproveitar |
 |---|---|---|
-| `equipe-1`, `equipe-2` | `barbearia-editorial` ↔ `barbearia2-sul` | Ambas pedem retrato de barbeiro em ambiente de trabalho, sem rosto identificável, proporção próxima (3:4). A editorial não aplica filtro nestes slots; a Sul converte pra P&B por padrão (`grayscale(1) brightness(0.85)`) e revela cor no hover — a mesma foto em cor serve às duas, cada uma trata do seu jeito. |
+| `equipe-1`, `equipe-2` | `barbearia-editorial` ↔ `barbearia2-sul` | Ambas pedem retrato de barbeiro em ambiente de trabalho, sem rosto identificável, proporção próxima (3:4). Nenhuma das duas aplica filtro nestes slots. |
 | `portfolio-1` … `portfolio-8` | `tatuagem-editorial` ↔ `tatuagem-pigmento-vivo` | Ambas pedem foto de tatuagem finalizada na pele, close, sem rosto no quadro, proporção retrato próxima (4:5/3:4). A editorial converte tudo pra P&B de alto contraste (`grayscale(100%) contrast(1.25) brightness(0.75)`); a Pigmento Vivo mostra a cor original sem tratamento — a mesma foto colorida e bem exposta funciona nas duas (a editorial "apaga" a cor sozinha). |
 
 Fora esses dois pares (mesmo nicho, mesma pose/objeto), os demais slots de mesmo nome entre skins diferentes (ex.: `hero` em barbearia/tatuagem/lancheria/imobiliária/petshop) **não são intercambiáveis** — o assunto muda por completo de nicho para nicho (ambiente de barbearia ≠ estúdio de tatuagem ≠ fachada de imóvel ≠ pet).
@@ -408,13 +395,15 @@ Um prompt autocontido por slot, em português, pronto para uso em uma ferramenta
 
 ### Barbearia Sul (`barbearia2-sul`)
 
-- **`galeria-1`** — Nuca recém-cortada com acabamento reto feito na navalha, pele e cabelo em foco, sem rosto no quadro. Enquadramento retrato fechado, câmera próxima. Luz natural suave e neutra. Paleta neutra com bom contraste tonal (a imagem será convertida para preto-e-branco pela interface).
-- **`galeria-2`** — Lateral da cabeça mostrando um degradê recém-feito, textura do corte em destaque, sem rosto no quadro. Enquadramento retrato fechado. Luz suave e direcional. Paleta neutra, bom contraste tonal.
-- **`galeria-3`** — Barba aparada na navalha, close no queixo e pescoço, sem mostrar o rosto completo. Enquadramento retrato fechado. Luz suave lateral. Paleta neutra, bom contraste tonal.
-- **`galeria-4`** — Corte clássico finalizado, visto de cima/de trás, sem rosto no quadro. Enquadramento retrato médio. Luz natural difusa. Paleta neutra, bom contraste tonal.
-- **`galeria-5`** — Detalhe de um risco decorativo raspado na lateral do cabelo, close extremo, sem rosto. Enquadramento retrato fechado. Luz direcional suave. Paleta neutra, bom contraste tonal.
-- **`equipe-1`** — Barbeiro fundador, visto de perfil sem foco no rosto, vestindo roupa de trabalho simples, em ambiente de barbearia. Enquadramento retrato, plano médio. Luz natural suave vinda de uma janela lateral. Paleta neutra em tons terrosos, bom contraste tonal.
-- **`equipe-2`** — Barbeiro mais jovem, mãos ativas ajustando uma máquina de corte, rosto fora de foco. Enquadramento retrato, plano médio. Luz natural suave. Paleta neutra em tons terrosos, bom contraste tonal.
+- **`hero`** — Máquina de corte acertando um degradê na nuca de um cliente jovem, visto de costas, com a mão do barbeiro entrando pela esquerda, sem rosto no quadro. Enquadramento quadrado, cabeça à direita do centro e sobra em cima. Luz de barbearia, com o fundo desfocado e mais escuro. Cor natural, bom contraste.
+- **`galeria-1`** — Taper recém-feito na nuca, cabelo com textura em cima, cliente de costas em três quartos, sem rosto reconhecível. Retrato 4:5, fundo liso e claro. Luz suave, cor natural.
+- **`galeria-2`** — Topo médio com textura feita na tesoura, cabeça vista de trás e um pouco de cima, corte inteiro no quadro e bem iluminado. Retrato 4:5, fundo claro. Luz natural de janela, sem sombra pesada.
+- **`galeria-3`** — Barba recém-alinhada vista de perfil, do nariz para baixo, com o contorno da bochecha e do pescoço nítido. Retrato 4:5, fundo claro. Luz lateral suave, cor natural.
+- **`galeria-4`** — Degradê alto visto de lado, da têmpora à nuca, com a orelha no terço central e sem rosto. Retrato 4:5, fundo desfocado. Luz suave e direcional.
+- **`galeria-5`** — Duas riscas finas raspadas na lateral do cabelo, com o barbeiro ainda fazendo o acabamento. Retrato 4:5. Luz direcional que marque a linha, cor natural.
+- **`equipe-1`** — Barbeiro com tesoura e pente em ação, do peito para baixo ou de costas, roupa atual e sem avental antigo. Retrato 3:4, plano médio, luz clara da barbearia ao fundo.
+- **`equipe-2`** — Barbeiro passando a máquina na lateral de um cliente, visto por cima do ombro, sem rosto reconhecível. Retrato 3:4, plano médio, luz clara.
+- **`casa`** — Interior de uma barbearia de bairro atual, com duas cadeiras e espelhos, luz do dia entrando, sem pessoas nem letreiro. Horizontal 4:3 com sobra dos lados, porque também é cortada em pé.
 
 ### Tatuagem Editorial Sombria (`tatuagem-editorial`)
 

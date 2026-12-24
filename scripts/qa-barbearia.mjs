@@ -1,6 +1,6 @@
 /**
  * Contrato das barbearias no navegador (`barbearia-editorial` por padrão,
- * `barbearia-brasileira` com `--skin=`): as quatro identidades, com e
+ * `barbearia-brasileira` e `barbearia2-sul` com `--skin=`): as quatro identidades, com e
  * sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
  * se o nome não estiver inteiro no primeiro quadro, se algo passar da borda,
  * se um texto ficar escondido sem JS, se a página passar da altura-alvo no
@@ -8,6 +8,7 @@
  *
  *   node scripts/qa-barbearia.mjs [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=barbearia-brasileira [--sem-build]
+ *   node scripts/qa-barbearia.mjs --skin=barbearia2-sul [--sem-build]
  *   QA_BARBEARIA_TEMAS=cadeira,rolo node scripts/qa-barbearia.mjs --sem-build
  */
 import fs from 'node:fs/promises';
@@ -16,16 +17,20 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { subirServidor, CHROMIUM, SAIDA } from './qa-servidor.mjs';
 
+const SECOES = ['hero', 'agendamentoRapido', 'filosofia', 'servicos', 'equipe', 'ritual', 'depoimentos', 'agendamento', 'contato'];
 const SKINS = {
   'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,fachada,tabela,rolo' },
   'barbearia-brasileira': { classe: 'bb', pasta: 'barbearia-brasileira', temas: 'couro,folhinha,pente,degrade' },
+  'barbearia2-sul': {
+    classe: 'bs', pasta: 'barbearia-sul', temas: 'parede,risca,lateral,pedido',
+    secoes: ['hero', 'manifesto', 'servicos', 'ritual', 'galeria', 'barbeiros', 'agendamento', 'contato'],
+  },
 };
 const skin = process.argv.find((a) => a.startsWith('--skin='))?.slice(7) ?? 'barbearia-editorial';
 assert.ok(SKINS[skin], `skin desconhecida: ${skin}`);
-const { classe, pasta, temas } = SKINS[skin];
+const { classe, pasta, temas, secoes = SECOES } = SKINS[skin];
 const ids = (process.env.QA_BARBEARIA_TEMAS ?? temas).split(',');
 const saida = path.join(SAIDA, pasta);
-const SECOES = ['hero', 'agendamentoRapido', 'filosofia', 'servicos', 'equipe', 'ritual', 'depoimentos', 'agendamento', 'contato'];
 const NOMES = { curto: 'JB', longo: 'Barbearia do Seu Antônio e Filhos' };
 const ALTURA_ALVO = 8500;
 
@@ -57,7 +62,7 @@ async function conferir({ id, largura, porte, js }) {
         h1: h1.length,
         nome: h1[0].textContent.replace(/\s+/g, ' ').trim(),
         secoes: [...document.querySelectorAll('[data-d-secao]')].map((e) => e.dataset.dSecao),
-        vazia: document.querySelector('[data-d-secao="depoimentos"]').getBoundingClientRect().height,
+        vazia: document.querySelector('[data-d-secao="depoimentos"]')?.getBoundingClientRect().height ?? 0,
         esquerda: caixa.left, direita: caixa.right, base: caixa.bottom, opacidade: opacidade(h1[0]),
         rolagem: document.documentElement.scrollWidth - innerWidth,
         altura: document.documentElement.scrollHeight,
@@ -72,7 +77,7 @@ async function conferir({ id, largura, porte, js }) {
     relatorio.push({ id, largura, porte, js, ...m });
     assert.equal(m.h1, 1);
     assert.equal(m.nome, nome);
-    assert.deepEqual([...m.secoes].sort(), [...SECOES].sort());
+    assert.deepEqual([...m.secoes].sort(), [...secoes].sort());
     assert.equal(m.vazia, 0, 'depoimentos vazio ocupa espaço');
     assert.ok(m.opacidade > 0.99, 'nome transparente');
     assert.ok(m.base <= (largura < 1000 ? 844 : 900), `nome sai do primeiro quadro (${Math.round(m.base)})`);
