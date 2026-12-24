@@ -20,9 +20,9 @@ exports[`prompts das skins sem regrasTexto > barbearia-brasileira 1`] = `
 
 exports[`prompts das skins sem regrasTexto > barbearia-editorial 1`] = `
 {
-  "completo": "2cdd224cf639494b",
-  "equilibrado": "c602661a43136891",
-  "toqueLeve": "05710ff00d5a0daa",
+  "completo": "8724af784be7267f",
+  "equilibrado": "3ae9783c26bb45fe",
+  "toqueLeve": "15bc107216e5eec2",
   "traducao": "cb48030aa2f1ca11",
 }
 `;

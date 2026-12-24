@@ -24,6 +24,8 @@ export const CADEIRA_CSS = `
 .be .be-lide, .be .be-sub { color: var(--d-muted); }
 .be .be-botao { border-radius: 999px; border-color: transparent; box-shadow: inset 0 2px 1px #fff8, inset 0 -3px 3px #0004, 0 3px 0 #0006; }
 .be .be-botao-linha { border-color: var(--d-border); box-shadow: none; }
+.be .be-botao:active { transform: translateY(2px); box-shadow: inset 0 3px 5px #0006; }
+.be .be-botao-linha:active { background: var(--d-accent-3); }
 .be .be-nav { border-bottom: 1px solid var(--d-border); }
 
 .be .be-hero .be-foto { height: clamp(12rem, 41svh - max(0, var(--be-linhas) - 2) * 4.5rem, 24rem); margin-inline: var(--be-fora); }

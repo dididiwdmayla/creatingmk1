@@ -8,7 +8,7 @@ import type { AnimacaoEntrada, SkinSecaoDef } from "@/lib/demos/types";
  *
  * `entradaOptions`: overrides da entrada no scroll. "typewriter" só onde há
  * título ou frase para digitar (o texto inteiro já vem no HTML). Serviços não
- * desliza: gomos, prateleiras e faixas encostam na borda da tela.
+ * desliza: fotos, réguas e faixas encostam na borda da tela.
  */
 const ENTRADAS: readonly AnimacaoEntrada[] = [
   "nenhuma",

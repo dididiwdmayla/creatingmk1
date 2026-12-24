@@ -44,6 +44,8 @@ export interface DemoMicrocopia {
   galeria: string;
   fazerPedido: string;
   agendarHorario: string;
+  /** Uma palavra só: botão na linha de cada serviço. */
+  agendar: string;
   conversarNoWhatsapp: string;
   menu: string;
   fecharMenu: string;
@@ -160,6 +162,7 @@ const PT: DemoMicrocopia = {
   galeria: "Galeria",
   fazerPedido: "Fazer pedido",
   agendarHorario: "Agendar horário",
+  agendar: "Agendar",
   conversarNoWhatsapp: "Conversar no WhatsApp",
   menu: "Menu",
   fecharMenu: "Fechar menu",
@@ -236,6 +239,7 @@ const EN: DemoMicrocopia = {
   galeria: "Gallery",
   fazerPedido: "Place order",
   agendarHorario: "Book appointment",
+  agendar: "Book",
   conversarNoWhatsapp: "Chat on WhatsApp",
   menu: "Menu",
   fecharMenu: "Close menu",
@@ -312,6 +316,7 @@ const ES: DemoMicrocopia = {
   galeria: "Galería",
   fazerPedido: "Hacer pedido",
   agendarHorario: "Reservar horario",
+  agendar: "Reservar",
   conversarNoWhatsapp: "Chatear por WhatsApp",
   menu: "Menú",
   fecharMenu: "Cerrar menú",
@@ -388,6 +393,7 @@ const FR: DemoMicrocopia = {
   galeria: "Galerie",
   fazerPedido: "Passer commande",
   agendarHorario: "Prendre rendez-vous",
+  agendar: "Réserver",
   conversarNoWhatsapp: "Discuter sur WhatsApp",
   menu: "Menu",
   fecharMenu: "Fermer le menu",
@@ -464,6 +470,7 @@ const DE: DemoMicrocopia = {
   galeria: "Galerie",
   fazerPedido: "Bestellen",
   agendarHorario: "Termin buchen",
+  agendar: "Buchen",
   conversarNoWhatsapp: "Auf WhatsApp chatten",
   menu: "Menü",
   fecharMenu: "Menü schließen",
@@ -540,6 +547,7 @@ const IT: DemoMicrocopia = {
   galeria: "Galleria",
   fazerPedido: "Ordina ora",
   agendarHorario: "Prenota un appuntamento",
+  agendar: "Prenota",
   conversarNoWhatsapp: "Chatta su WhatsApp",
   menu: "Menu",
   fecharMenu: "Chiudi menu",
@@ -616,6 +624,7 @@ const NL: DemoMicrocopia = {
   galeria: "Galerij",
   fazerPedido: "Bestellen",
   agendarHorario: "Afspraak maken",
+  agendar: "Boeken",
   conversarNoWhatsapp: "Chatten via WhatsApp",
   menu: "Menu",
   fecharMenu: "Menu sluiten",

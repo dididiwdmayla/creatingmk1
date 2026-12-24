@@ -399,7 +399,7 @@ export interface CoresModoValor {
  * seção saíram porque, no celular, deixavam as quatro com a mesma página.
  */
 export interface BarbeariaComposicao {
-  desenho: "cadeira" | "espelho" | "espuma" | "rolo";
+  desenho: "cadeira" | "fachada" | "tabela" | "rolo";
 }
 
 /** Composição da `barbearia-brasileira`: um desenho (uma folha inteira) por variante. */

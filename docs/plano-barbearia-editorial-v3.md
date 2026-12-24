@@ -9,7 +9,7 @@ trabalho: `claude/gracious-clarke-k0dsq7`, a partir da padrão
 
 - [x] Plano
 - [x] Item 1: `cadeira` sem o desenho
-- [ ] Item 2: `fachada` (escura) e `tabela` (clara)
+- [x] Item 2: `fachada` (escura) e `tabela` (clara)
 - [ ] Item 3: prova de olhar
 - [ ] Item 4: demos salvas, listas, regra no repositório, medição de `<svg>`
 - [ ] Verificação completa

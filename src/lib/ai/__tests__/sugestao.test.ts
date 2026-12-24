@@ -62,7 +62,7 @@ function depoimentosValidos(): Array<{ autor: string; texto: string }> {
 /** Resposta válida mínima contra a skin default (barbearia). */
 function sugestaoValida(): Record<string, unknown> {
   return {
-    themeId: "espelho",
+    themeId: "fachada",
     destaque: "#8C4A2B",
     fonteDisplay: "playfair",
     animacao: "sutil",
@@ -83,7 +83,7 @@ describe("montarPromptSugestao", () => {
     expect(prompt).toContain("Nicho: barbearia");
     expect(prompt).toContain("Especialidade: navalha");
     expect(prompt).toContain("4.8 (210 avaliações)");
-    expect(prompt).toContain('"espelho"');
+    expect(prompt).toContain('"fachada"');
     expect(prompt).toContain('"playfair"');
     expect(prompt).toContain("português do Brasil");
   });
@@ -112,7 +112,7 @@ describe("schemaSugestao", () => {
       required: string[];
     };
 
-    expect(schema.properties.themeId.enum).toContain("espelho");
+    expect(schema.properties.themeId.enum).toContain("fachada");
     expect(schema.required).toContain("titulosSecoes");
     // hero é fixa: o título dela é identidade do negócio, não slot de IA.
     expect(Object.keys(schema.properties.titulosSecoes.properties)).not.toContain("hero");
@@ -139,7 +139,7 @@ describe("validarSugestao", () => {
 
     expect(resultado.problemas).toEqual([]);
     expect(resultado.sugestao).toMatchObject({
-      themeId: "espelho",
+      themeId: "fachada",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -171,7 +171,7 @@ describe("validarSugestao", () => {
     expect(sugestao).toBeUndefined();
     expect(problemas).toEqual([
       "chave desconhecida: extra",
-      "themeId deve ser um preset da skin: cadeira, espelho, espuma, rolo",
+      "themeId deve ser um preset da skin: cadeira, fachada, tabela, rolo",
       "destaque deve ser cor hex no formato #rrggbb",
       "animacao deve ser um de: nenhuma, sutil, marcante",
     ]);
@@ -237,7 +237,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
 
   it("toque-leve: aceita resposta só com tema (sem slogan/descricao/idioma)", () => {
     const bruto = {
-      themeId: "espelho",
+      themeId: "fachada",
       destaque: "#8C4A2B",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -247,7 +247,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
 
     expect(resultado.problemas).toEqual([]);
     expect(resultado.sugestao).toEqual({
-      themeId: "espelho",
+      themeId: "fachada",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -288,7 +288,7 @@ describe("nível de intervenção (toque-leve/equilibrado/completo)", () => {
       { titulo: "TEMPO", texto: "Sob agendamento. Sem fila, sem pressa." },
     ];
     const bruto = {
-      themeId: "espelho",
+      themeId: "fachada",
       destaque: "#8C4A2B",
       fonteDisplay: "playfair",
       animacao: "sutil",

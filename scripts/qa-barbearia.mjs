@@ -17,7 +17,7 @@ import { chromium } from 'playwright-core';
 import { subirServidor, CHROMIUM, SAIDA } from './qa-servidor.mjs';
 
 const SKINS = {
-  'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,espelho,espuma,rolo' },
+  'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,fachada,tabela,rolo' },
   'barbearia-brasileira': { classe: 'bb', pasta: 'barbearia-brasileira', temas: 'couro,folhinha,pente,degrade' },
 };
 const skin = process.argv.find((a) => a.startsWith('--skin='))?.slice(7) ?? 'barbearia-editorial';

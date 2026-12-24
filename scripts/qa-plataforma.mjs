@@ -6467,7 +6467,7 @@ function leadAutomatico(placeId, nome, nicho, skinId, themeId, capturas) {
 }
 
 const LEADS_AUTOMACAO = () => [
-  leadAutomatico("auto-1", "Barbearia Navalha de Ouro", "barbearia", "barbearia-editorial", "espuma", {
+  leadAutomatico("auto-1", "Barbearia Navalha de Ouro", "barbearia", "barbearia-editorial", "tabela", {
     estado: "pronto",
     execucaoId: "cap-1",
     pedidoEm: iso(0.19),
@@ -6856,7 +6856,7 @@ function demoAutoQa(horas, proxima, extra = {}) {
   const criadoEm = new Date(proxima - horas * 3600000).toISOString();
   return {
     skinId: "barbearia-editorial",
-    themeId: "espuma",
+    themeId: "tabela",
     dados: {},
     criadoEm,
     atualizadoEm: criadoEm,

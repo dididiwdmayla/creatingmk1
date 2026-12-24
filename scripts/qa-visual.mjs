@@ -160,7 +160,7 @@ const SKIN_PADRAO = "barbearia-editorial";
 /** Presets da skin acima: um escuro, um claro (ver components/demos/barbearia/themes.ts). */
 const TEMAS = [
   { id: "cadeira", rotulo: "escuro" },
-  { id: "espuma", rotulo: "claro" },
+  { id: "tabela", rotulo: "claro" },
 ];
 const EFEITOS = [
   "aura",

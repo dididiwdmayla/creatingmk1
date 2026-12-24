@@ -76,7 +76,21 @@ it("valida alts por slot declarado, incluindo vazio decorativo", () => {
 });
 
 describe("demos salvas com os ids antigos", () => {
-  const ANTIGOS = { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" };
+  const ANTIGOS = {
+    norte: "cadeira",
+    vinho: "cadeira",
+    oliva: "cadeira",
+    "meia-noite": "fachada",
+    espelho: "fachada",
+    creme: "tabela",
+    espuma: "tabela",
+  };
+
+  it("todo apelido aponta direto para uma variante que existe", () => {
+    expect(skin.themeAliases).toEqual(ANTIGOS);
+    const ids = skin.themePresets.map((t) => t.id);
+    for (const destino of Object.values(skin.themeAliases!)) expect(ids).toContain(destino);
+  });
 
   it.each(Object.entries(ANTIGOS))("%s abre como %s, na leitura e na escrita", async (antigo, novo) => {
     const { getVariante } = await import("../variantes");
