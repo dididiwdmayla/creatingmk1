@@ -1133,26 +1133,35 @@ async function medirDesenhoGrande(browser, pageDaFolha, secret) {
       await page.goto(`${BASE}/interno/demo-qa?${q}`, { waitUntil: "load" });
       const svgs = await page.evaluate(async (maximo) => {
         document.documentElement.style.scrollBehavior = "auto";
-        // Rola a página inteira: há peça que só monta quando chega perto da tela.
-        for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
+        // Mede a cada passo da rolagem: há peça que só monta, ou só fica
+        // visível, enquanto está na tela.
+        const vistos = new Map();
+        const olhar = () => {
+          for (const svg of document.querySelectorAll("svg")) {
+            if (svg.parentElement?.closest("svg") || svg.querySelector("text")) continue;
+            const { width, height } = svg.getBoundingClientRect();
+            const lado = Math.max(width, height);
+            if (Math.min(width, height) <= 0 || lado <= maximo || getComputedStyle(svg).visibility === "hidden") continue;
+            const antes = vistos.get(svg);
+            if (!antes || lado > Math.max(antes.largura, antes.altura))
+              vistos.set(svg, { largura: Math.round(width), altura: Math.round(height) });
+          }
+        };
+        const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+        await esperar(300);
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 420) {
           scrollTo(0, y);
-          await new Promise((r) => setTimeout(r, 40));
+          await esperar(60);
+          olhar();
         }
-        const grandes = [...document.querySelectorAll("svg")].filter((svg) => {
-          if (svg.parentElement?.closest("svg") || svg.querySelector("text")) return false;
-          const { width, height } = svg.getBoundingClientRect();
-          return Math.min(width, height) > 0 && Math.max(width, height) > maximo && getComputedStyle(svg).visibility !== "hidden";
-        });
-        return grandes.map((svg, i) => {
+        return [...vistos].map(([svg, medida], i) => {
           svg.dataset.qaDesenho = String(i);
-          const { width, height } = svg.getBoundingClientRect();
           const dono = svg.closest("[class]:not(svg):not(svg *)");
           return {
             i,
             secao: svg.closest("[data-d-secao]")?.dataset.dSecao ?? "fora de seção",
             peca: (svg.getAttribute("class") || dono?.getAttribute("class") || "svg").trim().split(/\s+/)[0],
-            largura: Math.round(width),
-            altura: Math.round(height),
+            ...medida,
           };
         });
       }, LADO_MAXIMO_DO_DESENHO);
@@ -1170,7 +1179,8 @@ async function medirDesenhoGrande(browser, pageDaFolha, secret) {
         // Duas vezes: rolar pode encolher o topo da página e tirar a peça do centro.
         for (const espera of [250, 450]) {
           await page.evaluate((i) => {
-            const r = document.querySelector(`[data-qa-desenho="${i}"]`).getBoundingClientRect();
+            const r = document.querySelector(`[data-qa-desenho="${i}"]`)?.getBoundingClientRect();
+            if (!r) return;
             scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2);
           }, g.i);
           await page.waitForTimeout(espera);

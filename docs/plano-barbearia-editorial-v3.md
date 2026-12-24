@@ -12,8 +12,8 @@ trabalho: `claude/gracious-clarke-k0dsq7`, a partir da padrão
 - [x] Item 2: `fachada` (escura) e `tabela` (clara)
 - [x] Item 3: prova de olhar
 - [x] Item 4: demos salvas, listas, regra no repositório, medição de `<svg>`
-- [ ] Verificação completa (faltam fps e apresentação)
-- [ ] Fechamento: padrão na branch (feito, não tinha andado), suíte, ARCHITECTURE, PR sem merge
+- [x] Verificação completa
+- [x] Fechamento: padrão na branch (não tinha andado), suíte, ARCHITECTURE, PR sem merge
 
 ## A regra
 
@@ -121,12 +121,16 @@ mantém as edições.
 | CLS | até 0,018 |
 | `qa-visual.mjs --so=desenho,colapso` | verde |
 | fps com CPU 4× | 60 nas 20 combinações de variante e modo de cor |
-| `qa-apresentacao.mjs` | medindo com o código final |
+| `qa-apresentacao.mjs`, todos os roteiros | 1.255 conferências, tudo passou |
 
 O que a verificação achou e foi corrigido: na `tabela`, o slogan entrava atrás
 da foto entre 900 e 1200 px e o preço de três dígitos encostava na borda; na
 `fachada`, o nome longo entrava atrás do bloco de texto no desktop, o terceiro
 número dos passos tinha 4,38:1 e a frase sobre foto clara, 3,22:1.
+
+Fora desta skin: a `imobiliaria-curada` noturna, na apresentação, oscila em
+torno do corte de 45 quadros também no código de antes (medida intercalada,
+14 cargas: mediana de 56,3 antes e 57,6 depois, com quedas pontuais a 39 a 44).
 
 ## Desenho grande nas outras skins (só lista, nada foi mexido)
 
@@ -135,7 +139,8 @@ Pela medição (`<svg>` sem `<text>` acima de 96 px, em 390):
 - `tatuagem-editorial`: `botica` (frasco na abertura e um por serviço),
   `vitral` (ogivas, janelas e rosácea), `decalque` (serpente), `xilogravura`
   (raios entalhados, é textura e não objeto).
-- `lancheria-2`: `lancheria-diner` (hambúrguer com rosto, na abertura e no rodapé).
+- `lancheria-2`: hambúrguer com rosto na abertura da `lancheria-diner` e da
+  `lancheria-meia-noite`, e no rodapé da `diner`.
 - `tatuagem-pigmento-vivo`: `aquarela`, `boreal` e `terra`, só linhas soltas.
 
 A olho, porque são CSS, arquivo de imagem ou SVG com texto, que a medição não
