@@ -1,18 +1,15 @@
-"use client";
+import type { ReactNode } from "react";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
-
-const SESSION_KEY = "demo-imobiliaria-intro-vista";
-const DURACAO_MS = 1100;
+import { Splash } from "@/lib/demos/animacao/Splash";
+import { estiloDaAbertura } from "@/lib/demos/animacao/abertura";
 
 /**
  * Splash de abertura opcional (Theme.intro) — o material bruto não tinha
- * nenhuma (a página carrega direto no Hero), então o toggle fica desligado
- * em todos os presets por padrão; se o editor ligar, mostra uma revelação
- * curta da marca (chrome fixo, sem dependência de dado do lead além do
- * nome). Uma vez por sessão (sessionStorage) — mesmo padrão de
- * IntroExperience nas demais skins.
+ * nenhuma (a página carrega direto no hero), então o toggle fica
+ * desligado em todos os presets por padrão; se o editor ligar, mostra uma
+ * revelação curta da marca (chrome fixo, sem dependência de dado do lead
+ * além do nome). Uma vez por sessão, e sai sozinha mesmo sem JavaScript —
+ * ver src/lib/demos/animacao/Splash.tsx.
  */
 export function IntroExperience({
   nome,
@@ -27,54 +24,28 @@ export function IntroExperience({
   ativa: boolean;
   children: ReactNode;
 }) {
-  const reduzida = useReducedMotion();
-  const [terminado, setTerminado] = useState(false);
-
-  // Pula a splash (fora do escopo, já vista na sessão, ou reduced-motion)
-  // — setState adiado pro próximo tick pra não rodar sincronamente no
-  // corpo do efeito (mesmo padrão de CustomCursor.tsx).
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const jaViu = sessionStorage.getItem(SESSION_KEY);
-    if (!ativa || reduzida || jaViu) {
-      const t = setTimeout(() => setTerminado(true), 0);
-      return () => clearTimeout(t);
-    }
-  }, [ativa, reduzida]);
-
-  const mostrando = ativa && !reduzida && !terminado;
-
-  useEffect(() => {
-    if (!mostrando) return;
-    sessionStorage.setItem(SESSION_KEY, "1");
-    const t = setTimeout(() => setTerminado(true), DURACAO_MS);
-    return () => clearTimeout(t);
-  }, [mostrando]);
-
   return (
     <>
-      <AnimatePresence>
-        {mostrando && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-            className="fixed inset-0 z-[100] flex items-center justify-center"
-            style={{ backgroundColor: "var(--d-bg)" }}
-            aria-hidden="true"
-          >
-            <motion.span
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-full px-8 py-4 font-[family-name:var(--d-display)] text-2xl italic tracking-tight md:text-4xl"
-              style={{ backgroundColor: accent, color: ink }}
-            >
-              {nome}
-            </motion.span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Splash
+        chave="demo-imobiliaria-intro-vista"
+        ativa={ativa}
+        permanenciaMs={1100}
+        saidaMs={400}
+        saida="dissolve"
+        className="fixed inset-0 z-[100] flex items-center justify-center"
+        style={{ backgroundColor: "var(--d-bg)" }}
+      >
+        <span
+          className="rounded-full px-8 py-4 font-[family-name:var(--d-display)] text-2xl italic tracking-tight md:text-4xl"
+          style={{
+            backgroundColor: accent,
+            color: ink,
+            ...estiloDaAbertura({ de: "scale(0.9)", duracaoMs: 500, curva: "cubic-bezier(0.16,1,0.3,1)" }),
+          }}
+        >
+          {nome}
+        </span>
+      </Splash>
       {children}
     </>
   );

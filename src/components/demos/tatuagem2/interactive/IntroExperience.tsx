@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { estiloDaAbertura } from "@/lib/demos/animacao/abertura";
+import { useSaida } from "@/lib/demos/animacao/useSaida";
 import { CustomCursor } from "./CustomCursor";
 
 const SESSION_KEY = "demo-tatuagem2-intro-vista";
@@ -38,6 +39,7 @@ export function IntroExperience({
   children: ReactNode;
 }) {
   const [mostrando, setMostrando] = useState(false);
+  const camada = useSaida(mostrando, 400);
 
   useEffect(() => {
     if (!ativa) return;
@@ -64,27 +66,28 @@ export function IntroExperience({
   return (
     <>
       <CustomCursor />
-      <AnimatePresence>
-        {mostrando && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.4, ease: "easeInOut" } }}
-            className="fixed inset-0 z-[10000] flex items-center justify-center"
-            style={{ backgroundColor: "var(--d-bg)" }}
-            aria-hidden="true"
+      {camada.montado && (
+        <div
+          className="fixed inset-0 z-[10000] flex items-center justify-center"
+          style={{
+            backgroundColor: "var(--d-bg)",
+            animation: camada.saindo ? "d-saida 400ms ease-in-out forwards" : undefined,
+          }}
+          aria-hidden="true"
+        >
+          <span
+            className="font-[family-name:var(--d-display)] text-4xl text-[var(--d-text)] md:text-6xl"
+            style={estiloDaAbertura({
+              de: "translateY(10px)",
+              duracaoMs: 500,
+              curva: "cubic-bezier(0.16,1,0.3,1)",
+            })}
           >
-            <motion.span
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="font-[family-name:var(--d-display)] text-4xl text-[var(--d-text)] md:text-6xl"
-            >
-              {nome}
-              <span style={{ color: "var(--d-accent)" }}>.</span>
-            </motion.span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {nome}
+            <span style={{ color: "var(--d-accent)" }}>.</span>
+          </span>
+        </div>
+      )}
       {children}
     </>
   );

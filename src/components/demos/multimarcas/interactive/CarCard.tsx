@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico } from "@/lib/demos/types";
 import { StatCounter } from "./StatCounter";
@@ -29,6 +29,7 @@ export function CarCard({
   moeda,
   simulavel = false,
   parcela,
+  sizes,
 }: {
   servico: DemoServico;
   index: number;
@@ -52,6 +53,8 @@ export function CarCard({
    * do Pátio, onde quem compra pela parcela lê a parcela primeiro (§6).
    */
   parcela?: { valor: string; legenda: string };
+  /** Largura da foto neste desenho do estoque (ver ImagemDemo). */
+  sizes?: string;
 }) {
   const m = microcopiaDemo(idioma);
   const [aberto, setAberto] = useState(false);
@@ -65,14 +68,13 @@ export function CarCard({
       onClick={() => setAberto((v) => !v)}
     >
       <div className="mm-carro-foto group/img border-b" style={{ borderColor: "var(--d-border)" }}>
-        <Image
+        <ImagemDemo
           src={imagem}
           alt={alt ?? ""}
           fill
-          unoptimized
           data-demo-slot={`imagens.carro-${index + 1}`}
           className="object-cover transition-transform duration-[800ms]"
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          sizes={sizes}
         />
         {servico.categoria && (
           <span

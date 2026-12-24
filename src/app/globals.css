@@ -563,3 +563,53 @@ body {
     transition: none !important;
   }
 }
+
+/*
+ * ─── DEMOS: ENTRADAS SEM JAVASCRIPT ──────────────────────────────────
+ *
+ * As três peças de CSS de `lib/demos/animacao` (ver Entrada.tsx e
+ * Splash.tsx): a entrada do que já nasce na tela e a splash que sai
+ * sozinha. Moram aqui, e não num `<style>` por componente, porque um
+ * `@keyframes` precisa existir antes do primeiro quadro.
+ */
+@keyframes d-abertura {
+  from {
+    opacity: 0;
+    transform: var(--d-abertura-de, none);
+  }
+}
+@keyframes d-abertura-mover {
+  from {
+    transform: var(--d-abertura-de, none);
+  }
+}
+@keyframes d-splash-dissolve {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes d-splash-sobe {
+  to {
+    transform: translateY(-102%);
+    visibility: hidden;
+  }
+}
+/* Fechou: volta pela mesma pose de que partiu (ver useSaida.ts). */
+@keyframes d-saida {
+  to {
+    opacity: 0;
+    transform: var(--d-abertura-de, none);
+  }
+}
+[data-d-splash-vista] .d-splash {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="d-abertura"] {
+    animation: none !important;
+  }
+  .d-splash {
+    display: none;
+  }
+}

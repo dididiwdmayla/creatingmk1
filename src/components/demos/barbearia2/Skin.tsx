@@ -179,7 +179,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             "radial-gradient(ellipse 55% 40% at 50% 6%, color-mix(in srgb, var(--d-accent) 9%, transparent), transparent 70%)",
         }}
       >
-        <FadeUp animacao={theme.animacao} delay={0.15}>
+        <FadeUp animacao={theme.animacao} delay={0.15} abertura>
           <nav className="flex items-baseline justify-between gap-6 px-6 py-6 md:px-12">
             <span className="font-[family-name:var(--d-display)] text-xl tracking-tight text-[var(--d-text)]">
               {iniciais(data.nome)}
@@ -213,6 +213,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                 key={i}
                 animacao={theme.animacao}
                 delay={0.3 + i * 0.08}
+                abertura
                 className="block"
               >
                 <span
@@ -229,13 +230,14 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               <RevealLine
                 animacao={theme.animacao}
                 delay={0.9}
+                abertura
                 className="h-px bg-[var(--d-accent)] opacity-50"
               />
             </div>
           )}
         </div>
 
-        <FadeUp animacao={theme.animacao} delay={1.6}>
+        <FadeUp animacao={theme.animacao} delay={1.6} abertura>
           <div className="flex flex-wrap justify-between gap-3 px-6 pb-8 font-[family-name:var(--d-mono)] text-[11px] uppercase tracking-[0.15em] text-[var(--d-muted)] md:px-12">
             {data.cidade && <span data-demo-slot="cidade">{data.cidade}</span>}
             {data.slogan && (
@@ -697,7 +699,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
         ink={paleta.destaqueInk}
         ativa={theme.intro === true}
       >
-        {visiveis.map((id) => {
+        {visiveis.map((id, i) => {
           const animada = secaoAnimada(data, id);
           // Animação desligada nesta seção (aba Estrutura): sem wrapper de
           // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
@@ -707,7 +709,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               {tipo === null ? (
                 secoes[id]?.()
               ) : (
-                <SectionReveal animacao={theme.animacao} tipo={tipo}>
+                <SectionReveal animacao={theme.animacao} tipo={tipo} abertura={i === 0}>
                   {secoes[id]?.()}
                 </SectionReveal>
               )}

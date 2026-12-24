@@ -82,6 +82,15 @@ export const LANCHERIA_COMPOSICAO_CSS = `
 .ch .ch-prato-foto { position: relative; width: 100%; height: 12rem; overflow: hidden; }
 .ch .ch-prato-corpo { grid-area: corpo; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .ch .ch-prato-rodape { grid-area: rodape; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+/* A lente: o prato vazio por cima da foto, recortado num círculo que o
+   ponteiro abre. Só o raio transiciona (a posição acompanha o dedo na hora),
+   e por isso ele é uma propriedade registrada. */
+@property --ch-lente-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.ch .ch-prato-lente {
+  clip-path: circle(var(--ch-lente-r) at var(--ch-lente-x, 50%) var(--ch-lente-y, 50%));
+  transition: --ch-lente-r 280ms cubic-bezier(.3, 1.3, .6, 1);
+}
+@media (prefers-reduced-motion: reduce) { .ch .ch-prato-lente { transition: none; } }
 /* A frase do hover ocupa a MESMA área de grade da foto: sobrepõe sem
    coordenada e sem ficar presa ao \`overflow: hidden\` da caixa da foto. */
 .ch .ch-prato-frase {

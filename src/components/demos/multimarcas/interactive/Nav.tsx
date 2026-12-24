@@ -1,10 +1,22 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+import { estiloDaAbertura } from "@/lib/demos/animacao/abertura";
+import { useSaida } from "@/lib/demos/animacao/useSaida";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { waHref } from "./logic";
+
+/** Entrada em escada dos itens do menu aberto. */
+function entradaDoItem(i: number) {
+  return estiloDaAbertura({
+    de: "translate(34px,22px)",
+    duracaoMs: 550,
+    atrasoMs: 80 + i * 65,
+    curva: "cubic-bezier(0.2,0.9,0.25,1)",
+  });
+}
 
 export interface NavLink {
   id: string;
@@ -35,12 +47,17 @@ export function Nav({
   const linkWa = waHref(whatsapp, m.maisInformacoes);
   const [scrolled, setScrolled] = useState(false);
   const [aberto, setAberto] = useState(false);
+  const menu = useSaida(aberto, 350);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    let rolou = false;
+    const ler = () => {
+      rolou = window.scrollY > 80;
+    };
+    const escrever = () => setScrolled(rolou);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, []);
 
   useEffect(() => {
@@ -107,59 +124,52 @@ export function Nav({
         </button>
       </nav>
 
-      <AnimatePresence>
-        {aberto && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[950] flex flex-col justify-center px-[max(28px,8vw)]"
-            style={{ background: "color-mix(in srgb, var(--d-bg) 98%, transparent)" }}
-          >
-            <div className="pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true">
-              <div
-                className="h-full w-full"
-                style={{
-                  backgroundImage: "radial-gradient(var(--d-text) 1px, transparent 1px)",
-                  backgroundSize: "24px 24px",
-                }}
-              />
-            </div>
-            <div className="relative flex flex-col gap-1.5">
-              {links.map((l, i) => (
-                <motion.a
-                  key={l.id}
-                  href={`#${l.id}`}
-                  onClick={() => setAberto(false)}
-                  initial={{ opacity: 0, x: 34, y: 22 }}
-                  animate={{ opacity: 1, x: 0, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.08 + i * 0.065, ease: [0.2, 0.9, 0.25, 1] }}
-                  className="flex items-baseline gap-3.5 py-2 font-[family-name:var(--d-display)] text-4xl font-bold tracking-tight text-[var(--d-text)] md:text-5xl"
-                >
-                  <span className="font-[family-name:var(--d-mono)] text-[13px] font-semibold tabular-nums text-[var(--d-accent)]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {l.rotulo.toUpperCase()}
-                </motion.a>
-              ))}
-              {linkWa && (
-              <motion.a
-                href={linkWa}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, x: 34, y: 22 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.08 + links.length * 0.065, ease: [0.2, 0.9, 0.25, 1] }}
-                className="mt-6 inline-flex items-center gap-2.5 font-[family-name:var(--d-corpo)] text-sm font-semibold text-[var(--d-accent)]"
+      {menu.montado && (
+        <div
+          className="fixed inset-0 z-[950] flex flex-col justify-center px-[max(28px,8vw)]"
+          style={{
+            background: "color-mix(in srgb, var(--d-bg) 98%, transparent)",
+            animation: `${menu.saindo ? "d-saida" : "d-abertura"} 350ms ease-in-out both`,
+          }}
+        >
+          <div className="pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden="true">
+            <div
+              className="h-full w-full"
+              style={{
+                backgroundImage: "radial-gradient(var(--d-text) 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+              }}
+            />
+          </div>
+          <div className="relative flex flex-col gap-1.5">
+            {links.map((l, i) => (
+              <a
+                key={l.id}
+                href={`#${l.id}`}
+                onClick={() => setAberto(false)}
+                style={entradaDoItem(i)}
+                className="flex items-baseline gap-3.5 py-2 font-[family-name:var(--d-display)] text-4xl font-bold tracking-tight text-[var(--d-text)] md:text-5xl"
               >
-                {m.conversarNoWhatsapp} →
-              </motion.a>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <span className="font-[family-name:var(--d-mono)] text-[13px] font-semibold tabular-nums text-[var(--d-accent)]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {l.rotulo.toUpperCase()}
+              </a>
+            ))}
+            {linkWa && (
+            <a
+              href={linkWa}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={entradaDoItem(links.length)}
+              className="mt-6 inline-flex items-center gap-2.5 font-[family-name:var(--d-corpo)] text-sm font-semibold text-[var(--d-accent)]"
+            >
+              {m.conversarNoWhatsapp} →
+            </a>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

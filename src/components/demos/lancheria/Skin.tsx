@@ -699,7 +699,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
           <CategoryNav categorias={categorias} />
         )}
 
-        {visiveis.map((id) => {
+        {visiveis.map((id, i) => {
           const animada = secaoAnimada(data, id);
           // Animação desligada nesta seção (aba Estrutura): sem wrapper de
           // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
@@ -709,7 +709,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
               {tipo === null ? (
                 secoes[id]?.()
               ) : (
-                <SectionReveal animacao={theme.animacao} tipo={tipo}>
+                <SectionReveal animacao={theme.animacao} tipo={tipo} abertura={i === 0}>
                   {secoes[id]?.()}
                 </SectionReveal>
               )}
