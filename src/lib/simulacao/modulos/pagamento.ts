@@ -1,7 +1,9 @@
+import type { ModoCobranca } from "../ajustes";
 import { agoraDaSessao } from "../relogio";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import { nomeDoHorario, ocupaHorario, valorDoHorario, type Agendamento } from "./agendamento";
 import type { ModuloSimulacao } from "./contrato";
+import { soTemChaves } from "./dados";
 
 /**
  * PAGAMENTO DE DEMONSTRAÇÃO — só estados. Nenhum dinheiro se move, nenhum
@@ -18,6 +20,12 @@ export interface ConfigPagamento {
   /** Quanto do preço é o sinal, em %. */
   percentual: number;
   metodos: Metodo[];
+  /** Todos os que valem neste país; `metodos` é o que está ligado. */
+  possiveis?: Metodo[];
+  /** Ausente: o cliente escolhe entre o sinal e o valor inteiro. */
+  cobranca?: ModoCobranca;
+  /** O dono desligou a cobrança pelo site, ao vivo. */
+  desligado?: true;
   idioma: string;
   moeda: string;
   /** Quem recebe, só para escrever na tela. */
@@ -30,7 +38,8 @@ export interface Cobranca {
   /** O que está sendo pago: o id de um horário ou de um pedido. */
   agendamento: string;
   tipo: TipoCobranca;
-  metodo: Metodo;
+  /** `local`: pagou no balcão, e o dono deu baixa. */
+  metodo: Metodo | "local";
   valorCent: number;
   status: "aguardando" | "processando" | "aprovado" | "recusado";
   em: number;
@@ -71,6 +80,11 @@ export interface AlvoDaCobranca {
   inicio?: number;
 }
 
+/** Sinal, inteiro, ou os dois para o cliente escolher. */
+export function tiposDeCobranca({ cobranca }: Pick<ConfigPagamento, "cobranca">): readonly TipoCobranca[] {
+  return cobranca === "sinal" || cobranca === "total" ? [cobranca] : TIPOS_COBRANCA;
+}
+
 /** O que dá para cobrar com este id. Exemplo, recusado e sem preço não entram. */
 export function alvoDaCobranca(
   { config, modulos }: Pick<EstadoApresentacao, "config" | "modulos">,
@@ -80,7 +94,7 @@ export function alvoDaCobranca(
   if (horario) {
     const valorCent = config.agendamento && valorDoHorario(config.agendamento, horario);
     if (!valorCent || horario.exemplo || !ocupaHorario(horario)) return undefined;
-    return { id: horario.id, nome: nomeDoHorario(config.agendamento!, horario), valorCent, tipos: TIPOS_COBRANCA, inicio: horario.inicio };
+    return { id: horario.id, nome: nomeDoHorario(config.agendamento!, horario), valorCent, tipos: tiposDeCobranca(config.pagamento ?? {}), inicio: horario.inicio };
   }
   const pedido = modulos.pedido?.pedidos.find((p) => p.id === id);
   if (!pedido || pedido.status === "recusado") return undefined;
@@ -94,8 +108,31 @@ export function valorDoSinal(
   agendamento: Pick<Agendamento, "item" | "valorCent" | "exemplo">,
 ): number | undefined {
   const valor = config.agendamento && valorDoHorario(config.agendamento, agendamento);
-  if (!config.pagamento || !valor || agendamento.exemplo) return undefined;
-  return valorDaCobranca(valor, "sinal", config.pagamento.percentual);
+  if (!config.pagamento || config.pagamento.desligado || !valor || agendamento.exemplo) return undefined;
+  return valorDaCobranca(valor, tiposDeCobranca(config.pagamento)[0], config.pagamento.percentual);
+}
+
+export interface ContaDoHorario {
+  valorCent: number;
+  pagoCent: number;
+  faltaCent: number;
+}
+
+/**
+ * Quanto vale, quanto já entrou e quanto falta. Sem preço não há conta, e em
+ * carro e imóvel o preço é o da compra, não o da visita: ninguém o recebe no
+ * balcão no dia do test-drive.
+ */
+export function contaDoHorario(
+  { config, modulos }: Pick<EstadoApresentacao, "config" | "modulos">,
+  agendamento: Pick<Agendamento, "id" | "item" | "valorCent">,
+): ContaDoHorario | undefined {
+  const valorCent = config.agendamento && valorDoHorario(config.agendamento, agendamento);
+  if (!valorCent || config.site?.catalogo) return undefined;
+  const pagoCent = (modulos.pagamento?.cobrancas ?? [])
+    .filter((c) => c.agendamento === agendamento.id && c.status === "aprovado")
+    .reduce((soma, c) => soma + c.valorCent, 0);
+  return { valorCent, pagoCent, faltaCent: Math.max(0, valorCent - pagoCent) };
 }
 
 export function cobrancaAprovada(
@@ -126,6 +163,7 @@ function cobrar(
 ): Resultado {
   const { agendamento, tipo, metodo } = dados;
   if (Object.keys(dados).some((c) => !["agendamento", "tipo", "metodo"].includes(c))) return recusa("invalido");
+  if (config.desligado) return recusa("invalido");
   const alvo = alvoDaCobranca(sessao, agendamento);
   if (!alvo?.tipos.some((t) => t === tipo) || !config.metodos.some((m) => m === metodo)) {
     return recusa("invalido");
@@ -147,6 +185,38 @@ function cobrar(
           status: "aguardando",
           em,
           venceEm: em + VALIDADE_COBRANCA_MS,
+        },
+      ],
+    },
+  };
+}
+
+/** O dono recebeu no balcão o que faltava. */
+function receber(
+  { cobrancas }: EstadoPagamento,
+  { id, em, dados }: EventoSimulacao,
+  sessao: EstadoApresentacao,
+): Resultado {
+  const horario = sessao.modulos.agendamento?.lista.find((a) => a.id === dados.agendamento);
+  if (!horario || !soTemChaves(dados, ["agendamento"]) || horario.exemplo || !ocupaHorario(horario)) return recusa("invalido");
+  const conta = contaDoHorario(sessao, horario);
+  if (!conta || conta.faltaCent === 0) return recusa("invalido");
+  return {
+    ok: true,
+    estado: {
+      cobrancas: [
+        // O que estava aberto no celular do cliente perde o sentido.
+        ...cobrancas.filter((c) => c.agendamento !== horario.id || c.status === "aprovado"),
+        {
+          id,
+          agendamento: horario.id,
+          tipo: "total",
+          metodo: "local",
+          valorCent: conta.faltaCent,
+          status: "aprovado",
+          em,
+          venceEm: em,
+          mudouEm: em,
         },
       ],
     },
@@ -175,8 +245,13 @@ export const pagamento: ModuloSimulacao<ConfigPagamento, EstadoPagamento> = {
     // a página, os outros dois não ficam presos.
     concluir: ["cliente", "painel"],
     recusar: ["painel"],
+    receber: ["painel"],
   },
   iniciar: () => ({ cobrancas: [] }),
   aplicar: (config, estado, evento, sessao) =>
-    evento.tipo === "cobrar" ? cobrar(config, estado, evento, sessao) : mudar(estado, evento),
+    evento.tipo === "cobrar"
+      ? cobrar(config, estado, evento, sessao)
+      : evento.tipo === "receber"
+        ? receber(estado, evento, sessao)
+        : mudar(estado, evento),
 };

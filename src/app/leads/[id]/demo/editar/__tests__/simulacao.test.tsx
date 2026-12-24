@@ -73,14 +73,13 @@ describe("aba Simulação", () => {
     await montar();
     const texto = document.body.textContent!;
     expect(texto).toContain("Automático (30 min)");
-    expect(texto).toContain("padrão do nicho");
     expect(document.querySelector<HTMLInputElement>('input[type="time"]')!.value).toBe("09:00");
     expect(gravado()).toBeUndefined();
   });
 
   it("o último módulo não desliga", async () => {
     await montar();
-    const ligadas = () => [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')];
+    const ligadas = () => [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"][aria-label]:checked')];
     while (ligadas().length > 1) await act(async () => ligadas()[0].click());
     expect(ligadas()[0].disabled).toBe(true);
   });
@@ -119,6 +118,41 @@ describe("aba Simulação", () => {
     expect(lista("Sinal para reservar").selectedOptions[0].textContent).toContain("30%");
     await preencher(lista("Sinal para reservar"), "50");
     expect(gravado()).toEqual({ sinalPct: 50 });
+  });
+
+  const recurso = (nome: string) => document.querySelector<HTMLInputElement>(`input[aria-label="${nome}"]`)!;
+
+  it("cada recurso diz o que é, e liga ou desliga junto o que depende dele", async () => {
+    await montar();
+    expect(document.body.textContent).toContain("Um aplicativo de conversa que responde preço");
+    // Sem agenda não há sinal nem lembrete.
+    await act(async () => recurso("Agenda").click());
+    expect(gravado()).toEqual({ modulos: ["conversa"] });
+    await act(async () => recurso("Lembrete automático").click());
+    expect(gravado()).toEqual({ modulos: ["conversa", "agendamento", "tempo"] });
+  });
+
+  it("não precisar do dono para confirmar é uma escolha à vista", async () => {
+    await montar();
+    const hora = [...document.querySelectorAll("label")].find((l) => l.textContent!.startsWith("Confirma na hora"))!;
+    await act(async () => hora.querySelector("input")!.click());
+    expect(gravado()).toEqual({ confirmacao: "hora" });
+  });
+
+  it("um jeito pronto ajusta confirmação e cobrança; sem pagamento, nada fica esperando", async () => {
+    await montar();
+    await act(async () =>
+      [...document.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Com sinal"))!.click(),
+    );
+    expect(gravado()).toEqual({ confirmacao: "pago", cobranca: "sinal" });
+    await act(async () => recurso("Pagamento online").click());
+    expect(gravado()).toMatchObject({ confirmacao: "hora", modulos: ["conversa", "agendamento", "tempo"] });
+  });
+
+  it("dá para escolher o que os botões do site abrem", async () => {
+    await montar();
+    await preencher(lista("Os botões do site abrem"), "agendamento");
+    expect(gravado()!.modulos![0]).toBe("agendamento");
   });
 
   it("no máximo seis profissionais", async () => {

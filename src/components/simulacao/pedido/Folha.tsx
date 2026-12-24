@@ -18,6 +18,7 @@ import {
 } from "@/lib/simulacao/modulos/pedido";
 import { preencher } from "@/lib/simulacao/texto";
 
+import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type Abertura, type PropsFolha } from "../comum";
 import { emDinheiro } from "../pagamento/pecas";
 import { nomeDoStatus } from "./pecas";
@@ -133,11 +134,13 @@ function Montar({
   const vazio = total === 0;
   const etapaFinal = fechando && !vazio;
 
+  const nome = useNome(estado, config.idioma);
   async function pedir() {
+    if (!nome.conferir()) return;
     setEnviando(true);
     setRecusa(undefined);
     const linhas = [...escolhidos.map((x) => ({ item: x.i, qtd: qtd[x.i] })), ...montados];
-    const r = await canal.enviar("pedido", "pedir", { linhas, modo });
+    const r = await canal.enviar("pedido", "pedir", { linhas, modo, ...nome.dados });
     if (r.tipo !== "recusado") return aoPedir(r.id);
     setEnviando(false);
     setRecusa(textoDaRecusa(r.motivo, textos, config.idioma));
@@ -174,6 +177,7 @@ function Montar({
                 <p className="apx-oque">{f.endereco}</p>
               </div>
             )}
+            {nome.campo}
             <Linhas
               config={config}
               linhas={[...escolhidos.map((x) => ({ nome: x.nome, valorCent: x.valorCent, qtd: qtd[x.i] })), ...montados]}

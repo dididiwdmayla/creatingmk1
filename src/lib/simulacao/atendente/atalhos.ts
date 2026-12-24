@@ -1,3 +1,4 @@
+import { nomeDoCliente } from "../clientes";
 import type { Falas } from "../falas";
 import type { ConfigSessao, EstadoApresentacao, ModuloId } from "../tipos";
 import type { ContextoAtendente } from "./responder";
@@ -44,7 +45,8 @@ export function contextoDaSessao({
     config: config.conversa!,
     agenda: config.agendamento,
     lista: modulos.agendamento?.lista ?? [],
-    pagamento: modulos.pagamento && config.pagamento,
+    pagamento: modulos.pagamento && !config.pagamento?.desligado ? config.pagamento : undefined,
+    nomeDoCliente: nomeDoCliente({ modulos }),
     ...(!modulos.agendamento && { semMarcar: true as const }),
     atalhos: atalhosDe(config),
     pedido: modulos.pedido?.pedidos.at(-1),

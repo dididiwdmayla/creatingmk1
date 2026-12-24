@@ -1,5 +1,6 @@
 import { trocarValorNoTexto } from "@/lib/demos/precos";
 
+import { comAjustes, lerAjustes, type Ajustes } from "../ajustes";
 import { textoSeguro } from "../texto";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ItemAgenda } from "./agendamento";
@@ -38,6 +39,8 @@ export interface EstadoSite {
   aviso?: string;
   /** Dito pelo dono; ausente, vale o horário de funcionamento. */
   aberto?: boolean;
+  /** Como o negócio trabalha, mudado ao vivo (ver ../ajustes.ts). */
+  ajustes?: Ajustes;
 }
 
 export const MAX_NOME_ITEM = 80;
@@ -62,9 +65,21 @@ function comEdicao(estado: EstadoSite, indice: number, original: ItemDoSite, nov
   return { ...estado, itens: Object.keys(limpa).length > 0 ? { ...itens, [indice]: limpa } : itens };
 }
 
-function aplicar(config: ConfigSite, estado: EstadoSite, { tipo, dados }: EventoSimulacao): Resultado {
+function aplicar(
+  config: ConfigSite,
+  estado: EstadoSite,
+  { tipo, dados }: EventoSimulacao,
+  sessao: EstadoApresentacao,
+): Resultado {
+  if (tipo === "ajustar") {
+    const novo = lerAjustes(dados, sessao.config);
+    return novo ? { ok: true, estado: { ...estado, ajustes: { ...estado.ajustes, ...novo } } } : recusa("invalido");
+  }
   if (tipo === "desfazer") {
-    return soTemChaves(dados, []) ? { ok: true, estado: { itens: {} } } : recusa("invalido");
+    return soTemChaves(dados, [])
+      ? // Desfazer é do site; como o negócio trabalha continua como o dono deixou.
+        { ok: true, estado: { itens: {}, ...(estado.ajustes && { ajustes: estado.ajustes }) } }
+      : recusa("invalido");
   }
   if (tipo === "aviso") {
     if (!soTemChaves(dados, ["texto"]) || typeof dados.texto !== "string") return recusa("invalido");
@@ -118,6 +133,7 @@ export const site: ModuloSimulacao<ConfigSite, EstadoSite> = {
     aviso: ["painel"],
     aberto: ["painel"],
     desfazer: ["painel"],
+    ajustar: ["painel"],
   },
   iniciar: () => ({ itens: {} }),
   aplicar,
@@ -153,5 +169,5 @@ export function comSite(estado: EstadoApresentacao): EstadoApresentacao {
   const agendamento = { ...config.agendamento, itens: itensDoSite(config.site, modulos.site) };
   delete agendamento.aberto;
   if (modulos.site.aberto !== undefined) agendamento.aberto = modulos.site.aberto;
-  return { ...estado, config: { ...config, agendamento } };
+  return { ...estado, config: comAjustes({ ...config, agendamento }, modulos.site.ajustes) };
 }

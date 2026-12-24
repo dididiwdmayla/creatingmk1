@@ -7,6 +7,7 @@ import { itemDoToque } from "@/lib/simulacao/itens";
 import { LUGARES, URGENCIAS, type Ficha, type Lugar, type Urgencia } from "@/lib/simulacao/modulos/triagem";
 import { preencher } from "@/lib/simulacao/texto";
 
+import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type PropsFolha } from "../comum";
 import { nomeDoLugar } from "./pecas";
 
@@ -15,6 +16,7 @@ const OUTRO = -1;
 /** Três perguntas, três toques. O terceiro já envia: não há botão a mais. */
 export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao } = useCanal(canal);
+  const nome = useNome(estado, ambientacao.idioma);
   const { textos } = ambientacao;
   const config = estado.config.triagem!;
   const { itens } = estado.config.agendamento!;
@@ -53,9 +55,10 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
   }
 
   async function enviar(urgencia: Urgencia) {
+    if (!nome.conferir()) return;
     setEnviando(true);
     setRecusa(undefined);
-    const dados = { ...(assunto !== undefined && assunto !== OUTRO && { assunto }), cidade, urgencia };
+    const dados = { ...(assunto !== undefined && assunto !== OUTRO && { assunto }), cidade, urgencia, ...nome.dados };
     const r = await canal.enviar("triagem", "enviar", dados);
     setEnviando(false);
     if (r.tipo === "recusado") return setRecusa(textoDaRecusa(r.motivo, textos, config.idioma));
@@ -84,6 +87,7 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
         {passo > 1 && (
           <p className="apx-det">{[nomeDo(assunto), cidade && nomeDoLugar(cidade, config, f)].filter(Boolean).join(" · ")}</p>
         )}
+        {passo === 3 && nome.campo}
         <ul className="apx-lista" aria-label={pergunta}>
           {opcoes.map((o) => (
             <li key={o.rotulo}>

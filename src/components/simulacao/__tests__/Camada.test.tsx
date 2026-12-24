@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { falasDe } from "@/lib/simulacao/falas";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
 import { SKINS } from "@/lib/demos/registry";
 import { AGORA, sessao } from "@/lib/simulacao/__tests__/apoio";
@@ -20,6 +21,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
  */
 
 const textos = microcopiaSimulacao("pt-BR");
+const { ges } = falasDe("pt-BR");
 const buscar = vi.fn(() => Promise.reject(new Error("sem rede")));
 
 let raiz: Root;
@@ -112,14 +114,18 @@ describe("um celular só", () => {
     await passar(1_200);
     expect(texto()).toContain(textos.notificacao);
     await tocar(textos.notificacaoToque);
-    expect(document.querySelector(".apx-numero b")!.textContent).toBe("1");
-    expect(texto()).toContain(textos.painel.chegou);
+    expect(document.querySelectorAll(".apx-novo")).toHaveLength(1);
+    expect(texto()).toContain(ges.precisa);
     // Não há outro celular para dizer se está conectado.
     expect(texto()).not.toContain(textos.painel.desconectado);
 
     await tocar(textos.painel.confirmar);
-    const painel = document.querySelector(".apx-painel")!;
-    expect(painel.textContent).toContain(`Cliente teste · ${textos.confirmado}`);
+    expect(document.querySelectorAll(".apx-novo")).toHaveLength(0);
+    await tocar(ges.abaAgenda);
+    const meu = [...document.querySelectorAll(".apx-compromisso:not([data-exemplo])")];
+    expect(meu).toHaveLength(1);
+    expect(meu[0].textContent).toContain("Cliente teste");
+    expect(meu[0].textContent).toContain(textos.confirmado);
     await tocar(textos.voltarAoSite);
     await passar(300);
     expect(document.querySelector(".apx-painel")).toBeNull();
@@ -150,7 +156,7 @@ describe("um celular só", () => {
     expect(document.querySelector("dialog")).toBeNull();
     await tocar(textos.notificacaoToque);
     await tocar(textos.painel.recusar);
-    expect(document.querySelector(".apx-numero b")!.textContent).toBe("0");
+    expect(document.querySelectorAll(".apx-novo")).toHaveLength(0);
     await tocar(textos.voltarAoSite);
     await passar(300);
     expect(texto()).toContain(textos.recusado);
@@ -172,6 +178,7 @@ describe("um celular só", () => {
     const nova = [...document.querySelectorAll(".apx-painel .apx-hora")].at(-1)!.textContent!;
     expect(nova).not.toBe(hora);
     await tocar(nova);
+    await tocar(ges.abaAgenda);
     expect(document.querySelector(".apx-painel")!.textContent).toContain(textos.remarcado);
     await tocar(textos.voltarAoSite);
     await passar(300);

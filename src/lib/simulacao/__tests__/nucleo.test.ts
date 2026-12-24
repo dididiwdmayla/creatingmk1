@@ -119,7 +119,8 @@ describe("aplicarEvento", () => {
   });
 
   it.each([
-    ["campo a mais", { item: 0, inicio: AS_15, nome: "Maria" }],
+    ["campo a mais", { item: 0, inicio: AS_15, telefone: "11999990000" }],
+    ["nome que não é nome", { item: 0, inicio: AS_15, nome: "11 99999-0000" }],
     ["item fora da lista", { item: 9, inicio: AS_15 }],
     ["item quebrado", { item: 0.5, inicio: AS_15 }],
     ["horário em texto", { item: 0, inicio: "15:00" }],

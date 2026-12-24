@@ -2349,7 +2349,8 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Edição por slot**: clique em qualquer elemento com `data-demo-slot` no preview → o iframe devolve o caminho por `postMessage` → o editor abre a aba/grupo certo e foca o campo (`campo-{slot}`). Links/CTAs não navegam dentro do preview (capture + preventDefault).
 - **Painel em abas**: Conteúdo (negócio, serviços, depoimentos e cada seção do contrato da skin, com listas add/remove), Imagens (trocar/remover por slot de imagem + seção "Vídeo no título" quando a skin declara `videoSlots`, com aviso de peso/fallback), Tema (skin, **presets — ou VARIANTES, quando a skin tem o eixo: mesma fileira, com o rótulo claro/escuro de cada uma**, cor primária com amostra do ink calculado, fontes display/corpo da lista curada, raio, densidade, animação, toggle da Intro, hover, animação de clique, efeito de fundo, **cor do efeito** e **cor do LED** (os cinco modos — ver "Modos de cor"), **LED** e o bloco **Título principal (hero)** — fonte/escala/alinhamento) e Estrutura (drag-and-drop via `Reorder` do `motion`, ocultar/exibir, alinhamento, **animação de entrada** onde a skin oferece e o liga/desliga de **animação por seção**, presente também nas seções fixas).
   A aba Tema **esconde o que a skin não pode honrar**, em vez de oferecer controle morto: numa skin de tema calibrado (`temaCalibrado` — tipografia/raio/densidade/animação vêm do pacote dela) somem cor primária, fontes, raio, densidade, animação, hover, clique e o bloco do título hero, e entram no lugar os papéis de cor que aquela skin realmente tem; idioma e país somem quando a skin declara `localeFixo`. Na aba Estrutura, o liga/desliga de animação por seção some quando a skin declara `animacaoPorSecao: false` (componente externo, sem wrapper de entrada onde pendurar a animação).
-- **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação — módulos, duração, profissionais e horário da agenda. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
+- **Botão de WhatsApp** (aba Estrutura, `components/demos/BotaoWhatsapp.tsx`): toda demo mostra um botão fixo no canto, montado por `PaginaDemo` por cima da skin, e não por ela. Esconder grava `tema.botaoWhatsapp: false`; ausente é mostrar. Sem número, abre o WhatsApp com a mensagem pronta e sem destinatário, e o editor avisa. `petshop-focinho-feliz` e `multimarcas-vortice` têm o delas e obedecem à mesma chave; skin nova com barra fixa embaixo entra em `ALTURA_DA_BARRA`. Nas capturas ele segue a regra dos fixos (`capturas/dom.mjs`): fica na primeira tela.
+- **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação. Cada recurso é um cartão que diz o que é e quando mostrar; as opções dele só aparecem ligado, e ligar ou desligar leva junto o que depende dele. Três jeitos prontos no alto, e o que os botões do site abrem. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
 
@@ -2954,7 +2955,7 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 - Dois segredos por apresentação, 128 bits aleatórios cada, comparados em tempo constante. O **papel sai do segredo**, nunca do corpo: o do cliente não lê nem escreve como painel. Errado, torto e inexistente respondem igual.
 - Abrir exige login; usar exige só o segredo, porque o segundo celular pode ser o do próprio dono.
-- 12 horas, 400 eventos, corpo de 4 KB, evento repetido conta uma vez. **Texto livre só existe na conversa**: limpo, até 1000 caracteres, guardado só no documento da sessão e nunca em log. Nos outros módulos o evento leva índices e minutos, e o nome é sempre "Cliente teste".
+- 12 horas, 400 eventos, corpo de 4 KB, evento repetido conta uma vez. **Texto livre só existe na conversa**: limpo, até 1000 caracteres, guardado só no documento da sessão e nunca em log. Nos outros módulos o evento leva índices e minutos, mais o **nome de quem marca** (`nome.ts`: limpo, até 60 caracteres, tem de ter letra), que some com a sessão. Quem não diz aparece como "Cliente teste".
 - A consulta custa no máximo uma leitura de documento. Não toca `/leads`, `/usage`, métrica, meta ou cota, e não chama Google nem Gemini.
 
 ### Abrir uma apresentação
@@ -2976,7 +2977,7 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 | Desconhecido | `conversa` | o mesmo da linha de cima, com palavras neutras |
  Um módulo que mexe no outro (marcar pela conversa, garantir o horário pelo sinal) passa por `modulos/ligacoes.ts`, que chama as mesmas regras da folha: um registro só, uma disputa só.
 
-**Mensagens** (`modulos/conversa.ts`, `atendente/`, `components/simulacao/conversa/`). Um aplicativo inteiro, com nome, ícone e paleta próprios (`msg-*`), claro e escuro pelo aparelho, igual em toda skin; nada do WhatsApp aparece nele, e um teste varre a pasta. O atendente é por regras, sem IA: `entender.ts` acha a intenção (sem acento, caixa ou erro leve), `responder.ts` responde só com dados da demo. Botão viaja como número da opção: o servidor só executa o que ele mesmo ofereceu. Os sinais dizem a verdade e ficam fora do diário de eventos: entregue = o outro celular buscou, lido = buscou com a conversa aberta; "digitando" e "gravando" vão na consulta e valem 6 s. Quem está no painel assume a conversa ao digitar, e devolve com um toque. Skin com `regrasTexto` limita o atendente do mesmo jeito.
+**Mensagens** (`modulos/conversa.ts`, `atendente/`, `components/simulacao/conversa/`). Um aplicativo inteiro, verde, com nome, ícone e tons próprios (`msg-*`), recibo ao lado da hora, claro e escuro pelo aparelho, igual em toda skin; nada do WhatsApp aparece nele, e um teste varre a pasta. O atendente é por regras, sem IA: `entender.ts` acha a intenção (sem acento, caixa ou erro leve), `responder.ts` responde só com dados da demo. Botão viaja como número da opção: o servidor só executa o que ele mesmo ofereceu. Os sinais dizem a verdade e ficam fora do diário de eventos: entregue = o outro celular buscou, lido = buscou com a conversa aberta; "digitando" e "gravando" vão na consulta e valem 6 s. Quem está no painel assume a conversa ao digitar, e devolve com um toque. Skin com `regrasTexto` limita o atendente do mesmo jeito.
 
 **Pagamento** (`modulos/pagamento.ts`, `servidor/pagamento.ts`, `/demo/pagar/{endereço}`). Encenação: nenhum dinheiro se move e nenhum meio de pagamento é chamado. O QR leva só o endereço da nossa página, que é o id da sessão mais o id da cobrança; ele anda aquela cobrança e não lê mais nada. Invariantes com teste: nenhum `<input>` no módulo, nenhum texto com formato de código Pix, "Demonstração, nenhum valor é cobrado" dentro do quadro principal de toda tela, em toda língua. Pix só no Brasil. Serviço sem preço não oferece pagamento. A porcentagem do sinal é `SimulacaoDemo.sinalPct` (padrão 30). Com cobrança aberta a consulta passa a 700 ms, para os celulares virarem juntos.
 
@@ -2986,9 +2987,23 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 **Proposta** (`modulos/proposta.ts`). Negociação com vez: só responde quem recebeu o último valor, e a resposta cita o lance que viu. Se o outro mudou no mesmo instante, a tela avisa em vez de fechar por um número que a pessoa não leu.
 
-**Triagem** (`modulos/triagem.ts`). Assunto, cidade e urgência por toque, sem campo de texto de propósito: ninguém digita um caso real numa demonstração.
+**Triagem** (`modulos/triagem.ts`). Assunto, cidade e urgência por toque. O único campo de texto é o nome, de propósito: ninguém digita um caso real numa demonstração.
 
 **Orçamento** (`modulos/orcamento.ts`). A foto é reduzida no aparelho para até 200 KB, sobe pela rota de arquivos (formato lido dos primeiros bytes) e some com a sessão. Aceitar cria o horário já confirmado com o valor combinado, e o sinal e o lembrete seguem dali.
+
+### O painel do dono e como o negócio trabalha
+
+O painel (`components/simulacao/painel/`) são cinco abas: Hoje, Agenda, Clientes, Caixa e Ajustes. Agenda só existe com o módulo, e Caixa só com pagamento. Clientes não tem cadastro: `clientes.ts` tira tudo do que já aconteceu na sessão. O dono também marca (`agendamento.marcar`, com nome obrigatório) e dá baixa no balcão (`pagamento.receber`, do que falta).
+
+`ajustes.ts` guarda as escolhas de como o negócio trabalha, com os mesmos valores no editor (como começa) e na aba Ajustes (muda ao vivo, no módulo `site`, aplicado por `comSite`):
+
+| Escolha | Opções |
+| --- | --- |
+| `confirmacao` | `dono` (padrão) espera o toque; `hora` já nasce confirmado; `pago` confirma quando o pagamento entra |
+| `cobranca` | `escolhe` (padrão), `sinal`, `total`; ao vivo também `nada` |
+| `metodos`, `sinalPct`, `antecedenciaMin`, `folgaMin`, `pedirNome`, `agendaVazia` | ver o tipo |
+
+"Confirma quando pagar" num serviço sem preço confirma na hora: não há o que esperar. A antecedência vale para o cliente, nunca para o dono. Em carro e imóvel o preço é o da compra, então a visita não tem conta a receber.
 
 ### "Meu site": mudar ao vivo
 

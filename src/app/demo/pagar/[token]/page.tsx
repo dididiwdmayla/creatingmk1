@@ -40,7 +40,8 @@ const abrir = cache(async (token: string) => {
   const { pagamento } = estado.config;
   const fonte = await carregarDemo(db, apresentacao.demoId, apresentacao.avulsa);
   const resolvida = fonte && (await resolverDemo(fonte));
-  if (!resolvida || !pagamento) return undefined;
+  // Baixa dada no balcão não tem página para abrir.
+  if (!resolvida || !pagamento || cobranca.metodo === "local") return undefined;
   const alvo = alvoDaCobranca(estado, cobranca.agendamento);
   const { idioma, moeda, negocio, percentual } = pagamento;
   const dados: DadosDaPagina = {

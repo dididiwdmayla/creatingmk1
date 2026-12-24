@@ -36,13 +36,19 @@ export function criarPassosDosRamos(f) {
   const botao = (page, texto) => page.locator(".apx button", { hasText: texto }).last();
   const leia = (page, texto) => page.getByText(texto).last().waitFor({ timeout: 5000 });
 
+  /** Os atalhos de "Meu site" e do resumo moram na aba Ajustes do painel. */
+  async function ajuste(pagina, qual) {
+    await pagina.locator(".apx-abas button", { hasText: "Ajustes" }).tap();
+    await botao(pagina, qual).tap();
+  }
+
   /** O fecho de todo roteiro: "Ver o que aconteceu", com a etiqueta sempre à vista. */
   async function resumir({ b, foto, nome }, espera) {
     while (await b.locator(".apx-x").count()) {
       await b.locator(".apx-x").last().tap();
       await b.waitForTimeout(400);
     }
-    await botao(b, "Ver o que aconteceu").tap();
+    await ajuste(b, "Ver o que aconteceu");
     const tela = b.locator(".apx-tela-sobe");
     await tela.locator(".apx-vistos").waitFor();
     await foto(b, "resumo");
@@ -113,9 +119,9 @@ export function criarPassosDosRamos(f) {
         await d.a.locator(".msg-barra textarea").fill("quanto custa?");
         await d.a.locator(".msg-manda").tap();
         await d.a.locator(".msg-opcao:enabled").first().waitFor();
-        await botao(d.b, "Meu site").tap();
-        await d.b.locator(".apx-tres .apx-opcao").nth(1).tap();
-        await d.b.locator(".apx-tres .apx-opcao").nth(0).tap();
+        await ajuste(d.b, "Meu site");
+        await d.b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(1).tap();
+        await d.b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(0).tap();
         await d.b.waitForTimeout(500);
         const texto = await resumir(d, ["Etapa seguinte", "Conversas resolvidas sem ninguém digitar"]);
         exigir(!texto.includes("Incluído no site"), "o que não foi usado não aparece no resumo");
@@ -332,7 +338,7 @@ export function criarPassosDosRamos(f) {
   async function site(browser) {
     console.log("\n── Meu site ao vivo, em todas as skins ──");
     await deRamo(browser, [""], async ({ a, b, foto, nome, alvo }) => {
-      await botao(b, "Meu site").tap();
+      await ajuste(b, "Meu site");
       const linhas = b.locator(".apx-tela-sobe .apx-item");
       await linhas.first().waitFor();
       const original = (await linhas.first().locator("b").innerText()).trim();
@@ -391,7 +397,8 @@ export function criarPassosDosRamos(f) {
         y: Math.round(window.scrollY),
         cls: window.__cls,
         visivel: window.__visivel,
-        preco: /77,00/.test(document.body.innerText),
+        // Há skin que escreve o "77" e o ",00" em elementos separados.
+        preco: /77\s*,00/.test(document.body.innerText),
       }));
       await foto(a, "3-depois");
       const refaz = alvo.skin === "lancheria-2";
@@ -407,10 +414,10 @@ export function criarPassosDosRamos(f) {
         await a.locator("[data-ap-vendido]").first().waitFor({ timeout: 5000 });
         await foto(a, "4-vendido");
       }
-      await b.locator(".apx-trilho .apx-opcao").first().tap();
+      await b.locator(".apx-tela-sobe .apx-trilho .apx-opcao").first().tap();
       await botao(b, "Mostrar no site").tap();
       await a.locator(".apx-anuncio", { hasText: "16h" }).waitFor({ timeout: 5000 });
-      await b.locator(".apx-tres .apx-opcao").nth(1).tap();
+      await b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(1).tap();
       await a.locator(".apx-anuncio", { hasText: "fechado" }).or(a.locator(".apx-anuncio", { hasText: "Fechado" })).first().waitFor({ timeout: 5000 });
       await foto(a, "5-aviso");
       await b.locator(".apx-tela-sobe").evaluate((e) => e.scrollTo(0, 0));
@@ -437,7 +444,7 @@ export function criarPassosDosRamos(f) {
       await agendar(page);
       await page.locator(".apx-aviso").tap();
       const trocar = async (de, para) => {
-        await botao(page, "Meu site").tap();
+        await ajuste(page, "Meu site");
         await page.locator(".apx-tela-sobe .apx-item", { hasText: de }).first().tap();
         await page.locator(".apx-editar .apx-campo").first().fill(para);
         await page.locator(".apx-editar .apx-botao").first().tap();

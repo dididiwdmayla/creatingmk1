@@ -3,13 +3,18 @@ import { formatarValorMoeda } from "@/lib/demos/precos";
 import { diaDe, MIN_DIA, minutoLocal } from "../agenda";
 import { falasDe, raizDasFalas, type Falas } from "../falas";
 import { formatarHora, formatarQuando, quandoNaFrase } from "../formato";
+import { pareceNome } from "../nome";
 import {
   nomeDoHorario,
   ocupaHorario,
   type Agendamento,
   type ConfigAgendamento,
 } from "../modulos/agendamento";
-import { valorDaCobranca, type ConfigPagamento } from "../modulos/pagamento";
+import {
+  tiposDeCobranca,
+  valorDaCobranca,
+  type ConfigPagamento,
+} from "../modulos/pagamento";
 import type { Pedido } from "../modulos/pedido";
 import { preencher } from "../texto";
 import type { MotivoRecusa } from "../tipos";
@@ -80,6 +85,8 @@ export interface Assunto {
   remarca?: string;
   /** Agendamento do último lembrete: "sim" responde a ele. */
   lembrete?: string;
+  /** Agendamento que acabou de nascer e ainda não tem nome. */
+  nome?: string;
 }
 
 export interface ContextoAtendente {
@@ -96,6 +103,8 @@ export interface ContextoAtendente {
   pausado?: true;
   lista: readonly Agendamento[];
   pagamento?: ConfigPagamento;
+  /** Já disse o nome nesta apresentação. */
+  nomeDoCliente?: string;
   /** Hora da sessão. */
   agora: number;
   assunto?: Assunto;
@@ -104,7 +113,7 @@ export interface ContextoAtendente {
   jaChamou?: boolean;
   /** Mexe na agenda de verdade; devolve o que ela respondeu. */
   naAgenda(
-    tipo: "agendar" | "trocar" | "cancelar" | "presenca",
+    tipo: "agendar" | "trocar" | "cancelar" | "presenca" | "identificar",
     dados: Record<string, unknown>,
   ): { ok: true; lista: readonly Agendamento[]; id: string } | { ok: false; motivo: MotivoRecusa };
 }
@@ -117,6 +126,10 @@ export interface RespostaAtendente {
   /** Deu a informação ou marcou: conta como resolvido sem ninguém. */
   resolveu?: true;
 }
+
+/** Verbos de quem está pedindo algo, e não dizendo como se chama. */
+const PEDIDO_CLARO =
+  /\b(quero|queria|pode|posso|tem|qual|quais|quanto|onde|como|cancelar|remarcar|falar|ver|want|can|cancel|reschedule|where|how|what|quiero|puedo|cuanto|donde|veux|peux|annuler|ou|combien|mochte|kann|absagen|wo|wie|voglio|posso|annulla|dove|wil|kan|annuleren|waar|hoe)\b/;
 
 /** Botão solto até aqui; daí em diante, lista. */
 const MAX_BOTOES = 3;
@@ -402,25 +415,61 @@ class Atendente {
   }
 
   private marcar(item: number, inicio: number): RespostaAtendente {
-    const { auto, pag } = this.f;
-    const r = this.c.naAgenda("agendar", { item, inicio });
+    const { auto, ges } = this.f;
+    const { agenda, nomeDoCliente } = this.c;
+    const r = this.c.naAgenda("agendar", { item, inicio, ...(nomeDoCliente && { nome: nomeDoCliente }) });
     if (!r.ok) return this.naoDeu(r.motivo, { item });
-    const { nome, valorCent } = this.itens[item];
+    const modelo =
+      agenda?.confirmacao === "hora"
+        ? ges.jaConfirmado
+        : agenda?.confirmacao === "pago" && this.cobranca(item)
+          ? ges.separado
+          : agenda?.confirmacao === "pago"
+            ? ges.jaConfirmado
+            : auto.agendado;
+    const pronto = preencher(modelo, { item: this.itens[item].nome, quando: this.naFrase(inicio) });
+    // Falta o nome: uma pergunta por vez, e o pagamento vem depois dela.
+    if (agenda?.pedirNome && !nomeDoCliente) {
+      return { falas: [{ texto: `${pronto}\n${ges.qualNome}` }], assunto: { nome: r.id }, resolveu: true };
+    }
+    return { falas: [this.comCobranca(pronto, item, r.id)], resolveu: true };
+  }
+
+  /** O que se cobra por este serviço, e com que palavras. */
+  private cobranca(item: number): { oferta: string; botao: string } | undefined {
+    const { pag, ges } = this.f;
     const { pagamento, config } = this.c;
-    const pronto = preencher(auto.agendado, { item: nome, quando: this.naFrase(inicio) });
-    if (!pagamento || !valorCent) return { falas: [{ texto: pronto }], resolveu: true };
+    const valorCent = this.itens[item]?.valorCent;
+    if (!pagamento || !valorCent) return undefined;
+    const [tipo] = tiposDeCobranca(pagamento);
     const valor = formatarValorMoeda(
-      valorDaCobranca(valorCent, "sinal", pagamento.percentual) / 100,
+      valorDaCobranca(valorCent, tipo, pagamento.percentual) / 100,
       config.idioma,
       pagamento.moeda,
     );
+    return tipo === "total"
+      ? { oferta: preencher(ges.ofertaTotal, { valor }), botao: preencher(pag.pagarTudo, { valor }) }
+      : { oferta: preencher(pag.ofertaSinal, { valor }), botao: preencher(pag.pagarSinal, { valor }) };
+  }
+
+  private comCobranca(texto: string, item: number, id: string): Fala {
+    const cobranca = this.cobranca(item);
+    if (!cobranca) return { texto };
     return {
-      falas: [
-        {
-          texto: `${pronto}\n${preencher(pag.ofertaSinal, { valor })}`,
-          opcoes: [{ rotulo: preencher(pag.pagarSinal, { valor }), acao: { t: "pagar", id: r.id } }],
-        },
-      ],
+      texto: `${texto}\n${cobranca.oferta}`,
+      opcoes: [{ rotulo: cobranca.botao, acao: { t: "pagar", id } }],
+    };
+  }
+
+  /** Respondeu à pergunta do nome? Só vale o que tem cara de nome. */
+  private comNome(texto: string, id: string): RespostaAtendente | undefined {
+    const alvo = this.c.lista.find((a) => a.id === id);
+    if (!alvo || !pareceNome(texto)) return undefined;
+    const r = this.c.naAgenda("identificar", { id, nome: texto });
+    if (!r.ok) return undefined;
+    const nome = r.lista.find((a) => a.id === id)?.cliente ?? texto;
+    return {
+      falas: [this.comCobranca(preencher(this.f.ges.anotado, { nome }), alvo.item, id)],
       resolveu: true,
     };
   }
@@ -438,7 +487,7 @@ class Atendente {
 
   private get meu(): Agendamento | undefined {
     const corte = minutoLocal(this.c.agora, this.c.agenda?.offsetMin ?? 0);
-    return [...this.c.lista].reverse().find((a) => !a.exemplo && ocupaHorario(a) && a.inicio > corte);
+    return [...this.c.lista].reverse().find((a) => !a.exemplo && !a.doDono && ocupaHorario(a) && a.inicio > corte);
   }
 
   private textoDoMeu(modelo: string, a: Agendamento): string {
@@ -593,6 +642,14 @@ class Atendente {
 
     const raiz = raizDasFalas(this.c.config.idioma);
     const e = entender(texto, { raiz, itens: this.itens, hoje: this.hoje });
+
+    // "Marina Duarte" responde ao "em nome de quem?". Com sobrenome, vale até
+    // quando ele parece outra coisa (Domingos, Santos); uma palavra só, que
+    // o atendente entende, é pergunta e não nome.
+    if (assunto?.nome && (e.intencoes.length === 0 || (texto.trim().includes(" ") && e.itens.length === 0 && !PEDIDO_CLARO.test(alvo)))) {
+      const anotado = this.comNome(texto, assunto.nome);
+      if (anotado) return anotado;
+    }
 
     // Só o serviço, depois de escolher o horário: era o que faltava.
     if (assunto?.inicio !== undefined && e.dia === undefined && e.hora === undefined && !e.dias) {

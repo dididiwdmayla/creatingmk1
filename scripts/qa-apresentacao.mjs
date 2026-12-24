@@ -39,6 +39,9 @@
  *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
  *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
+ *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
+ *                 completo, agenda, ficha, clientes, caixa e horário marcado
+ *                 pelo dono, em toda skin clara e escura.
  *   --so=orcamento  automotiva e tatuagem: foto reduzida no aparelho, valor e horário.
  *
  * As demos dos passos antigos têm só o agendamento ligado; as dos novos
@@ -58,6 +61,7 @@ import path from "node:path";
 
 import { chromium } from "playwright-core";
 
+import { criarPassosDoDono } from "./qa-apresentacao-dono.mjs";
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
 import { criarPassosDosRamos } from "./qa-apresentacao-ramos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
@@ -72,7 +76,7 @@ const CELULAR = { width: 390, height: 844 };
 
 /** [skin, variante clara (ou de cor forte), variante escura]. */
 const SKINS = [
-  ["barbearia-editorial", "creme", "norte"],
+  ["barbearia-editorial", "espuma", "cadeira"],
   ["barbearia2-sul", "marfim", "musgo"],
   ["tatuagem-editorial", "xilogravura", "vitral"],
   ["tatuagem-pigmento-vivo", "aquarela", "meia-noite"],
@@ -84,6 +88,7 @@ const SKINS = [
   ["advocacia-acervo", "acervo", "gabinete"],
   ["estetica-estudio-nove", "azulejo", "toalha"],
   ["automotiva-reflexo", "faixa", "farol"],
+  ["barbearia-brasileira", "folhinha", "couro"],
 ].filter(([id]) => !opcao("filtro") || id.includes(opcao("filtro")));
 const ALVOS = SKINS.flatMap(([skin, clara, escura]) => [
   { skin, variante: clara },
@@ -116,13 +121,15 @@ function semear() {
         themeId: alvo.variante,
         dados: {},
         tema: { intro: false },
-        simulacao: { modulos: ["agendamento"], ...(i % 4 === 0 && { profissionais: ["Marina", "Rafael"] }) },
+        simulacao: { modulos: ["agendamento"], pedirNome: false, ...(i % 4 === 0 && { profissionais: ["Marina", "Rafael"] }) },
         criadoEm: em,
         atualizadoEm: em,
       },
     };
     const demo = { ...banco[`leads/${id}`].demo };
-    delete demo.simulacao;
+    // O nome tem roteiro próprio (--so=dono); os outros medem outra coisa.
+    demo.simulacao = { pedirNome: false };
+    banco[`leads/dono-${id}`] = { ...banco[`leads/${id}`], placeId: `dono-${id}`, demo: { ...demo, simulacao: { modulos: ["agendamento", "conversa", "pagamento", "tempo"] } } };
     banco[`leads/${idCheio(alvo)}`] = { ...banco[`leads/${id}`], placeId: idCheio(alvo), demo };
   });
   // A avulsa do mesmo laço: nome digitado, sem WhatsApp, sem lead.
@@ -132,7 +139,7 @@ function semear() {
       skinId: "petshop-focinho-feliz",
       themeId: "pastel",
       dados: { nome: "Casa Avulsa" },
-      simulacao: { modulos: ["agendamento"] },
+      simulacao: { modulos: ["agendamento"], pedirNome: false },
       tema: { intro: false },
       criadoEm: em,
       atualizadoEm: em,
@@ -264,7 +271,7 @@ async function fluxo(browser) {
   const a = await celular(browser);
   const b = await celular(browser);
   await Promise.all([abrirSite(a.page, urls.cliente), b.page.goto(urls.painel, { waitUntil: "load" })]);
-  await b.page.waitForSelector(".apx-numero");
+  await b.page.waitForSelector(".apx-numeros");
   await quando(b.page, () => document.querySelector(".apx-conexao[data-on]"));
   const idas = [];
   const voltas = [];
@@ -273,7 +280,7 @@ async function fluxo(browser) {
     await tocarNoSite(a.page);
     // Fase sorteada: a consulta do outro pode estar em qualquer ponto do ciclo.
     await a.page.waitForTimeout(Math.random() * 1500);
-    const chegou = quando(b.page, (n) => document.querySelector(".apx-numero b")?.textContent === String(n), i + 1);
+    const chegou = quando(b.page, () => document.querySelectorAll(".apx-novo").length === 1);
     const t = await agendar(a.page);
     idas.push((await chegou) - t);
 
@@ -454,7 +461,7 @@ async function inicioDe(browser, tipo, id, raizDoEditor) {
   await page.getByRole("button", { name: "Simulação", exact: true }).tap();
   await page.waitForTimeout(300);
   await foto("aba");
-  await page.locator("select").last().selectOption("45");
+  await page.locator("label", { hasText: "Duração do atendimento" }).locator("select").selectOption("45");
   for (const [i, nome] of ["Ana", "Beto"].entries()) {
     await page.getByRole("button", { name: "Adicionar profissional" }).tap();
     await page.getByLabel(`Profissional ${i + 1}`, { exact: true }).fill(nome);
@@ -683,6 +690,7 @@ const PASSOS = {
   fps,
   ...criarPassosDosModulos(FERRAMENTAS),
   ...criarPassosDosRamos(FERRAMENTAS),
+  ...criarPassosDoDono(FERRAMENTAS),
 };
 
 semear();

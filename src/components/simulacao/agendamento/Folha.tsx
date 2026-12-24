@@ -1,23 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque } from "@/lib/simulacao/itens";
-import { nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
+import { clienteDoHorario, nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
+import { useNome } from "../CampoNome";
 import { precoDoHorario } from "./preco";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
+import { textoDoStatus } from "./situacao";
 
 /**
  * A folha do cliente. Uma tela só, sem passo a passo: do botão do site até
  * "Agendado" são no máximo quatro toques (serviço, dia, horário, agendar), e
- * dois quando o botão já dizia o serviço. Nada é digitado.
+ * dois quando o botão já dizia o serviço. Só o nome é digitado, uma vez.
  */
 export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao, pendentes } = useCanal(canal);
@@ -43,6 +45,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
         agora={agora}
         ambientacao={ambientacao}
         config={config}
+        status={textoDoStatus(estado, meu, ambientacao)}
         sinal={sinalDe(estado, meu)}
         preco={precoDoHorario(estado, meu)}
         aoPagar={() => aoAbrir("pagamento", { rever: meu.id })}
@@ -100,6 +103,13 @@ function Escolha({
   const [dia, setDia] = useState<number | null>(null);
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const [recusa, setRecusa] = useState<string | null>(null);
+  const nome = useNome(estado, idioma);
+  const lugarDoNome = useRef<HTMLDivElement>(null);
+  // Escolhido o horário, só falta o nome: ele sobe para a vista sozinho.
+  const mostrarNome = nome.falta && escolhida !== null;
+  useEffect(() => {
+    if (mostrarNome) lugarDoNome.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+  }, [mostrarNome]);
 
   // O horário escolhido pode ser tomado no outro celular enquanto a pessoa
   // olha a tela: ele deixa de valer sozinho, e a folha diz por quê.
@@ -117,13 +127,14 @@ function Escolha({
   ].filter(Boolean);
 
   async function agendar() {
-    if (item === null || hora === null || enviando) return;
+    if (item === null || hora === null || enviando || !nome.conferir()) return;
     setNoToque(lista);
     setRecusa(null);
     const r = await canal.enviar("agendamento", "agendar", {
       item,
       inicio: hora,
       ...(pedido !== undefined && { profissional: pedido }),
+      ...nome.dados,
     });
     if (r.tipo !== "recusado") return aoAgendar(r.id);
     setNoToque(null);
@@ -200,6 +211,7 @@ function Escolha({
           textos={textos}
           idioma={idioma}
         />
+        <div ref={lugarDoNome}>{nome.campo}</div>
       </div>
       <div className="apx-pe">
         <div aria-live="polite">
@@ -228,6 +240,7 @@ function Confirmacao({
   agora,
   ambientacao,
   config,
+  status,
   sinal,
   preco,
   aoPagar,
@@ -238,6 +251,8 @@ function Confirmacao({
   guardado: boolean;
   agora: number;
   config: NonNullable<ReturnType<PropsFolha["canal"]["ler"]>["estado"]["config"]["agendamento"]>;
+  /** "Confirmado", "Confirma quando pagar"… */
+  status: string;
   sinal: SinalDoHorario | undefined;
   preco: string | undefined;
   aoPagar(): void;
@@ -270,7 +285,7 @@ function Confirmacao({
               {[nomeDoHorario(config, meu), quem].filter(Boolean).join(" · ")}
             </p>
             <p className="apx-det">
-              {[preco, preencher(textos.emNomeDe, { nome: config.cliente })]
+              {[preco, preencher(textos.emNomeDe, { nome: clienteDoHorario(config, meu) })]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -278,7 +293,7 @@ function Confirmacao({
           <div aria-live="polite">
             <p key={`${meu.status}${guardado}`} className="apx-status apx-muda" data-s={meu.status}>
               <i />
-              {guardado ? textos.guardado : textos[meu.status]}
+              {guardado ? textos.guardado : status}
             </p>
             {sinal && !perdido && <p className="apx-det apx-sinal">{sinal.rotulo}</p>}
           </div>

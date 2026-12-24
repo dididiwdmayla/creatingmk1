@@ -81,7 +81,7 @@ function Pedido({ orcamento, canal, ambientacao, agora }: PropsPainelModulo & { 
   return (
     <article className="apx-cartao apx-novo apx-pilha">
       <p className="apx-oque">{orcamento.servicos.map((i) => agenda.itens[i].nome).join(" + ")}</p>
-      <p className="apx-det">{[nomeDoPorte(orcamento.porte, config, f), agenda.cliente].join(" · ")}</p>
+      <p className="apx-det">{[nomeDoPorte(orcamento.porte, config, f), orcamento.cliente ?? agenda.cliente].join(" · ")}</p>
       {orcamento.foto && <Foto id={orcamento.foto} arquivos={canal.arquivos} falas={falas} />}
       {recusa && (
         <p className="apx-alerta" role="status">
