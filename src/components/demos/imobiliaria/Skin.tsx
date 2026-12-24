@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
 import { Carousel } from "./interactive/Carousel";
@@ -100,15 +100,14 @@ function Placeholder({
   className?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={className}
       sizes={sizes}
-      priority={priority}
+      eager={priority}
     />
   );
 }
@@ -221,7 +220,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
         <div className="mx-auto grid min-h-screen max-w-[1320px] items-center gap-14 pb-16 pt-[90px] md:grid-cols-[1.15fr_0.85fr] md:gap-16">
           <div className={`flex flex-col ${HERO_ALINHAMENTO[theme.heroTitulo.alinhamento]}`}>
             {s.hero?.rotulo && (
-              <Reveal animacao={theme.animacao}>
+              <Reveal abertura animacao={theme.animacao}>
                 <p
                   data-demo-slot="secoes.hero.rotulo"
                   className="mb-7 font-[family-name:var(--d-destaque)] text-sm font-semibold uppercase tracking-[0.22em]"
@@ -231,7 +230,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                 </p>
               </Reveal>
             )}
-            <Reveal animacao={theme.animacao} atraso={80}>
+            <Reveal abertura animacao={theme.animacao} atraso={80}>
               <TituloDestaque
                 texto={s.hero?.titulo ?? data.nome}
                 as="h1"
@@ -241,7 +240,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
               />
             </Reveal>
             {s.hero?.texto && (
-              <Reveal animacao={theme.animacao} atraso={160}>
+              <Reveal abertura animacao={theme.animacao} atraso={160}>
                 <p
                   data-demo-slot="secoes.hero.texto"
                   className="mb-10 max-w-[440px] text-lg leading-relaxed"
@@ -251,7 +250,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                 </p>
               </Reveal>
             )}
-            <Reveal animacao={theme.animacao} atraso={240} className="flex flex-wrap items-center gap-7">
+            <Reveal abertura animacao={theme.animacao} atraso={240} className="flex flex-wrap items-center gap-7">
               {s.hero?.cta && (
                 <a href="#imoveis" data-cta className="d-cta-pill d-arrow-cta">
                   {s.hero.cta}
@@ -266,7 +265,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
             </Reveal>
           </div>
 
-          <Reveal animacao={theme.animacao} atraso={200} className="relative">
+          <Reveal abertura animacao={theme.animacao} atraso={200} className="relative">
             <ParallaxHero animacao={theme.animacao}>
               <div className="relative">
                 <div
@@ -279,7 +278,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                   <Placeholder
                     src={data.imagens.hero}
                     alt={`Fachada de imóvel de ${data.nome}`}
-                    sizes="(max-width: 768px) 100vw, 45vw"
+                    sizes="(max-width: 768px) 92vw, 534px"
                     priority
                     slot="imagens.hero"
                   />
@@ -397,7 +396,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                           <Placeholder
                             src={data.imagens[`imovel-${i + 1}`] ?? data.imagens.hero}
                             alt={servico.nome}
-                            sizes="(max-width: 768px) 100vw, 50vw"
+                            sizes="(max-width: 1023px) 400px, 760px"
                             slot={`imagens.imovel-${i + 1}`}
                           />
                         </div>
@@ -524,7 +523,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                     <Placeholder
                       src={data.imagens[`bairro-${i + 1}`] ?? data.imagens.hero}
                       alt={bairro.titulo}
-                      sizes="330px"
+                      sizes="470px"
                       slot={`imagens.bairro-${i + 1}`}
                     />
                   </div>

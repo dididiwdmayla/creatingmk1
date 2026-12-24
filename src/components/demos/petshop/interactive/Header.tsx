@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { OrderCta } from "./OrderCta";
 
@@ -25,22 +26,14 @@ export function Header({
   const m = microcopiaDemo(idioma);
 
   useEffect(() => {
-    // Throttled por rAF — mesmo padrão de LedEdges.tsx: sem isso, o
-    // listener roda a cada evento nativo de scroll.
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        setScrolled(window.scrollY > 24);
-      });
+    let rolou = false;
+    const ler = () => {
+      rolou = window.scrollY > 24;
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    const escrever = () => setScrolled(rolou);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, []);
 
   return (

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
+import { useParalaxe } from "@/lib/demos/animacao/useParalaxe";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import type { DecorativeFloatDef } from "@/lib/demos/types";
 
 /**
@@ -34,31 +34,34 @@ export function DecorativeFloat({
    */
   alt: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  const caixa = useRef<HTMLDivElement>(null);
+  const alvo = useRef<HTMLDivElement>(null);
+  useParalaxe(caixa, alvo, 24, -24);
   const sideClass = def.lado === "direita" ? "right-0 translate-x-1/3" : "left-0 -translate-x-1/3";
 
   return (
     <div
-      ref={ref}
+      ref={caixa}
       className={`pointer-events-none absolute -z-10 bottom-0 translate-y-1/2 select-none ${sideClass}`}
       style={{ width: `clamp(70px, 14vw, ${def.tamanho}px)`, height: `clamp(70px, 14vw, ${def.tamanho}px)` }}
     >
-      <motion.div
-        style={{ y, rotate: def.rotacao, filter: "drop-shadow(8px 8px 0px var(--d-bg))" }}
-        className="relative h-full w-full motion-reduce:transform-none"
-      >
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          unoptimized
-          data-demo-slot={`imagens.${def.slot}`}
-          className="object-contain"
-          sizes="220px"
-        />
-      </motion.div>
+      {/* Dois invólucros: o deslocamento é vertical na TELA, e num elemento
+          só o `rotate` giraria também o eixo dele. */}
+      <div ref={alvo} className="h-full w-full">
+        <div
+          style={{ rotate: `${def.rotacao}deg`, filter: "drop-shadow(8px 8px 0px var(--d-bg))" }}
+          className="relative h-full w-full"
+        >
+          <ImagemDemo
+            src={src}
+            alt={alt}
+            fill
+            data-demo-slot={`imagens.${def.slot}`}
+            className="object-contain"
+            sizes="220px"
+          />
+        </div>
+      </div>
     </div>
   );
 }

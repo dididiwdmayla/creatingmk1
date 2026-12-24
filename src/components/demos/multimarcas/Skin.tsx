@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { HEX_RE, luminancia } from "@/lib/demos/contraste";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
@@ -364,11 +364,10 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
       <section id="destaque" className="mm-destaque">
         <div className="mm-caixa mm-dest-grade">
           <div className="mm-dest-foto border" style={{ borderColor: "var(--d-border)", borderRadius: "var(--d-radius)" }}>
-            <Image
+            <ImagemDemo
               src={data.imagens.destaque}
               alt={data.imagensAlt?.destaque ?? ""}
               fill
-              unoptimized
               data-demo-slot="imagens.destaque"
               className="object-cover"
               sizes="(min-width: 768px) 50vw, 100vw"

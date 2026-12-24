@@ -1,9 +1,10 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { contrasteWcag, HEX_RE } from "@/lib/demos/contraste";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { fotoParaFundo } from "@/lib/demos/foto/variantes";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -48,6 +49,25 @@ const MEDIDAS: Record<string, readonly [number, number]> = {
 };
 const RETRATO = [1600, 2133] as const;
 
+type Desenho = NonNullable<SkinProps["theme"]["barbearia"]>["desenho"];
+
+/** A equipe é o slot que mais muda de tamanho entre os desenhos. */
+const EQUIPE: Record<Desenho, string> = {
+  cadeira: "(max-width: 900px) 92vw, 530px",
+  espelho: "(max-width: 900px) 200px, 232px",
+  espuma: "(max-width: 900px) 100vw, 480px",
+  rolo: "(max-width: 900px) 68vw, 282px",
+};
+
+/** Largura da caixa de cada foto, para o navegador escolher a versão (ver ImagemDemo). */
+function larguraDaFoto(slot: string, desenho: Desenho): string {
+  if (slot.startsWith("equipe")) return EQUIPE[desenho];
+  if (desenho === "espelho" && slot === "servicos") return "228px";
+  if (desenho === "espuma" && slot === "hero") return "100vw";
+  if (desenho === "cadeira" && slot === "servicos") return "92vw";
+  return "(max-width: 900px) 100vw, 45vw";
+}
+
 /** A primeira cor que se lê sobre todos os fundos; a última é o recurso garantido. */
 function legivel(cor: string, fundos: readonly string[], reserva: string): string {
   if (!HEX_RE.test(cor)) return reserva;
@@ -81,19 +101,29 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
 }
 
 /** Slot de foto. O recorte é da folha de cada desenho, nunca do arquivo. */
-function Foto({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
+function Foto({
+  slot,
+  data,
+  desenho,
+  eager,
+}: {
+  slot: string;
+  data: SkinProps["data"];
+  desenho: Desenho;
+  eager?: boolean;
+}) {
   const src = data.imagens[slot];
   if (!src) return null;
   const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
     <div className="be-foto" data-be-foto={slot}>
-      <Image
+      <ImagemDemo
         src={src}
         alt={data.imagensAlt?.[slot] ?? ""}
         width={largura}
         height={altura}
-        unoptimized
-        loading={eager ? "eager" : "lazy"}
+        sizes={larguraDaFoto(slot, desenho)}
+        eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
     </div>
@@ -149,7 +179,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     // Largura média da letra, em em. Fonte trocada no editor entra com a
     // medida mais larga da lista curada: encolhe, mas não passa da borda.
     ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),
-    ...(desenho === "espelho" && data.imagens.hero && { "--be-loja": `url("${data.imagens.hero}")` }),
+    ...(desenho === "espelho" && data.imagens.hero && { "--be-loja": `url("${fotoParaFundo(data.imagens.hero, 1200)}")` }),
   } as CSSProperties;
 
   const agendar = canalDeAgendamento(data, m.horarioMensagem(nome));
@@ -281,7 +311,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
                 ))}
               </div>
             )}
-            {desenho !== "cadeira" && <Foto slot="hero" data={data} eager />}
+            {desenho !== "cadeira" && <Foto slot="hero" data={data} desenho={desenho} eager />}
             <h1 data-demo-slot="nome" data-be-porte={porte} className="be-nome">
               {nomeDoHero()}
             </h1>
@@ -316,7 +346,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </p>
             )}
           </div>
-          {desenho === "cadeira" && <Foto slot="hero" data={data} eager />}
+          {desenho === "cadeira" && <Foto slot="hero" data={data} desenho={desenho} eager />}
         </div>
       </section>
     ),
@@ -326,7 +356,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       secao(
         "agendamentoRapido",
         <div className="be-rapido">
-          <Foto slot="agendamento-rapido" data={data} />
+          <Foto slot="agendamento-rapido" data={data} desenho={desenho} />
           <div>
             {cabeca("agendamentoRapido")}
             <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
@@ -363,7 +393,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
         <>
           <div className="be-servicos-topo">
             {cabeca("servicos")}
-            <Foto slot="servicos" data={data} />
+            <Foto slot="servicos" data={data} desenho={desenho} />
           </div>
           <ul className="be-lista">{data.servicos.map(servico)}</ul>
           <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
@@ -379,7 +409,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
           <ul className="be-equipe-lista">
             {(s.equipe.itens ?? []).map((it, i) => (
               <li key={i} style={{ "--i": i } as CSSProperties}>
-                <Foto slot={`equipe-${i + 1}`} data={data} />
+                <Foto slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
                 <div className="be-equipe-texto">
                   <h3 data-demo-slot={`secoes.equipe.itens.${i}.titulo`}>{it.titulo}</h3>
                   {it.subtitulo && (
@@ -479,7 +509,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       s.contato && (
         <section id="contato" className="be-secao be-contato">
           <div className="be-caixa be-contato-grade">
-            <Foto slot="mapa" data={data} />
+            <Foto slot="mapa" data={data} desenho={desenho} />
             <div className="be-contato-corpo">
               {s.contato.titulo && (
                 <h2 data-demo-slot="secoes.contato.titulo" className="be-titulo">

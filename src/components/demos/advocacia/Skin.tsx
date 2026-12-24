@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import type { Densidade, DemoItem, SkinProps } from "@/lib/demos/types";
@@ -74,12 +74,11 @@ function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: s
 function Acervo({ nome, tom, className = "" }: { nome: Gravura; tom: "escura" | "clara"; className?: string }) {
   const { largura, altura } = GRAVURAS[nome];
   return (
-    <Image
+    <ImagemDemo
       src={`/demos/advocacia/acervo/${nome}-${tom}.webp`}
       alt=""
       width={largura}
       height={altura}
-      unoptimized
       className={`ad-gravura ${className}`}
     />
   );
@@ -110,13 +109,12 @@ function SlotImagem({
   const { largura, altura } = GRAVURAS[gravura];
   return (
     <figure className={`ad-slot ad-slot-${slot}`} data-ad-foto={padrao ? undefined : ""}>
-      <Image
+      <ImagemDemo
         src={padrao ? `/demos/advocacia/acervo/${gravura}-${tom}.webp` : src}
         alt={data.imagensAlt?.[slot] ?? ""}
         width={largura}
         height={altura}
-        unoptimized
-        loading={eager ? "eager" : "lazy"}
+        eager={eager}
         data-demo-slot={`imagens.${slot}`}
         className={padrao ? "ad-gravura" : "ad-foto"}
       />

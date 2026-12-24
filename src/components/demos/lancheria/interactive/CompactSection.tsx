@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { DemoItem } from "@/lib/demos/types";
 import { OrderCta } from "./OrderCta";
@@ -38,14 +38,13 @@ function CompactCard({
       className="ch-item d-card-hover rounded-[var(--d-radius)] border border-[var(--d-border)] bg-[var(--d-bg-elev)] p-3 shadow-lg"
     >
       <div className="ch-item-foto shrink-0 rounded-[calc(var(--d-radius)*0.7)] bg-[var(--ch-foto-lavagem)] p-2">
-        <Image
+        <ImagemDemo
           src={imageSrc}
           alt={imageAlt}
           fill
-          unoptimized
           data-demo-slot={`imagens.${imageSlot}`}
           className="object-contain drop-shadow-sm transition-transform group-hover:scale-105"
-          sizes="(max-width: 768px) 150px, 180px"
+          sizes="(max-width: 768px) 150px, 277px"
         />
       </div>
       <div className="ch-item-corpo">

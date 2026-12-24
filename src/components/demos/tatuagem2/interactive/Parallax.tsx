@@ -1,20 +1,18 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 
+import { useParalaxe } from "@/lib/demos/animacao/useParalaxe";
 import type { Animacao } from "@/lib/demos/types";
 
 /**
  * Parallax vertical sutil em imagens, fiel ao `<Parallax>` do material
- * bruto (useScroll + useTransform). O deslocamento escala com
- * `theme.animacao`; em "nenhuma"/prefers-reduced-motion não anima (a
- * imagem fica parada, sem custo de scroll listener).
+ * bruto. O deslocamento escala com `theme.animacao`; em "nenhuma"/
+ * prefers-reduced-motion a imagem fica parada, sem custo de rolagem. A
+ * medição é a compartilhada (lib/demos/animacao/useParalaxe.ts), que só
+ * trabalha para a foto que está na tela.
  */
-const OFFSET: Record<"sutil" | "marcante", number> = {
-  sutil: 20,
-  marcante: 44,
-};
+const OFFSET: Record<Animacao, number> = { nenhuma: 0, sutil: 20, marcante: 44 };
 
 export function Parallax({
   animacao,
@@ -25,25 +23,16 @@ export function Parallax({
   className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduzida = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const offset = animacao === "nenhuma" ? 0 : OFFSET[animacao];
-  const y = useTransform(scrollYProgress, [0, 1], [-offset, offset]);
-
-  if (animacao === "nenhuma" || reduzida) {
-    return (
-      <div ref={ref} className={`relative overflow-hidden ${className}`}>
-        {children}
-      </div>
-    );
-  }
+  const caixa = useRef<HTMLDivElement>(null);
+  const alvo = useRef<HTMLDivElement>(null);
+  const offset = OFFSET[animacao];
+  useParalaxe(caixa, alvo, -offset, offset, offset > 0);
 
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.div style={{ y }} className="relative h-full w-full">
+    <div ref={caixa} className={`relative overflow-hidden ${className}`}>
+      <div ref={alvo} className="relative h-full w-full">
         {children}
-      </motion.div>
+      </div>
     </div>
   );
 }

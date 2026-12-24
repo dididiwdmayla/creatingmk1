@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+
 /**
  * A assinatura da skin: a linha do tempo se preenche com a rolagem e o
  * lacre de cada etapa carimba quando ela entra na tela. Limiares, curvas e
@@ -25,20 +27,20 @@ export function LinhaDoTempo({ ativa, children }: { ativa: boolean; children: Re
     if (!el || !ativa || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const linha = el.querySelector<HTMLElement>(".ad-metodo-progresso");
-    let raf = 0;
-    const medir = () => {
-      raf = 0;
-      if (!linha) return;
+    let p = 1;
+    let escrito = -1;
+    const ler = () => {
       const r = el.getBoundingClientRect();
-      const p = (innerHeight * 0.72 - r.top) / Math.max(1, r.height * 0.92);
-      linha.style.transform = `scaleY(${Math.min(1, Math.max(0, p))})`;
+      p = Math.min(1, Math.max(0, (innerHeight * 0.72 - r.top) / Math.max(1, r.height * 0.92)));
     };
-    const agendar = () => {
-      if (!raf) raf = requestAnimationFrame(medir);
+    const escrever = () => {
+      if (!linha || p === escrito) return;
+      escrito = p;
+      linha.style.transform = `scaleY(${p})`;
     };
-    medir();
-    addEventListener("scroll", agendar, { passive: true });
-    addEventListener("resize", agendar);
+    ler();
+    escrever();
+    const desligar = assinarRolagem({ ler, escrever });
 
     const animacoes: Animation[] = [];
     const etapas = [...el.querySelectorAll<HTMLElement>("[data-etapa]")].filter(
@@ -73,9 +75,7 @@ export function LinhaDoTempo({ ativa, children }: { ativa: boolean; children: Re
     for (const etapa of etapas) observador.observe(etapa);
 
     return () => {
-      removeEventListener("scroll", agendar);
-      removeEventListener("resize", agendar);
-      if (raf) cancelAnimationFrame(raf);
+      desligar();
       observador.disconnect();
       for (const animacao of animacoes) animacao.cancel();
       for (const etapa of etapas) for (const parte of partes(etapa)) parte.style.opacity = "";

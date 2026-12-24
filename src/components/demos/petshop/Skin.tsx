@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
@@ -94,15 +94,14 @@ function Placeholder({
   className?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={className}
       sizes={sizes}
-      priority={priority}
+      eager={priority}
     />
   );
 }
@@ -422,7 +421,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
                         src={data.imagens[`servico-${i + 1}`] ?? data.imagens.hero}
                         alt={servico.nome}
                         slot={`imagens.servico-${i + 1}`}
-                        sizes="(max-width: 768px) 100vw, 25vw"
+                        sizes="(max-width: 639px) 84vw, 336px"
                       />
                     </div>
                     <div className="flex flex-1 flex-col gap-2.5 p-6">
@@ -720,7 +719,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
                   src={data.imagens[`galeria-${i + 1}`] ?? data.imagens.hero}
                   alt={item.titulo ?? ""}
                   slot={`imagens.galeria-${i + 1}`}
-                  sizes="(max-width: 768px) 33vw, 16vw"
+                  sizes="(max-width: 639px) 45vw, 247px"
                 />
                 <div
                   className="d-gallery-caption absolute inset-x-0 bottom-0 flex h-[44%] items-end p-3.5"
@@ -1025,7 +1024,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
       >
         <Header nome={data.nome} whatsapp={data.whatsapp} idioma={idioma} />
 
-        {visiveis.map((id) => {
+        {visiveis.map((id, i) => {
           const animada = secaoAnimada(data, id);
           // Animação desligada nesta seção (aba Estrutura): sem wrapper de
           // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
@@ -1035,7 +1034,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
               {tipo === null ? (
                 secoes[id]?.()
               ) : (
-                <SectionReveal animacao={theme.animacao} tipo={tipo}>
+                <SectionReveal animacao={theme.animacao} tipo={tipo} abertura={i === 0}>
                   {secoes[id]?.()}
                 </SectionReveal>
               )}

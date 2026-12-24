@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+
 /**
  * Nav fixa que troca de tema (claro/escuro) conforme a seção visível sob
  * ela — fiel ao original (`data-nav-theme` em cada `<section>` + o loop de
  * `getBoundingClientRect` a 50px do topo). As cores dos dois modos vêm de
  * `color-mix()` sobre os tokens do tema no `<style>` de Skin.tsx
  * (`.d-nav[data-theme="dark"]`), não hardcoded aqui — só a leitura de
- * scroll é imperativa (throttled por rAF, mesmo padrão de LedEdges.tsx).
+ * scroll é imperativa (no barramento compartilhado, lib/demos/animacao/rolagem.ts).
  */
 export function Nav({
   nome,
@@ -23,28 +25,22 @@ export function Nav({
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        let proximo: "light" | "dark" = "light";
-        for (const secao of document.querySelectorAll<HTMLElement>("[data-nav-theme]")) {
-          const r = secao.getBoundingClientRect();
-          if (r.top <= 50 && r.bottom > 50) {
-            proximo = (secao.dataset.navTheme as "light" | "dark") ?? "light";
-            break;
-          }
+    const secoes = document.querySelectorAll<HTMLElement>("[data-nav-theme]");
+    let proximo: "light" | "dark" = "light";
+    const ler = () => {
+      proximo = "light";
+      for (const secao of secoes) {
+        const r = secao.getBoundingClientRect();
+        if (r.top <= 50 && r.bottom > 50) {
+          proximo = (secao.dataset.navTheme as "light" | "dark") ?? "light";
+          break;
         }
-        setTema((atual) => (atual === proximo ? atual : proximo));
-      });
+      }
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    const escrever = () => setTema(proximo);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, []);
 
   return (

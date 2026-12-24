@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { assinarRolagem } from "../animacao/rolagem";
 import { corEmFoco } from "./foco";
 import { faixasAtuais, medirSecoes, type SecaoMedida } from "./medir";
 import { limparPlano, pintarPlano } from "./plano";
@@ -61,8 +62,21 @@ export function BarraNavegador({ corInicial }: { corInicial: string }) {
     let secoes: SecaoMedida[] = [];
     let ultimo = "";
 
-    const pintar = () => {
-      const cor = corHex(corEmFoco(faixasAtuais(secoes), window.innerHeight, base));
+    let cor = "";
+    let largura = window.innerWidth;
+
+    const ler = () => {
+      // Resize que muda a LARGURA muda o layout: aí sim a varredura cara. No
+      // celular, recolher a barra de endereço também dispara resize — só de
+      // altura, no meio da rolagem —, e remedir a página inteira ali era um
+      // engasgo garantido no primeiro gesto do visitante.
+      if (window.innerWidth !== largura) {
+        largura = window.innerWidth;
+        secoes = medirSecoes();
+      }
+      cor = corHex(corEmFoco(faixasAtuais(secoes), window.innerHeight, base));
+    };
+    const escrever = () => {
       // Só escreve quando o BYTE muda: a interpolação passa por milhares
       // de posições de scroll e apenas 256 níveis por canal, e reescrever
       // o mesmo valor faria o navegador reavaliar a barra à toa.
@@ -73,30 +87,19 @@ export function BarraNavegador({ corInicial }: { corInicial: string }) {
     };
     const remedir = () => {
       secoes = medirSecoes();
-      pintar();
-    };
-
-    let raf = 0;
-    const aoRolar = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        pintar();
-      });
+      ler();
+      escrever();
     };
 
     remedir();
     // As alturas ainda mudam depois do primeiro quadro (fontes e imagens
     // chegando) — mesmo beat do LedEdges, pelo mesmo motivo.
     const beat = setTimeout(remedir, 400);
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    window.addEventListener("resize", remedir, { passive: true });
+    const desligar = assinarRolagem({ ler, escrever });
 
     return () => {
       clearTimeout(beat);
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", aoRolar);
-      window.removeEventListener("resize", remedir);
+      desligar();
       // Devolve a cor que o servidor emitiu: sem isto, sair da demo por
       // navegação client-side deixaria a barra na cor da última seção.
       if (meta && original !== undefined) meta.content = original;

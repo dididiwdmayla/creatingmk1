@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+
 type Categoria = { id: string; label: string };
 
 /**
@@ -14,21 +16,20 @@ export function CategoryNav({ categorias }: { categorias: Categoria[] }) {
   const [activeId, setActiveId] = useState(categorias[0]?.id);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let atual = categorias[0]?.id;
+    const ler = () => {
       const scrollPosition = window.scrollY + 150;
       for (const cat of categorias) {
         const el = document.getElementById(cat.id);
-        if (el) {
-          const { offsetTop, offsetHeight } = el;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveId(cat.id);
-          }
-        }
+        if (!el) continue;
+        const { offsetTop, offsetHeight } = el;
+        if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) atual = cat.id;
       }
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    const escrever = () => setActiveId(atual);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

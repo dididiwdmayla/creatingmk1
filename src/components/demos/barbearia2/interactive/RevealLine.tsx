@@ -1,42 +1,36 @@
-"use client";
-
-import { motion, useReducedMotion } from "motion/react";
-
+import { Entrada } from "@/lib/demos/animacao/Entrada";
 import type { Animacao } from "@/lib/demos/types";
 
 /**
  * Linha divisória que "abre" da esquerda pra direita (scaleX 0 → 1) — o
  * `data-reveal="line"` do material bruto, usado antes da etiqueta de toda
- * seção não-fixa. Easing distinto do resto das entradas (`cubic-bezier(
- * 0.83, 0, 0.17, 1)`, fiel ao original), duração escala com
- * `theme.animacao`. `delay` em segundos, opcional (hero usa pra encaixar no
- * mesmo timing do stagger de abertura).
+ * seção não-fixa. Curva distinta do resto das entradas (fiel ao original),
+ * duração escala com `theme.animacao`. `delay` em segundos; `abertura` =
+ * a linha do hero, que anima em CSS desde o primeiro quadro.
  */
-const DURACAO: Record<"sutil" | "marcante", number> = { sutil: 0.7, marcante: 1.2 };
+const DURACAO_MS: Record<"sutil" | "marcante", number> = { sutil: 700, marcante: 1200 };
 
 export function RevealLine({
   animacao,
   delay = 0,
-  className,
+  abertura,
+  className = "",
 }: {
   animacao: Animacao;
   delay?: number;
+  abertura?: boolean;
   className?: string;
 }) {
-  const reduzida = useReducedMotion();
-
-  if (animacao === "nenhuma" || reduzida) {
-    return <div className={className} style={{ transform: "scaleX(1)" }} aria-hidden="true" />;
-  }
-
+  if (animacao === "nenhuma") return <div className={className} aria-hidden="true" />;
   return (
-    <motion.div
-      initial={{ scaleX: 0 }}
-      whileInView={{ scaleX: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: DURACAO[animacao], delay, ease: [0.83, 0, 0.17, 1] }}
-      style={{ transformOrigin: "left" }}
-      className={className}
+    <Entrada
+      de="scaleX(0)"
+      semFade
+      duracaoMs={DURACAO_MS[animacao]}
+      atrasoMs={delay * 1000}
+      curva="cubic-bezier(0.83,0,0.17,1)"
+      abertura={abertura}
+      className={`origin-left ${className}`}
       aria-hidden="true"
     />
   );

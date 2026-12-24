@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 
-import { medirCobertura } from "../animacao/medirCobertura";
+import { assinarCobertura } from "../animacao/medirCobertura";
+import { assinarRolagem } from "../animacao/rolagem";
 import { resolverModoCores } from "../cores/modos";
 import type { CoresModoValor, LedPreset } from "../types";
 import { LED_ESTILO_PADRAO } from "./registry";
@@ -18,8 +19,8 @@ const PREFIXO_CORES_LED = "led-cor";
  * sutil/marcante) × `Theme.ledEstilo` (registro de estilos visuais — ver
  * ./registry.ts): CSS puro (opacity/box-shadow/gradiente, sem transform de
  * layout), reage ao scroll via uma única custom property (`--d-led-scroll`,
- * 0–1) escrita direto no DOM por um ref dentro de um listener de scroll
- * passivo throttled por rAF — nenhum estado React por frame — e pulsa no
+ * 0–1) escrita direto no DOM por um ref, no barramento de rolagem
+ * compartilhado (../animacao/rolagem.ts) — nenhum estado React por frame — e pulsa no
  * clique (`.d-led-pulse`, `filter: brightness()` reiniciado por toggle de
  * classe). `desligado` nem monta nada; `prefers-reduced-motion` mantém as
  * barras estáticas (sem listener de scroll/click nenhum).
@@ -78,37 +79,33 @@ export function LedEdges({
       el.style.animationName = "none";
     }
 
-    let raf = 0;
     // Opacidade do LED inteiro = cobertura das seções com animação ligada
     // (ver lib/demos/animacao/cobertura.ts): o LED acompanha o efeito de
     // fundo e some por interpolação nas seções sem animação, em vez de
     // piscar na fronteira. Continua medindo em `prefers-reduced-motion`:
     // isso não é movimento autônomo, só muda quando a pessoa rola.
-    let fade = 1;
-    const medir = () => {
-      if (!reduzida) {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? window.scrollY / max : 0;
-        el.style.setProperty("--d-led-scroll", String(Math.min(1, Math.max(0, pct))));
-      }
-      const novo = medirCobertura(fade);
-      if (Math.abs(novo - fade) >= 0.002) {
-        fade = novo;
-        el.style.opacity = String(novo);
-      }
+    const desligarCobertura = assinarCobertura((valor) => {
+      el.style.opacity = String(valor);
+    });
+
+    let pct = 0;
+    const ler = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     };
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        medir();
-      });
-    };
-    medir();
-    // Alturas ainda mudam depois do primeiro quadro (fontes/imagens).
-    const beat = setTimeout(medir, 400);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    const escrever = () => el.style.setProperty("--d-led-scroll", String(pct));
+    let desligarRolagem: (() => void) | undefined;
+    let beat: ReturnType<typeof setTimeout> | undefined;
+    if (!reduzida) {
+      ler();
+      escrever();
+      // Alturas ainda mudam depois do primeiro quadro (fontes/imagens).
+      beat = setTimeout(() => {
+        ler();
+        escrever();
+      }, 400);
+      desligarRolagem = assinarRolagem({ ler, escrever });
+    }
 
     const onClick = () => {
       if (reduzida) return; // pulso é movimento autônomo: fica de fora
@@ -119,11 +116,10 @@ export function LedEdges({
     document.addEventListener("click", onClick);
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      desligarCobertura();
+      desligarRolagem?.();
       document.removeEventListener("click", onClick);
       clearTimeout(beat);
-      if (raf) cancelAnimationFrame(raf);
     };
   }, [preset]);
 
