@@ -16,12 +16,9 @@ import { BARBEARIA_SECOES } from "@/components/demos/barbearia/secoes";
 import { fontesBarbearia3 } from "@/components/demos/barbearia3/fontes";
 import { BARBEARIA3_SECOES } from "@/components/demos/barbearia3/secoes";
 import { BARBEARIA3_VARIANTES } from "@/components/demos/barbearia3/variantes";
-import { BARBEARIA2_EXEMPLO } from "@/components/demos/barbearia2/exemplo";
+import { fontesBarbearia2 } from "@/components/demos/barbearia2/fontes";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
-import {
-  BARBEARIA2_THEME_DEFAULT,
-  BARBEARIA2_THEME_PRESETS,
-} from "@/components/demos/barbearia2/themes";
+import { BARBEARIA2_VARIANTES } from "@/components/demos/barbearia2/variantes";
 import { IMOBILIARIA_EXEMPLO } from "@/components/demos/imobiliaria/exemplo";
 import { IMOBILIARIA_SECOES } from "@/components/demos/imobiliaria/secoes";
 import {
@@ -152,18 +149,19 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Sul",
     descricao:
-      "Editorial minimalista verde-musgo e latão: etiquetas mono, título hero centralizado com corte de navalha, serviços que expandem no hover, ritual em três atos e galeria arrastável em preto-e-branco.",
+      "A barbearia jovem em quatro estruturas de página: a parede de fotos em que cada corte tem preço, o corte na diagonal, a foto parada na lateral e o pedido de horário que vai sendo montado.",
     componente: () => import("@/components/demos/barbearia2/Skin").then((m) => m.BarbeariaSul),
-    themeDefault: BARBEARIA2_THEME_DEFAULT,
-    themePresets: BARBEARIA2_THEME_PRESETS,
-    demoDataExemplo: BARBEARIA2_EXEMPLO,
+    variantes: BARBEARIA2_VARIANTES,
+    // Ids anteriores ao refazimento: cada um abre na identidade de mesma luminância.
+    themeAliases: { musgo: "lateral", ardosia: "lateral", "ouro-da-meia-noite": "lateral", marfim: "parede" },
+    themeDefault: BARBEARIA2_VARIANTES[0].theme,
+    themePresets: BARBEARIA2_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: BARBEARIA2_VARIANTES[0].exemplo,
     secoes: BARBEARIA2_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/barbearia2/thumb.svg",
-    // Sem videoSlots: vídeo-no-título é opt-in por skin, e o material bruto
-    // desta não tem esse recurso (wordmark é texto simples, sem máscara).
-    // Serifas editoriais/vintage — mesmo registro da barbearia (nicho irmão).
-    fontesRecomendadas: ["playfair", "cormorant", "libre-baskerville", "lora", "cinzel"],
+    fontesVariante: fontesBarbearia2,
+    fontesRecomendadas: ["archivo-black", "oswald", "bebas", "montserrat", "dm-serif"],
   },
   {
     id: "barbearia-brasileira",

@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Placeholder: foto em preto e branco, corte nº 058">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" role="img" aria-label="Foto do corte 5">
   <defs>
-    <linearGradient id="g" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#2C4038"/>
-      <stop offset="0.75" stop-color="#0D120F"/>
+    <linearGradient id="g" gradientTransform="rotate(175 .5 .5)">
+      <stop offset="0" stop-color="#8f9290"/>
+      <stop offset=".52" stop-color="#5d605f"/>
+      <stop offset=".53" stop-color="#494c4b"/>
+      <stop offset="1" stop-color="#2c2e2e"/>
     </linearGradient>
   </defs>
-  <rect width="400" height="500" fill="url(#g)"/>
-  <text x="16" y="28" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2" fill="#EDE6D6" opacity="0.55">FOTO P&amp;B</text>
+  <rect width="1200" height="1500" fill="url(#g)"/>
 </svg>

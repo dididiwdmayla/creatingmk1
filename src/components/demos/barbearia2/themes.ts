@@ -1,144 +1,118 @@
-import type { Theme, ThemeFontes } from "@/lib/demos/types";
+import type { Theme } from "@/lib/demos/types";
 
 /**
- * Presets de tema da skin de barbearia2. As fontes referenciam as CSS vars
- * carregadas via next/font em src/app/demo/fonts/core.ts (--font-demo-*),
- * com fallback de sistema.
+ * Paleta e tipografia das variantes da `barbearia2-sul`. O desenho de cada
+ * uma mora em ./desenhos/. Contrastes conferidos em
+ * __tests__/barbearia2-contrato.test.tsx.
  *
- * O material bruto usa só três famílias (Fraunces serif no display, Archivo
- * sans no corpo, JetBrains Mono nas etiquetas/preços) — `serif`/`decorativa`/
- * `citacao` reaproveitam Fraunces e `destaque` reaproveita Archivo (mesmo
- * critério já usado em lancheria/tatuagem: não existe família separada para
- * logotipo ou citação no original, então inventar uma quebraria a fidelidade
- * tipográfica).
+ * `destaque` só pinta superfície, sempre com `destaqueInk` por cima: o
+ * operador pode trocá-lo por qualquer cor sem apagar texto nenhum.
+ * `acentoSecundario` é a tinta dos blocos cheios e `acentoTerciario` o texto
+ * em cima dela.
+ *
+ * `--font-bs-display` vem do módulo da variante ativa (./fontes.ts); só a
+ * dela é baixada.
  */
-const FONTES_NAVALHA: ThemeFontes = {
-  display: "var(--font-demo-fraunces), Georgia, serif",
-  corpo: "var(--font-demo-archivo), system-ui, sans-serif",
-  mono: "var(--font-demo-mono), ui-monospace, monospace",
-  serif: "var(--font-demo-fraunces), Georgia, serif",
-  decorativa: "var(--font-demo-fraunces), Georgia, serif",
-  citacao: "var(--font-demo-fraunces), Georgia, serif",
-  destaque: "var(--font-demo-archivo), system-ui, sans-serif",
-};
-
-/**
- * Micro-interações default: o material bruto não tem splash de abertura (a
- * página abre direto no hero, com um stagger de fade/rise/sweep só em CSS —
- * `intro` fica desligada em todos os presets, igual ao critério de
- * lancheria). Hover era só troca de cor/filtro (sem lift/scale/glow
- * declarado); "lift" é o hover-padrão da Forja, aplicado por cima do
- * comportamento fixo (cor/filtro) que a skin já reproduz sem depender do
- * tema. Sem clique nem efeito de fundo no original. Hero nasce centralizado
- * (h1 com text-align:center), fiel ao layout original.
- */
-const INTERACOES_ORIGINAIS = {
+const BASE = {
+  densidade: "confortavel",
+  animacao: "sutil",
   intro: false,
-  hover: "lift",
-  clique: "nenhum",
+  hover: "brilho",
+  clique: "pressao",
   fundoEfeito: "nenhum",
-  heroTitulo: { fonte: "", escala: 1, espacamento: 0, alinhamento: "centro" },
+  heroTitulo: { fonte: "", escala: 1, espacamento: 0, alinhamento: "esquerda" },
   led: "desligado",
   ledEstilo: "barra",
 } as const;
 
-/** Paleta original do material bruto: verde-musgo escuro, latão e creme. */
-const MUSGO: Theme = {
-  id: "musgo",
-  nome: "Musgo (verde escuro e latão)",
-  ...INTERACOES_ORIGINAIS,
-  paleta: {
-    fundo: "#101613",
-    fundoAlt: "#17201B",
-    fundoElevado: "#1E2A22",
-    destaque: "#B8863B",
-    destaqueInk: "#101613",
-    texto: "#EDE6D6",
-    textoSuave: "#8A9186",
-    borda: "#2A332D",
-    acentoSecundario: "#8C4A2B",
-    acentoTerciario: "#4A5D42",
-  },
-  fontes: FONTES_NAVALHA,
-  raio: "2px",
-  densidade: "arejada",
-  animacao: "marcante",
-};
+function fontes(display: string, corpo: string): Theme["fontes"] {
+  return { display, corpo, mono: corpo, serif: display, decorativa: display, citacao: display, destaque: corpo };
+}
 
-/** Variante aço: cinza-ardósia frio, destaque azul-acinzentado. */
-const ARDOSIA: Theme = {
-  id: "ardosia",
-  nome: "Ardósia (cinza e aço)",
-  ...INTERACOES_ORIGINAIS,
-  paleta: {
-    fundo: "#12161A",
-    fundoAlt: "#1A2126",
-    fundoElevado: "#232C33",
-    destaque: "#8FA6B8",
-    destaqueInk: "#12161A",
-    texto: "#E7ECEF",
-    textoSuave: "#8C9AA3",
-    borda: "rgba(231, 236, 239, 0.10)",
-    acentoSecundario: "#B25C42",
-    acentoTerciario: "#516B63",
-  },
-  fontes: FONTES_NAVALHA,
+/** Parede (claro): cinza de concreto, tinta preta e um bloco vermelho. */
+export const PAREDE: Theme = {
+  id: "parede",
+  nome: "Parede (concreto, preto e vermelho)",
+  ...BASE,
   raio: "0px",
-  densidade: "compacta",
-  animacao: "sutil",
+  paleta: {
+    fundo: "#d9dad6",
+    fundoAlt: "#c9cbc6",
+    fundoElevado: "#ffffff",
+    destaque: "#cc2418",
+    destaqueInk: "#ffffff",
+    texto: "#161718",
+    textoSuave: "#3f4240",
+    borda: "#a9aca6",
+    acentoSecundario: "#161718",
+    acentoTerciario: "#ffffff",
+  },
+  fontes: fontes("var(--font-bs-display), Impact, sans-serif", "var(--font-demo-archivo), system-ui, sans-serif"),
+  barbearia2: { desenho: "parede" },
 };
 
-/** Variante clara "marfim": creme claro, destaque espresso. */
-const MARFIM: Theme = {
-  id: "marfim",
-  nome: "Marfim (claro e espresso)",
-  ...INTERACOES_ORIGINAIS,
-  hover: "zoom",
-  paleta: {
-    fundo: "#F4EFE4",
-    fundoAlt: "#EAE1CC",
-    fundoElevado: "#DED2B4",
-    destaque: "#7A4A25",
-    destaqueInk: "#F7F1E6",
-    texto: "#241C14",
-    textoSuave: "#6E5F4B",
-    borda: "rgba(36, 28, 20, 0.14)",
-    acentoSecundario: "#8C4A2B",
-    acentoTerciario: "#556B45",
-  },
-  fontes: FONTES_NAVALHA,
-  raio: "4px",
-  densidade: "arejada",
-  animacao: "sutil",
-};
-
-/** Variante noturna violeta: mostra fundoEfeito/led (recursos da Forja) ligados. */
-const OURO_DA_MEIA_NOITE: Theme = {
-  id: "ouro-da-meia-noite",
-  nome: "Ametista da meia-noite (violeta e ametista)",
-  ...INTERACOES_ORIGINAIS,
-  hover: "brilho",
-  clique: "pulso",
-  fundoEfeito: "particulas",
-  led: "sutil",
-  ledEstilo: "barra",
-  paleta: {
-    fundo: "#100A16",
-    fundoAlt: "#1B1322",
-    fundoElevado: "#261A30",
-    destaque: "#9B5DE0",
-    destaqueInk: "#100A16",
-    texto: "#EEE6F5",
-    textoSuave: "#9C8FB0",
-    borda: "rgba(238, 230, 245, 0.10)",
-    acentoSecundario: "#7A2C4A",
-    acentoTerciario: "#2C4A46",
-  },
-  fontes: FONTES_NAVALHA,
+/** Risca (claro): laranja de ponta a ponta, preto e branco. */
+export const RISCA: Theme = {
+  id: "risca",
+  nome: "Risca (laranja, preto e branco)",
+  ...BASE,
   raio: "0px",
-  densidade: "confortavel",
-  animacao: "marcante",
+  paleta: {
+    fundo: "#ff7a1f",
+    fundoAlt: "#ffffff",
+    fundoElevado: "#ffffff",
+    destaque: "#17120e",
+    destaqueInk: "#ffffff",
+    texto: "#17120e",
+    textoSuave: "#2e2118",
+    borda: "#17120e",
+    acentoSecundario: "#17120e",
+    acentoTerciario: "#ffffff",
+  },
+  fontes: fontes("var(--font-bs-display), 'Arial Black', sans-serif", "var(--font-demo-hanken), system-ui, sans-serif"),
+  barbearia2: { desenho: "risca" },
 };
 
-export const BARBEARIA2_THEME_DEFAULT: Theme = MUSGO;
-export const BARBEARIA2_THEME_PRESETS: Theme[] = [MUSGO, ARDOSIA, MARFIM, OURO_DA_MEIA_NOITE];
+/** Lateral (escuro): verde-garrafa, branco quente e amarelo-manteiga. */
+export const LATERAL: Theme = {
+  id: "lateral",
+  nome: "Lateral (verde-garrafa e manteiga)",
+  ...BASE,
+  raio: "0px",
+  paleta: {
+    fundo: "#143c2f",
+    fundoAlt: "#0f3026",
+    fundoElevado: "#1d4b3c",
+    destaque: "#ffd766",
+    destaqueInk: "#10261e",
+    texto: "#f6f4ea",
+    textoSuave: "#c6d6cc",
+    borda: "#3d6b5a",
+    acentoSecundario: "#ffd766",
+    acentoTerciario: "#10261e",
+  },
+  fontes: fontes("var(--font-bs-display), Georgia, serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
+  barbearia2: { desenho: "lateral" },
+};
+
+/** Pedido (claro): lilás claro, folha branca e ameixa. */
+export const PEDIDO: Theme = {
+  id: "pedido",
+  nome: "Pedido (lilás, branco e ameixa)",
+  ...BASE,
+  raio: "1.25rem",
+  paleta: {
+    fundo: "#cdc4f5",
+    fundoAlt: "#e6e1fb",
+    fundoElevado: "#ffffff",
+    destaque: "#2a1247",
+    destaqueInk: "#ffffff",
+    texto: "#23103a",
+    textoSuave: "#4b3a63",
+    borda: "#a697dd",
+    acentoSecundario: "#2a1247",
+    acentoTerciario: "#ffffff",
+  },
+  fontes: fontes("var(--font-bs-display), system-ui, sans-serif", "var(--font-bs-display), system-ui, sans-serif"),
+  barbearia2: { desenho: "pedido" },
+};
