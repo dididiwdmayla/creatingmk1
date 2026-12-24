@@ -114,7 +114,7 @@ describe("resolverDemo — demo salva com id antigo de variante", () => {
 
 describe("resolverDemo — demo salva com id antigo", () => {
   // O tema já resolvia o apelido, mas a fonte era buscada pelo id cru: a demo
-  // "creme" abria na espuma escrita com a fonte da variante default.
+  // "creme" abria na variante clara escrita com a fonte da default.
   it.each(Object.entries(DEFAULT_SKIN.themeAliases!))("%s carrega a fonte de %s", async (antigo, novo) => {
     const { resolverDemo } = await import("../comum");
     const fonte = fonteComIntroLigada();

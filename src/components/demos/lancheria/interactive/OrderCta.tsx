@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 
+import { useSaida } from "@/lib/demos/animacao/useSaida";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 
 /**
@@ -35,6 +35,7 @@ type Props = {
 
 export function OrderCta({ whatsapp, mensagem, className, slot, children, idioma, ...aria }: Props) {
   const [toastAberto, setToastAberto] = useState(false);
+  const toast = useSaida(toastAberto, 200);
   const m = microcopiaDemo(idioma);
   const href = orderWaHref(whatsapp, mensagem);
 
@@ -70,21 +71,21 @@ export function OrderCta({ whatsapp, mensagem, className, slot, children, idioma
       >
         {children}
       </button>
-      <AnimatePresence>
-        {toastAberto && (
-          <motion.div
-            role="status"
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-max max-w-[220px] -translate-x-1/2 rounded-[var(--d-radius)] bg-[var(--d-bg-elev)] px-4 py-2 text-center font-[family-name:var(--d-corpo)] text-xs font-medium text-[var(--d-text)] shadow-xl"
-            style={{ border: "1px solid var(--d-border)" }}
-          >
-            {m.disponivelNaVersaoCompleta}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {toast.montado && (
+        <div
+          role="status"
+          className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-max max-w-[220px] -translate-x-1/2 rounded-[var(--d-radius)] bg-[var(--d-bg-elev)] px-4 py-2 text-center font-[family-name:var(--d-corpo)] text-xs font-medium text-[var(--d-text)] shadow-xl"
+          style={
+            {
+              border: "1px solid var(--d-border)",
+              "--d-abertura-de": "translateY(8px) scale(0.95)",
+              animation: toast.saindo ? "d-saida 200ms ease-out forwards" : "d-abertura 200ms ease-out",
+            } as CSSProperties
+          }
+        >
+          {m.disponivelNaVersaoCompleta}
+        </div>
+      )}
     </span>
   );
 }

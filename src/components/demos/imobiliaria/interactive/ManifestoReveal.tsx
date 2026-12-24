@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 
 /**
  * Manifesto que "acende" palavra a palavra conforme o progresso do scroll
@@ -10,42 +12,45 @@ import { useEffect, useRef } from "react";
  * FORA do bloco `if (anim)` que guarda o resto das animações — por isso,
  * ao contrário de CustomCursor/ParallaxHero, este componente NÃO é
  * gateado por `Theme.animacao` (mesma exceção do original), só por
- * `prefers-reduced-motion` (todas as palavras nascem visíveis, sem JS).
+ * `prefers-reduced-motion`.
+ *
+ * **O HTML servido sai ACESO** (mesmo desenho do manifesto da tatuagem2):
+ * cada palavra nascia com `opacity: 0.14` no documento do servidor, e sem
+ * JavaScript o manifesto ficava ilegível para sempre. Quem apaga é o
+ * cliente, num `useLayoutEffect` — antes do primeiro quadro dele.
  */
 export function ManifestoReveal({ texto, slot }: { texto: string; slot: string }) {
   const secaoRef = useRef<HTMLParagraphElement>(null);
   const palavras = texto.split(" ");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const secao = secaoRef.current;
     if (!secao) return;
-    const spans = secao.querySelectorAll<HTMLElement>("[data-mw]");
+    const spans = [...secao.querySelectorAll<HTMLElement>("[data-mw]")];
 
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = secao.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - r.top) / (r.height * 0.95)));
-        const n = spans.length;
-        spans.forEach((span, i) => {
-          span.style.opacity = p * n > i ? "1" : "0.14";
-        });
+    let acesas = 0;
+    let escritas = -1;
+    const ler = () => {
+      const r = secao.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - r.top) / (r.height * 0.95)));
+      acesas = Math.ceil(p * spans.length);
+    };
+    const escrever = () => {
+      // Só as palavras que mudaram: fora da janela de leitura o número
+      // satura, e reescrever todas a cada quadro repintava à toa.
+      if (acesas === escritas) return;
+      spans.forEach((span, i) => {
+        const acesa = i < acesas;
+        if (escritas >= 0 && acesa === i < escritas) return;
+        span.style.opacity = acesa ? "1" : "0.14";
       });
+      escritas = acesas;
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  const reduzida =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
+  }, [texto]);
 
   return (
     <p
@@ -58,10 +63,7 @@ export function ManifestoReveal({ texto, slot }: { texto: string; slot: string }
         <span
           key={i}
           data-mw
-          style={{
-            opacity: reduzida ? 1 : 0.14,
-            transition: "opacity 0.4s linear",
-          }}
+          style={{ transition: "opacity 0.4s linear" }}
         >
           {palavra}{" "}
         </span>

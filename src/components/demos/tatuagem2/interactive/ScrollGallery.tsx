@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 
 /**
  * Galeria em trilha horizontal "pinada": a seção fica alta e, enquanto o
@@ -18,45 +19,50 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function ScrollGallery({ children, ativa = true }: { children: ReactNode; ativa?: boolean }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const reduzida = useReducedMotion();
 
   const [pinar, setPinar] = useState(false);
-  const [maxScroll, setMaxScroll] = useState(0);
   const [wrapperHeight, setWrapperHeight] = useState<number | null>(null);
 
   useEffect(() => {
     const fino =
       window.innerWidth >= 768 &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const t = setTimeout(() => setPinar(ativa && fino && !reduzida), 0);
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = setTimeout(() => setPinar(ativa && fino), 0);
     return () => clearTimeout(t);
-  }, [ativa, reduzida]);
+  }, [ativa]);
 
   useEffect(() => {
     if (!pinar) return;
     const track = trackRef.current;
-    if (!track) return;
+    const wrapper = wrapperRef.current;
+    if (!track || !wrapper) return;
 
+    let max = 0;
+    let x = 0;
+    const ler = () => {
+      // Progresso 0 = topo do wrapper no topo da tela; 1 = base com base.
+      const p = max > 0 ? Math.min(1, Math.max(0, -wrapper.getBoundingClientRect().top / max)) : 0;
+      x = -max * p;
+    };
+    const escrever = () => {
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+    };
     const medir = () => {
-      const max = Math.max(0, track.scrollWidth - window.innerWidth);
-      setMaxScroll(max);
+      max = Math.max(0, track.scrollWidth - window.innerWidth);
       setWrapperHeight(window.innerHeight + max);
+      ler();
+      escrever();
     };
     medir();
     window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
+    const desligar = assinarRolagem({ ler, escrever });
+    return () => {
+      window.removeEventListener("resize", medir);
+      desligar();
+      track.style.transform = "";
+    };
   }, [pinar]);
-
-  // `target` só aponta pro wrapperRef quando ele de fato existe no DOM
-  // (`pinar`): no fallback de scroll nativo esse ref nunca é montado, e
-  // passá-lo mesmo assim faz o motion avisar "ref defined but not
-  // hydrated" — sem target, o hook cai no scroll do documento (cujo valor
-  // é ignorado aqui, já que `x` não é aplicado fora do ramo `pinar`).
-  const { scrollYProgress } = useScroll({
-    target: pinar ? wrapperRef : undefined,
-    offset: ["start start", "end end"],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -maxScroll]);
 
   if (!pinar) {
     return (
@@ -72,9 +78,9 @@ export function ScrollGallery({ children, ativa = true }: { children: ReactNode;
   return (
     <div ref={wrapperRef} style={{ height: wrapperHeight ?? "100vh" }} className="relative">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <motion.div ref={trackRef} style={{ x }} className="pv-portfolio-lista flex w-max items-end gap-6 px-6 md:px-[clamp(20px,5vw,72px)]">
+        <div ref={trackRef} className="pv-portfolio-lista flex w-max items-end gap-6 px-6 md:px-[clamp(20px,5vw,72px)]">
           {children}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

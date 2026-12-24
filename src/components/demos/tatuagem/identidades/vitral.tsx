@@ -171,7 +171,7 @@ function Hero({ cena }: { cena: Cena }) {
       <div className="vi-janela vi-janela-foto">
         <Ogiva id="vi-lado-a" w={300} h={210} raios={10} aneis={[26, 70, 124, 180, 330]} semente={4} />
         <div className="vi-foto">
-          <Foto cena={cena} slot="hero" eager />
+          <Foto cena={cena} slot="hero" sizes="(max-width: 900px) 100vw, 41vw" eager />
           <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
             <path d="M22,0 L17,60 M79,0 L84,60 M0,17 L22,8 L79,8 L100,17 M0,46 L18,52 L83,52 L100,46" />
           </svg>
@@ -210,7 +210,7 @@ function Sobre({ cena }: { cena: Cena }) {
     <section id="sobre" className="ts-secao vi-sobre">
       <div className="ts-caixa vi-sobre-grade">
         <div className="vi-lanceta">
-          <Foto cena={cena} slot="sobre" />
+          <Foto cena={cena} slot="sobre" sizes="(max-width: 900px) 95vw, 370px" />
         </div>
         <div className="vi-sobre-texto">
           <h2 data-demo-slot="secoes.sobre.titulo" className="ts-titulo">

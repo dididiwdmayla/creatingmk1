@@ -46,49 +46,51 @@ export const CADEIRA: Theme = {
   barbearia: { desenho: "cadeira" },
 };
 
-/** Espelho (escuro): parede azul-petróleo, vapor claro e cobre. */
-export const ESPELHO: Theme = {
-  id: "espelho",
-  nome: "Espelho (azul-petróleo e vapor)",
+/** Fachada (escuro): verde-garrafa, letra branca e um botão da cor de lâmpada acesa. */
+export const FACHADA: Theme = {
+  id: "fachada",
+  nome: "Fachada (verde-garrafa e branco)",
   ...BASE,
-  raio: "24px",
-  heroTitulo: { ...BASE.heroTitulo, alinhamento: "centro" },
+  raio: "2px",
+  clique: "pressao",
   paleta: {
-    fundo: "#12343f",
-    fundoAlt: "#173e4b",
-    fundoElevado: "#1e4a58",
-    destaque: "#f0b48c",
-    destaqueInk: "#12262d",
-    texto: "#f0f6f5",
-    textoSuave: "#bfd3d6",
-    borda: "#3b6976",
-    acentoSecundario: "#dfe9e8",
-    acentoTerciario: "#c47a4a",
-  },
-  fontes: fontes("var(--font-be-display), 'Segoe Print', cursive", "var(--font-be-corpo), system-ui, sans-serif"),
-  barbearia: { desenho: "espelho" },
-};
-
-/** Espuma (claro): branco de sabão e verde mentolado. */
-export const ESPUMA: Theme = {
-  id: "espuma",
-  nome: "Espuma (branco e verde mentolado)",
-  ...BASE,
-  raio: "12px",
-  paleta: {
-    fundo: "#f1f5f1",
-    fundoAlt: "#e2eae4",
-    fundoElevado: "#ffffff",
-    destaque: "#0b6148",
-    destaqueInk: "#f6fbf7",
-    texto: "#08301f",
-    textoSuave: "#3c5c4e",
-    borda: "#b9cbc0",
-    acentoSecundario: "#a9dcc6",
-    acentoTerciario: "#d9482b",
+    fundo: "#12402f",
+    fundoAlt: "#0d3325",
+    fundoElevado: "#1b5540",
+    destaque: "#ffdca8",
+    destaqueInk: "#0d3325",
+    texto: "#f4f8f1",
+    textoSuave: "#c3d8cb",
+    borda: "#3c7560",
+    acentoSecundario: "#ffdca8",
+    acentoTerciario: "#8fc4a6",
   },
   fontes: fontes("var(--font-be-display), 'Arial Black', sans-serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
-  barbearia: { desenho: "espuma" },
+  barbearia: { desenho: "fachada" },
+};
+
+/** Tabela (claro): branco, régua preta e azul-claro. */
+export const TABELA: Theme = {
+  id: "tabela",
+  nome: "Tabela (branco, preto e azul-claro)",
+  ...BASE,
+  raio: "0px",
+  clique: "pressao",
+  hover: "brilho",
+  paleta: {
+    fundo: "#ffffff",
+    fundoAlt: "#eef2f5",
+    fundoElevado: "#ffffff",
+    destaque: "#11161b",
+    destaqueInk: "#ffffff",
+    texto: "#11161b",
+    textoSuave: "#46525c",
+    borda: "#11161b",
+    acentoSecundario: "#a6d2f5",
+    acentoTerciario: "#2c6da3",
+  },
+  fontes: fontes("var(--font-be-display), 'Arial Black', sans-serif", "var(--font-be-display), system-ui, sans-serif"),
+  barbearia: { desenho: "tabela" },
 };
 
 /** Rolo (claro, tom médio): lona mostarda, jeans e algodão cru. */

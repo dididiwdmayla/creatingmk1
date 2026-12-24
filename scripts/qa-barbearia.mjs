@@ -19,7 +19,7 @@ import { subirServidor, CHROMIUM, SAIDA } from './qa-servidor.mjs';
 
 const SECOES = ['hero', 'agendamentoRapido', 'filosofia', 'servicos', 'equipe', 'ritual', 'depoimentos', 'agendamento', 'contato'];
 const SKINS = {
-  'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,espelho,espuma,rolo' },
+  'barbearia-editorial': { classe: 'be', pasta: 'barbearia', temas: 'cadeira,fachada,tabela,rolo' },
   'barbearia-brasileira': { classe: 'bb', pasta: 'barbearia-brasileira', temas: 'couro,folhinha,pente,degrade' },
   'barbearia2-sul': {
     classe: 'bs', pasta: 'barbearia-sul', temas: 'parede,risca,lateral,pedido',

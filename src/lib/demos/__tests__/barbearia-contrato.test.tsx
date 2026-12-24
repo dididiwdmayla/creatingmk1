@@ -76,7 +76,21 @@ it("valida alts por slot declarado, incluindo vazio decorativo", () => {
 });
 
 describe("demos salvas com os ids antigos", () => {
-  const ANTIGOS = { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" };
+  const ANTIGOS = {
+    norte: "cadeira",
+    vinho: "cadeira",
+    oliva: "cadeira",
+    "meia-noite": "fachada",
+    espelho: "fachada",
+    creme: "tabela",
+    espuma: "tabela",
+  };
+
+  it("todo apelido aponta direto para uma variante que existe", () => {
+    expect(skin.themeAliases).toEqual(ANTIGOS);
+    const ids = skin.themePresets.map((t) => t.id);
+    for (const destino of Object.values(skin.themeAliases!)) expect(ids).toContain(destino);
+  });
 
   it.each(Object.entries(ANTIGOS))("%s abre como %s, na leitura e na escrita", async (antigo, novo) => {
     const { getVariante } = await import("../variantes");
@@ -93,7 +107,6 @@ describe("demos salvas com os ids antigos", () => {
 
   /** O que o editor antigo gravava: cor, fonte, ordem, textos, numeração e depoimento. */
   const salva = {
-    themeId: "vinho",
     tema: { destaque: "#ffe600", fonteDisplay: "playfair", raio: "0px", intro: true, heroTitulo: { escala: 1.2 } },
     dados: {
       ordemSecoes: ["contato", "equipe", "servicos", "filosofia", "ritual", "depoimentos", "agendamento", "agendamentoRapido"],
@@ -109,10 +122,11 @@ describe("demos salvas com os ids antigos", () => {
     },
   };
 
-  it("cor, fonte, ordem e textos editados continuam na página", () => {
-    const { dados } = validateLeadDemoInput({ skinId: skin.id, ...salva });
-    const data = montarDemoData(exemploDaSkin(skin, salva.themeId), { ...lead, telefone: "44999990000" }, dados, skin.id);
-    const theme = aplicarTema(getTheme(skin, salva.themeId), salva.tema);
+  it.each(["vinho", "espelho", "espuma"])("%s: cor, fonte, ordem e textos editados continuam na página", (themeId) => {
+    const { dados } = validateLeadDemoInput({ skinId: skin.id, ...salva, themeId });
+    const data = montarDemoData(exemploDaSkin(skin, themeId), { ...lead, telefone: "44999990000" }, dados, skin.id);
+    const theme = aplicarTema(getTheme(skin, themeId), salva.tema);
+    expect(theme.barbearia!.desenho).toBe(ANTIGOS[themeId as keyof typeof ANTIGOS]);
     const doc = new JSDOM(renderToStaticMarkup(createElement(Componente, { data, theme }))).window.document;
     const texto = normalizar(doc.body.textContent!);
     for (const t of [

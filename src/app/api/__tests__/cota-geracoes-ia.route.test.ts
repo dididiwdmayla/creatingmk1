@@ -42,7 +42,7 @@ beforeEach(() => {
     status: "novo",
     enriquecido: false,
     buscaId: ["b1"],
-    demo: { skinId: SKIN, themeId: "espelho", atualizadoEm: "2026-08-01T00:00:00.000Z" },
+    demo: { skinId: SKIN, themeId: "fachada", atualizadoEm: "2026-08-01T00:00:00.000Z" },
     criadoEm: "2026-08-01T00:00:00.000Z",
     atualizadoEm: "2026-08-01T00:00:00.000Z",
   });
@@ -61,7 +61,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockImplementation(async () =>
     respostaGemini({
-      themeId: "espelho",
+      themeId: "fachada",
       destaque: "#8c4a2b",
       fonteDisplay: "playfair",
       animacao: "sutil",
@@ -124,7 +124,7 @@ describe("cota individual geracoesIA compartilhada entre as três ações de IA"
 
     fetchMock.mockImplementationOnce(async () =>
       respostaGemini({
-        themeId: "espelho",
+        themeId: "fachada",
         destaque: "#8c4a2b",
         fonteDisplay: "playfair",
         animacao: "sutil",
@@ -145,7 +145,7 @@ describe("cota individual geracoesIA compartilhada entre as três ações de IA"
 
     fetchMock.mockImplementationOnce(async () =>
       respostaGemini({
-        themeId: "espelho",
+        themeId: "fachada",
         destaque: "#8c4a2b",
         fonteDisplay: "playfair",
         animacao: "sutil",
@@ -172,7 +172,7 @@ describe("cota individual geracoesIA compartilhada entre as três ações de IA"
 
     fetchMock.mockImplementationOnce(async () =>
       respostaGemini({
-        themeId: "espelho",
+        themeId: "fachada",
         destaque: "#8c4a2b",
         fonteDisplay: "playfair",
         animacao: "sutil",
@@ -197,7 +197,7 @@ describe("cota individual geracoesIA compartilhada entre as três ações de IA"
 
     fetchMock.mockImplementationOnce(async () =>
       respostaGemini({
-        themeId: "espelho",
+        themeId: "fachada",
         destaque: "#8c4a2b",
         fonteDisplay: "playfair",
         animacao: "sutil",

@@ -91,7 +91,7 @@ function Hero({ cena }: { cena: Cena }) {
             )}
           </div>
           <div className="bo-fundo">
-            <Foto cena={cena} slot="hero" eager />
+            <Foto cena={cena} slot="hero" sizes="(max-width: 900px) 540px, 740px" eager />
             <div className="bo-mare">
               <Onda />
               <Onda className="bo-onda-b" />
@@ -168,7 +168,7 @@ function Sobre({ cena }: { cena: Cena }) {
     <section id="sobre" className="ts-secao bo-sobre">
       <div className="ts-caixa bo-sobre-grade">
         <div className="bo-camafeu">
-          <Foto cena={cena} slot="sobre" />
+          <Foto cena={cena} slot="sobre" sizes="(max-width: 900px) 95vw, 370px" />
         </div>
         <div>
           <h2 data-demo-slot="secoes.sobre.titulo" className="ts-titulo">

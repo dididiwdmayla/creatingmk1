@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
@@ -88,19 +88,30 @@ export function NomeServico({ cena, servico, i }: { cena: Cena; servico: DemoSer
 const MEDIDAS: Record<string, readonly [number, number]> = { hero: [2400, 1350], sobre: [900, 1200] };
 
 /** `<img>` do slot, com alt editável. Sem arquivo no slot, nada sai no HTML. */
-export function Foto({ cena, slot, eager }: { cena: Cena; slot: string; eager?: boolean }) {
+export function Foto({
+  cena,
+  slot,
+  sizes = "(max-width: 900px) 85vw, 36vw",
+  eager,
+}: {
+  cena: Cena;
+  slot: string;
+  /** Largura da caixa (ver ImagemDemo). O padrão é o do portfólio. */
+  sizes?: string;
+  eager?: boolean;
+}) {
   const src = cena.data.imagens[slot];
   if (!src) return null;
   const [largura, altura] = MEDIDAS[slot] ?? [960, 1200];
   return (
-    <Image
+    <ImagemDemo
       className="ts-foto"
       src={src}
       alt={cena.data.imagensAlt?.[slot] ?? ""}
       width={largura}
       height={altura}
-      unoptimized
-      loading={eager ? "eager" : "lazy"}
+      sizes={sizes}
+      eager={eager}
       data-demo-slot={`imagens.${slot}`}
     />
   );

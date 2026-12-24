@@ -1,24 +1,27 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
+import { type CSSProperties, useRef, useState } from "react";
 
+import { useEntrada } from "@/lib/demos/animacao/useEntrada";
+import { useSaida } from "@/lib/demos/animacao/useSaida";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Animacao, ChapaComposicao, DemoServico } from "@/lib/demos/types";
 import { OrderCta } from "./OrderCta";
 
-const ENTRADA: Record<"sutil" | "marcante", { dist: number; duration: number }> = {
-  sutil: { dist: 14, duration: 0.3 },
-  marcante: { dist: 24, duration: 0.4 },
+const ENTRADA: Record<Animacao, { dist: number; duracaoMs: number }> = {
+  nenhuma: { dist: 0, duracaoMs: 0 },
+  sutil: { dist: 14, duracaoMs: 300 },
+  marcante: { dist: 24, duracaoMs: 400 },
+};
+
+/** Largura da foto do prato em cada cardápio (ver ImagemDemo). */
+const LARGURA_DA_FOTO: Record<ChapaComposicao["cardapio"], string> = {
+  grade: "(max-width: 767px) 85vw, 170px",
+  comanda: "96px",
+  editorial: "(max-width: 767px) 92vw, 500px",
+  mural: "(max-width: 767px) 66vw, 65vw",
 };
 
 /** Raio de reserva: o mesmo 56px do material bruto, se o token sumir. */
@@ -57,14 +60,19 @@ export function BurgerCard({
   // lib/demos/microcopy.ts). Fiéis ao material bruto em pt-BR; nenhuma cita
   // a marca.
   const frases = m.frasesDaLente;
-  const shouldReduceMotion = useReducedMotion();
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const radius = useMotionValue(0);
   const [isLensActive, setIsLensActive] = useState(false);
+  const frase = useSaida(isLensActive, 200);
   const [currentPhrase, setCurrentPhrase] = useState(frases[0]);
   const lastPhraseIndex = useRef(0);
   const fotoRef = useRef<HTMLDivElement>(null);
+  const lenteRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const entrada = ENTRADA[animacao];
+  useEntrada(cardRef, animacao !== "nenhuma", {
+    de: `translateY(${entrada.dist}px)`,
+    duracaoMs: entrada.duracaoMs,
+    curva: "ease-out",
+  });
 
   /**
    * Na comanda o alvo do ponteiro é a LINHA inteira, não a miniatura: um
@@ -103,8 +111,19 @@ export function BurgerCard({
     return dentro ? { x, y } : { x: r.width / 2, y: r.height / 2 };
   };
 
-  const smoothRadius = useSpring(radius, { stiffness: 400, damping: 30 });
-  const clipPath = useMotionTemplate`circle(${shouldReduceMotion ? radius : smoothRadius}px at ${mouseX}px ${mouseY}px)`;
+  /**
+   * Abre ou fecha o círculo da lente. As três medidas são custom properties
+   * na folha (`.ch-prato-lente`, em ../composicao.ts): o raio é uma
+   * `@property` com transição, então quem anima é o CSS e aqui não existe
+   * quadro nenhum em JavaScript.
+   */
+  const moverLente = (ponto: { x: number; y: number }) => {
+    lenteRef.current?.style.setProperty("--ch-lente-x", `${ponto.x}px`);
+    lenteRef.current?.style.setProperty("--ch-lente-y", `${ponto.y}px`);
+  };
+  const abrirLente = (raio: number) => {
+    lenteRef.current?.style.setProperty("--ch-lente-r", `${raio}px`);
+  };
 
   const shufflePhrase = () => {
     let nextIndex: number;
@@ -119,13 +138,11 @@ export function BurgerCard({
     if (e.pointerType === "touch" || e.pointerType === "pen") {
       if (isLensActive) return;
       shufflePhrase();
-      const { x, y } = pontoNaFoto(e);
-      mouseX.set(x);
-      mouseY.set(y);
-      radius.set(raioDaLente());
+      moverLente(pontoNaFoto(e));
+      abrirLente(raioDaLente());
       setIsLensActive(true);
       setTimeout(() => {
-        radius.set(0);
+        abrirLente(0);
         setIsLensActive(false);
       }, 800);
     }
@@ -133,21 +150,20 @@ export function BurgerCard({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === "touch" || e.pointerType === "pen") return;
-    const { x, y } = pontoNaFoto(e);
-    mouseX.set(x);
-    mouseY.set(y);
+    moverLente(pontoNaFoto(e));
   };
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === "touch" || e.pointerType === "pen") return;
     shufflePhrase();
-    radius.set(raioDaLente());
+    moverLente(pontoNaFoto(e));
+    abrirLente(raioDaLente());
     setIsLensActive(true);
   };
 
   const handlePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === "touch" || e.pointerType === "pen") return;
-    radius.set(0);
+    abrirLente(0);
     setIsLensActive(false);
   };
 
@@ -158,15 +174,9 @@ export function BurgerCard({
     onPointerLeave: handlePointerLeave,
   };
 
-  const entradaAtiva = animacao !== "nenhuma" && !shouldReduceMotion;
-  const preset = ENTRADA[animacao === "marcante" ? "marcante" : "sutil"];
-
   return (
-    <motion.div
-      initial={entradaAtiva ? { opacity: 0, y: preset.dist } : false}
-      whileInView={entradaAtiva ? { opacity: 1, y: 0 } : undefined}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: preset.duration, ease: "easeOut" }}
+    <div
+      ref={cardRef}
       /* A borda é CLASSE, não `style` inline: inline vence folha de estilo,
          e a comanda/o editorial precisam trocá-la por um fio só embaixo
          (ver ../composicao.ts). */
@@ -179,28 +189,26 @@ export function BurgerCard({
         {...(naLinha ? {} : gatilho)}
       >
         <div className="absolute inset-0">
-          <Image
+          <ImagemDemo
             src={imageSrc}
             alt={imageAlt}
             fill
-            unoptimized
             data-demo-slot={`imagens.lanche-${index + 1}`}
             className="object-cover p-2 drop-shadow-md"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            sizes={LARGURA_DA_FOTO[composicao]}
           />
         </div>
 
-        <motion.div className="ch-prato-lente pointer-events-none absolute inset-0 z-10" style={{ clipPath }}>
-          <Image
+        <div ref={lenteRef} className="ch-prato-lente pointer-events-none absolute inset-0 z-10">
+          <ImagemDemo
             src={platoVazioSrc}
             alt={platoVazioAlt}
             fill
-            unoptimized
             data-demo-slot="imagens.prato-vazio"
             className="object-cover p-2"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            sizes={LARGURA_DA_FOTO[composicao]}
           />
-        </motion.div>
+        </div>
       </div>
 
       <div className="ch-prato-corpo">
@@ -243,24 +251,24 @@ export function BurgerCard({
           da foto tem `overflow: hidden`. Ela ocupa a MESMA área de grade da
           foto (ver .ch-prato-frase em ../composicao.ts), então sobrepõe sem
           depender de coordenada. */}
-      <AnimatePresence>
-        {isLensActive && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
-            className="ch-prato-frase pointer-events-none"
+      {frase.montado && (
+        <div
+          className="ch-prato-frase pointer-events-none"
+          style={
+            {
+              "--d-abertura-de": "scale(0.9)",
+              animation: frase.saindo ? "d-saida 200ms ease-out forwards" : "d-abertura 200ms ease-out",
+            } as CSSProperties
+          }
+        >
+          <span
+            className="rotate-[-6deg] font-[family-name:var(--d-display)] text-sm text-[var(--d-accent-2)] md:text-base"
+            style={{ WebkitTextStroke: "1px var(--d-bg)" } as CSSProperties}
           >
-            <span
-              className="rotate-[-6deg] font-[family-name:var(--d-display)] text-sm text-[var(--d-accent-2)] md:text-base"
-              style={{ WebkitTextStroke: "1px var(--d-bg)" } as React.CSSProperties}
-            >
-              {currentPhrase}
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+            {currentPhrase}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }

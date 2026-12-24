@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
 
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Alinhamento, DemoSecao, MultimarcasComposicao } from "@/lib/demos/types";
 import { useIntroDone } from "./introContext";
@@ -64,19 +64,29 @@ export function Hero({
     let raf = 0;
     let lastY = window.scrollY;
     let speed = 0;
+    // A agulha e a linha só existem na tela enquanto a abertura está nela, e
+    // só se mexem enquanto a página rola (mais o tempo de a agulha voltar ao
+    // repouso). O laço antigo rodava para sempre: sessenta escritas por
+    // segundo num `transform` de SVG com a página parada.
     const tick = () => {
-      raf = requestAnimationFrame(tick);
       const y = window.scrollY;
       const v = Math.abs(y - lastY);
       lastY = y;
       speed = speed * 0.88 + v * 0.12;
+      if (speed < 0.02) speed = 0;
       needleRef.current?.setAttribute("transform", `rotate(${Math.min(-115 + speed * 5.5, 115)} 50 46)`);
-      if (linhaRef.current && y < window.innerHeight * 1.4) {
-        linhaRef.current.style.transform = `translateY(${y * 0.13}px)`;
-      }
+      if (linhaRef.current) linhaRef.current.style.transform = `translateY(${y * 0.13}px)`;
+      raf = speed > 0 && y < window.innerHeight * 1.4 ? requestAnimationFrame(tick) : 0;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const acordar = () => {
+      if (!raf && window.scrollY < window.innerHeight * 1.4) raf = requestAnimationFrame(tick);
+    };
+    acordar();
+    window.addEventListener("scroll", acordar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", acordar);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // O `<h1>` é SEMPRE o nome do negócio (§6.1 do plano). O título salvo
@@ -101,12 +111,11 @@ export function Hero({
     <header id="topo" className="mm-hero">
       {desenhaFoto && (
         <div className="mm-hero-foto">
-          <Image
+          <ImagemDemo
             src={foto.src}
             alt={foto.alt}
             fill
-            unoptimized
-            priority
+            eager
             data-demo-slot="imagens.hero"
             className="object-cover"
             sizes={abertura === "sangrada" ? "100vw" : "(min-width: 768px) 50vw, 100vw"}

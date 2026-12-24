@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+
 /**
  * Manifesto com palavras "acendendo" conforme o scroll passa pela seção —
  * fiel ao material bruto (`words`/`onScroll` do original): cada palavra
@@ -47,44 +49,38 @@ export function ManifestoReveal({
     const palavras = Array.from(container.querySelectorAll<HTMLElement>("[data-w]"));
     const quadro = container.closest<HTMLElement>(".pv-manifesto-quadro");
 
-    let raf = 0;
-    // O listener fica montado pela vida inteira da página (o usuário pode
-    // rolar de volta pro manifesto a qualquer momento), mas fora da janela
-    // de leitura `prog` satura em 0 ou 1 e FICA nesse valor por todo o
-    // resto da rolagem — sem o memo abaixo, o laço reescreveria o estilo
-    // de cada palavra a cada quadro pelo resto das dez seções seguintes,
-    // sempre com o MESMO valor (medido: era o maior custo de repintura da
-    // skin no portão de fps — UpdateLayoutTree dominava o trace).
+    // A assinatura fica pela vida inteira da página (o usuário pode rolar de
+    // volta pro manifesto a qualquer momento), mas fora da janela de leitura
+    // `prog` satura em 0 ou 1 e FICA nesse valor por todo o resto da
+    // rolagem — sem o memo abaixo, o laço reescreveria o estilo de cada
+    // palavra a cada quadro pelo resto das dez seções seguintes, sempre com
+    // o MESMO valor (medido: era o maior custo de repintura da skin no
+    // portão de fps — UpdateLayoutTree dominava o trace).
+    let prog = 0;
     let progAnterior = -1;
     let litAnterior = -1;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const vh = window.innerHeight;
-        const r = container.getBoundingClientRect();
-        const prog = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height * 0.9)));
-        if (prog === progAnterior) return;
-        progAnterior = prog;
-        const lit = Math.floor(prog * (palavras.length + 1));
-        if (lit !== litAnterior) {
-          litAnterior = lit;
-          palavras.forEach((w, i) => {
-            w.dataset.lit = String(i < lit);
-            w.style.color =
-              i < lit ? (w.dataset.accent ? w.dataset.accent : "var(--d-text)") : "var(--d-unlit)";
-          });
-        }
-        quadro?.style.setProperty("--pv-manifesto-progresso", String(prog));
-        quadro?.style.setProperty("--pv-manifesto-escala", String(0.72 + prog * 0.28));
-      });
+    const ler = () => {
+      const r = container.getBoundingClientRect();
+      prog = Math.min(1, Math.max(0, (window.innerHeight * 0.75 - r.top) / (r.height * 0.9)));
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
+    const escrever = () => {
+      if (prog === progAnterior) return;
+      progAnterior = prog;
+      const lit = Math.floor(prog * (palavras.length + 1));
+      if (lit !== litAnterior) {
+        litAnterior = lit;
+        palavras.forEach((w, i) => {
+          w.dataset.lit = String(i < lit);
+          w.style.color =
+            i < lit ? (w.dataset.accent ? w.dataset.accent : "var(--d-text)") : "var(--d-unlit)";
+        });
+      }
+      quadro?.style.setProperty("--pv-manifesto-progresso", String(prog));
+      quadro?.style.setProperty("--pv-manifesto-escala", String(0.72 + prog * 0.28));
     };
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, [ativa, accentCycle, texto]);
 
   const palavras = texto.trim().split(/\s+/);

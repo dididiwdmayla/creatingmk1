@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+
 /**
  * Cabeçalho em UMA linha, preso no topo. No material bruto a navegação
  * quebrava em duas linhas no celular e ficava fixa por cima da página; aqui
@@ -24,10 +26,14 @@ export function Nav({
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    const aoRolar = () => ref.current?.toggleAttribute("data-rolou", window.scrollY > 40);
-    aoRolar();
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    return () => window.removeEventListener("scroll", aoRolar);
+    let rolou = false;
+    const ler = () => {
+      rolou = window.scrollY > 40;
+    };
+    const escrever = () => ref.current?.toggleAttribute("data-rolou", rolou);
+    ler();
+    escrever();
+    return assinarRolagem({ ler, escrever });
   }, []);
 
   const itens = links.map((link) => (

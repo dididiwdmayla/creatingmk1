@@ -125,12 +125,20 @@ export const SKINS: SkinDefinition[] = [
     nicho: "barbearia",
     sinonimos: SINONIMOS_BARBEARIA,
     nome: "Barbearia Editorial",
-    descricao: "Barbearia de ofício em quatro identidades: a cadeira de couro e níquel, o espelho embaçado, a passada da navalha na espuma e o rolo de ferramentas. Serviços com preço, equipe por especialidade e ritual.",
+    descricao: "Barbearia de ofício em quatro identidades: couro vinho e níquel, a fachada verde com a foto da loja na tela inteira, a tabela de preços branca e azul e a lona ocre com jeans. Serviços com preço, equipe por especialidade e ritual.",
     componente: () => import("@/components/demos/barbearia/Skin").then((m) => m.BarbeariaEditorial),
     variantes: BARBEARIA_VARIANTES,
-    // Ids anteriores ao refazimento: cada um abre na identidade de mesma
-    // luminância. `oliva` já era apelido de `vinho`.
-    themeAliases: { norte: "cadeira", vinho: "cadeira", oliva: "cadeira", "meia-noite": "espelho", creme: "espuma" },
+    // Ids de versões anteriores: escuro abre em escuro e claro em claro,
+    // sempre direto no destino final (alias não aponta para alias).
+    themeAliases: {
+      norte: "cadeira",
+      vinho: "cadeira",
+      oliva: "cadeira",
+      "meia-noite": "fachada",
+      espelho: "fachada",
+      creme: "tabela",
+      espuma: "tabela",
+    },
     themeDefault: BARBEARIA_VARIANTES[0].theme,
     themePresets: BARBEARIA_VARIANTES.map(v => v.theme),
     demoDataExemplo: BARBEARIA_VARIANTES[0].exemplo,

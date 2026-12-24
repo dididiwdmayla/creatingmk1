@@ -3,7 +3,7 @@ import { criarVariante } from "@/lib/demos/variantes";
 
 import { BARBEARIA_EXEMPLO } from "./exemplo";
 import { BARBEARIA_SECOES } from "./secoes";
-import { CADEIRA, ESPELHO, ESPUMA, ROLO } from "./themes";
+import { CADEIRA, FACHADA, ROLO, TABELA } from "./themes";
 
 /**
  * As variantes da `barbearia-editorial`: quatro casas, não quatro cores.
@@ -31,126 +31,126 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: CADEIRA,
     nome: "Cadeira — Couro e Níquel",
     descricao:
-      "A cadeira de ferro da barbearia: couro sangue de boi em capitonê e o nome da casa fundido no apoio de pé. Serviços nos gomos do estofado. Peso e calma; é o default.",
+      "A foto da loja abre a página e o nome vem logo abaixo, em letra de níquel entre trilhos. Serviços em faixas de couro sangue de boi. Peso e calma; é o default.",
     fundo: "escuro",
     ordem: ["hero", "servicos", "filosofia", "equipe", "ritual", "agendamentoRapido", "depoimentos", "agendamento", "contato"],
   },
   {
-    theme: ESPELHO,
-    nome: "Espelho — Nome no Vapor",
+    theme: FACHADA,
+    nome: "Fachada — A Loja na Tela Inteira",
     descricao:
-      "O espelho embaçado pela toalha quente, com o nome escrito com o dedo e a loja nítida dentro da letra. Azul-petróleo e cobre. Íntimo, para quem vende a pausa.",
+      "A foto da loja ocupa a primeira tela inteira, com o nome em letra sólida na parede. Cada seção é uma foto de ponta a ponta com um bloco liso encaixado na borda. Verde-garrafa e branco.",
     fundo: "escuro",
-    ordem: ["hero", "agendamentoRapido", "servicos", "equipe", "ritual", "filosofia", "agendamento", "depoimentos", "contato"],
-    slogan: "Água quente, porta encostada.",
+    ordem: ["hero", "agendamentoRapido", "servicos", "ritual", "equipe", "agendamento", "filosofia", "depoimentos", "contato"],
+    slogan: "Corte e barba com hora marcada.",
     servicos: [
-      "Conversa curta na frente do espelho e tesoura até o fim.",
-      "Cabelo e barba no mesmo horário, na mesma conversa.",
-      "Vapor para abrir o poro, espuma morna e lâmina sem pressa.",
-      "Pele lisa, toalha fria no final para acalmar.",
-      "Limpa o excesso e respeita o seu traço.",
-      "Tom próximo ao do fio, aplicado só onde falta.",
+      "Comprimento combinado antes, nuca e contorno acabados na navalha.",
+      "Tudo no mesmo horário, do topo ao queixo.",
+      "Toalha, espuma, navalha e hidratação para fechar.",
+      "Rosto liso, com a pele preparada antes e acalmada depois.",
+      "Limpeza na pinça, respeitando o seu desenho.",
+      "Preenche as falhas no tom do seu pelo.",
     ],
     textos: {
       hero: {
-        texto: "Barba na toalha quente, corte na tesoura e um horário inteiro para você.",
-        cta: "Marcar meu horário",
-        ctaSecundaria: "O que fazemos",
-      },
-      agendamentoRapido: {
-        titulo: "Veio direto ao ponto?",
-        texto: "Um recado basta: o serviço, o dia e a hora que ficam bons.",
-        cta: "Mandar um recado",
-      },
-      filosofia: {
-        titulo: "Três jeitos de olhar.",
-        itens: itens(
-          ["De frente", "O que você vê todo dia. É por aqui que se combina o corte."],
-          ["De lado", "Onde a barba encontra o cabelo. A linha é acertada dos dois lados."],
-          ["De costas", "O que os outros veem. Você confere a nuca antes de levantar."],
-        ),
-      },
-      servicos: { titulo: "Na prateleira de hoje.", cta: "Perguntar por um horário" },
-      equipe: {
-        titulo: "Do outro lado do espelho.",
-        cta: "Combinar um atendimento",
-        itens: itens(
-          ["Tesoura", "Corte construído mecha a mecha, para durar bonito.", "Cortes médios e clássicos"],
-          ["Degradê", "Sombra que sobe sem marca, da nuca à têmpora.", "Máquina e acabamento"],
-          ["Navalha", "Barba desenhada com a pele já aquecida pela toalha.", "Barba e contorno"],
-        ),
-      },
-      ritual: { rotulo: "O vapor", texto: "Primeiro o vidro embaça. Depois você se reconhece.", ctaSecundaria: "Toalha quente antes da navalha" },
-      depoimentos: { titulo: "O que ficou no espelho." },
-      agendamento: {
-        titulo: "Abra a torneira certa.",
-        cta: "Marcar meu horário",
-        itens: itens(
-          ["Chame", "Conte o que quer fazer e quando pode vir."],
-          ["Acerte", "Serviço, valor e hora confirmados por mensagem."],
-          ["Relaxe", "A toalha já está quente quando você senta."],
-        ),
-      },
-      contato: { titulo: "Agora dá para ver bem.", ctaSecundaria: "Mandar um recado", cta: "Ver o caminho" },
-    },
-  },
-  {
-    theme: ESPUMA,
-    nome: "Espuma — A Passada da Navalha",
-    descricao:
-      "A página nasce coberta de espuma e cada passada de navalha abre uma faixa verde e limpa com o nome dentro. Branco e mentolado, com a navalha vermelha. Fresco e muito visível.",
-    fundo: "claro",
-    ordem: ["hero", "ritual", "servicos", "agendamento", "equipe", "filosofia", "agendamentoRapido", "depoimentos", "contato"],
-    slogan: "Uma passada de cada vez.",
-    servicos: [
-      "Medido no pente e solto na mão.",
-      "Cara nova de uma vez só: cabelo, barba e contorno.",
-      "Toalha, pincel, navalha. Nessa ordem.",
-      "Da costeleta ao queixo, sem deixar rastro.",
-      "Linha limpa e mais nada.",
-      "Preenche a falha e some no fio.",
-    ],
-    textos: {
-      hero: {
-        texto: "Barba feita na navalha e corte na tesoura, com hora marcada e preço à vista.",
-        cta: "Agendar agora",
+        texto: "Escolha o serviço, veja o preço e mande uma mensagem. O horário fica reservado para você.",
+        cta: "Agendar horário",
         ctaSecundaria: "Ver preços",
       },
       agendamentoRapido: {
-        titulo: "Dá para resolver agora.",
-        texto: "Mande o serviço e o horário que você prefere. A confirmação vem na conversa.",
-        cta: "Pedir um horário",
+        titulo: "Falta só escolher o dia.",
+        texto: "Mande o serviço e o horário que você prefere. A confirmação chega na mesma conversa.",
+        cta: "Escolher o dia",
       },
       filosofia: {
-        titulo: "Espuma boa não tem pressa.",
+        titulo: "O que você pode esperar.",
         itens: itens(
-          ["Batida na hora", "Pincel, água morna e sabão até a espuma ficar de pé."],
-          ["A favor do pelo", "A primeira passada respeita a pele. A segunda, só se ela pedir."],
-          ["Lâmina nova", "Aberta na sua frente e descartada no fim."],
+          ["Hora respeitada", "O horário combinado é seu. Ninguém é encaixado por cima."],
+          ["Preço antes", "O valor está nesta página, ao lado de cada serviço."],
+          ["Tudo limpo", "Lâmina nova a cada atendimento e ferramenta higienizada antes de encostar na pele."],
         ),
       },
-      servicos: { titulo: "Escolha a sua passada.", cta: "Agendar um serviço" },
+      servicos: { titulo: "Serviços e preços.", cta: "Tirar uma dúvida" },
       equipe: {
-        titulo: "Mão leve, linha firme.",
+        titulo: "Cabelo, contorno e barba.",
+        cta: "Marcar um atendimento",
+        itens: itens(
+          ["Cabelo", "Corte pensado para o seu rosto e para crescer sem perder a forma.", "Tesoura"],
+          ["Contorno", "Degradê, nuca e laterais sem marca de transição.", "Máquina"],
+          ["Barba", "Desenho firme, com cuidado extra em pele sensível.", "Navalha"],
+        ),
+      },
+      ritual: { rotulo: "A casa", texto: "Um tempo só seu. O celular pode esperar.", ctaSecundaria: "Atendimento com hora marcada" },
+      depoimentos: { titulo: "Quem já veio." },
+      agendamento: {
+        titulo: "Marcar leva um minuto.",
+        cta: "Agendar horário",
+        itens: itens(
+          ["Escolha", "Veja a lista e decida o que quer fazer."],
+          ["Mande mensagem", "Diga o serviço e o melhor dia para você."],
+          ["Venha", "Na hora combinada, é chegar e sentar."],
+        ),
+      },
+      contato: { titulo: "Onde estamos.", ctaSecundaria: "Falar com a gente", cta: "Traçar rota" },
+    },
+  },
+  {
+    theme: TABELA,
+    nome: "Tabela — Preço em Letra Grande",
+    descricao:
+      "A página é a tabela de preços da casa: régua grossa, nome e preço na maior letra e as fotos ocupando casas da grade. Três preços já na primeira tela. Branco, preto e azul-claro.",
+    fundo: "claro",
+    ordem: ["hero", "servicos", "equipe", "agendamentoRapido", "agendamento", "ritual", "filosofia", "depoimentos", "contato"],
+    slogan: "Você sabe o preço antes de sentar.",
+    servicos: [
+      "Medido no pente, com a nuca limpa no fim.",
+      "Cabelo e barba no mesmo horário.",
+      "Toalha quente, espuma e navalha, sem pressa.",
+      "Do começo ao fim na lâmina, até a pele ficar lisa.",
+      "Tira o excesso e mantém o seu traço.",
+      "Cobre falhas e iguala o tom.",
+    ],
+    textos: {
+      hero: {
+        texto: "Corte, barba e acabamento com hora marcada. Escolha na tabela e agende por mensagem.",
+        cta: "Agendar agora",
+        ctaSecundaria: "Ver a tabela",
+      },
+      agendamentoRapido: {
+        titulo: "Já escolheu?",
+        texto: "Mande o nome do serviço e o dia. Em uma conversa está marcado.",
+        cta: "Mandar mensagem",
+      },
+      filosofia: {
+        titulo: "Sem surpresa.",
+        itens: itens(
+          ["No preço", "O valor da tabela é o valor do serviço. Se algo mudar, você sabe antes."],
+          ["No horário", "A hora marcada é de uma pessoa só."],
+          ["No resultado", "O corte é combinado com você antes da primeira tesourada."],
+        ),
+      },
+      servicos: { titulo: "Tabela da casa.", cta: "Perguntar sobre um serviço" },
+      equipe: {
+        titulo: "O que fazemos todo dia.",
         cta: "Agendar um atendimento",
         itens: itens(
-          ["Quem corta", "Tesoura e pente, com conferência a seco no final.", "Cabelo"],
-          ["Quem apara", "Máquina na nuca e na lateral, sem degrau.", "Contorno e degradê"],
-          ["Quem raspa", "Navalha em ângulo baixo, pele sempre esticada.", "Barba"],
+          ["Corte", "Do social ao comprido, com acabamento que dura.", "Tesoura e pente"],
+          ["Degradê", "Transição lisa, conferida dos dois lados.", "Máquina"],
+          ["Barba", "Aparada, desenhada ou raspada.", "Toalha e navalha"],
         ),
       },
-      ritual: { rotulo: "A navalha", texto: "Cobre tudo de branco. Tira só o que não é você.", ctaSecundaria: "Barba na navalha, do jeito demorado" },
-      depoimentos: { titulo: "De cara limpa." },
+      ritual: { rotulo: "Nosso padrão", texto: "Corte bom continua bom na outra semana.", ctaSecundaria: "É assim que a gente confere o serviço." },
+      depoimentos: { titulo: "O que dizem." },
       agendamento: {
-        titulo: "Rápido de marcar.",
+        titulo: "Três passos.",
         cta: "Agendar agora",
         itens: itens(
-          ["Mande", "O serviço que quer e o melhor horário."],
-          ["Confirme", "Dia e valor fechados na mesma conversa."],
-          ["Chegue", "É sentar, cobrir de espuma e fechar os olhos."],
+          ["Escolha", "O serviço na tabela."],
+          ["Combine", "Dia e hora por mensagem."],
+          ["Venha", "Seu lugar está reservado."],
         ),
       },
-      contato: { titulo: "Pronto. Pode passar a mão.", ctaSecundaria: "Chamar agora", cta: "Como chegar" },
+      contato: { titulo: "Venha ou chame.", ctaSecundaria: "Chamar agora", cta: "Como chegar" },
     },
   },
   {

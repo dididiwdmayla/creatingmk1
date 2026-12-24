@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -81,6 +81,19 @@ function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: s
   );
 }
 
+type Desenho = NonNullable<SkinProps["theme"]["estetica"]>["desenho"];
+
+/** Largura da caixa de cada foto, para o navegador escolher a versão (ver ImagemDemo). */
+function larguraDoQuadro(slot: string, desenho: Desenho): string {
+  if (slot.startsWith("galeria")) {
+    return desenho === "pauta" ? "(max-width: 639px) 45vw, (max-width: 1023px) 246px, 32vw" : "(max-width: 639px) 45vw, 246px";
+  }
+  if (slot.startsWith("unhas")) return "(max-width: 1023px) 46vw, 45vw";
+  if (slot === "hero" && desenho === "leque") return "205px";
+  if (slot === "protocolo" && desenho === "azulejo") return "90vw";
+  return "(max-width: 1023px) 92vw, 43vw";
+}
+
 /**
  * Slot de imagem. O arquivo padrão é um recorte com fundo transparente e
  * entra inteiro sobre a superfície da variante; upload do operador é foto e
@@ -89,11 +102,13 @@ function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: s
 function Quadro({
   slot,
   data,
+  desenho,
   eager,
   children,
 }: {
   slot: string;
   data: SkinProps["data"];
+  desenho: Desenho;
   eager?: boolean;
   children?: ReactNode;
 }) {
@@ -102,13 +117,13 @@ function Quadro({
   const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
     <div className="es-quadro" data-es-foto={src.startsWith("/demos/estetica/") ? undefined : ""}>
-      <Image
+      <ImagemDemo
         src={src}
         alt={data.imagensAlt?.[slot] ?? ""}
         width={largura}
         height={altura}
-        unoptimized
-        loading={eager ? "eager" : "lazy"}
+        sizes={larguraDoQuadro(slot, desenho)}
+        eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
       {children}
@@ -371,7 +386,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
                 ))}
               </div>
             )}
-            <Quadro slot="hero" data={data} eager>
+            <Quadro slot="hero" data={data} desenho={desenho} eager>
               {desenho === "pauta" && (
                 <CanvasPauta
                   animado={theme.animacao !== "nenhuma" && secaoAnimada(data, "hero")}
@@ -427,7 +442,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="es-materiais">
               {itens.slice(0, MATERIAIS).map((it, i) => (
                 <li key={i}>
-                  <Quadro slot={`unhas-${i + 1}`} data={data} />
+                  <Quadro slot={`unhas-${i + 1}`} data={data} desenho={desenho} />
                   <div>{item("unhas", i, it)}</div>
                 </li>
               ))}
@@ -450,7 +465,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
           <div className="es-caixa">
             {cabeca("protocolo")}
             <div className="es-protocolo-corpo">
-              <Quadro slot="protocolo" data={data} />
+              <Quadro slot="protocolo" data={data} desenho={desenho} />
               <ol className="es-etapas">
                 {(s.protocolo.itens ?? []).map((it, i) => (
                   <li key={i}>
@@ -474,7 +489,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="es-galeria-lista">
               {(s.galeria.itens ?? []).map((it, i) => (
                 <li key={i}>
-                  <Quadro slot={`galeria-${i + 1}`} data={data} />
+                  <Quadro slot={`galeria-${i + 1}`} data={data} desenho={desenho} />
                   <div>{item("galeria", i, it)}</div>
                 </li>
               ))}
@@ -491,7 +506,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="es-equipe-lista">
               {(s.equipe.itens ?? []).map((it, i) => (
                 <li key={i}>
-                  <Quadro slot={`equipe-${i + 1}`} data={data} />
+                  <Quadro slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
                   <div>{item("equipe", i, it)}</div>
                 </li>
               ))}

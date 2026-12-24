@@ -9,9 +9,13 @@ import { faiscas as gerarFaiscas, opacidadeContainer } from "./estilo";
 /**
  * Faíscas: reaproveita o motor de partículas (ver ./estilo.ts) com
  * gravidade (deriva horizontal + queda, `transform` só — nunca `filter`),
- * vida curta (frações de segundo, contra os 14-23s de "partículas") e
- * blend aditivo (`mix-blend-mode: screen`, mesma técnica do blob da Aura —
- * soma luz, nunca escurece por cima do conteúdo).
+ * vida curta (frações de segundo, contra os 14-23s de "partículas").
+ *
+ * SEM `mix-blend-mode`: o `screen` que ficava na raiz (uma camada do tamanho
+ * da tela) obrigava o navegador a recompor a página inteira a cada quadro —
+ * ~256 Mpx/s, contra ~11 da página sem efeito (ver "Custo por quadro dos
+ * efeitos" em ARCHITECTURE.md). Sobre fundo escuro o `screen` de uma brasa
+ * clara e o alfa comum dão a mesma cor.
  */
 export function Faiscas({ intensidade, cores, pausado }: EfeitoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -28,7 +32,6 @@ export function Faiscas({ intensidade, cores, pausado }: EfeitoProps) {
       aria-hidden="true"
       style={{
         opacity: `calc(${opacidadeContainer(intensidade)} * var(--d-efeito-fade, 1))`,
-        mixBlendMode: "screen",
       }}
     >
       <style>{`

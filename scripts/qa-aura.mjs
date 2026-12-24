@@ -79,7 +79,7 @@ const MODOS = [
 const FASES = Array.from({ length: 12 }, (_, i) => i / 12);
 const PRESETS = [
   { id: "cadeira", rotulo: "escuro" },
-  { id: "espuma", rotulo: "claro" },
+  { id: "tabela", rotulo: "claro" },
 ];
 
 let BASE = "";
@@ -544,8 +544,8 @@ async function blocoQuadros(ctx, page, linhas) {
     { rotulo: `${EFEITO} · escuro · tema`, efeito: EFEITO, preset: "cadeira", modo: { id: "tema" } },
     { rotulo: `${EFEITO} · escuro · iridescente`, efeito: EFEITO, preset: "cadeira", modo: { id: "iridescente" } },
     { rotulo: `${EFEITO} · escuro · arco-iris`, efeito: EFEITO, preset: "cadeira", modo: { id: "arco-iris" } },
-    { rotulo: "nenhum · claro", efeito: "nenhum", preset: "espuma", modo: { id: "arco-iris" } },
-    { rotulo: `${EFEITO} · claro · arco-iris`, efeito: EFEITO, preset: "espuma", modo: { id: "arco-iris" } },
+    { rotulo: "nenhum · claro", efeito: "nenhum", preset: "tabela", modo: { id: "arco-iris" } },
+    { rotulo: `${EFEITO} · claro · arco-iris`, efeito: EFEITO, preset: "tabela", modo: { id: "arco-iris" } },
   ]) {
     await page.goto(url({ efeito: alvo.efeito, preset: alvo.preset, modo: alvo.modo }), {
       waitUntil: "networkidle",

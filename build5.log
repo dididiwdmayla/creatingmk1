@@ -1,0 +1,177 @@
+(node:22832) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22883) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▲ Next.js 16.2.10 (Turbopack)
+
+  Creating an optimized production build ...
+(node:22883) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23332) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23344) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ Compiled successfully in 25.1s
+  Running TypeScript ...
+(node:23416) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Finished TypeScript in 28.8s ...
+  Collecting page data using 3 workers ...
+(node:23434) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23440) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23447) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 3 workers (0/97) ...
+  Generating static pages using 3 workers (24/97) 
+  Generating static pages using 3 workers (48/97) 
+  Generating static pages using 3 workers (72/97) 
+✓ Generating static pages using 3 workers (97/97) in 355ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/apresentacoes
+├ ƒ /api/apresentacoes/canal
+├ ƒ /api/apresentacoes/testar
+├ ƒ /api/automacao/finalizar
+├ ƒ /api/automacao/passo
+├ ƒ /api/automacao/planejar
+├ ƒ /api/buscas
+├ ƒ /api/buscas/[id]
+├ ƒ /api/buscas/[id]/analise
+├ ƒ /api/buscas/[id]/demos
+├ ƒ /api/capturas
+├ ƒ /api/config
+├ ƒ /api/config/apresentacao
+├ ƒ /api/config/automacao
+├ ƒ /api/config/automacao/aprovacao
+├ ƒ /api/config/automacao/disparar
+├ ƒ /api/config/automacao/operador
+├ ƒ /api/config/automacao/painel
+├ ƒ /api/config/contexto-comercial
+├ ƒ /api/config/fila
+├ ƒ /api/config/fila/agenda
+├ ƒ /api/config/fila/balao
+├ ƒ /api/config/fila/balao/[leadId]
+├ ƒ /api/config/fila/eventos
+├ ƒ /api/config/fila/pendencias
+├ ƒ /api/config/fila/pendencias/[leadId]
+├ ƒ /api/config/fila/reconciliacao
+├ ƒ /api/config/fila/respostas
+├ ƒ /api/config/fila/respostas/[id]
+├ ƒ /api/config/fila/respostas/simular
+├ ƒ /api/config/fila/revisao
+├ ƒ /api/config/fila/revisao/[leadId]
+├ ƒ /api/config/fila/revisao/[leadId]/contactado
+├ ƒ /api/config/fila/saude
+├ ƒ /api/config/leads-selecao
+├ ƒ /api/config/leads-selecao/[leadId]
+├ ƒ /api/config/leads-sem-vestigio
+├ ƒ /api/config/leads-sem-vestigio/descartar
+├ ƒ /api/config/leads-sem-vestigio/excluir
+├ ƒ /api/cotas
+├ ƒ /api/cron
+├ ƒ /api/cron/status
+├ ƒ /api/demo-apresentacao
+├ ƒ /api/demo-apresentacao/arquivo
+├ ƒ /api/demo-apresentacao/pagamento
+├ ƒ /api/demo-apresentacao/uso
+├ ƒ /api/demo-visita
+├ ƒ /api/demos-avulsas
+├ ƒ /api/demos-avulsas/[id]
+├ ƒ /api/demos-avulsas/[id]/capturas/arquivo
+├ ƒ /api/demos-avulsas/[id]/demo
+├ ƒ /api/demos-avulsas/[id]/demo/imagens
+├ ƒ /api/demos-avulsas/[id]/demo/traduzir
+├ ƒ /api/demos-avulsas/[id]/demo/videos
+├ ƒ /api/demos-avulsas/importar-maps
+├ ƒ /api/fila/confirmar
+├ ƒ /api/fila/diagnostico
+├ ƒ /api/fila/mensagem-recebida
+├ ƒ /api/fila/pausar
+├ ƒ /api/fila/proximo
+├ ƒ /api/fila/resumo
+├ ƒ /api/fila/teste
+├ ƒ /api/fila/teste/capturas
+├ ƒ /api/fila/teste/repeticoes
+├ ƒ /api/frases
+├ ƒ /api/frases/avancar
+├ ƒ /api/frases/migrar
+├ ƒ /api/frases/traduzir
+├ ƒ /api/geocode
+├ ƒ /api/hoje
+├ ƒ /api/ia
+├ ƒ /api/ia/nivel
+├ ƒ /api/leads
+├ ƒ /api/leads/[id]
+├ ƒ /api/leads/[id]/capturas
+├ ƒ /api/leads/[id]/capturas/arquivo
+├ ƒ /api/leads/[id]/contato
+├ ƒ /api/leads/[id]/demo
+├ ƒ /api/leads/[id]/demo/aprovacao
+├ ƒ /api/leads/[id]/demo/imagens
+├ ƒ /api/leads/[id]/demo/sugestao
+├ ƒ /api/leads/[id]/demo/traduzir
+├ ƒ /api/leads/[id]/demo/videos
+├ ƒ /api/leads/[id]/enrich
+├ ƒ /api/leads/[id]/horarios
+├ ƒ /api/login
+├ ƒ /api/logout
+├ ƒ /api/me
+├ ƒ /api/mensagens
+├ ƒ /api/mensagens/nao-lidas
+├ ƒ /api/metas/proprio
+├ ƒ /api/metrics
+├ ƒ /api/mundo
+├ ƒ /api/precificacao/slider
+├ ƒ /api/preferencias/listas
+├ ƒ /api/preferencias/paineis
+├ ƒ /api/regioes
+├ ƒ /api/regioes/ajustar
+├ ƒ /api/regioes/regenerar
+├ ƒ /api/search
+├ ƒ /api/search/termo-local
+├ ƒ /api/tema
+├ ƒ /api/usage
+├ ƒ /api/usuarios
+├ ƒ /api/usuarios/[id]
+├ ƒ /api/usuarios/[id]/zerar-dia
+├ ƒ /api/usuarios/cotas
+├ ƒ /api/usuarios/metas
+├ ƒ /api/usuarios/nomes
+├ ○ /apple-icon.png
+├ ƒ /buscas
+├ ƒ /config
+├ ƒ /demo-preview
+├ ƒ /demo/[leadId]
+├ ƒ /demo/[leadId]/previa
+├ ƒ /demo/avulsa/[id]
+├ ƒ /demo/avulsa/[id]/previa
+├ ƒ /demo/pagar/[token]
+├ ƒ /demo/painel/[segredo]
+├ ƒ /demos
+├ ƒ /demos-avulsas/[id]/editar
+├ ƒ /hoje
+├ ○ /icon
+├ ƒ /interno/capturas
+├ ƒ /interno/demo-qa
+├ ƒ /interno/efeitos
+├ ƒ /interno/lancheria/[skinId]/[[...cenario]]
+├ ƒ /leads
+├ ƒ /leads/[id]
+├ ƒ /leads/[id]/demo/editar
+├ ƒ /leads/[id]/demo/escolher
+├ ƒ /login
+├ ○ /manifest.webmanifest
+├ ƒ /mensagens
+└ ƒ /mundo
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { useReflui } from "@/lib/demos/animacao/useReflui";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { simboloMoeda } from "@/lib/demos/precos";
 import type { DemoServico } from "@/lib/demos/types";
@@ -27,11 +27,21 @@ import {
  */
 export type ModoFiltro = "categoria" | "faixa" | "nenhum";
 
+/** Largura da foto do carro em cada desenho do estoque (ver ImagemDemo). */
+const LARGURA_DA_FOTO: Record<MultimarcasComposicao["estoque"], string> = {
+  grade: "(min-width: 640px) 356px, 90vw",
+  lista: "202px",
+  vitrine: "(min-width: 1024px) 1056px, 90vw",
+  tabela: "134px",
+};
+
+/** Duração da saída de um card (e quanto ele fica montado para sair). */
+const SAIDA_MS = 350;
+
 /**
- * Pills de filtro (com pílula ativa que desliza via `layoutId`, shared
- * layout animation do `motion` — substitui o `positionPill`/FLIP manual do
- * material bruto por transform) + grid de veículos que reflui suavemente
- * ao filtrar (`layout` em cada card + saída animada via AnimatePresence).
+ * Pills de filtro (a pílula ativa desliza da opção antiga para a nova, só
+ * por transform) + grid de veículos que reflui suavemente ao filtrar
+ * (`useReflui`: quem fica desliza, quem chega cresce, quem sai encolhe).
  */
 export function CarFilterGrid({
   servicos,
@@ -115,6 +125,48 @@ export function CarFilterGrid({
         ? comIndice.filter(({ servico }) => valorNaFaixa(servico.precoValor, faixaAtiva))
         : comIndice.filter(({ servico }) => servico.categoria === filtro);
 
+  // Quem saiu do filtro continua montado pelo tempo de encolher.
+  const ids = filtrados.map(({ index }) => index);
+  const chave = ids.join(",");
+  const [presentes, setPresentes] = useState({ chave, ids });
+  if (presentes.chave !== chave) {
+    setPresentes({ chave, ids: [...new Set([...presentes.ids, ...ids])] });
+  }
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setPresentes((p) =>
+        p.chave === chave ? { chave, ids: chave ? chave.split(",").map(Number) : [] } : p,
+      );
+    }, SAIDA_MS);
+    return () => clearTimeout(t);
+  }, [chave]);
+  const naTela = comIndice.filter(({ index }) => presentes.ids.includes(index));
+
+  const gradeRef = useRef<HTMLDivElement>(null);
+  useReflui(gradeRef, naTela.map(({ index }) => index).join(","));
+
+  const pilulaRef = useRef<HTMLSpanElement>(null);
+  const pilulaAntes = useRef<{ x: number; largura: number } | null>(null);
+  useLayoutEffect(() => {
+    const pilula = pilulaRef.current;
+    const botao = pilula?.parentElement;
+    if (!pilula || !botao) return;
+    const agora = { x: botao.offsetLeft, largura: botao.offsetWidth };
+    const antes = pilulaAntes.current;
+    pilulaAntes.current = agora;
+    if (!antes || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    pilula.animate(
+      [
+        {
+          transformOrigin: "left",
+          transform: `translateX(${antes.x - agora.x}px) scaleX(${antes.largura / agora.largura})`,
+        },
+        { transformOrigin: "left", transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.2,0.9,0.25,1)" },
+    );
+  }, [filtro]);
+
   return (
     <div>
       {/* Alvos das âncoras de faixa — caixa zero, no topo do estoque. */}
@@ -147,14 +199,13 @@ export function CarFilterGrid({
                   }}
                 >
                   {ativo && (
-                    <motion.span
-                      layoutId="d-filtro-pill"
+                    <span
+                      ref={pilulaRef}
                       className="absolute inset-0 -z-[1] rounded-full border"
                       style={{
                         background: "color-mix(in srgb, var(--d-accent) 8%, transparent)",
                         borderColor: "color-mix(in srgb, var(--d-accent) 55%, transparent)",
                       }}
-                      transition={{ type: "spring", stiffness: 400, damping: 34 }}
                     />
                   )}
                   {rotulo}
@@ -165,26 +216,30 @@ export function CarFilterGrid({
         </div>
       )}
 
-      <div className="mm-carros">
-        {/* `initial={false}`: o estoque que chega no HTML do servidor já
-            está no estado FINAL (opacidade 1, escala 1). Sem isso o motion
-            serializa o `initial` de cada card no documento servido e, sem
-            JavaScript, os nove carros saíam transparentes. A entrada
-            animada continua valendo para o que ENTRA depois, ao filtrar. */}
-        <AnimatePresence initial={false}>
-          {filtrados.map(({ servico, index }) => (
-            <motion.div
+      {/* O estoque que chega no HTML do servidor já está no estado final:
+          entrada e saída só existem depois de um filtro. */}
+      <div ref={gradeRef} className="mm-carros">
+        {naTela.map(({ servico, index }) => {
+          const saindo = !ids.includes(index);
+          return (
+            <div
               key={index}
+              data-reflui={index}
               className="mm-carro-celula"
-              layout
-              initial={{ opacity: 0, scale: 0.86 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.86 }}
-              transition={{ duration: 0.35, ease: [0.2, 0.9, 0.25, 1] }}
+              style={
+                saindo
+                  ? ({
+                      "--d-abertura-de": "scale(0.86)",
+                      animation: `d-saida ${SAIDA_MS}ms cubic-bezier(0.2,0.9,0.25,1) forwards`,
+                      pointerEvents: "none",
+                    } as CSSProperties)
+                  : undefined
+              }
             >
               <CarCard
                 servico={servico}
                 index={index}
+                sizes={LARGURA_DA_FOTO[desenho]}
                 imagem={imagens[`carro-${index + 1}`] ?? Object.values(imagens)[0]}
                 alt={imagensAlt?.[`carro-${index + 1}`]}
                 ctaDetalhes={ctaDetalhes}
@@ -196,9 +251,9 @@ export function CarFilterGrid({
                 simulavel={simulavel}
                 parcela={desenho === "lista" ? parcelaDe(servico.precoValor) : undefined}
               />
-            </motion.div>
-          ))}
-        </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

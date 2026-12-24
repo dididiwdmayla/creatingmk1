@@ -30,6 +30,7 @@
  *   node scripts/qa-visual.mjs --so=variante --skin=lancheria-2  # variante × modo de cor
  *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2       # portão por célula (variante × modo)
  *   node scripts/qa-visual.mjs --so=colapso    # PORTÃO: nenhuma foto com w/h zero (todas as skins)
+ *   node scripts/qa-visual.mjs --so=desenho    # PORTÃO: nenhum objeto desenhado em tamanho grande (todas as skins)
  *   node scripts/qa-visual.mjs --so=avulsa     # demo sem lead: identidade em branco × preenchida
  *   node scripts/qa-visual.mjs --so=pigmento --skin=tatuagem-pigmento-vivo --secao=hero
  *                                                # seção nas 4 variantes, 390×844 + 1100×700
@@ -53,6 +54,7 @@ import { fileURLToPath } from "node:url";
 
 import { chromium } from "playwright-core";
 
+import { desenhoGrandeReprova, LADO_MAXIMO_DO_DESENHO } from "../src/lib/demos/capturas/desenho.mjs";
 import { ALVOS_QA } from "../src/lib/demos/capturas/temas.mjs";
 import { IMAGENS_OCULTAS_POR_VARIANTE, VARIANTES_POR_SKIN } from "../src/lib/demos/capturas/variantes.mjs";
 import { lerPng } from "./png.mjs";
@@ -160,7 +162,7 @@ const SKIN_PADRAO = "barbearia-editorial";
 /** Presets da skin acima: um escuro, um claro (ver components/demos/barbearia/themes.ts). */
 const TEMAS = [
   { id: "cadeira", rotulo: "escuro" },
-  { id: "espuma", rotulo: "claro" },
+  { id: "tabela", rotulo: "claro" },
 ];
 const EFEITOS = [
   "aura",
@@ -1103,6 +1105,126 @@ async function verificarColapsoDeImagem(browser, secret) {
   console.log("[colapso] ok — nenhum elemento com foto colapsado.");
 }
 
+/* ── DESENHO GRANDE (`--so=desenho`) — PORTÃO ──────────────────────────
+ *
+ * Regra do CLAUDE.md: nenhum objeto desenhado em tamanho grande. Mede todo
+ * `<svg>` SEM `<text>` (letra em SVG é o nome do negócio, e pode) com mais de
+ * LADO_MAXIMO_DO_DESENHO px no maior lado, a 390 px de largura. Reprova na
+ * `barbearia-editorial` (menos `rolo`) e em toda skin nova; nas publicadas
+ * antes da regra, só lista e fotografa (ver capturas/desenho.mjs).
+ *
+ * Não enxerga desenho feito em CSS, em canvas ou dentro de um arquivo de
+ * imagem: esses continuam sendo de quem olha a captura.
+ */
+async function medirDesenhoGrande(browser, pageDaFolha, secret) {
+  const token = criarSessaoToken({ userId: "qa", papel: "admin", versao: 1 }, secret);
+  const achados = [];
+  const fila = [...ALVOS_DE_LACO];
+
+  async function medir({ skinId, preset, id }) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    try {
+      await ctx.addCookies([{ name: "radar_session", value: token, url: BASE }]);
+      const page = await ctx.newPage();
+      const q = new URLSearchParams({
+        skin: skinId, preset, imagens: "foto", intro: "0", efeito: "nenhum", led: "desligado",
+        avulsa: "1", identidade: "cheia", nome: "Casa Central",
+      });
+      await page.goto(`${BASE}/interno/demo-qa?${q}`, { waitUntil: "load" });
+      const svgs = await page.evaluate(async (maximo) => {
+        document.documentElement.style.scrollBehavior = "auto";
+        // Mede a cada passo da rolagem: há peça que só monta, ou só fica
+        // visível, enquanto está na tela.
+        const vistos = new Map();
+        const olhar = () => {
+          for (const svg of document.querySelectorAll("svg")) {
+            if (svg.parentElement?.closest("svg") || svg.querySelector("text")) continue;
+            const { width, height } = svg.getBoundingClientRect();
+            const lado = Math.max(width, height);
+            if (Math.min(width, height) <= 0 || lado <= maximo || getComputedStyle(svg).visibility === "hidden") continue;
+            const antes = vistos.get(svg);
+            if (!antes || lado > Math.max(antes.largura, antes.altura))
+              vistos.set(svg, { largura: Math.round(width), altura: Math.round(height) });
+          }
+        };
+        const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+        await esperar(300);
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 420) {
+          scrollTo(0, y);
+          await esperar(60);
+          olhar();
+        }
+        return [...vistos].map(([svg, medida], i) => {
+          svg.dataset.qaDesenho = String(i);
+          const dono = svg.closest("[class]:not(svg):not(svg *)");
+          return {
+            i,
+            secao: svg.closest("[data-d-secao]")?.dataset.dSecao ?? "fora de seção",
+            peca: (svg.getAttribute("class") || dono?.getAttribute("class") || "svg").trim().split(/\s+/)[0],
+            ...medida,
+          };
+        });
+      }, LADO_MAXIMO_DO_DESENHO);
+      console.log(`[desenho] ${id}: ${svgs.length}`);
+      // Um print por peça: a maior de cada grupo seção + classe.
+      const grupos = new Map();
+      for (const s of svgs) {
+        const chave = `${s.secao} · ${s.peca}`;
+        const g = grupos.get(chave);
+        const maior = !g || Math.max(s.largura, s.altura) > Math.max(g.largura, g.altura);
+        grupos.set(chave, { ...(maior ? s : g), total: (g?.total ?? 0) + 1 });
+      }
+      for (const [chave, g] of grupos) {
+        const png = path.join(SAIDA, `desenho-${id}-${g.i}${marca}.png`);
+        // Duas vezes: rolar pode encolher o topo da página e tirar a peça do centro.
+        for (const espera of [250, 450]) {
+          await page.evaluate((i) => {
+            const r = document.querySelector(`[data-qa-desenho="${i}"]`)?.getBoundingClientRect();
+            if (!r) return;
+            scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2);
+          }, g.i);
+          await page.waitForTimeout(espera);
+        }
+        await page.screenshot({ path: png });
+        achados.push({ id, skinId, preset, chave, ...g, png, reprova: desenhoGrandeReprova(skinId, preset) });
+      }
+    } finally {
+      await ctx.close();
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, async () => { while (fila.length) await medir(fila.shift()); }));
+
+  const ordem = new Map(ALVOS_DE_LACO.map((a, i) => [a.id, i]));
+  achados.sort((a, b) => ordem.get(a.id) - ordem.get(b.id) || a.i - b.i);
+  const tabela = [
+    `# \`<svg>\` sem \`<text>\` acima de ${LADO_MAXIMO_DO_DESENHO} px, em 390 px`,
+    "",
+    "| Skin · variante | Seção · peça | Quantos | Maior (px) | Veredito |",
+    "|---|---|---|---|---|",
+    ...achados.map((a) => `| ${a.skinId} · ${a.preset} | ${a.chave} | ${a.total} | ${a.largura}×${a.altura} | ${a.reprova ? "REPROVA" : "só lista"} |`),
+  ].join("\n");
+  console.log(tabela);
+  const arquivos = [path.join(SAIDA, `desenho${marca}.md`)];
+  await fs.writeFile(arquivos[0], `${tabela}\n`);
+  for (const skinId of new Set(achados.map((a) => a.skinId))) {
+    const daSkin = achados.filter((a) => a.skinId === skinId);
+    arquivos.push(...daSkin.map((a) => a.png));
+    const linhas = [...new Set(daSkin.map((a) => a.preset))].map((preset) => ({
+      rotulo: preset,
+      itens: daSkin.filter((a) => a.preset === preset).map((a) => ({ rotulo: `${a.chave} (${a.total}×)`, png: a.png })),
+    }));
+    arquivos.push(await folhaDeContato(pageDaFolha, `Desenho grande — ${skinId}`, `desenho-${skinId}`, linhas));
+  }
+  const reprovados = achados.filter((a) => a.reprova);
+  if (reprovados.length) {
+    throw new Error(
+      `[desenho] ${reprovados.length} desenho(s) grande(s) onde a regra não permite:\n  ${reprovados.map((a) => `${a.id} / ${a.chave}: ${a.largura}×${a.altura}`).join("\n  ")}`,
+    );
+  }
+  console.log("[desenho] ok — nenhum objeto desenhado em tamanho grande onde a regra vale.");
+  return arquivos;
+}
+
 /* ── DEMO AVULSA (`--so=avulsa`) ───────────────────────────────────────
  *
  * A demo avulsa monta sem a camada `dadosDoLead`: a identidade que o
@@ -1970,6 +2092,9 @@ async function main() {
 
     /* ── Portão: nenhuma foto com largura/altura zero ─────────────── */
     if (querido("colapso")) await verificarColapsoDeImagem(browser, secret);
+
+    /* ── Portão: nenhum objeto desenhado em tamanho grande ────────── */
+    if (querido("desenho")) gerados.push(...(await medirDesenhoGrande(browser, page, secret)));
 
     await browser.close();
   } finally {

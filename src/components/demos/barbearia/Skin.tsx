@@ -1,9 +1,9 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { contrasteWcag, HEX_RE } from "@/lib/demos/contraste";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -14,11 +14,10 @@ import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { TypewriterText } from "./interactive/TypewriterText";
-import { Encosto } from "./pecas/Encosto";
 import { Ferramenta } from "./pecas/Ferramentas";
 import { linhasDoNome } from "./pecas/linhas";
-import { Navalha } from "./pecas/Navalha";
 import { NomeFundido } from "./pecas/NomeFundido";
+import { partesDoPreco } from "./pecas/preco";
 import { BARBEARIA_SECOES } from "./secoes";
 
 /**
@@ -48,6 +47,26 @@ const MEDIDAS: Record<string, readonly [number, number]> = {
 };
 const RETRATO = [1600, 2133] as const;
 
+type Desenho = NonNullable<SkinProps["theme"]["barbearia"]>["desenho"];
+
+/** A equipe é o slot que mais muda de tamanho entre os desenhos. */
+const EQUIPE: Record<Desenho, string> = {
+  cadeira: "(max-width: 900px) 92vw, 530px",
+  fachada: "(max-width: 900px) 60vw, 50vw",
+  tabela: "(max-width: 900px) 46vw, 33vw",
+  rolo: "(max-width: 900px) 68vw, 282px",
+};
+
+/** Largura da caixa de cada foto, para o navegador escolher a versão (ver ImagemDemo). */
+function larguraDaFoto(slot: string, desenho: Desenho): string {
+  if (slot.startsWith("equipe")) return EQUIPE[desenho];
+  if (desenho === "cadeira" && slot === "servicos") return "92vw";
+  if (desenho === "tabela" && (slot === "hero" || slot === "servicos")) return "(max-width: 900px) 60vw, 33vw";
+  // A foto da fachada cobre a tela inteira e, no celular, entra aproximada.
+  if (desenho === "fachada") return slot === "hero" ? "(max-width: 900px) 150vw, 100vw" : "100vw";
+  return "(max-width: 900px) 100vw, 45vw";
+}
+
 /** A primeira cor que se lê sobre todos os fundos; a última é o recurso garantido. */
 function legivel(cor: string, fundos: readonly string[], reserva: string): string {
   if (!HEX_RE.test(cor)) return reserva;
@@ -59,10 +78,11 @@ function telefoneHref(telefone: string | undefined): string | undefined {
   return limpo ? `tel:${limpo}` : undefined;
 }
 
-/** WhatsApp com mensagem pronta → telefone → nada (o botão não existe). */
-function canalDeAgendamento(data: SkinProps["data"], mensagem: string): string | undefined {
+/** WhatsApp com mensagem pronta → telefone → nada (o botão não existe). `escolha` vai no fim da mensagem. */
+function canalDeAgendamento(data: SkinProps["data"], mensagem: string, escolha = ""): string | undefined {
   const digitos = (data.whatsapp ?? "").replace(/\D/g, "");
-  if (digitos) return `https://wa.me/${digitos}?text=${encodeURIComponent(mensagem)}`;
+  const fim = escolha.trim().replace(/[.!?]+$/, "");
+  if (digitos) return `https://wa.me/${digitos}?text=${encodeURIComponent(fim ? `${mensagem} ${fim}.` : mensagem)}`;
   return telefoneHref(data.telefone);
 }
 
@@ -81,21 +101,46 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
 }
 
 /** Slot de foto. O recorte é da folha de cada desenho, nunca do arquivo. */
-function Foto({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
+function Foto({
+  slot,
+  data,
+  desenho,
+  eager,
+}: {
+  slot: string;
+  data: SkinProps["data"];
+  desenho: Desenho;
+  eager?: boolean;
+}) {
   const src = data.imagens[slot];
   if (!src) return null;
   const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
     <div className="be-foto" data-be-foto={slot}>
-      <Image
+      <ImagemDemo
         src={src}
         alt={data.imagensAlt?.[slot] ?? ""}
         width={largura}
         height={altura}
-        unoptimized
-        loading={eager ? "eager" : "lazy"}
+        sizes={larguraDaFoto(slot, desenho)}
+        eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
+    </div>
+  );
+}
+
+/**
+ * Foto repetida de outra seção, como fundo. Sem slot: quem troca a foto troca
+ * no lugar dela, e a repetição acompanha.
+ */
+function FotoDeApoio({ slot, data, sizes }: { slot: string; data: SkinProps["data"]; sizes: string }) {
+  const src = data.imagens[slot];
+  if (!src) return null;
+  const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
+  return (
+    <div className="be-foto be-apoio" aria-hidden="true">
+      <ImagemDemo src={src} alt="" width={largura} height={altura} sizes={sizes} />
     </div>
   );
 }
@@ -149,10 +194,12 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     // Largura média da letra, em em. Fonte trocada no editor entra com a
     // medida mais larga da lista curada: encolhe, mas não passa da borda.
     ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),
-    ...(desenho === "espelho" && data.imagens.hero && { "--be-loja": `url("${data.imagens.hero}")` }),
   } as CSSProperties;
 
-  const agendar = canalDeAgendamento(data, m.horarioMensagem(nome));
+  const mensagem = m.horarioMensagem(nome);
+  const agendar = canalDeAgendamento(data, mensagem);
+  /** Nestas duas, cada serviço tem o próprio botão, com o nome dele na mensagem. */
+  const agendaPorServico = desenho === "fachada" || desenho === "tabela";
   const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
   const visiveis = secoesVisiveis(BARBEARIA_SECOES, data);
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
@@ -213,8 +260,31 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
     },
   ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
 
+  /** Todos os números da tabela no mesmo corpo: o que cabe para o preço mais comprido. */
+  const digitos = {
+    "--digitos": Math.max(
+      2,
+      ...data.servicos.map((item) => partesDoPreco(formatarPrecoServico(item, idioma, moeda))?.numero.length ?? 0),
+    ),
+  } as CSSProperties;
+
+  /** Preço com o número separado, para as folhas que o põem grande. */
+  const precoGrande = (preco: string) => {
+    const partes = partesDoPreco(preco);
+    return partes ? (
+      <>
+        <small>{partes.antes}</small>
+        <b>{partes.numero}</b>
+        <small>{partes.depois}</small>
+      </>
+    ) : (
+      preco
+    );
+  };
+
   const servico = (item: DemoServico, i: number) => {
     const preco = formatarPrecoServico(item, idioma, moeda);
+    const canal = agendaPorServico ? canalDeAgendamento(data, mensagem, item.nome) : undefined;
     return (
       <li key={i} className="be-servico" style={{ "--i": i } as CSSProperties}>
         {desenho === "rolo" && (
@@ -227,7 +297,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
             <h3 data-demo-slot={`servicos.${i}.nome`}>{item.nome}</h3>
             {preco && (
               <p data-demo-slot={`servicos.${i}.preco`} className="be-preco">
-                {preco}
+                {desenho === "tabela" ? precoGrande(preco) : preco}
               </p>
             )}
           </div>
@@ -235,6 +305,16 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
             <p data-demo-slot={`servicos.${i}.descricao`} className="be-servico-texto">
               {item.descricao}
             </p>
+          )}
+          {canal && (
+            <a
+              href={canal}
+              className="be-servico-agendar"
+              aria-label={`${m.agendar}: ${item.nome}`}
+              {...(canal.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+            >
+              {m.agendar}
+            </a>
           )}
         </div>
       </li>
@@ -244,25 +324,34 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
   /** O nome do negócio, na matéria de cada desenho. O texto é sempre o nome inteiro. */
   const nomeDoHero = () => {
     if (desenho === "cadeira") return <NomeFundido nome={nome} />;
-    if (desenho === "espuma")
+    if (desenho === "fachada" || desenho === "tabela")
       return linhas.map((linha, i) => (
-        <span key={i} className="be-passada" style={{ "--i": i } as CSSProperties}>
+        <span key={i} className="be-linha">
           {i > 0 && " "}
-          <span>{linha}</span>
-          {i === linhas.length - 1 && <Navalha />}
+          {linha}
         </span>
       ));
+    return <span className="be-nome-texto">{nome}</span>;
+  };
+
+  /** Os três primeiros preços, já na primeira tela da `tabela`. */
+  const precosDoHero = () => {
+    const lista = data.servicos
+      .map((item) => ({ nome: item.nome, preco: formatarPrecoServico(item, idioma, moeda) }))
+      .filter((item) => item.nome)
+      .slice(0, 3);
+    if (!lista.length || !visiveis.includes("servicos")) return null;
     return (
-      <span className="be-nome-texto">
-        {nome}
-        {desenho === "espelho" && (
-          <span className="be-gotas" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        )}
-      </span>
+      <ul className="be-hero-precos" style={digitos}>
+        {lista.map((item, i) => (
+          <li key={i}>
+            <a href="#servicos">
+              <span>{item.nome}</span>
+              {item.preco && <span className="be-preco">{precoGrande(item.preco)}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
     );
   };
 
@@ -271,7 +360,6 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       <section id="topo" className="be-hero">
         <div className="be-caixa be-hero-grade">
           <div className="be-hero-peca">
-            {desenho === "cadeira" && <Encosto />}
             {desenho === "rolo" && (
               <div className="be-bolsos" aria-hidden="true">
                 {[2, 0, 1, 3, 4].map((indice, i) => (
@@ -281,10 +369,11 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
                 ))}
               </div>
             )}
-            {desenho !== "cadeira" && <Foto slot="hero" data={data} eager />}
+            <Foto slot="hero" data={data} desenho={desenho} eager />
             <h1 data-demo-slot="nome" data-be-porte={porte} className="be-nome">
               {nomeDoHero()}
             </h1>
+            {desenho === "tabela" && precosDoHero()}
           </div>
           <div className="be-hero-texto">
             {apoio && (
@@ -316,7 +405,6 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </p>
             )}
           </div>
-          {desenho === "cadeira" && <Foto slot="hero" data={data} eager />}
         </div>
       </section>
     ),
@@ -326,7 +414,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       secao(
         "agendamentoRapido",
         <div className="be-rapido">
-          <Foto slot="agendamento-rapido" data={data} />
+          <Foto slot="agendamento-rapido" data={data} desenho={desenho} />
           <div>
             {cabeca("agendamentoRapido")}
             <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
@@ -339,6 +427,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       secao(
         "filosofia",
         <>
+          {desenho === "fachada" && <FotoDeApoio slot="servicos" data={data} sizes="100vw" />}
           {cabeca("filosofia")}
           <ul className="be-principios">
             {(s.filosofia.itens ?? []).map((it, i) => (
@@ -363,9 +452,11 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
         <>
           <div className="be-servicos-topo">
             {cabeca("servicos")}
-            <Foto slot="servicos" data={data} />
+            <Foto slot="servicos" data={data} desenho={desenho} />
           </div>
-          <ul className="be-lista">{data.servicos.map(servico)}</ul>
+          <ul className="be-lista" style={desenho === "tabela" ? digitos : undefined}>
+            {data.servicos.map(servico)}
+          </ul>
           <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
         </>,
       ),
@@ -379,7 +470,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
           <ul className="be-equipe-lista">
             {(s.equipe.itens ?? []).map((it, i) => (
               <li key={i} style={{ "--i": i } as CSSProperties}>
-                <Foto slot={`equipe-${i + 1}`} data={data} />
+                <Foto slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
                 <div className="be-equipe-texto">
                   <h3 data-demo-slot={`secoes.equipe.itens.${i}.titulo`}>{it.titulo}</h3>
                   {it.subtitulo && (
@@ -407,6 +498,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       return secao(
         "ritual",
         <div className="be-ritual-peca">
+          {desenho === "fachada" && <FotoDeApoio slot="hero" data={data} sizes="max(100vw, 64svh)" />}
           <p data-demo-slot="secoes.ritual.texto" className="be-frase">
             {s.ritual.animacaoEntrada === "typewriter" ? (
               texto("ritual", s.ritual.texto)
@@ -479,7 +571,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
       s.contato && (
         <section id="contato" className="be-secao be-contato">
           <div className="be-caixa be-contato-grade">
-            <Foto slot="mapa" data={data} />
+            <Foto slot="mapa" data={data} desenho={desenho} />
             <div className="be-contato-corpo">
               {s.contato.titulo && (
                 <h2 data-demo-slot="secoes.contato.titulo" className="be-titulo">

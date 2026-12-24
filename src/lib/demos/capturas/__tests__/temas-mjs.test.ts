@@ -9,6 +9,6 @@ describe('cobertura real dos laços: skin × preset/variante',()=>{
   expect(Object.keys(PRESETS_SEM_VARIANTES).filter(id=>id in VARIANTES_POR_SKIN)).toEqual([]);
   expect(ALVOS_QA).toHaveLength(SKINS.reduce((n,s)=>n+s.themePresets.length,0));
   expect(new Set(ALVOS_QA.map(a=>a.id)).size).toBe(ALVOS_QA.length);
-  expect(ALVOS_QA.filter(a=>a.skinId==='barbearia-editorial').map(a=>a.preset)).toEqual(['cadeira','espelho','espuma','rolo']);
+  expect(ALVOS_QA.filter(a=>a.skinId==='barbearia-editorial').map(a=>a.preset)).toEqual(['cadeira','fachada','tabela','rolo']);
  });
 });

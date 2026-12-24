@@ -88,6 +88,11 @@ Este é o ponto que custou uma rodada inteira nas quatro lancherias originais: e
 - [ ] **A cópia de exemplo não supõe o tamanho do negócio**: o rodízio entrega qualquer variante a qualquer lead.
 - [ ] **Build que falha com "next/font/google queries have exactly one entry" é intermitente**, em famílias variadas, e acontece sem a skin nova (2 de 6 builds na base). Rode de novo antes de culpar a fonte que acabou de entrar.
 - [ ] **`qa-cls.mjs` tem lista de skins escrita à mão** (`SKINS`): entre nela.
+- [ ] **Nenhum objeto desenhado em tamanho grande** (lição da `barbearia-editorial`, que precisou de três versões). Cadeira, espelho, frasco, pente, nuvem de espuma, navalha, prateleira, torneira, mascote: nada disso em SVG, CSS ou canvas como peça da página. Objeto do ramo aparece em FOTO.
+  - Pode: ícone de interface até 32 px; textura de superfície (couro, tecido, papel, metal escovado) como fundo de bloco; forma geométrica, linha, bloco de cor, recorte de foto; letra em SVG, quando é o nome do negócio.
+  - A ideia de cada variante se explica como ESTRUTURA ("a página é a tabela de preços da casa", "cada seção é uma foto de ponta a ponta com um bloco encaixado"), nunca como objeto. Mora na grade, na letra, na cor e no jeito de usar a foto.
+  - `node scripts/qa-visual.mjs --so=desenho` reprova `<svg>` sem `<text>` acima de 96 px, em 390 px, em toda skin que não esteja na lista de `capturas/desenho.mjs`. Skin nova **não entra** nessa lista. A medição não vê desenho feito em CSS ou canvas.
+- [ ] **Prova de olhar antes do PR**: abertura, serviços e página inteira em 390 px, só as imagens, para alguém que não viu o código. Pergunte se algo parece desenho, se acredita que o negócio existe, o que está vazio e quais duas variantes são mais parecidas.
 
 ---
 
