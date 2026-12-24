@@ -24,6 +24,14 @@ describe("botão de WhatsApp da demo", () => {
     expect(html()).toMatch(/href="https:\/\/wa\.me\/\?text=\w/);
   });
 
+  it("em skin de pedido vai para a esquerda, só o ícone, longe do \"+\" dos itens", () => {
+    const pedido = html({ skinId: "lancheria-2" });
+    expect(pedido).toContain('class="d-zap d-zap-pedido"');
+    expect(pedido).not.toContain("<b>");
+    expect(pedido).toContain("aria-label=");
+    expect(html()).toContain('class="d-zap"');
+  });
+
   it("esconder no editor tira de verdade, e chega até o tema", () => {
     expect(html({ theme: { botaoWhatsapp: false } })).toBe("");
     const preset = SKINS[0].themeDefault;

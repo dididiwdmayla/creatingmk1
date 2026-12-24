@@ -23,7 +23,11 @@ const COM_BOTAO_PROPRIO: Record<string, "sempre" | "com numero"> = {
   "multimarcas-vortice": "com numero",
 };
 
-/** Skins com barra fixa embaixo: o botão sobe para não tapá-la. */
+/**
+ * Skins de pedido, com barra fixa embaixo e um "+" na ponta direita de cada
+ * item: o botão sobe para não tapar a barra e vai para a esquerda, só com o
+ * ícone, para nunca cair em cima do "+".
+ */
 const ALTURA_DA_BARRA: Record<string, number> = { "lancheria-2": 88 };
 
 export function mostraBotaoWhatsapp(
@@ -39,6 +43,7 @@ export function mostraBotaoWhatsapp(
 
 const ESTILO = `
 .d-zap{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(var(--zap-base,14px) + env(safe-area-inset-bottom));z-index:90;display:inline-flex;align-items:center;height:52px;padding:0 14px;border-radius:26px;background:#0f7a45;color:#fff;font:600 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.24);-webkit-tap-highlight-color:transparent}
+.d-zap-pedido{right:auto;left:calc(14px + env(safe-area-inset-left))}
 .d-zap:hover{background:#0c6a3b}
 .d-zap:active{transform:scale(.97)}
 .d-zap:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -69,7 +74,7 @@ export function BotaoWhatsapp({
     <>
       <style dangerouslySetInnerHTML={{ __html: ESTILO }} />
       <a
-        className="d-zap"
+        className={base ? "d-zap d-zap-pedido" : "d-zap"}
         style={base ? ({ "--zap-base": `${base}px` } as CSSProperties) : undefined}
         href={`https://wa.me/${digitos}?text=${encodeURIComponent(m.maisInformacoes)}`}
         target="_blank"
@@ -79,7 +84,7 @@ export function BotaoWhatsapp({
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
           <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 11h.01M12 11h.01M16 11h.01" />
         </svg>
-        <b>WhatsApp</b>
+        {base ? null : <b>WhatsApp</b>}
       </a>
     </>
   );
