@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
-import type { Animacao, DemoData, Densidade, SkinProps } from "@/lib/demos/types";
+import type { Animacao, ChapaComposicao, DemoData, Densidade, SkinProps } from "@/lib/demos/types";
 import { CategoryNav } from "./interactive/CategoryNav";
 import { CompactSection } from "./interactive/CompactSection";
 import { BurgerCard } from "./interactive/BurgerCard";
@@ -82,6 +82,17 @@ const ANIM_HOVER_LIFT: Record<Animacao, string> = {
   marcante: "-8px",
 };
 
+/**
+ * Largura da foto da abertura em cada desenho (ver ImagemDemo). No cartaz a
+ * foto deitada cobre a tela em pé, ampliada pela ALTURA: 16:9 de 100vh.
+ */
+const LARGURA_DA_ABERTURA: Record<ChapaComposicao["abertura"], string> = {
+  cartaz: "max(100vw, 178vh)",
+  ficha: "(max-width: 767px) 100vw, 640px",
+  cisao: "(max-width: 767px) 125vw, 800px",
+  pilha: "300px",
+};
+
 function Placeholder({
   src,
   alt,
@@ -98,15 +109,14 @@ function Placeholder({
   className?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={className}
       sizes={sizes}
-      priority={priority}
+      eager={priority}
     />
   );
 }
@@ -302,7 +312,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
           <Placeholder
             src={data.imagens.hero}
             alt={data.imagensAlt?.hero ?? ""}
-            sizes="100vw"
+            sizes={LARGURA_DA_ABERTURA[comp.abertura]}
             priority
             slot="imagens.hero"
           />

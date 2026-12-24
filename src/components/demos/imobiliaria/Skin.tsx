@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
 import { Carousel } from "./interactive/Carousel";
@@ -100,15 +100,14 @@ function Placeholder({
   className?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={className}
       sizes={sizes}
-      priority={priority}
+      eager={priority}
     />
   );
 }
@@ -279,7 +278,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                   <Placeholder
                     src={data.imagens.hero}
                     alt={`Fachada de imóvel de ${data.nome}`}
-                    sizes="(max-width: 768px) 100vw, 45vw"
+                    sizes="(max-width: 768px) 92vw, 534px"
                     priority
                     slot="imagens.hero"
                   />
@@ -397,7 +396,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                           <Placeholder
                             src={data.imagens[`imovel-${i + 1}`] ?? data.imagens.hero}
                             alt={servico.nome}
-                            sizes="(max-width: 768px) 100vw, 50vw"
+                            sizes="(max-width: 1023px) 660px, 760px"
                             slot={`imagens.imovel-${i + 1}`}
                           />
                         </div>
@@ -524,7 +523,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                     <Placeholder
                       src={data.imagens[`bairro-${i + 1}`] ?? data.imagens.hero}
                       alt={bairro.titulo}
-                      sizes="330px"
+                      sizes="470px"
                       slot={`imagens.bairro-${i + 1}`}
                     />
                   </div>

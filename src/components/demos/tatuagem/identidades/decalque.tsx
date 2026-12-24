@@ -147,7 +147,7 @@ function Hero({ cena }: { cena: Cena }) {
   return (
     <section id="topo" className="de-hero">
       <div className="de-pele">
-        <Foto cena={cena} slot="hero" eager />
+        <Foto cena={cena} slot="hero" sizes="(max-width: 900px) 600px, 1500px" eager />
       </div>
       <div className="de-jogo">
         <div className="de-folha de-amarela" aria-hidden="true" />
@@ -222,7 +222,7 @@ function Sobre({ cena }: { cena: Cena }) {
   return (
     <section id="sobre" className="ts-secao de-sobre">
       <div className="de-sobre-foto">
-        <Foto cena={cena} slot="sobre" />
+        <Foto cena={cena} slot="sobre" sizes="(max-width: 900px) 100vw, 55vw" />
       </div>
       <div className="de-sobre-folha">
         <Miras />

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
@@ -121,23 +121,21 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     const [largura, altura] = ARTES[arte][slot];
     return (
       <span className="ea-moldura" data-ea-slot={slot} data-ea-foto={padrao ? undefined : ""}>
-        <Image
+        <ImagemDemo
           src={padrao ? caminhoArte(arte, slot) : src}
           alt={data.imagensAlt?.[slot] ?? ""}
           width={largura}
           height={altura}
-          unoptimized
-          loading={eager ? "eager" : "lazy"}
+          eager={eager}
           data-demo-slot={`imagens.${slot}`}
         />
         {padrao && slot === "hero" && arte === "farol" && (
-          <Image
+          <ImagemDemo
             src={caminhoArte(arte, "hero-luz")}
             alt=""
             width={largura}
             height={altura}
-            unoptimized
-            loading="eager"
+            eager
             className="ea-luz"
           />
         )}

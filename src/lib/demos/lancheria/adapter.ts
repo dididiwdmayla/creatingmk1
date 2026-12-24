@@ -1,4 +1,5 @@
 import { exemploLancheria, validarDadosLancheria, type Tema, type DadosLancheria } from '@radar/lancheria-rx/contrato';
+import { fotoParaFundo } from '../foto/variantes';
 import type { DemoData, Theme, DemoLancheria } from '../types';
 
 /** Identidade vem SEMPRE dos slots resolvidos pelo Radar, inclusive os vazios. */
@@ -9,9 +10,11 @@ export function dadosDaLancheria(data: DemoData): DadosLancheria {
   // campos do catálogo: é o que dá a elas upload por lead, placeholder
   // gráfico e o modo foto/gráfico, como em qualquer outra skin. O texto
   // alternativo continua no catálogo — é conteúdo, editável em Conteúdo.
+  // O pacote desenha as duas sem `srcSet`: 1600 px cobre a tela do celular em
+  // densidade 3 e o desktop comum (o original tem 2400). Foto do lead passa reta.
   const textos = { ...catalogo.textos,
-    heroFoto: data.imagens.hero ?? catalogo.textos.heroFoto,
-    historiaFoto: data.imagens.historia ?? catalogo.textos.historiaFoto };
+    heroFoto: fotoParaFundo(data.imagens.hero ?? catalogo.textos.heroFoto, 1600),
+    historiaFoto: fotoParaFundo(data.imagens.historia ?? catalogo.textos.historiaFoto, 1600) };
   return { ...catalogo, textos, casa: {
     nome: data.nome, marca: data.nome.replace(/^Lancheria\s+/iu, ''),
     cidade: data.cidade ?? '', endereco: data.endereco ?? '', telefone: data.telefone ?? '',

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Animacao, Densidade, SkinProps } from "@/lib/demos/types";
@@ -88,11 +88,10 @@ function Placeholder({
   slot?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={className}
       sizes={sizes}
@@ -409,7 +408,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                     <Placeholder
                       src={src}
                       alt={foto.titulo || `Foto ${i + 1} de ${data.nome}`}
-                      sizes="(max-width: 768px) 60vw, 380px"
+                      sizes="(max-width: 700px) 275px, 475px"
                       className="d-foto-img object-cover"
                       slot={`imagens.${slot}`}
                     />
@@ -450,7 +449,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                           <Placeholder
                             src={src}
                             alt={membro.titulo}
-                            sizes="(max-width: 768px) 100vw, 45vw"
+                            sizes="(max-width: 639px) 100vw, 556px"
                             className="d-foto-img object-cover"
                             slot={`imagens.${slot}`}
                           />

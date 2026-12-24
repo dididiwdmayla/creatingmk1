@@ -118,7 +118,7 @@ function Hero({ cena }: { cena: Cena }) {
       </div>
       <div className="xi-abertura">
         <Prova semente={21}>
-          <Foto cena={cena} slot="hero" eager />
+          <Foto cena={cena} slot="hero" sizes="(max-width: 900px) 100vw, 967px" eager />
         </Prova>
         <Convite cena={cena} />
       </div>
@@ -211,7 +211,7 @@ function Sobre({ cena }: { cena: Cena }) {
           {s.titulo}
         </h2>
         <Prova semente={71}>
-          <Foto cena={cena} slot="sobre" />
+          <Foto cena={cena} slot="sobre" sizes="(max-width: 900px) 95vw, 542px" />
         </Prova>
         <div className="xi-sobre-texto">
           <Texto cena={cena} id="sobre" />

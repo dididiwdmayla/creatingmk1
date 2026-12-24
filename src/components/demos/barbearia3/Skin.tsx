@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { IDIOMA_PADRAO } from "@/lib/idioma";
@@ -51,6 +51,21 @@ const MEDIDAS: Record<string, readonly [number, number]> = {
   casa: [1200, 1500],
 };
 const RETRATO = [1200, 1600] as const;
+
+type Desenho = NonNullable<SkinProps["theme"]["barbearia3"]>["desenho"];
+
+/** Largura da caixa de cada foto, para o navegador escolher a versão (ver ImagemDemo). */
+function larguraDoQuadro(slot: string, desenho: Desenho): string {
+  if (slot.startsWith("equipe")) {
+    return desenho === "folhinha" || desenho === "pente"
+      ? "(max-width: 900px) 257px, 363px"
+      : "(max-width: 900px) 100vw, 390px";
+  }
+  if (slot === "casa" && desenho === "couro") return "127px";
+  if (slot === "hero" && desenho === "pente") return "100vw";
+  if (slot === "agendamento-rapido" && desenho === "couro") return "100vw";
+  return "(max-width: 900px) 100vw, 49vw";
+}
 
 /** Faixas do nome no `degrade`: a altura que sobra das letras em cada passada, em em. */
 const PASSADAS = [0.5, 0.36, 0.24, 0.14, 0.07] as const;
@@ -106,20 +121,29 @@ function estiloDoNivel(niveis: NivelDoCorte[], i: number): CSSProperties {
   } as CSSProperties;
 }
 
-function Quadro({ slot, data, eager }: { slot: string; data: SkinProps["data"]; eager?: boolean }) {
+function Quadro({
+  slot,
+  data,
+  desenho,
+  eager,
+}: {
+  slot: string;
+  data: SkinProps["data"];
+  desenho: Desenho;
+  eager?: boolean;
+}) {
   const src = data.imagens[slot];
   if (!src) return null;
   const [largura, altura] = MEDIDAS[slot] ?? RETRATO;
   return (
     <div className="bb-quadro" data-bb-slot={slot} data-bb-padrao={src.startsWith("/demos/barbearia3/") ? "" : undefined}>
-      <Image
+      <ImagemDemo
         src={src}
         alt={data.imagensAlt?.[slot] ?? ""}
         width={largura}
         height={altura}
-        unoptimized
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : undefined}
+        sizes={larguraDoQuadro(slot, desenho)}
+        eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
     </div>
@@ -283,7 +307,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
             .map((id) => ({ href: `#${id}`, label: s[id].rotulo! }))}
         />
         <div className="bb-peca">
-          {desenho === "folhinha" && <Quadro slot="hero" data={data} eager />}
+          {desenho === "folhinha" && <Quadro slot="hero" data={data} desenho={desenho} eager />}
           {nomeDesenhado}
           {desenho === "folhinha" && (
             <>
@@ -305,7 +329,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
             </div>
           )}
         </div>
-        {desenho !== "folhinha" && <Quadro slot="hero" data={data} eager />}
+        {desenho !== "folhinha" && <Quadro slot="hero" data={data} desenho={desenho} eager />}
         <div className="bb-hero-texto">
           {slogan}
           {apoio && (
@@ -332,7 +356,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
       s.agendamentoRapido && (
         <section {...secao("agendamentoRapido", "rapido")}>
           <div className="bb-caixa">
-            <Quadro slot="agendamento-rapido" data={data} />
+            <Quadro slot="agendamento-rapido" data={data} desenho={desenho} />
             <div className="bb-rapido-texto">
               {titulo("agendamentoRapido")}
               {s.agendamentoRapido.texto && (
@@ -378,7 +402,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
         <section {...secao("servicos", "servicos")}>
           <div className="bb-caixa">
             {titulo("servicos")}
-            <Quadro slot="servicos" data={data} />
+            <Quadro slot="servicos" data={data} desenho={desenho} />
             <ul className="bb-servicos-lista">
               {data.servicos.map((servico, i) => {
                 const preco = formatarPrecoServico(servico, idioma, moeda);
@@ -431,7 +455,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="bb-equipe-lista">
               {(s.equipe.itens ?? []).map((it, i) => (
                 <li key={i} style={{ "--i": i } as CSSProperties}>
-                  <Quadro slot={`equipe-${i + 1}`} data={data} />
+                  <Quadro slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
                   <div className="bb-equipe-texto">{item("equipe", i, it)}</div>
                 </li>
               ))}
@@ -530,7 +554,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                 <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
-            <Quadro slot="casa" data={data} />
+            <Quadro slot="casa" data={data} desenho={desenho} />
           </div>
           <footer className="bb-rodape">
             <p className="bb-rodape-nome">{nome}</p>

@@ -1,9 +1,9 @@
-import Image from "next/image";
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { luminancia } from "@/lib/demos/contraste";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
+import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -120,11 +120,10 @@ function Placeholder({
   className?: string;
 }) {
   return (
-    <Image
+    <ImagemDemo
       src={src}
       alt={alt}
       fill
-      unoptimized
       data-demo-slot={slot}
       className={`object-cover ${className}`}
       sizes={sizes}
@@ -556,7 +555,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
                       <Placeholder
                         src={data.imagens[slot]}
                         alt={data.imagensAlt?.[slot] ?? ""}
-                        sizes="(max-width: 768px) 78vw, 420px"
+                        sizes="(max-width: 768px) 90vw, 520px"
                         slot={`imagens.${slot}`}
                       />
                     </div>
