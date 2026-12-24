@@ -120,7 +120,7 @@ mantém as edições.
 | Passa da borda; WhatsApp sobre botão ou preço em 390 × 844 | nenhum |
 | CLS | até 0,018 |
 | `qa-visual.mjs --so=desenho,colapso` | verde |
-| fps com CPU 4× | medindo |
+| fps com CPU 4× | 60 nas 20 combinações de variante e modo de cor |
 | `qa-apresentacao.mjs` | medindo com o código final |
 
 O que a verificação achou e foi corrigido: na `tabela`, o slogan entrava atrás
@@ -139,4 +139,14 @@ Pela medição (`<svg>` sem `<text>` acima de 96 px, em 390):
 - `tatuagem-pigmento-vivo`: `aquarela`, `boreal` e `terra`, só linhas soltas.
 
 A olho, porque são CSS, arquivo de imagem ou SVG com texto, que a medição não
-alcança: lista em preparo.
+alcança:
+
+- `advocacia-acervo`, nas quatro: estátua da Justiça, coluna e pena, em gravura.
+- `automotiva-reflexo`: `faixa` (carro de cima), `farol` (carro de frente) e
+  `prancha` (carro de perfil, camadas e rodas). A `gota` é imagem de superfície.
+- `barbearia-brasileira`: `couro` (tira), `folhinha` (calendário) e `pente`.
+- `estetica-estudio-nove`, nas quatro: leque de amostras, toalha e utensílios.
+- `multimarcas-vortice`: `campo` e `garagem` (carro em contorno e velocímetro).
+
+Sem desenho grande: `petshop-focinho-feliz`, `imobiliaria-curada`,
+`barbearia2-sul`, `lancheria-chapa-burger`, `tatuagem-pigmento-vivo` (`meia-noite`).
