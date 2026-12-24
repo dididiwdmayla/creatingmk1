@@ -1,10 +1,9 @@
-import { Lancheria } from "@radar/lancheria-rx/client";
-
 import { secoesVisiveis } from "@/lib/demos/estrutura";
 import { dadosDaLancheria, temaDaLancheria } from "@/lib/demos/lancheria/adapter";
 import type { SkinProps } from "@/lib/demos/types";
 
 import { LedEdges } from "./interactive/LedEdges";
+import { Lancheria } from "./interactive/Motor";
 import { LANCHERIA2_SECOES } from "./secoes";
 
 /**
