@@ -63,12 +63,13 @@ export const FACHADA_CSS = `
 .be .be-servico-agendar { grid-area: 1 / 2 / 3 / 3; justify-self: end; margin-top: 2.2rem; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding-inline: 1.1rem; border: 2px solid var(--d-accent-2); border-radius: var(--d-radius); color: var(--d-accent-2); font-weight: 700; transition: background-color .2s, color .2s; }
 .be .be-servico-agendar:is(:hover, :active) { background: var(--d-accent-2); color: var(--d-bg-alt); }
 
-.be .be-ritual { padding-block: 0; }
+.be .be-ritual { padding-block: 0; overflow: clip; }
 .be .be-ritual-peca { position: relative; display: grid; align-content: end; min-height: 25rem; padding-block: 3rem; }
 .be .be-apoio { position: absolute; inset: 0; }
 .be .be-ritual .be-foto img { object-position: 40% 0; }
-.be .be-ritual .be-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0d33254d, #0d3325d9 42%, #0d3325eb); }
-.be .be-frase { position: relative; font-family: var(--d-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 6.5rem); line-height: .98; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+.be .be-ritual .be-foto::after { content: ""; position: absolute; inset: 0; background: #0d33254d; }
+.be .be-frase { position: relative; isolation: isolate; font-family: var(--d-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 6.5rem); line-height: .98; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+.be .be-frase::before { content: ""; position: absolute; z-index: -1; inset: -6rem -100vw -24rem; background: linear-gradient(#0d332500, #0d3325ab 6rem, #0d3325cc); }
 .be .be-frase > span { display: block; }
 .be .be-frase-fim { color: var(--d-accent-2); }
 .be .be-frase-nota { position: relative; margin-top: 1rem; font-weight: 600; color: #fff; }
@@ -134,6 +135,7 @@ export const FACHADA_CSS = `
   .be .be-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; margin-top: 1.5rem; }
   .be .be-servico:nth-child(2) { border-top: 0; }
   .be .be-ritual-peca { min-height: 38rem; padding-block: 5rem; }
+  .be .be-ritual .be-foto img { object-position: 50% 48%; }
   .be .be-frase { max-width: 60rem; }
   .be .be-equipe-lista { display: grid; grid-template-columns: repeat(3, 1fr); }
   .be .be-equipe-lista > li { grid-template-columns: 1fr; grid-template-rows: 24rem auto; }

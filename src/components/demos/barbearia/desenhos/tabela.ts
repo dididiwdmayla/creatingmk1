@@ -66,7 +66,7 @@ export const TABELA_CSS = `
 .be .be-servico .be-preco { grid-area: 1 / 2 / 4 / 3; display: grid; grid-template-columns: auto auto; place-content: center start; padding: .75rem .4rem .75rem .9rem; border-left: ${REGUA}; background: var(--d-accent-2); color: #11161b; white-space: normal; }
 .be .be-servico .be-preco small { font-size: .9rem; text-align: left; }
 .be .be-servico .be-preco small:first-child { grid-column: 1 / -1; margin-bottom: .3rem; }
-.be .be-servico .be-preco b { font-size: calc(min(4rem, 9.6rem / var(--digitos, 2))); }
+.be .be-servico .be-preco b { font-size: calc(min(4rem, 9rem / var(--digitos, 2))); }
 .be .be-servico-texto { grid-column: 1; padding: .35rem 1rem 0 var(--be-borda); color: var(--d-muted); line-height: 1.35; }
 .be .be-servico-texto:last-child { padding-bottom: 1.1rem; }
 .be .be-servico-agendar { grid-column: 1; justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; margin: .75rem 0 1.1rem var(--be-borda); padding-inline: 1.1rem; border: 2px solid var(--d-text); font-weight: 800; transition: background-color .2s, color .2s; }
@@ -161,7 +161,7 @@ export const TABELA_CSS = `
   .be .be-servico h3 { padding-top: 1.75rem; }
   .be .be-servico .be-preco { padding-left: 1.5rem; }
   .be .be-servico-agendar { margin-block: 1.25rem 1.75rem; }
-  .be .be-servico .be-preco b { font-size: calc(min(7rem, 15.5rem / var(--digitos, 2))); }
+  .be .be-servico .be-preco b { font-size: calc(min(7rem, 14rem / var(--digitos, 2))); }
   .be .be-servico .be-preco small { font-size: 1.15rem; }
 
   .be :is(.be-equipe, .be-agendamento) .be-cabeca { padding-block: 2.75rem 2rem; }
