@@ -6,7 +6,7 @@
  *   2. OFERTA      — a seção que mostra o que o negócio vende.
  *   3. PROVA/FECHO — depoimento, galeria ou o passo que fecha a venda.
  *
- * Ficaram DE FORA as seções puramente decorativas (`faixa` do petshop,
+ * Ficaram DE FORA as seções de passagem (`faixa` do petshop,
  * `marquee` da tatuagem) e as que só fazem sentido em movimento: um print
  * parado delas não diz nada a quem recebe.
  *
@@ -35,7 +35,8 @@ export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
   // carro só e lê melhor numa conversa (aprovado em
   // docs/plano-multimarcas.md §5/§9 item 6).
   "multimarcas-vortice": ["hero", "destaque", "simulador"],
-  "petshop-focinho-feliz": ["hero", "servicos", "depoimentos"],
+  // `depoimentos` nasce vazio nesta skin; o pedido de horário é o passo que fecha.
+  "petshop-focinho-feliz": ["hero", "servicos", "pedido"],
   "tatuagem-editorial": ["hero", "portfolio", "investimento"],
   // Sem "portfolio": é galeria rolável com altura calculada em JS,
   // recomputada a cada resize (chega a passar de 11000px no celular) —

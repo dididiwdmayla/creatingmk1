@@ -9,6 +9,7 @@ it("desenho grande reprova na barbearia-editorial, menos na rolo, e em skin nova
   expect(reprovadas).toEqual([
     ...["cadeira", "fachada", "tabela"].map((v) => `barbearia-editorial--${v}`),
     ...VARIANTES_POR_SKIN["imobiliaria-curada"].map((v) => `imobiliaria-curada--${v}`),
+    ...VARIANTES_POR_SKIN["petshop-focinho-feliz"].map((v) => `petshop-focinho-feliz--${v}`),
   ]);
   expect(desenhoGrandeReprova("skin-que-ainda-nao-existe", "qualquer")).toBe(true);
 });

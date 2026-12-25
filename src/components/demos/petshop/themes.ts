@@ -1,39 +1,23 @@
-import type { Theme, ThemeFontes } from "@/lib/demos/types";
+import type { Theme } from "@/lib/demos/types";
 
 /**
- * Presets de tema da skin de petshop. As fontes referenciam as CSS vars
- * carregadas via next/font em src/app/demo/fonts/core.ts (--font-demo-*),
- * com fallback de sistema.
+ * Paleta e tipografia das variantes da skin de pet shop. O desenho de cada
+ * uma mora em ./desenhos/. Contrastes conferidos em
+ * __tests__/petshop-contrato.test.tsx.
  *
- * O material bruto usa só duas famílias (Instrument Serif itálica para
- * display/números/citações, Instrument Sans para corpo/nav/botões) —
- * `mono`/`serif`/`decorativa`/`citacao`/`destaque` reaproveitam
- * display/corpo (mesmo critério já usado em lancheria/tatuagem2/themes.ts):
- * não existe família separada para preço, logotipo ou citação no original.
+ * `destaque` só pinta superfície, sempre com `destaqueInk` por cima: o
+ * operador pode trocá-lo por qualquer cor sem apagar texto nenhum.
+ * `acentoSecundario` é o fundo dos blocos cheios e `acentoTerciario` o texto
+ * em cima dele.
+ *
+ * `--font-pf-display` vem do módulo da variante ativa (./fontes.ts); só a
+ * dela é baixada.
  */
-const FONTES_PETSHOP: ThemeFontes = {
-  display: "var(--font-demo-instrument-serif), Georgia, serif",
-  corpo: "var(--font-demo-instrument-sans), system-ui, sans-serif",
-  mono: "var(--font-demo-instrument-sans), system-ui, sans-serif",
-  serif: "var(--font-demo-instrument-serif), Georgia, serif",
-  decorativa: "var(--font-demo-instrument-serif), Georgia, serif",
-  citacao: "var(--font-demo-instrument-serif), Georgia, serif",
-  destaque: "var(--font-demo-instrument-sans), system-ui, sans-serif",
-};
-
-/**
- * Micro-interações fiéis ao material bruto: splash de sessão ligada
- * ("au au" / "miau miau" saltitante, ver IntroExperience.tsx), hover com
- * leve levitação (`.card-lift`/`.team-card`/`.quote-card` do original,
- * todos `translateY` no hover) e clique com leve pressão (os botões do
- * original não tinham um `:active` explícito, mas a pressão sutil combina
- * com o resto da linguagem de micro-interação sem contradizer nada visto).
- * Sem efeito de fundo extra e sem LED por padrão (recursos só da Forja,
- * não do material bruto) — ligados no preset "Meia-noite" pra demonstrá-los.
- */
-const INTERACOES_ORIGINAIS = {
-  intro: true,
-  hover: "lift",
+const BASE = {
+  densidade: "confortavel",
+  animacao: "sutil",
+  intro: false,
+  hover: "brilho",
   clique: "pressao",
   fundoEfeito: "nenhum",
   heroTitulo: { fonte: "", escala: 1, espacamento: 0, alinhamento: "esquerda" },
@@ -41,105 +25,94 @@ const INTERACOES_ORIGINAIS = {
   ledEstilo: "barra",
 } as const;
 
-/** Paleta original do material bruto: creme, laranja, roxo, amarelo e rosa. */
-const PASTEL: Theme = {
-  id: "pastel",
-  nome: "Pastel (creme, laranja e roxo)",
-  ...INTERACOES_ORIGINAIS,
+function fontes(display: string, corpo: string): Theme["fontes"] {
+  return { display, corpo, mono: corpo, serif: display, decorativa: display, citacao: display, destaque: corpo };
+}
+
+/** Escolha (claro): amarelo-gema, marrom-chocolate e branco. */
+export const ESCOLHA: Theme = {
+  id: "escolha",
+  nome: "Escolha (amarelo e chocolate)",
+  ...BASE,
+  raio: "0.875rem",
   paleta: {
-    fundo: "#FFF6EA",
-    fundoAlt: "#EFEBFF",
-    fundoElevado: "#FFEFDD",
-    destaque: "#FF6B2C",
-    destaqueInk: "#FFF6EA",
-    texto: "#2B2277",
-    textoSuave: "#55517D",
-    borda: "rgba(43,34,119,0.14)",
-    acentoSecundario: "#4535E8",
-    acentoTerciario: "#FFC93C",
+    fundo: "#ffc933",
+    fundoAlt: "#ffe7a6",
+    fundoElevado: "#ffffff",
+    destaque: "#3a1b0b",
+    destaqueInk: "#ffffff",
+    texto: "#2c1508",
+    textoSuave: "#5b3a24",
+    borda: "#e0c9a0",
+    acentoSecundario: "#3a1b0b",
+    acentoTerciario: "#fff4d6",
   },
-  fontes: FONTES_PETSHOP,
-  raio: "24px",
-  densidade: "confortavel",
-  animacao: "marcante",
+  fontes: fontes("var(--font-pf-display), 'Arial Black', sans-serif", "var(--font-demo-hanken), system-ui, sans-serif"),
+  petshop: { desenho: "escolha" },
 };
 
-/** Variante "Menta": fresca, verde-menta de verdade no lugar do coral. */
-const MENTA: Theme = {
-  id: "menta",
-  nome: "Menta (creme, verde-menta e coral)",
-  ...INTERACOES_ORIGINAIS,
-  hover: "zoom",
+/** Olhar (escuro): azul-cobalto, branco e pêssego. */
+export const OLHAR: Theme = {
+  id: "olhar",
+  nome: "Olhar (azul-cobalto e pêssego)",
+  ...BASE,
+  raio: "0px",
   paleta: {
-    fundo: "#F5FBF4",
-    fundoAlt: "#E1F3EA",
-    fundoElevado: "#FFD9C7",
-    destaque: "#0A7D5D",
-    destaqueInk: "#FFF9F6",
-    texto: "#0F3D33",
-    textoSuave: "#3E6B60",
-    borda: "rgba(15,61,51,0.14)",
-    acentoSecundario: "#FF7A5C",
-    acentoTerciario: "#FFD23F",
+    fundo: "#1a35ad",
+    fundoAlt: "#13288a",
+    fundoElevado: "#2543c4",
+    destaque: "#ffb98a",
+    destaqueInk: "#14205c",
+    texto: "#ffffff",
+    textoSuave: "#d5dcff",
+    borda: "#5d74dc",
+    acentoSecundario: "#ffffff",
+    acentoTerciario: "#14205c",
   },
-  fontes: FONTES_PETSHOP,
-  raio: "28px",
-  densidade: "arejada",
-  animacao: "sutil",
+  fontes: fontes("var(--font-pf-display), Georgia, serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
+  petshop: { desenho: "olhar" },
 };
 
-/** Variante "Blush": lavanda e violeta, mais afastada do laranja/coral das demais. */
-const BLUSH: Theme = {
-  id: "blush",
-  nome: "Blush (lavanda, rosa e terracota)",
-  ...INTERACOES_ORIGINAIS,
-  hover: "lift",
-  clique: "pulso",
+/** Visita (claro): branco e verde-folha. */
+export const VISITA: Theme = {
+  id: "visita",
+  nome: "Visita (branco e verde-folha)",
+  ...BASE,
+  raio: "0.25rem",
   paleta: {
-    fundo: "#FBF2FA",
-    fundoAlt: "#F3E2F5",
-    fundoElevado: "#FBEAF5",
-    destaque: "#6E3FC0",
-    destaqueInk: "#FBF6FF",
-    texto: "#2E2145",
-    textoSuave: "rgba(46,33,69,0.62)",
-    borda: "rgba(46,33,69,0.14)",
-    acentoSecundario: "#E2624B",
-    acentoTerciario: "#F4A63A",
+    fundo: "#ffffff",
+    fundoAlt: "#e6f2e2",
+    fundoElevado: "#ffffff",
+    destaque: "#0b4a33",
+    destaqueInk: "#ffffff",
+    texto: "#12291c",
+    textoSuave: "#46594d",
+    borda: "#bdd3c0",
+    acentoSecundario: "#0b4a33",
+    acentoTerciario: "#ffffff",
   },
-  fontes: FONTES_PETSHOP,
-  raio: "20px",
-  densidade: "compacta",
-  animacao: "sutil",
+  fontes: fontes("var(--font-pf-display), Rockwell, Georgia, serif", "var(--font-demo-source-sans), system-ui, sans-serif"),
+  petshop: { desenho: "visita" },
 };
 
-/** Variante "Meia-noite": escura e vibrante, mostra fundoEfeito/led (recursos da Forja) ligados. */
-const MEIA_NOITE: Theme = {
-  id: "meia-noite",
-  nome: "Meia-noite (roxo escuro e magenta neon)",
-  ...INTERACOES_ORIGINAIS,
-  hover: "brilho",
-  clique: "pulso",
-  fundoEfeito: "particulas",
-  led: "sutil",
-  ledEstilo: "barra",
+/** Tabela (claro): rosa-forte, vinho e branco. */
+export const TABELA: Theme = {
+  id: "tabela",
+  nome: "Tabela (rosa-forte e vinho)",
+  ...BASE,
+  raio: "0px",
   paleta: {
-    fundo: "#120B24",
-    fundoAlt: "#1D1338",
-    fundoElevado: "#2A1B48",
-    destaque: "#FF3DAE",
-    destaqueInk: "#1A0A16",
-    texto: "#F4F1FF",
-    textoSuave: "rgba(244,241,255,0.65)",
-    borda: "rgba(244,241,255,0.12)",
-    acentoSecundario: "#6E5BFF",
-    acentoTerciario: "#FFD23F",
+    fundo: "#ff9db1",
+    fundoAlt: "#ffc6d1",
+    fundoElevado: "#ffffff",
+    destaque: "#5e0b26",
+    destaqueInk: "#ffffff",
+    texto: "#480819",
+    textoSuave: "#640f29",
+    borda: "#480819",
+    acentoSecundario: "#5e0b26",
+    acentoTerciario: "#ffe3e9",
   },
-  fontes: FONTES_PETSHOP,
-  raio: "24px",
-  densidade: "confortavel",
-  animacao: "marcante",
+  fontes: fontes("var(--font-pf-display), 'Arial Narrow', sans-serif", "var(--font-demo-archivo), system-ui, sans-serif"),
+  petshop: { desenho: "tabela" },
 };
-
-export const PETSHOP_THEME_DEFAULT: Theme = PASTEL;
-export const PETSHOP_THEME_PRESETS: Theme[] = [PASTEL, MENTA, BLUSH, MEIA_NOITE];

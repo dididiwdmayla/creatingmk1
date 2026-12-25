@@ -1,7 +1,7 @@
 /**
- * Contrato das barbearias no navegador (`barbearia-editorial` por padrão,
- * `barbearia-brasileira`, `barbearia2-sul` e `imobiliaria-curada` com `--skin=`): as
- * quatro identidades, com e sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
+ * Contrato das barbearias, do pet shop e da imobiliária no navegador
+ * (`barbearia-editorial` por padrão, as outras com `--skin=`): as quatro identidades, com
+ * e sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
  * se o nome não estiver inteiro no primeiro quadro, se algo passar da borda,
  * se um texto ficar escondido sem JS, se a página passar da altura-alvo no
  * celular ou se houver `filter` animado / `mix-blend-mode`.
@@ -9,6 +9,7 @@
  *   node scripts/qa-barbearia.mjs [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=barbearia-brasileira [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=barbearia2-sul [--sem-build]
+ *   node scripts/qa-barbearia.mjs --skin=petshop-focinho-feliz [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=imobiliaria-curada [--sem-build]
  *   QA_BARBEARIA_TEMAS=cadeira,rolo node scripts/qa-barbearia.mjs --sem-build
  */
@@ -25,6 +26,11 @@ const SKINS = {
   'barbearia2-sul': {
     classe: 'bs', pasta: 'barbearia-sul', temas: 'parede,risca,lateral,pedido',
     secoes: ['hero', 'manifesto', 'servicos', 'ritual', 'galeria', 'barbeiros', 'agendamento', 'contato'],
+  },
+  'petshop-focinho-feliz': {
+    classe: 'pf', pasta: 'petshop', temas: 'escolha,olhar,visita,tabela', alturaAlvo: 7500,
+    nomes: { curto: 'Tob', longo: 'Pet Shop e Banho e Tosa Amigo Fiel' },
+    secoes: ['hero', 'faixa', 'numeros', 'servicos', 'pedido', 'comoFunciona', 'depoimentos', 'equipe', 'diferenciais', 'galeria', 'ctaFinal', 'contato'],
   },
   'imobiliaria-curada': {
     classe: 'im', pasta: 'imobiliaria', temas: 'busca,catalogo,preco,lados',
@@ -71,7 +77,7 @@ async function conferir({ id, largura, porte, js }) {
         h1: h1.length,
         nome: h1[0].textContent.replace(/\s+/g, ' ').trim(),
         secoes: [...document.querySelectorAll('[data-d-secao]')].map((e) => e.dataset.dSecao),
-        vazia: document.querySelector('[data-d-secao="depoimentos"], [data-d-secao="depoimento"]')?.getBoundingClientRect().height ?? 0,
+        vazia: Math.max(0, ...['depoimentos', 'depoimento', 'numeros'].map((id) => document.querySelector(`[data-d-secao="${id}"]`)?.getBoundingClientRect().height ?? 0)),
         esquerda: caixa.left, direita: caixa.right, base: caixa.bottom, opacidade: opacidade(h1[0]),
         rolagem: document.documentElement.scrollWidth - innerWidth,
         altura: document.documentElement.scrollHeight,
@@ -87,7 +93,7 @@ async function conferir({ id, largura, porte, js }) {
     assert.equal(m.h1, 1);
     assert.equal(m.nome, nome);
     assert.deepEqual([...m.secoes].sort(), [...secoes].sort());
-    assert.equal(m.vazia, 0, 'depoimentos vazio ocupa espaço');
+    assert.equal(m.vazia, 0, 'seção vazia ocupa espaço');
     assert.ok(m.opacidade > 0.99, 'nome transparente');
     assert.ok(m.base <= (largura < 1000 ? 844 : 900), `nome sai do primeiro quadro (${Math.round(m.base)})`);
     assert.ok(m.esquerda >= -1 && m.direita <= largura + 1, 'nome passa da borda');

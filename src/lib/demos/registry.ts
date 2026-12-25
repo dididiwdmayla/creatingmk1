@@ -27,12 +27,9 @@ import { LANCHERIA_SECOES } from "@/components/demos/lancheria/secoes";
 import { LANCHERIA_VARIANTES } from "@/components/demos/lancheria/variantes";
 import { MULTIMARCAS_SECOES } from "@/components/demos/multimarcas/secoes";
 import { MULTIMARCAS_VARIANTES } from "@/components/demos/multimarcas/variantes";
-import { PETSHOP_EXEMPLO } from "@/components/demos/petshop/exemplo";
+import { fontesPetshop } from "@/components/demos/petshop/fontes";
 import { PETSHOP_SECOES } from "@/components/demos/petshop/secoes";
-import {
-  PETSHOP_THEME_DEFAULT,
-  PETSHOP_THEME_PRESETS,
-} from "@/components/demos/petshop/themes";
+import { PETSHOP_VARIANTES } from "@/components/demos/petshop/variantes";
 import { fontesTatuagem } from "@/components/demos/tatuagem/fontes";
 import { TATUAGEM_SECOES } from "@/components/demos/tatuagem/secoes";
 import { TATUAGEM_VARIANTES } from "@/components/demos/tatuagem/variantes";
@@ -318,17 +315,20 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_PETSHOP,
     nome: "Petshop Focinho Feliz",
     descricao:
-      "Banho, tosa e day care num pastel bem-humorado: formas orgânicas tipo blob, badge de avaliação flutuante, fita de frases em marquee e contadores animados.",
+      "Banho e tosa em quatro estruturas de página: a escolha por foto, os olhares de borda a borda, a visita da chegada à saída e a tabela de preços em letra enorme. Nas quatro, o pedido de horário sai escrito para o WhatsApp.",
     componente: () => import("@/components/demos/petshop/Skin").then((m) => m.PetshopFocinhoFeliz),
-    themeDefault: PETSHOP_THEME_DEFAULT,
-    themePresets: PETSHOP_THEME_PRESETS,
-    demoDataExemplo: PETSHOP_EXEMPLO,
+    variantes: PETSHOP_VARIANTES,
+    // Ids anteriores ao refazimento: cada um abre na identidade de mesma luminância.
+    themeAliases: { pastel: "escolha", menta: "visita", blush: "tabela", "meia-noite": "olhar" },
+    themeDefault: PETSHOP_VARIANTES[0].theme,
+    themePresets: PETSHOP_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: PETSHOP_VARIANTES[0].exemplo,
     secoes: PETSHOP_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/petshop/thumb.svg",
-    // Sem videoSlots: o material bruto não tem vídeo-no-título.
-    // Editorial itálica + sans arredondada — o par tipográfico do material bruto.
-    fontesRecomendadas: ["instrument-serif", "poppins", "cormorant", "montserrat", "josefin", "dm-sans"],
+    // Sem videoSlots: o nome não recebe vídeo em nenhuma das quatro.
+    fontesVariante: fontesPetshop,
+    fontesRecomendadas: ["archivo-black", "poppins", "montserrat", "dm-serif", "abril", "oswald"],
   },
   LANCHERIA_2,
   {

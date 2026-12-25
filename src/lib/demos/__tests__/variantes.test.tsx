@@ -199,7 +199,7 @@ describe("registro", () => {
   });
 
   it("skin SEM variantes segue resolvendo pelo demoDataExemplo de sempre", () => {
-    const semVariantes = SKINS.find((s) => !s.variantes)!;
+    const semVariantes = { ...SKINS[0], variantes: undefined };
     expect(getVariante(semVariantes, "qualquer")).toBeUndefined();
     expect(varianteEfetiva(semVariantes, "qualquer")).toBeUndefined();
     expect(exemploDaSkin(semVariantes, "qualquer")).toBe(semVariantes.demoDataExemplo);

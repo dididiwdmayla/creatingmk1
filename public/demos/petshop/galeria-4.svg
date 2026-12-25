@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Placeholder: foto de cliente da semana">
-  <rect width="600" height="600" fill="#FBEAF5"/>
-  <path d="M190 230 L 230 130 L 270 230 Z" fill="#FF6F91"/>
-  <path d="M410 230 L 370 130 L 330 230 Z" fill="#FF6F91"/>
-  <circle cx="300" cy="330" r="150" fill="#FF6F91"/>
-  <circle cx="255" cy="310" r="12" fill="#2B2277"/>
-  <circle cx="345" cy="310" r="12" fill="#2B2277"/>
-  <path d="M280 365 Q300 380 320 365" stroke="#2B2277" stroke-width="6" fill="none" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Espaço para foto">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(28 .5 .5)">
+      <stop offset="0" stop-color="#d9cfc2"/>
+      <stop offset=".5" stop-color="#b8aa99"/>
+      <stop offset=".51" stop-color="#a89a88"/>
+      <stop offset="1" stop-color="#7f7264"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#g)"/>
 </svg>

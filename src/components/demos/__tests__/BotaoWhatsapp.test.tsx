@@ -13,9 +13,8 @@ const html = (props: Partial<Parameters<typeof BotaoWhatsapp>[0]> = {}) =>
 describe("botão de WhatsApp da demo", () => {
   it("toda skin tem um, por padrão, com e sem número", () => {
     for (const { id } of SKINS) {
-      const proprio = ["petshop-focinho-feliz", "multimarcas-vortice"].includes(id);
-      expect(mostraBotaoWhatsapp(id, {}, "+55 44 99999-0000"), id).toBe(!proprio);
-      expect(mostraBotaoWhatsapp(id, {}, undefined), id).toBe(id !== "petshop-focinho-feliz");
+      expect(mostraBotaoWhatsapp(id, {}, "+55 44 99999-0000"), id).toBe(id !== "multimarcas-vortice");
+      expect(mostraBotaoWhatsapp(id, {}, undefined), id).toBe(true);
     }
   });
 

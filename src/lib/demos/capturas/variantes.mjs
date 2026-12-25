@@ -23,6 +23,7 @@ export const VARIANTES_POR_SKIN = /** @type {Record<string, string[]>} */ ({
   "tatuagem-pigmento-vivo": ["aquarela", "boreal", "meia-noite", "terra"],
   "lancheria-chapa-burger": ["chapa", "balcao", "sala", "praca"],
   "multimarcas-vortice": ["vortice", "patio", "garagem", "campo"],
+  "petshop-focinho-feliz": ["escolha", "olhar", "visita", "tabela"],
   "lancheria-2": [
     "lancheria-meia-noite",
     "lancheria-diner",

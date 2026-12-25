@@ -179,12 +179,8 @@ const oswald = Oswald({
   weight: ["400", "500", "600"],
 });
 
-// Dupla tipográfica da skin de petshop (Focinho Feliz): Instrument Serif
-// cobre display/números/citações/flutuantes (o material bruto usa o
-// itálico dela em quase todo destaque de marca); Instrument Sans cobre
-// corpo, nav e botões — mesmo critério de reaproveitamento de
-// mono/serif/decorativa/citacao/destaque já usado em lancheria/tatuagem2
-// (não existe família separada pra preço ou logotipo no original).
+// Instrument Serif: display e citações da lancheria, e lista curada.
+// Instrument Sans: corpo de várias skins, e lista curada.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-demo-instrument-serif",
   subsets: ["latin"],

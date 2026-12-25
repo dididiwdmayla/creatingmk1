@@ -1,9 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Placeholder: foto de cliente da semana">
-  <rect width="600" height="600" fill="#EAE6FB"/>
-  <ellipse cx="185" cy="210" rx="55" ry="85" fill="#FFC93C" transform="rotate(-22 185 210)"/>
-  <ellipse cx="415" cy="210" rx="55" ry="85" fill="#FFC93C" transform="rotate(22 415 210)"/>
-  <circle cx="300" cy="330" r="150" fill="#2B2277"/>
-  <circle cx="255" cy="310" r="12" fill="#FFF6EA"/>
-  <circle cx="345" cy="310" r="12" fill="#FFF6EA"/>
-  <ellipse cx="300" cy="360" rx="18" ry="12" fill="#FF6B2C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Espaço para foto">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(28 .5 .5)">
+      <stop offset="0" stop-color="#d9cfc2"/>
+      <stop offset=".5" stop-color="#b8aa99"/>
+      <stop offset=".51" stop-color="#a89a88"/>
+      <stop offset="1" stop-color="#7f7264"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#g)"/>
 </svg>

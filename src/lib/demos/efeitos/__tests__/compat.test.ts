@@ -8,17 +8,15 @@ import { validateLeadDemoInput } from "../../validate";
 /**
  * Compatibilidade com demos salvas ANTES de "gradiente"/"particulas"
  * entrarem no registro de efeitos e antes da intensidade existir: um
- * preset com `fundoEfeito: "particulas"` hardcoded (ver themes.ts), como
- * o do petshop — sem TemaPatch e sem `fundoEfeitoIntensidade`, exatamente
+ * preset com `fundoEfeito: "particulas"` cravado — sem TemaPatch e sem `fundoEfeitoIntensidade`, exatamente
  * o formato de uma demo antiga. O pipeline real da rota pública
  * (aplicarTema ← preset/patch, depois resolverEfeitoFundo) precisa
  * continuar resolvendo pro MESMO efeito, nunca "nada".
  */
 describe("compatibilidade: preset com efeito de fundo salvo antes do registro existir", () => {
-  it('preset do petshop (fundoEfeito "particulas", sem patch) continua resolvendo pra "particulas"', () => {
+  it('preset com fundoEfeito "particulas", sem patch, continua resolvendo pra "particulas"', () => {
     const skin = getSkin("petshop-focinho-feliz")!;
-    const preset = skin.themePresets.find((t) => t.fundoEfeito === "particulas")!;
-    expect(preset).toBeDefined();
+    const preset = { ...skin.themeDefault, fundoEfeito: "particulas" };
 
     // aplicarTema(preset, undefined) é o cenário de uma demo sem tema
     // algum salvo — só o preset da skin, como no formato mais antigo.

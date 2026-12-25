@@ -117,8 +117,8 @@ export interface SugestaoDemo {
   /** CTA secundário do hero (`DemoData.secoes.hero.ctaSecundaria`) — mesmo critério de `heroRotulo`. */
   heroCtaSecundaria?: string;
   /**
-   * Nível "completo": `DemoData.secoes.hero.itens` (ex.: chips de avaliação
-   * no hero da skin de petshop), na mesma ordem/quantidade do exemplo — só
+   * Nível "completo": `DemoData.secoes.hero.itens` (fatos curtos
+   * da abertura), na mesma ordem/quantidade do exemplo — só
    * existe quando o hero da skin ativa TEM itens de exemplo.
    */
   heroItens?: SugestaoItem[];

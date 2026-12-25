@@ -407,6 +407,11 @@ export interface Barbearia2Composicao {
   desenho: "parede" | "risca" | "lateral" | "pedido";
 }
 
+/** Composição da `petshop-focinho-feliz`: um desenho (uma folha inteira) por variante. */
+export interface PetshopComposicao {
+  desenho: "escolha" | "olhar" | "visita" | "tabela";
+}
+
 /** Composição da `imobiliaria-curada`: um desenho (uma folha inteira) por variante. */
 export interface ImobiliariaComposicao {
   desenho: "busca" | "catalogo" | "preco" | "lados";
@@ -578,6 +583,7 @@ export interface Theme {
   barbearia?: BarbeariaComposicao;
   barbearia2?: Barbearia2Composicao;
   barbearia3?: Barbearia3Composicao;
+  petshop?: PetshopComposicao;
   imobiliaria?: ImobiliariaComposicao;
   tatuagem?: TatuagemComposicao;
   chapa?: ChapaComposicao;

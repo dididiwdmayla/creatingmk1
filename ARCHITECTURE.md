@@ -1270,6 +1270,39 @@ aparece em foto, e a ideia de cada identidade é a estrutura da página.
   em [docs/plano-refazer-imobiliaria.md](docs/plano-refazer-imobiliaria.md).
   Harness: `/interno/demo-qa?skin=imobiliaria-curada&preset=<variante>`.
 
+### Petshop Focinho Feliz (`petshop-focinho-feliz`) — escolha, olhar, visita e tabela
+
+Pet shop de bairro com banho e tosa, na pasta `petshop/` (prefixo `.pf-`). Refeita
+em 25/12/2026; antes eram quatro cores da mesma página. O bicho aparece sempre em
+foto, e a ideia de cada identidade é a estrutura da página.
+
+| Variante | Ideia | Como o nome aparece | Movimento só dela | Fundo |
+|---|---|---|---|---|
+| `escolha` | as fotos da abertura são os botões, e a página responde a quem foi escolhido | no alto, acima das duas fotos tocáveis | a foto escolhida cresce e a outra recua | amarelo-gema, claro |
+| `olhar` | fatias de foto de borda a borda, só olhos e focinho, uma por serviço | no alto, com três olhares empilhados até o pé da tela | a fatia desliza de leve com a rolagem | azul-cobalto, escuro |
+| `visita` | a ordem da visita: banho em cima, tosa embaixo, a casa no meio | num bloco verde preso entre as duas fotos | uma etapa cobre a anterior | branco e verde-escuro, claro |
+| `tabela` | a tabela de preços em letra enorme, com o bicho recortado nas linhas | na largura toda, com três preços já tocáveis | o cachorro sobe de trás da linha uma vez | rosa-forte, claro |
+
+- **Uma marcação, quatro folhas** (`petshop/desenhos/`). Só a folha ativa vai no HTML.
+- **Contrato**: as onze seções de sempre mais `pedido`; os quinze slots não mudaram.
+  `numeros` e `depoimentos` nascem vazios e viram âncora sem altura; preenchidos
+  no editor, aparecem.
+- **O pedido** (`interactive/Pedido.tsx`): bicho, porte e serviços são uma escolha só
+  na página inteira, e todo link de WhatsApp leva o que já foi marcado. Não há
+  conta de preço por porte. Sem JavaScript, os serviços e o botão de contato
+  continuam lá, com a mensagem geral. As palavras saem de `frases.ts`, em sete línguas.
+- **Recorte sem fundo** (`/demos/petshop/recorte`, só `hero` e `galeria-1`) vale para a foto padrão
+  na `tabela`. Foto enviada entra em retângulo, no mesmo lugar.
+- **O `h1` é sempre o nome.** `secoes.hero.titulo` editado vira a linha de apoio.
+- **Botão do WhatsApp**: usa o da plataforma, como as outras.
+- **Ids antigos** (`themeAliases`, por luminância): `pastel` abre na `escolha`,
+  `menta` na `visita`, `blush` na `tabela` e `meia-noite` na `olhar`.
+- **Teste próprio**: `petshop-contrato.test.tsx`. Portões em
+  [qa/petshop/STATUS.md](qa/petshop/STATUS.md); no navegador,
+  `node scripts/qa-barbearia.mjs --skin=petshop-focinho-feliz`. Plano e prova de
+  olhar em [docs/plano-refazer-petshop.md](docs/plano-refazer-petshop.md).
+  Harness: `/interno/demo-qa?skin=petshop-focinho-feliz&preset=<variante>`.
+
 O diff de ordem compara com a BASE da variante, não com o contrato neutro:
 abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.
 
@@ -1289,27 +1322,24 @@ arquivos e relatórios. São 36 combinações no registro atual (9 × 4). O test
 sem sobreposição ou ID duplicado. `--skin=<id>` filtra explicitamente o alvo;
 sem filtro, o laço percorre todas as combinações.
 
-**Para a migração que falta** (`petshop-focinho-feliz`; a última feita foi a
-Imobiliária Curada): remover a entrada de `PRESETS_SEM_VARIANTES`, adicionar suas variantes em
+**Não falta migração**: com a Petshop Focinho Feliz e a Imobiliária Curada,
+`PRESETS_SEM_VARIANTES` ficou vazio. Se uma skin nova entrar com `themePresets`
+sem variantes, ela vai para lá; com variantes, adicionar os ids em
 `VARIANTES_POR_SKIN` e manter o teste verde. Não
 reintroduzir uma lista só de skins nem confiar que quatro presets existem só
 porque o default passou. A matriz visual inclui os cinco modos de cor,
 inclusive `tema`, além da referência sem efeito. Capturas esperam o título
 assentar, em vez de registrar o meio do typewriter.
 
-#### Auditoria de endereço — pendência fora desta migração
+#### Auditoria de endereço — concluída
 
-Renderização SSR com um lead sem endereço confirmou que as SETE outras skins
-nativas preservam e exibem o endereço do exemplo. Elas **não foram corrigidas**
-neste bloco, conforme escopo aprovado. `CAMPOS_IDENTIDADE_DEMO` não inclui
+Renderização SSR com um lead sem endereço mostrou, na época, que as SETE outras
+skins nativas exibiam o endereço do exemplo. `CAMPOS_IDENTIDADE_DEMO` não inclui
 `endereco`; `dadosDoLead` omite valores ausentes e não apaga o exemplo.
 
-| Skin | Endereço do exemplo que aparece no HTML sem dado do lead |
-|---|---|
-| `petshop-focinho-feliz` | Rua das Begônias, 240 — Jardim das Flores |
-
-A `barbearia2-sul` e a `imobiliaria-curada` saíram ao ser refeitas (ver acima). A
-`tatuagem-editorial` saiu desta tabela na migração dela (ver abaixo):
+Nenhuma sobrou: a `barbearia2-sul`, a `petshop-focinho-feliz` e a `imobiliaria-curada` saíram ao
+ser refeitas (ver as seções delas acima). A
+`tatuagem-editorial` saiu desta lista na migração dela (ver abaixo):
 `TATUAGEM_EXEMPLO` não declara mais `endereco`, e o contrato SSR da skin
 cobre isso por variante. A `lancheria-chapa-burger` saiu na migração dela
 (ver "Lancheria Chapa Burger" abaixo), pelo mesmo motivo. A
@@ -1318,8 +1348,7 @@ abaixo) — o endereço fictício aqui era pior que texto: ligava os botões
 Waze e Google Maps, exclusivos desta skin, para um lugar inventado. A
 `tatuagem-pigmento-vivo` saiu na migração dela (ver "Tatuagem Pigmento
 Vivo" abaixo) — o "Rua das Aquarelas, 88 — Centro" já tinha saído do
-exemplo antes desta tabela chegar a listá-la. Resta UMA skin nativa
-com o defeito.
+exemplo antes desta lista existir.
 
 Na `barbearia-editorial`, o endereço fictício foi retirado de `BARBEARIA_EXEMPLO`;
 lead sem endereço não emite o slot nem o botão de rota. O teste específico
@@ -1785,8 +1814,7 @@ jogo." na Meia-noite).
 — Centro") saiu do exemplo na sessão de fundação desta migração (item 3
 do plano, §15) — antes da sessão de portões e documentação. A linha
 correspondente na tabela "Auditoria de endereço" acima só foi removida
-agora, junto com a atualização desta seção (ver "Resta UMA skin
-nativa").
+agora, junto com a atualização desta seção.
 
 #### O portão de cinza formal (`scripts/qa-pigmento.mjs --so=cinza`)
 
@@ -2349,7 +2377,7 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Edição por slot**: clique em qualquer elemento com `data-demo-slot` no preview → o iframe devolve o caminho por `postMessage` → o editor abre a aba/grupo certo e foca o campo (`campo-{slot}`). Links/CTAs não navegam dentro do preview (capture + preventDefault).
 - **Painel em abas**: Conteúdo (negócio, serviços, depoimentos e cada seção do contrato da skin, com listas add/remove), Imagens (trocar/remover por slot de imagem + seção "Vídeo no título" quando a skin declara `videoSlots`, com aviso de peso/fallback), Tema (skin, **presets — ou VARIANTES, quando a skin tem o eixo: mesma fileira, com o rótulo claro/escuro de cada uma**, cor primária com amostra do ink calculado, fontes display/corpo da lista curada, raio, densidade, animação, toggle da Intro, hover, animação de clique, efeito de fundo, **cor do efeito** e **cor do LED** (os cinco modos — ver "Modos de cor"), **LED** e o bloco **Título principal (hero)** — fonte/escala/alinhamento) e Estrutura (drag-and-drop via `Reorder` do `motion`, ocultar/exibir, alinhamento, **animação de entrada** onde a skin oferece e o liga/desliga de **animação por seção**, presente também nas seções fixas).
   A aba Tema **esconde o que a skin não pode honrar**, em vez de oferecer controle morto: numa skin de tema calibrado (`temaCalibrado` — tipografia/raio/densidade/animação vêm do pacote dela) somem cor primária, fontes, raio, densidade, animação, hover, clique e o bloco do título hero, e entram no lugar os papéis de cor que aquela skin realmente tem; idioma e país somem quando a skin declara `localeFixo`. Na aba Estrutura, o liga/desliga de animação por seção some quando a skin declara `animacaoPorSecao: false` (componente externo, sem wrapper de entrada onde pendurar a animação).
-- **Botão de WhatsApp** (aba Estrutura, `components/demos/BotaoWhatsapp.tsx`): toda demo mostra um botão fixo no canto, montado por `PaginaDemo` por cima da skin, e não por ela. Esconder grava `tema.botaoWhatsapp: false`; ausente é mostrar. Sem número, abre o WhatsApp com a mensagem pronta e sem destinatário, e o editor avisa. `petshop-focinho-feliz` e `multimarcas-vortice` têm o delas e obedecem à mesma chave; skin de pedido, com barra fixa embaixo e "+" na ponta de cada item, entra em `ALTURA_DA_BARRA`: ali o botão sobe, vai para a esquerda e é só o ícone. Nas capturas ele segue a regra dos fixos (`capturas/dom.mjs`): fica na primeira tela.
+- **Botão de WhatsApp** (aba Estrutura, `components/demos/BotaoWhatsapp.tsx`): toda demo mostra um botão fixo no canto, montado por `PaginaDemo` por cima da skin, e não por ela. Esconder grava `tema.botaoWhatsapp: false`; ausente é mostrar. Sem número, abre o WhatsApp com a mensagem pronta e sem destinatário, e o editor avisa. `multimarcas-vortice` tem o dela e obedece à mesma chave; skin de pedido, com barra fixa embaixo e "+" na ponta de cada item, entra em `ALTURA_DA_BARRA`: ali o botão sobe, vai para a esquerda e é só o ícone. Nas capturas ele segue a regra dos fixos (`capturas/dom.mjs`): fica na primeira tela.
 - **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação. Cada recurso é um cartão que diz o que é e quando mostrar; as opções dele só aparecem ligado, e ligar ou desligar leva junto o que depende dele. Três jeitos prontos no alto, e o que os botões do site abrem. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
@@ -2928,7 +2956,7 @@ lead sem telefone/Instagram, só que a avulsa os torna o caso comum:
    o contrário.
 
 As outras seis skins já degradavam bem: barbearia/tatuagem caem numa
-âncora da própria página, lancheria/petshop mostram o toast "disponível na
+âncora da própria página, a lancheria mostra o toast "disponível na
 versão completa".
 
 ## Modo Apresentação (`src/lib/simulacao` + `src/components/simulacao` + `/demo/painel/{segredo}`)

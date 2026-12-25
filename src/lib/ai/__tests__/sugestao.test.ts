@@ -438,7 +438,7 @@ describe("schemaSugestao — completude dinâmica por skin (todas as skins do re
         }
       }
 
-      // hero.itens (ex.: chips de avaliação no hero da skin de petshop).
+      // hero.itens (fatos curtos da abertura).
       const heroItensExemplo = skin.demoDataExemplo.secoes.hero?.itens;
       if (heroItensExemplo && heroItensExemplo.length > 0) {
         expect(schema.properties.heroItens).toMatchObject({

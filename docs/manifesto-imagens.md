@@ -296,49 +296,29 @@ Total: **11 slots**.
 
 ## Petshop Focinho Feliz (`petshop-focinho-feliz`)
 
-**Tema padrão:** `pastel` — **claro**. `--d-bg: #FFF6EA` (creme) · `--d-accent: #FF6B2C` (laranja).
+**Tema padrão:** `escolha` — **claro**. `--d-bg: #ffc933` (amarelo-gema) · texto e botão em marrom.
 
-**Tratamento CSS:** nenhum filtro de cor. Hero e equipe têm moldura orgânica (blob-mask), sem alterar tom. **A skin não trata: entregar em cor natural.**
+**Tratamento CSS:** nenhum filtro de cor. **Entregar em cor natural.** A mesma foto aparece em recortes diferentes: a `olhar` corta uma faixa baixa nos olhos, então o rosto precisa estar nítido e de frente. A `escolha` usa `galeria-6`, `galeria-2` e `galeria-4` como porte pequeno, médio e grande. A `tabela` usa também a versão sem fundo de `hero` e `galeria-1`, em `recorte/`.
 
 Total: **15 slots**.
 
-| Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
-|---|---|---|---|---|
-| `hero` | `hero.webp` | "Pet feliz em {nome}" | `aspect-[0.92]` (quase quadrado), moldura orgânica | Hero |
-| `servico-1` | `servico-1.webp` | nome do serviço (ex.: "Banho & Tosa") | `h-44` fixo (card, paisagem) | Serviços |
-| `servico-2` | `servico-2.webp` | nome do serviço (ex.: "Hidratação & Spa") | `h-44` fixo | Serviços |
-| `servico-3` | `servico-3.webp` | nome do serviço (ex.: "Day Care") | `h-44` fixo | Serviços |
-| `servico-4` | `servico-4.webp` | nome do serviço (ex.: "Táxi Pet") | `h-44` fixo | Serviços |
-| `equipe-1` | `equipe-1.webp` | nome do membro (ex.: "Marina Duarte") | círculo 120×120px, moldura orgânica | Equipe |
-| `equipe-2` | `equipe-2.webp` | nome do membro (ex.: "Beto Sales") | círculo 120×120px | Equipe |
-| `equipe-3` | `equipe-3.webp` | nome do membro (ex.: "Dra. Fernanda Lima") | círculo 120×120px | Equipe |
-| `equipe-4` | `equipe-4.webp` | nome do membro (ex.: "Kaique Rocha") | círculo 120×120px | Equipe |
-| `galeria-1` | `galeria-1.webp` | nome do pet (ex.: "Pipoca") | `aspect-square` | Clientes da semana (galeria) |
-| `galeria-2` | `galeria-2.webp` | nome do pet (ex.: "Baguete") | `aspect-square` | Clientes da semana |
-| `galeria-3` | `galeria-3.webp` | nome do pet (ex.: "Frida") | `aspect-square` | Clientes da semana |
-| `galeria-4` | `galeria-4.webp` | nome do pet (ex.: "Simba") | `aspect-square` | Clientes da semana |
-| `galeria-5` | `galeria-5.webp` | nome do pet (ex.: "Olívia") | `aspect-square` | Clientes da semana |
-| `galeria-6` | `galeria-6.webp` | nome do pet (ex.: "Jorge") | `aspect-square` | Clientes da semana |
-
-**Lista de produção:**
-
-| Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
-|---|---|---|---|---|
-| `hero.webp` | Cão de porte médio recém-tomado banho, pelagem limpa e fofa, still em fundo neutro claro, sem tutor no quadro | Quase quadrada (~0.92:1) | 1400px | Clara (harmoniza com o fundo #FFF6EA) |
-| `servico-1.webp` | Cão sendo enxaguado numa banheira de pet shop, sem rosto de tutor no quadro | Paisagem | 1000px | Clara |
-| `servico-2.webp` | Pet recebendo escovação/hidratação, still com produtos de spa ao redor | Paisagem | 1000px | Clara |
-| `servico-3.webp` | Cães brincando juntos num espaço de day care, still | Paisagem | 1000px | Clara |
-| `servico-4.webp` | Pet sendo acomodado num transporte pet com cinto de segurança | Paisagem | 1000px | Clara |
-| `equipe-1.webp` | Mãos de tosadora cuidando de um pet, close, sem rosto no quadro | Círculo (quadrada) | 800px | Clara |
-| `equipe-2.webp` | Groomer visto de costas segurando tesoura de tosa, sem rosto no quadro | Círculo (quadrada) | 800px | Clara |
-| `equipe-3.webp` | Mãos de veterinária examinando a pata de um pet, close, sem rosto no quadro | Círculo (quadrada) | 800px | Clara |
-| `equipe-4.webp` | Recreador de costas brincando com um cão no pátio, sem rosto no quadro | Círculo (quadrada) | 800px | Clara |
-| `galeria-1.webp` | Cachorro pequeno de pelagem clara, still sorridente, fundo neutro | Quadrada | 1000px | Clara |
-| `galeria-2.webp` | Cachorro de porte médio, still, fundo neutro | Quadrada | 1000px | Clara |
-| `galeria-3.webp` | Gato de pelagem longa, still, fundo neutro | Quadrada | 1000px | Clara |
-| `galeria-4.webp` | Cachorro de porte grande, still, fundo neutro | Quadrada | 1000px | Clara |
-| `galeria-5.webp` | Gato de pelagem curta, still, fundo neutro | Quadrada | 1000px | Clara |
-| `galeria-6.webp` | Cachorro filhote, still, fundo neutro | Quadrada | 1000px | Clara |
+| Slot (`imagens.*`) | Assunto | Proporção | Largura |
+|---|---|---|---|
+| `hero` | Cachorro de pelo claro, sentado, recém-escovado, fundo liso | retrato | 1400px |
+| `servico-1` | Cachorro pequeno molhado, na banheira | paisagem 3:2 | 1000px |
+| `servico-2` | Cachorro de pé na mesa de tosa | paisagem 3:2 | 1000px |
+| `servico-3` | Tesoura aparando o pelo de um cachorro branco | paisagem 3:2 | 1000px |
+| `servico-4` | Mão de luva segurando a pata | paisagem | 1000px |
+| `equipe-1` | Cachorro chegando de carro (recepção) | quase quadrada | 800px |
+| `equipe-2` | O banho visto de perto | quase quadrada | 800px |
+| `equipe-3` | Tosadora de costas, com a tesoura | quadrada | 800px |
+| `equipe-4` | Pessoa de avental com um cachorro no gramado (entrega) | quadrada | 800px |
+| `galeria-1` | Spitz branco, fundo claro | quadrada | 1000px |
+| `galeria-2` | Cachorro cinza, porte médio | quadrada | 1000px |
+| `galeria-3` | Gato de olhos azuis | quadrada | 1000px |
+| `galeria-4` | Golden, porte grande | quadrada | 1000px |
+| `galeria-5` | Gato cinza, close | quadrada | 1000px |
+| `galeria-6` | Filhote marrom, porte pequeno | quadrada | 1000px |
 
 ---
 
@@ -480,11 +460,11 @@ Um prompt autocontido por slot, em português, pronto para uso em uma ferramenta
 - **`hero`** — Cão de porte médio recém-banhado, pelagem limpa e fofa, sentado e com expressão alegre, still fotográfico sobre fundo neutro claro, sem tutor no quadro. Enquadramento centralizado, plano médio. Luz suave e difusa, tipo estúdio. Paleta pastel, tonalidade clara.
 - **`servico-1`** — Cão sendo enxaguado com carinho numa banheira de petshop, espuma de shampoo, sem rosto de tutor ou profissional no quadro. Enquadramento médio. Luz suave e difusa. Tonalidade clara.
 - **`servico-2`** — Pet recebendo escovação e hidratação, produtos de spa ao redor, still. Enquadramento médio. Luz suave e difusa. Tonalidade clara.
-- **`servico-3`** — Cães brincando juntos em um espaço de day care amplo e colorido. Enquadramento médio-amplo. Luz suave e difusa. Tonalidade clara.
-- **`servico-4`** — Pet acomodado com cinto de segurança dentro de um veículo de transporte pet. Enquadramento médio. Luz suave e difusa. Tonalidade clara.
-- **`equipe-1`** — Mãos de uma tosadora penteando cuidadosamente o pelo de um cão, close, sem rosto no quadro. Enquadramento fechado. Luz suave e difusa. Tonalidade clara.
-- **`equipe-2`** — Groomer visto de costas, segurando uma tesoura de tosa perto de um cão, sem rosto no quadro. Enquadramento médio, de costas. Luz suave e difusa. Tonalidade clara.
-- **`equipe-3`** — Mãos de uma veterinária examinando gentilmente a pata de um pet, close, sem rosto no quadro. Enquadramento fechado. Luz suave e difusa. Tonalidade clara.
+- **`servico-3`** — Close de uma tesoura de tosa aparando o pelo do rosto de um cachorro branco, mãos no quadro, sem rosto. Enquadramento fechado. Luz suave e difusa. Tonalidade clara.
+- **`servico-4`** — Mão com luva segurando com cuidado a pata de um cachorro. Enquadramento fechado. Luz suave e difusa. Tonalidade clara.
+- **`equipe-1`** — Cachorro no banco de um carro, chegando para o banho, sem pessoa no quadro. Enquadramento médio. Luz natural. Tonalidade clara.
+- **`equipe-2`** — Cachorro de pelo molhado visto de perto, durante o banho. Enquadramento fechado. Luz suave e difusa. Tonalidade clara.
+- **`equipe-3`** — Tosadora vista de costas aparando um cachorro branco com a tesoura, sem rosto no quadro. Enquadramento médio. Luz suave e difusa. Tonalidade clara.
 - **`equipe-4`** — Recreador visto de costas brincando com um cão em um pátio externo, sem rosto no quadro. Enquadramento médio, de costas. Luz natural suave. Tonalidade clara.
 - **`galeria-1`** — Cachorro pequeno de pelagem clara e curta, still fotográfico sorridente, fundo neutro. Enquadramento centralizado. Luz suave e difusa. Tonalidade clara.
 - **`galeria-2`** — Cachorro de porte médio, still fotográfico, fundo neutro. Enquadramento centralizado. Luz suave e difusa. Tonalidade clara.

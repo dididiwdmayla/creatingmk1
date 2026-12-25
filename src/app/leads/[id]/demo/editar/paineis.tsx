@@ -463,7 +463,10 @@ export function PainelConteudo({
                   </span>
                   {CAMPOS_ITEM.filter(
                     ({ chave }) =>
-                      item[chave] !== undefined || exemplo.itens?.[0]?.[chave] !== undefined,
+                      item[chave] !== undefined ||
+                      exemplo.itens?.[0]?.[chave] !== undefined ||
+                      // Lista que nasce vazia (números, galeria) não tem item de exemplo que diga os campos.
+                      (exemplo.itens?.length === 0 && chave === "subtitulo"),
                   ).map(({ chave, rotulo, ...extra }) => (
                     <Campo
                       key={chave}
