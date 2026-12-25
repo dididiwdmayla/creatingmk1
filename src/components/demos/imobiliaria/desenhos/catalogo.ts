@@ -38,11 +38,12 @@ export const CATALOGO_CSS = `
 .im .im-contagem { color: var(--d-muted); }
 .im .im-ficha { container-type: inline-size; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.4rem var(--goteira) 5rem; background: var(--d-bg-alt); }
 .im .im-imovel:nth-child(even) .im-ficha { background: var(--d-bg); }
-.im .im-imovel[data-im-sem-foto] .im-ficha { padding-top: 5rem; }
+.im .im-imovel[data-im-sem-foto] { min-height: 0; }
+.im .im-imovel[data-im-sem-foto] .im-ficha { padding-block: 3.5rem; }
 .im .im-posicao { position: absolute; right: var(--goteira); top: 1.7rem; color: var(--d-muted); }
 .im .im-ficha h3 { padding-right: 4rem; font-size: clamp(1.7rem, 7.2vw, 2.8rem); line-height: 1.1; }
 .im :is(.im-preco, .im-fatos b, .im-dados dd) { font-variant-numeric: lining-nums; }
-.im .im-preco { order: 2; margin-top: .55rem; font-size: min(14.4vw, 5.8rem, calc(100cqi / (var(--letras) * .57))); letter-spacing: -.035em; color: var(--d-accent-2); }
+.im .im-preco { order: 2; margin-top: .55rem; font-size: min(14.4vw, 5.8rem, calc(100cqi / (var(--letras) * max(.57, var(--av-trocada))))); letter-spacing: -.035em; color: var(--d-accent-2); }
 .im .im-preco small { font-size: 1.15rem; color: var(--d-text); }
 .im .im-descricao { order: 3; }
 .im .im-selo { margin-top: .5rem; color: var(--d-muted); }
@@ -92,7 +93,7 @@ export const CATALOGO_CSS = `
   .im .im-topo { grid-area: 1 / 2; padding-inline: 3.5rem var(--goteira); }
   .im :is(.im-hero, .im-imovel) > .im-quadro { position: relative; height: auto; }
   .im :is(.im-hero, .im-imovel) > .im-quadro img { position: sticky; top: 0; height: var(--tela); }
-  .im .im-preco { font-size: min(5.2vw, 5.4rem, calc(100cqi / (var(--letras) * .57))); }
+  .im .im-preco { font-size: min(5.2vw, 5.4rem, calc(100cqi / (var(--letras) * max(.57, var(--av-trocada))))); }
   .im .im-hero > .im-quadro { grid-area: 1 / 1 / 4 / 2; }
   .im .im-hero > .im-nome-caixa { grid-area: 2 / 2; align-self: end; padding: 2rem 0 0; margin-inline: 3.5rem var(--goteira); }
   .im .im-nome { --base: 6rem; }

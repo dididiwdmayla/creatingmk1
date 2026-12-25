@@ -8,8 +8,8 @@ trabalho: `claude/awesome-feynman-398ub8`, a partir da padrão
 
 - [x] Item 1: base nova, `busca` e `catalogo`
 - [x] Item 2: `preco`, `lados` e a prova de olhar
-- [ ] Item 3: textos, fotos, demos salvas, listas, testes
-- [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Item 3: textos, fotos, demos salvas, listas, testes
+- [x] Fechamento: padrão na branch (sem commits novos), suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 

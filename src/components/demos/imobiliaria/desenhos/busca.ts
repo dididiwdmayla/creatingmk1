@@ -39,7 +39,7 @@ export const BUSCA_CSS = `
 .im .im-imovel[data-im-sem-foto] { grid-template-columns: minmax(0, 1fr); }
 .im .im-ficha { container-type: inline-size; display: flex; flex-direction: column; padding: 1rem var(--goteira) 1rem 1rem; }
 .im .im-ficha h3 { font-family: var(--d-corpo); font-size: 1.12rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
-.im .im-preco { order: -1; margin-bottom: .45rem; font-size: min(8vw, 2.3rem, calc(100cqi / (var(--letras) * .555))); }
+.im .im-preco { order: -1; margin-bottom: .45rem; font-size: min(8vw, 2.3rem, calc(100cqi / (var(--letras) * max(.555, var(--av-trocada))))); }
 .im .im-preco small { font-size: 1rem; }
 .im .im-selo { color: var(--d-muted); line-height: 1.3; }
 .im .im-fatos { display: grid; margin-top: .5rem; line-height: 1.4; }
@@ -64,6 +64,7 @@ export const BUSCA_CSS = `
 .im .im-bairros-lista li::after { content: ""; width: .7rem; height: .7rem; border: solid var(--d-text); border-width: 3px 3px 0 0; transform: rotate(45deg); }
 .im .im-bairro-texto h3 { font-size: 1.45rem; line-height: 1.1; }
 .im .im-bairro-texto p { margin-top: .15rem; color: var(--d-muted); line-height: 1.3; }
+.im .im-bairro-texto { padding-block: .7rem; }
 
 .im .im-como-lista { display: grid; gap: 1.6rem; margin-top: 1.5rem; }
 .im .im-como-lista li { padding-left: 1.1rem; border-left: 6px solid var(--d-accent-2); }

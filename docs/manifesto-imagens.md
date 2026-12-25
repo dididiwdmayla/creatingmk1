@@ -221,43 +221,36 @@ Total: **20 slots**.
 
 ## Imobiliária Curada (`imobiliaria-curada`)
 
-**Tema padrão:** `terracota` — **claro**. `--d-bg: #F7F1E8` (creme) · `--d-accent: #C4572E` (terracota).
+**Quatro identidades, o mesmo arquivo por slot**, em `public/demos/imobiliaria/foto/`: `busca` (azul-céu, clara), `catalogo` (vinho, escura), `preco` (amarela, clara) e `lados` (verde e branco-verde, clara). O recorte é da folha de cada uma (`src/components/demos/imobiliaria/desenhos/`), nunca do arquivo.
 
-**Tratamento CSS:** nenhum filtro de cor. O hero tem `drop-shadow` decorativo (fora da imagem) e é recortado por uma máscara orgânica (`border-radius` composto tipo blob) — só estética de moldura, não altera cor. **A skin não trata: entregar em cor natural.**
+**Tratamento CSS:** nenhum. A foto aparece em cor, como foi entregue, e nenhum texto fica por cima dela.
 
-Total: **12 slots**.
+Total: **13 slots**.
 
-| Slot (`imagens.*`) | Arquivo a criar | Alt atual | Proporção CSS | Seção |
+| Slot (`imagens.*`) | Arquivo | Proporção do arquivo | Origem da foto que está lá | Seção |
 |---|---|---|---|---|
-| `hero` | `hero.webp` | "Fachada de imóvel de {nome}" | `aspect-[4/5]`, moldura orgânica (blob) | Hero |
-| `imovel-1` | `imovel-1.webp` | nome do imóvel (ex.: "Casa-jardim em Alto de Pinheiros") | bento — `h-[420px]/[500px]` ou `h-[380px]/[420px]` conforme coluna | Imóveis em destaque |
-| `imovel-2` | `imovel-2.webp` | nome do imóvel | idem | Imóveis em destaque |
-| `imovel-3` | `imovel-3.webp` | nome do imóvel | idem | Imóveis em destaque |
-| `imovel-4` | `imovel-4.webp` | nome do imóvel | idem | Imóveis em destaque |
-| `imovel-5` | `imovel-5.webp` | nome do imóvel | idem | Imóveis em destaque |
-| `bairro-1` | `bairro-1.webp` | nome do bairro (ex.: "Jardins") | fixo 330×470px (~7:10, retrato) | Bairros (carrossel arrastável) |
-| `bairro-2` | `bairro-2.webp` | nome do bairro | idem | Bairros |
-| `bairro-3` | `bairro-3.webp` | nome do bairro | idem | Bairros |
-| `bairro-4` | `bairro-4.webp` | nome do bairro | idem | Bairros |
-| `bairro-5` | `bairro-5.webp` | nome do bairro | idem | Bairros |
-| `depoimento-1` | `depoimento-1.webp` | nome do autor do depoimento | círculo 72×72px (`aspect-square`) | Depoimento |
+| `hero` | `hero.webp` | 4:5 | a de sempre | Abertura |
+| `imovel-1` | `imovel-1.webp` | 1300×760 | recorte da foto antiga do slot: só a casa e a piscina | Imóveis |
+| `imovel-2` | `imovel-2.webp` | 1000×1424 | a foto que era de `bairro-5` (prédio de tijolos); a antiga era um pôr do sol | Imóveis |
+| `imovel-3` | `imovel-3.webp` | quadrada | a de sempre | Imóveis |
+| `imovel-4` | `imovel-4.webp` | quadrada | a de sempre | Imóveis |
+| `imovel-5` | `imovel-5.webp` | 1120×840 | recorte de `hero`: a mesma casa, mais de perto; a antiga era uma mata | Imóveis |
+| `bairro-1` a `bairro-4` | `bairro-N.webp` | retrato | as de sempre | Bairros |
+| `bairro-5` | `bairro-5.webp` | 740×1050 | recorte da foto que era de `imovel-5`: a varanda de frente para a mata | Bairros |
+| `anunciar` | `anunciar.webp` | 600×600 | a mesma foto de `depoimento-1` (chaves na mão) | Quero anunciar |
+| `depoimento-1` | `depoimento-1.webp` | quadrada | a de sempre | Depoimento (só com depoimento de verdade) |
 
-**Lista de produção:**
+As fotos trocadas em 25/12/2026 são recortes das que já estavam no repositório: o ambiente não alcançou `api.openverse.org`, Pexels, Unsplash nem Wikimedia. Nenhuma licença nova entrou.
 
-| Arquivo a criar | Assunto da foto | Orientação e proporção | Largura recomendada | Tonalidade |
-|---|---|---|---|---|
-| `hero.webp` | Fachada de casa genérica contemporânea, jardim frontal, luz de tarde, sem número de rua ou placa visível | Retrato 4:5 | 1400px | Clara/quente (harmoniza com o fundo #F7F1E8) |
-| `imovel-1.webp` | Casa térrea genérica com jardim e piscina, fachada ou área externa, luz de fim de tarde | Paisagem/quadrada (varia por card) | 1400px | Clara |
-| `imovel-2.webp` | Terraço de cobertura genérico ao pôr do sol, vista aberta | Paisagem/quadrada | 1400px | Clara |
-| `imovel-3.webp` | Interior de studio genérico com pé-direito duplo e luz natural | Paisagem/quadrada | 1400px | Clara |
-| `imovel-4.webp` | Sala de apartamento reformado genérico, piso de taco, luz natural | Paisagem/quadrada | 1400px | Clara |
-| `imovel-5.webp` | Cobertura duplex genérica com vista para área verde | Paisagem/quadrada | 1400px | Clara |
-| `bairro-1.webp` | Rua residencial arborizada e clássica, sem placas de nome legíveis | Retrato ~7:10 | 1000px | Clara |
-| `bairro-2.webp` | Viela estreita com ateliês e fachadas coloridas genéricas | Retrato ~7:10 | 1000px | Clara |
-| `bairro-3.webp` | Esquina de bairro movimentado, cafés e calçada arborizada | Retrato ~7:10 | 1000px | Clara |
-| `bairro-4.webp` | Rua residencial calma perto de um parque | Retrato ~7:10 | 1000px | Clara |
-| `bairro-5.webp` | Prédio modernista genérico com padaria de esquina | Retrato ~7:10 | 1000px | Clara |
-| `depoimento-1.webp` | Mãos segurando um molho de chaves novas, close, sem rosto no quadro | Quadrada (avatar circular) | 600px | Clara |
+**Fotos que faltam**, na ordem de quanto melhoram a página:
+
+| Slot | Por quê | O que procurar |
+|---|---|---|
+| `imovel-5` | é a mesma casa da abertura | frente de outra casa térrea ou sobrado, com jardim e garagem, de dia |
+| `hero` | é um casarão; o público é imobiliária de cidade média | frente de casa comum, arrumada, rua residencial, de dia |
+| `imovel-2` | é a quina do prédio; "sacada" aparece pouco | prédio baixo com sacadas, de dia, inteiro no quadro |
+| `imovel-4` | a escada e o mezanino brigam com "Apartamento reformado" | sala de apartamento com janela grande, sem escada |
+| `anunciar` | só 600 px, e repete a do depoimento | entrega de chaves ou aperto de mão, sem rosto, 1200 px ou mais |
 
 ---
 
@@ -359,10 +352,10 @@ Total: **15 slots**.
 | `tatuagem-editorial` | 10 |
 | `tatuagem-pigmento-vivo` | 8 |
 | `lancheria-chapa-burger` | 20 |
-| `imobiliaria-curada` | 12 |
+| `imobiliaria-curada` | 13 |
 | `multimarcas-vortice` | 11 |
 | `petshop-focinho-feliz` | 15 |
-| **Total geral** | **99** |
+| **Total geral** | **100** |
 
 ---
 
@@ -454,18 +447,19 @@ Um prompt autocontido por slot, em português, pronto para uso em uma ferramenta
 
 ### Imobiliária Curada (`imobiliaria-curada`)
 
-- **`hero`** — Fachada de uma casa contemporânea genérica, com jardim frontal bem cuidado, luz de fim de tarde, sem número de rua, placa ou qualquer identificação visível. Enquadramento frontal levemente angulado, câmera na altura dos olhos. Luz quente e dourada de horário próximo do pôr do sol. Paleta terrosa e creme, tonalidade clara e quente.
-- **`imovel-1`** — Área externa genérica de uma casa térrea com jardim e piscina de borda infinita, luz de fim de tarde. Enquadramento amplo. Luz quente e suave. Tonalidade clara.
-- **`imovel-2`** — Terraço genérico de cobertura com vista aberta para o horizonte durante o pôr do sol, sem elementos identificáveis do entorno. Enquadramento amplo. Luz quente e dourada. Tonalidade clara.
-- **`imovel-3`** — Interior genérico de um studio com pé-direito duplo, grandes janelas e luz natural abundante, sem móveis de marca visível. Enquadramento amplo. Luz natural difusa. Tonalidade clara.
-- **`imovel-4`** — Sala de estar genérica de apartamento reformado, piso de taco de madeira original, luz natural entrando pela janela. Enquadramento amplo. Luz natural suave. Tonalidade clara.
-- **`imovel-5`** — Cobertura duplex genérica com vista para uma área verde, ambiente vazio e bem iluminado. Enquadramento amplo. Luz natural suave. Tonalidade clara.
+- **`hero`** — Frente de uma casa comum e bem cuidada, de cidade média, com jardim e garagem, sem número, placa ou identificação. Casa inteira no quadro, com sobra de céu e de chão, porque é cortada em faixa e em pé. Luz clara de dia. Cor natural.
+- **`imovel-1`** — Casa térrea com piscina e varanda, vista do quintal. Horizontal 5:3, casa inteira. Cor natural.
+- **`imovel-2`** — Prédio residencial baixo com sacadas, visto da calçada, sem nome nem número. Retrato 7:10, prédio inteiro. Luz de dia. Cor natural.
+- **`imovel-3`** — Studio pequeno com mezanino, janelas grandes e luz natural, sem marca visível. Enquadramento amplo. Cor natural.
+- **`imovel-4`** — Sala de apartamento reformado, piso de taco, janela grande, sem escada nem mezanino. Enquadramento amplo. Luz natural.
+- **`imovel-5`** — Frente de casa grande com jardim, diferente da de `hero`. Horizontal 4:3, casa inteira. Luz de dia. Cor natural.
 - **`bairro-1`** — Rua residencial arborizada e clássica, calçada larga, sem placas de nome de rua legíveis. Enquadramento de rua, câmera na altura dos olhos. Luz de dia suave e difusa. Tonalidade clara.
 - **`bairro-2`** — Viela estreita e charmosa com fachadas coloridas genéricas e um pequeno ateliê, sem letreiros legíveis. Enquadramento de rua. Luz de dia suave. Tonalidade clara.
 - **`bairro-3`** — Esquina de bairro movimentado, mesas de café na calçada, árvores, sem nomes de estabelecimentos legíveis. Enquadramento de rua. Luz de dia suave. Tonalidade clara.
 - **`bairro-4`** — Rua residencial calma e arborizada perto de um parque, poucas pessoas ao fundo, irreconhecíveis. Enquadramento de rua. Luz de dia suave. Tonalidade clara.
-- **`bairro-5`** — Fachada genérica de prédio modernista com uma padaria de esquina sem letreiro legível. Enquadramento de rua. Luz de dia suave. Tonalidade clara.
-- **`depoimento-1`** — Mãos segurando um molho de chaves novas em frente a uma porta desfocada ao fundo, close, sem rosto no quadro. Enquadramento fechado, still. Luz natural suave. Tonalidade clara.
+- **`bairro-5`** — Varanda ou quintal de casa de frente para muito verde, sem pessoas. Retrato 7:10. Luz de dia.
+- **`depoimento-1`** — Mãos segurando um molho de chaves, close, sem rosto no quadro. Quadrada. Luz natural suave.
+- **`anunciar`** — Entrega de chaves entre duas pessoas na porta de uma casa, só as mãos no quadro. Retrato ou quadrada, 1200 px ou mais, assunto no centro. Luz natural suave.
 
 ### Multimarcas Vórtice (`multimarcas-vortice`)
 

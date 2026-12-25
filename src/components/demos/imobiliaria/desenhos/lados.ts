@@ -61,7 +61,7 @@ export const LADOS_CSS = `
 .im .im-imovel { display: flex; flex-direction: column; margin-bottom: 2.2rem; }
 .im .im-imovel > .im-quadro { aspect-ratio: 1; }
 .im .im-ficha { container-type: inline-size; margin: .8rem var(--goteira) 0; }
-.im .im-preco { font-size: min(3.6rem, calc(100cqi / (var(--letras) * .62))); }
+.im .im-preco { font-size: min(3.6rem, calc(100cqi / (var(--letras) * max(.62, var(--av-trocada))))); }
 .im .im-preco small { font-size: .95rem; }
 .im .im-ficha h3 { font-family: var(--d-corpo); font-size: 1.15rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; margin-bottom: .35rem; min-height: 2.4em; display: flex; align-items: flex-end; }
 .im .im-selo { margin-top: .5rem; line-height: 1.25; }
@@ -123,7 +123,7 @@ export const LADOS_CSS = `
 
 @media (min-width: 960px) {
   .im { --goteira: 4rem; }
-  .im .im-nome { --base: min(9rem, 15svh); }
+  .im .im-nome { --base: min(9rem, 15svh, calc(39svh / var(--linhas))); }
   .im .im-portas { min-height: 19rem; }
   .im .im-porta-texto { grid-template-columns: 1fr auto; align-items: end; padding-block: 1rem 1.2rem; }
   .im .im-porta-de { text-align: right; font-size: 1.4rem; }

@@ -25,7 +25,7 @@ export const PRECO_CSS = `
 .im .im-porta:only-of-type { grid-column: 1 / -1; }
 .im .im-porta b { font-weight: 700; }
 .im .im-porta-de { display: grid; gap: .15rem; }
-.im .im-porta strong { font-size: min(3.2rem, calc((50vw - 2 * var(--goteira)) / (var(--letras) * .4))); line-height: .9; white-space: nowrap; }
+.im .im-porta strong { font-size: min(3.2rem, calc((50vw - 2 * var(--goteira)) / (var(--letras) * max(.4, var(--av-trocada))))); line-height: .9; white-space: nowrap; }
 .im .im-porta strong small { font-family: var(--d-corpo); font-size: .95rem; font-weight: 600; }
 .im .im-hero-folha { display: grid; gap: .8rem; padding: 1rem var(--goteira) 5.3rem; }
 .im .im-slogan { font-size: 2rem; line-height: .95; text-wrap: balance; }
@@ -41,14 +41,14 @@ export const PRECO_CSS = `
 .im .im-filtro button { border-width: var(--regua); }
 .im .im-contagem { margin-top: .5rem; }
 .im .im-grupo { margin-top: 1.4rem; scroll-margin-top: 0; }
-.im .im-grupo-titulo { position: sticky; z-index: 3; top: 0; display: flex; align-items: center; min-height: 3.4rem; padding: .3rem var(--goteira); background: var(--d-accent-2); color: var(--d-accent-3); font-size: 2.1rem; line-height: 1; }
+.im .im-grupo-titulo { position: sticky; z-index: 3; top: 0; display: flex; align-items: center; min-height: 3.4rem; padding: .3rem var(--goteira); border-bottom: 6px solid var(--d-text); background: var(--d-bg); color: var(--d-text); font-size: 2.1rem; line-height: 1; }
 .im .im-imovel { background: var(--d-bg-elev); }
 .im .im-imovel + .im-imovel::before { content: ""; display: block; height: 6px; background: var(--d-text); transform-origin: 0 50%; }
 .im .im-ficha { container-type: inline-size; margin-inline: var(--goteira); }
 .im .im-linha-topo { padding: 1.1rem 0 0; }
 .im .im-ficha h3 { font-size: 2rem; line-height: .95; }
 .im .im-selo { font-weight: 500; }
-.im .im-preco { margin: .5rem 0 .6rem; font-size: min(7.5rem, calc(100cqi / (var(--letras) * .392))); line-height: .84; letter-spacing: -.012em; white-space: nowrap; }
+.im .im-preco { margin: .5rem 0 .6rem; font-size: min(7.5rem, calc(100cqi / (var(--letras) * max(.392, var(--av-trocada))))); line-height: .84; letter-spacing: -.012em; white-space: nowrap; }
 .im .im-preco em { font-size: min(1em, 4rem); white-space: normal; }
 .im .im-celulas { display: grid; grid-template-columns: 1fr 1.45fr; margin-inline: calc(-1 * var(--goteira)); border-block: var(--regua) solid var(--d-text); }
 .im .im-celulas > .im-quadro { order: 2; min-height: 13.5rem; border-left: var(--regua) solid var(--d-text); }
@@ -103,12 +103,12 @@ export const PRECO_CSS = `
 .im .im-rodape { width: auto; margin: 0; padding-left: var(--goteira); }
 
 @media (min-width: 700px) {
-  .im .im-porta strong { font-size: min(6rem, calc((50vw - 2 * var(--goteira)) / (var(--letras) * .4))); }
+  .im .im-porta strong { font-size: min(6rem, calc((50vw - 2 * var(--goteira)) / (var(--letras) * max(.4, var(--av-trocada))))); }
   .im .im-bairro-texto h3 { font-size: 4.2rem; }
   .im .im-como-lista h3 { font-size: 3.4rem; }
 }
 @media (min-width: 960px) {
-  .im .im-nome { --base: min(15rem, 18svh); }
+  .im .im-nome { --base: min(15rem, 18svh, calc(32svh / var(--linhas))); }
   .im .im-hero { min-height: min(100svh, 62rem); }
   .im .im-grade { grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr 1fr; min-height: 21rem; }
   .im .im-grade > .im-quadro { grid-column: 1; grid-row: 1 / 3; border-right: var(--regua) solid var(--d-text); }
@@ -118,7 +118,7 @@ export const PRECO_CSS = `
   .im .im-grade:not(:has(.im-porta)) { grid-template-columns: 1fr; }
   .im .im-grade:not(:has(.im-porta)) > .im-quadro { border-right: 0; }
   .im .im-grade:not(:has(.im-quadro)) { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-  .im .im-porta strong { font-size: min(7.5rem, calc((40vw - 6rem) / (var(--letras) * .4))); }
+  .im .im-porta strong { font-size: min(7.5rem, 11.5svh, calc((40vw - 6rem) / (var(--letras) * max(.4, var(--av-trocada))))); }
   .im .im-hero-folha { grid-template-columns: 1fr auto; align-items: center; padding-block: 1.4rem 5.4rem; }
   .im .im-hero .im-acoes { padding-right: 12rem; }
   .im .im-slogan { font-size: 2.6rem; }
@@ -128,7 +128,7 @@ export const PRECO_CSS = `
   .im .im-filtro button { padding-inline: 1.4rem; }
   /* Na tela larga a linha é mesmo uma linha: preço, foto, números e botão. */
   .im .im-ficha { display: grid; grid-template-columns: 38% 1fr 12rem; align-items: center; column-gap: 2rem; min-height: 15rem; }
-  .im .im-preco { font-size: min(7.6rem, calc(38cqi / (var(--letras) * .4))); margin-bottom: 0; }
+  .im .im-preco { font-size: min(7.6rem, calc(38cqi / (var(--letras) * max(.4, var(--av-trocada))))); margin-bottom: 0; }
   .im .im-celulas { align-self: stretch; margin: 0; border-block: 0; border-inline: var(--regua) solid var(--d-text); }
   .im .im-fatos span { padding-left: 1rem; }
   .im .im-celulas > .im-quadro { min-height: 0; }

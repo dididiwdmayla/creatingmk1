@@ -10,7 +10,7 @@ import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 import { linkDoWhatsapp } from "../barbearia3/mensagem";
 import { medirNome } from "../barbearia3/nome";
 import { IMOBILIARIA_DESENHOS } from "./desenhos";
-import { BotoesDoFiltro, Contagem, Grupo, ImovelDaLista, Posicao, ProvedorDoFiltro } from "./interactive/Filtro";
+import { BotoesDoFiltro, Contagem, DoMenorAoMaior, Grupo, ImovelDaLista, Posicao, ProvedorDoFiltro } from "./interactive/Filtro";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
@@ -155,7 +155,9 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--linhas": medido.linhas.length,
     "--maior": medido.maior,
-    "--folga": fonteTrocada ? 1.3 : 1,
+    // A letra da `preco` é condensada: qualquer outra ocupa bem mais.
+    "--folga": !fonteTrocada ? 1 : desenho === "preco" ? 1.7 : 1.3,
+    "--av-trocada": fontes.display.includes("--font-im-display") ? 0 : 0.65,
     "--espaco": heroTitulo.espacamento,
   } as CSSProperties;
 
@@ -204,9 +206,6 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
     return { ...lado, lista, menor };
   });
   const semNegocio = imoveis.flatMap((x, i) => (x.negocios.length === 0 ? [i] : []));
-  const porPreco = (lista: number[]) =>
-    [...lista].sort((x, y) => (imoveis[x].preco.numero ?? Infinity) - (imoveis[y].preco.numero ?? Infinity));
-
   const visiveis = secoesVisiveis(IMOBILIARIA_SECOES, data);
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
   const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
@@ -489,7 +488,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
               <Grupo key={ancora ?? "resto"} id={ancora} imoveis={lista}>
                 {nomeDoTrecho && <p className="im-grupo-titulo">{nomeDoTrecho}</p>}
                 <ul className="im-lista" aria-label={nomeDoTrecho}>
-                  {porPreco(lista).map((i) => cartao(i))}
+                  <DoMenorAoMaior imoveis={lista.map((i) => ({ i, valor: imoveis[i].preco.numero, cartao: cartao(i) }))} />
                 </ul>
               </Grupo>
             ))}

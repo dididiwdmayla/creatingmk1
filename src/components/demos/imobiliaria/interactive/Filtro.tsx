@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { textosImobiliaria } from "../textos";
 
@@ -149,6 +149,19 @@ export function Grupo({ imoveis, id, children }: { imoveis: readonly number[]; i
       {children}
     </div>
   );
+}
+
+/**
+ * Os imóveis do menor ao maior preço. A ordem é a de quando a página abriu:
+ * preço mudado ao vivo troca o número no lugar, sem a linha pular de lugar na
+ * frente do cliente.
+ */
+export function DoMenorAoMaior({ imoveis }: { imoveis: readonly { i: number; valor?: number; cartao: ReactNode }[] }) {
+  const [ordem] = useState(() =>
+    [...imoveis].sort((x, y) => (x.valor ?? Infinity) - (y.valor ?? Infinity)).map(({ i }) => i),
+  );
+  const lugar = (i: number) => (ordem.includes(i) ? ordem.indexOf(i) : ordem.length + i);
+  return [...imoveis].sort((x, y) => lugar(x.i) - lugar(y.i)).map(({ i, cartao }) => <Fragment key={i}>{cartao}</Fragment>);
 }
 
 /** Um imóvel da lista. Fica no HTML sempre; a escolha só o esconde. */
