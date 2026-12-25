@@ -101,9 +101,15 @@ export function BotoesDoFiltro({ eixos, idioma }: { eixos: readonly Eixo[]; idio
     <div className="im-filtro">
       {grupos.map(({ eixo, opcoes }) => (
         <div key={eixo} role="group" aria-label={nomes[eixo]} data-eixo={eixo}>
+          {eixo === "quartos" && <span aria-hidden="true">{t.quartos}</span>}
           {opcoes.map(({ valor, texto }) => (
-            <button key={valor} type="button" aria-pressed={escolha[eixo] === valor} onClick={() => escolher(eixo, valor)}>
-              {texto}
+            <button
+              key={valor}
+              type="button"
+              aria-label={eixo === "quartos" ? texto : undefined}
+              aria-pressed={escolha[eixo] === valor} onClick={() => escolher(eixo, valor)}
+            >
+              {eixo === "quartos" ? `${valor}+` : texto}
             </button>
           ))}
         </div>
@@ -133,6 +139,16 @@ export function Posicao({ i, idioma }: { i: number; idioma?: string }) {
   const { visiveis } = useFiltro();
   const lugar = [...visiveis].indexOf(i) + 1;
   return <p className="im-posicao">{lugar > 0 && textosImobiliaria(idioma).posicao(lugar, visiveis.size)}</p>;
+}
+
+/** Um trecho da lista ("Para alugar"). Some junto com o último imóvel dele. */
+export function Grupo({ imoveis, id, children }: { imoveis: readonly number[]; id?: string; children: ReactNode }) {
+  const { visiveis } = useFiltro();
+  return (
+    <div id={id} className="im-grupo" hidden={!imoveis.some((i) => visiveis.has(i))}>
+      {children}
+    </div>
+  );
 }
 
 /** Um imóvel da lista. Fica no HTML sempre; a escolha só o esconde. */

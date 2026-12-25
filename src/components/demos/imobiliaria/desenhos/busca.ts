@@ -7,8 +7,8 @@
  * O filtro mora em ../interactive/Filtro.tsx; aqui só o desenho.
  */
 export const BUSCA_CSS = `
-.im { --av: .585; --goteira: clamp(1.1rem, 4.6vw, 4rem); }
-.im :is(.im-titulo, h3, .im-preco, .im-slogan, .im-dados dd) { font-family: var(--d-display); font-weight: 800; letter-spacing: -.028em; }
+.im { --av: .57; --goteira: clamp(1.1rem, 4.6vw, 4rem); }
+.im :is(.im-titulo, h3, .im-preco, .im-slogan, .im-dados dd) { font-family: var(--d-display); font-weight: 800; letter-spacing: -.028em; word-spacing: .07em; }
 .im .im-titulo { font-size: clamp(2.1rem, 8.8vw, 3.9rem); line-height: 1.02; }
 .im .im-lide { font-size: 1.12rem; color: var(--d-muted); }
 
@@ -24,6 +24,11 @@ export const BUSCA_CSS = `
 .im .im-hero-p { margin-top: .15rem; color: var(--d-muted); }
 .im .im-creci { margin-top: .15rem; font-size: 1rem; color: var(--d-muted); }
 .im .im-filtro [data-eixo="negocio"] button { min-height: 3.5rem; font-size: 1.2rem; }
+/* Comprar ou alugar é a pergunta; tipo e quartos só afinam a resposta. */
+.im .im-filtro > :not([data-eixo="negocio"]) button { border-color: var(--d-bg); background: var(--d-bg); }
+.im .im-filtro button[aria-pressed="true"] { border-color: var(--d-accent-2) !important; background: var(--d-accent-2) !important; }
+.im .im-filtro [data-eixo="quartos"] { align-items: center; }
+.im .im-filtro [data-eixo="quartos"] > span { margin-right: .4rem; font-weight: 700; }
 .im .im-hero .im-acoes { display: grid; justify-items: start; gap: .15rem; }
 .im .im-hero .im-botao { width: 100%; min-height: 3.5rem; font-size: 1.15rem; }
 
@@ -32,9 +37,9 @@ export const BUSCA_CSS = `
 .im .im-lista { display: grid; gap: .6rem; margin: .8rem calc(-1 * var(--goteira)) 0; }
 .im .im-imovel { display: grid; grid-template-columns: 42% minmax(0, 1fr); background: var(--d-bg-elev); }
 .im .im-imovel[data-im-sem-foto] { grid-template-columns: minmax(0, 1fr); }
-.im .im-ficha { display: flex; flex-direction: column; padding: 1rem var(--goteira) 1rem 1rem; }
+.im .im-ficha { container-type: inline-size; display: flex; flex-direction: column; padding: 1rem var(--goteira) 1rem 1rem; }
 .im .im-ficha h3 { font-family: var(--d-corpo); font-size: 1.12rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
-.im .im-preco { order: -1; margin-bottom: .45rem; font-size: clamp(1.75rem, 8vw, 2.3rem); }
+.im .im-preco { order: -1; margin-bottom: .45rem; font-size: min(8vw, 2.3rem, calc(100cqi / (var(--letras) * .555))); }
 .im .im-preco small { font-size: 1rem; }
 .im .im-selo { color: var(--d-muted); line-height: 1.3; }
 .im .im-fatos { display: grid; margin-top: .5rem; line-height: 1.4; }

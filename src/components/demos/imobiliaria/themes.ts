@@ -72,3 +72,46 @@ export const CATALOGO: Theme = {
   fontes: fontes("var(--font-im-display), Georgia, serif", "var(--font-demo-instrument-sans), system-ui, sans-serif"),
   imobiliaria: { desenho: "catalogo" },
 };
+
+/** Preço (claro): amarelo, branco e tinta preta. */
+export const PRECO: Theme = {
+  id: "preco",
+  nome: "Preço (amarelo, branco e preto)",
+  ...BASE,
+  paleta: {
+    fundo: "#ffd21f",
+    fundoAlt: "#f2c200",
+    fundoElevado: "#ffffff",
+    destaque: "#15140f",
+    destaqueInk: "#ffd21f",
+    texto: "#15140f",
+    textoSuave: "#4a4210",
+    borda: "#15140f",
+    acentoSecundario: "#15140f",
+    acentoTerciario: "#ffd21f",
+  },
+  fontes: fontes("var(--font-im-display), 'Arial Narrow', sans-serif", "var(--font-demo-archivo), Arial, sans-serif"),
+  imobiliaria: { desenho: "preco" },
+};
+
+/** Lados (claro): verde de um lado, branco-verde do outro. */
+export const LADOS: Theme = {
+  id: "lados",
+  nome: "Lados (verde e branco-verde)",
+  ...BASE,
+  heroTitulo: { ...BASE.heroTitulo, alinhamento: "centro" },
+  paleta: {
+    fundo: "#e9f3e2",
+    fundoAlt: "#d3e6c8",
+    fundoElevado: "#ffffff",
+    destaque: "#0b5b39",
+    destaqueInk: "#f3faee",
+    texto: "#0a3a25",
+    textoSuave: "#2d5a43",
+    borda: "#0b5b39",
+    acentoSecundario: "#0b5b39",
+    acentoTerciario: "#f3faee",
+  },
+  fontes: fontes("var(--font-im-display), Georgia, serif", "var(--font-demo-source-sans), system-ui, sans-serif"),
+  imobiliaria: { desenho: "lados" },
+};

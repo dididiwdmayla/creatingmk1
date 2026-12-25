@@ -9,7 +9,7 @@
  * da tela.
  */
 export const CATALOGO_CSS = `
-.im { --av: .555; --tela: 100svh; }
+.im { --av: .6; --tela: 100svh; }
 .im :is(.im-titulo, h3, .im-preco, .im-slogan, blockquote, .im-dados dd) { font-family: var(--d-display); font-weight: 400; }
 .im .im-titulo { font-size: clamp(2.5rem, 10.6vw, 4.8rem); line-height: 1.04; letter-spacing: -.02em; }
 .im .im-lide { font-size: 1.15rem; color: var(--d-muted); }
@@ -17,7 +17,9 @@ export const CATALOGO_CSS = `
 .im .im-hero, .im .im-imovel { display: flex; flex-direction: column; min-height: var(--tela); }
 .im .im-topo { order: 0; z-index: 6; min-height: 3.1rem; background: var(--d-bg); }
 .im :is(.im-hero, .im-imovel) > .im-quadro { order: 1; position: sticky; top: 0; flex: none; height: 52svh; }
-.im .im-hero > .im-quadro { height: 47svh; }
+.im .im-hero > .im-quadro { height: 43svh; }
+.im .im-imovel > .im-quadro { order: 0; }
+.im .im-imovel > .im-ficha { order: 1; }
 .im .im-hero > .im-nome-caixa { order: 2; position: relative; z-index: 1; padding: 1.5rem var(--goteira) 0; background: var(--d-bg); }
 .im .im-hero > .im-hero-folha { order: 3; position: relative; z-index: 1; flex: 1; padding: .9rem var(--goteira) 5.4rem; background: var(--d-bg); }
 .im .im-nome { --base: min(16.5vw, 7rem); line-height: .98; letter-spacing: calc(-.025em + var(--d-hero-espaco)); }
@@ -34,13 +36,13 @@ export const CATALOGO_CSS = `
 .im .im-imoveis .im-cabeca { padding: var(--d-sec-y) var(--goteira) 1.6rem; border-top: 1px solid var(--d-border); }
 .im .im-imoveis .im-filtro { margin-top: 1.3rem; max-width: 26rem; }
 .im .im-contagem { color: var(--d-muted); }
-.im .im-ficha { z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.4rem var(--goteira) 5rem; background: var(--d-bg-alt); }
+.im .im-ficha { container-type: inline-size; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.4rem var(--goteira) 5rem; background: var(--d-bg-alt); }
 .im .im-imovel:nth-child(even) .im-ficha { background: var(--d-bg); }
 .im .im-imovel[data-im-sem-foto] .im-ficha { padding-top: 5rem; }
 .im .im-posicao { position: absolute; right: var(--goteira); top: 1.7rem; color: var(--d-muted); }
 .im .im-ficha h3 { padding-right: 4rem; font-size: clamp(1.7rem, 7.2vw, 2.8rem); line-height: 1.1; }
 .im :is(.im-preco, .im-fatos b, .im-dados dd) { font-variant-numeric: lining-nums; }
-.im .im-preco { order: 2; margin-top: .55rem; font-size: clamp(3rem, 14.4vw, 5.8rem); letter-spacing: -.035em; color: var(--d-accent-2); }
+.im .im-preco { order: 2; margin-top: .55rem; font-size: min(14.4vw, 5.8rem, calc(100cqi / (var(--letras) * .57))); letter-spacing: -.035em; color: var(--d-accent-2); }
 .im .im-preco small { font-size: 1.15rem; color: var(--d-text); }
 .im .im-descricao { order: 3; }
 .im .im-selo { margin-top: .5rem; color: var(--d-muted); }
@@ -54,7 +56,7 @@ export const CATALOGO_CSS = `
 
 .im .im-anunciar { padding: 0; background: var(--d-accent-2); color: var(--d-accent-3); }
 .im .im-anunciar .im-caixa { display: flex; flex-direction: column; width: 100%; max-width: none; }
-.im .im-anunciar .im-quadro { position: sticky; top: 0; height: 46svh; }
+.im .im-anunciar .im-quadro { height: 46svh; }
 .im .im-anunciar-texto { position: relative; z-index: 1; padding: 2.4rem var(--goteira) 3rem; background: var(--d-accent-2); }
 .im .im-anunciar .im-lide { color: inherit; }
 .im .im-anunciar .im-botao { width: 100%; margin-top: 1.6rem; min-height: 3.75rem; background: var(--d-bg); color: var(--d-text); font-size: 1.15rem; }
@@ -63,7 +65,6 @@ export const CATALOGO_CSS = `
 .im .im-bairros-lista { display: flex; gap: 0; margin: 1.8rem calc(50% - 50vw) 0; padding-inline: max(var(--goteira), calc(50vw - 38rem)); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--goteira), calc(50vw - 38rem)); scrollbar-width: none; }
 .im .im-bairros-lista::-webkit-scrollbar { display: none; }
 .im .im-bairros-lista li { flex: 0 0 min(76vw, 23rem); display: flex; flex-direction: column; scroll-snap-align: start; border-left: 1px solid var(--d-border); background: var(--d-bg-alt); }
-.im .im-bairros-lista li:nth-child(even) { flex-direction: column-reverse; }
 .im .im-bairros-lista .im-quadro { aspect-ratio: 4 / 5; }
 .im .im-bairro-texto { flex: 1; display: grid; align-content: center; min-height: 9.5rem; padding: 1.3rem; }
 .im .im-bairro-texto h3 { font-size: 1.85rem; line-height: 1.08; }
@@ -91,9 +92,7 @@ export const CATALOGO_CSS = `
   .im .im-topo { grid-area: 1 / 2; padding-inline: 3.5rem var(--goteira); }
   .im :is(.im-hero, .im-imovel) > .im-quadro { position: relative; height: auto; }
   .im :is(.im-hero, .im-imovel) > .im-quadro img { position: sticky; top: 0; height: var(--tela); }
-  .im .im-imovel > .im-quadro { order: 0; }
-  .im .im-imovel > .im-ficha { order: 1; }
-  .im .im-preco { font-size: clamp(3rem, 5.2vw, 5.4rem); }
+  .im .im-preco { font-size: min(5.2vw, 5.4rem, calc(100cqi / (var(--letras) * .57))); }
   .im .im-hero > .im-quadro { grid-area: 1 / 1 / 4 / 2; }
   .im .im-hero > .im-nome-caixa { grid-area: 2 / 2; align-self: end; padding: 2rem 0 0; margin-inline: 3.5rem var(--goteira); }
   .im .im-nome { --base: 6rem; }
@@ -107,7 +106,7 @@ export const CATALOGO_CSS = `
   .im .im-imovel:nth-child(even) > .im-quadro { order: 2; }
   .im .im-imovel:nth-child(even) .im-ficha { padding: 4rem 3.5rem 4rem var(--goteira); }
   .im .im-anunciar .im-caixa { display: grid; grid-template-columns: 1fr 1fr; }
-  .im .im-anunciar .im-quadro { position: relative; height: auto; min-height: 36rem; }
+  .im .im-anunciar .im-quadro { height: auto; min-height: 36rem; }
   .im .im-anunciar .im-caixa:not(:has(.im-quadro)) { grid-template-columns: 1fr; }
   .im .im-anunciar-texto { align-self: center; padding: 4rem 3.5rem; }
   .im :is(.im-anunciar, .im-contato) .im-botao { width: auto; padding-inline: 2.6rem; }

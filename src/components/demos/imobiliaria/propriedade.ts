@@ -97,6 +97,8 @@ export interface PrecoDoImovel {
   valor?: string;
   /** "/mês". */
   sufixo?: string;
+  /** O número por trás de `valor`, para pôr em ordem e achar o menor. */
+  numero?: number;
 }
 
 /**
@@ -118,6 +120,7 @@ export function precoDoImovel(
     prefixo: proprio ? undefined : escrito,
     valor: valorRedondo(precoValor, idioma, moeda),
     sufixo: proprio ?? porMes,
+    numero: precoValor,
   };
 }
 

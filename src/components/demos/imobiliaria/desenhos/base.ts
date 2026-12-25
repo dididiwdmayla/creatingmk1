@@ -88,6 +88,7 @@ export const BASE_CSS = `
 .im .im-preco small { font-family: var(--d-corpo); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
 .im .im-preco em { font-style: normal; font-size: .8em; }
 .im .im-fatos b { font-weight: 800; }
+.im .im-extras::first-letter { text-transform: uppercase; }
 .im .im-fim { margin-top: 1.75rem; }
 .im .im-notas { display: grid; gap: .8rem; margin-top: 1.2rem; }
 .im .im-item-nome { font-weight: 700; }

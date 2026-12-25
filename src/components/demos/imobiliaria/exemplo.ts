@@ -10,6 +10,7 @@ import type { DemoData } from "@/lib/demos/types";
  * se trocam pelo nome real no editor. Os imóveis são os comuns de cidade
  * média, com venda e aluguel, nos preços da escada neutra do projeto.
  *
+ * O último item da descrição é o lugar: trocar pelo bairro de verdade.
  * `descricao` segue "Selo • especificações" (ver ./propriedade.ts).
  */
 export const IMOBILIARIA_EXEMPLO: DemoData = {
@@ -20,31 +21,31 @@ export const IMOBILIARIA_EXEMPLO: DemoData = {
       nome: "Casa com piscina",
       preco: "",
       precoValor: 499000,
-      descricao: "Casa à venda • 3 quartos · 2 vagas · 180 m² · piscina",
+      descricao: "Casa à venda • 3 quartos · 2 vagas · 180 m² · rua tranquila",
     },
     {
       nome: "Apartamento com sacada",
       preco: "",
       precoValor: 1999,
-      descricao: "Apartamento para alugar • 2 quartos · 1 vaga · 68 m² · sacada",
+      descricao: "Apartamento para alugar • 2 quartos · 1 vaga · 68 m² · perto do centro",
     },
     {
-      nome: "Studio mobiliado",
+      nome: "Studio com mezanino",
       preco: "",
       precoValor: 999,
-      descricao: "Studio para alugar • 1 quarto · 1 vaga · 45 m² · mobiliado",
+      descricao: "Studio para alugar • 1 quarto · 1 vaga · 45 m² · perto do comércio",
     },
     {
       nome: "Apartamento reformado",
       preco: "",
       precoValor: 299000,
-      descricao: "Apartamento à venda • 2 quartos · 1 vaga · 74 m² · piso de madeira",
+      descricao: "Apartamento à venda • 2 quartos · 1 vaga · 74 m² · perto da praça",
     },
     {
       nome: "Casa com jardim",
       preco: "",
       precoValor: 999000,
-      descricao: "Casa à venda • 4 quartos · 4 vagas · 320 m² · gramado",
+      descricao: "Casa à venda • 4 quartos · 4 vagas · 320 m² · bairro arborizado",
     },
   ],
   depoimentos: [],

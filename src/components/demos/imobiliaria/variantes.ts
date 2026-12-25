@@ -3,7 +3,7 @@ import { criarVariante } from "@/lib/demos/variantes";
 
 import { IMOBILIARIA_EXEMPLO } from "./exemplo";
 import { IMOBILIARIA_SECOES } from "./secoes";
-import { BUSCA, CATALOGO } from "./themes";
+import { BUSCA, CATALOGO, LADOS, PRECO } from "./themes";
 
 /**
  * As variantes da `imobiliaria-curada`: quatro estruturas de página, não
@@ -42,10 +42,10 @@ const DECLARACOES: readonly Declaracao[] = [
       hero: {
         texto: "Veja um de cada vez, com foto grande e preço na tela.",
         cta: "Ver os imóveis",
-        ctaSecundaria: "Tenho um imóvel para anunciar",
+        ctaSecundaria: "Anunciar meu imóvel",
       },
       imoveis: {
-        titulo: "Um de cada vez",
+        titulo: "Os imóveis, um de cada vez",
         cta: "Quero ver outras opções",
         ctaSecundaria: "Marcar visita",
       },
@@ -76,6 +76,104 @@ const DECLARACOES: readonly Declaracao[] = [
         titulo: "Vamos conversar",
         texto: "Diga qual imóvel chamou a sua atenção.",
         cta: "Conversar no WhatsApp",
+      },
+    },
+  },
+  {
+    theme: PRECO,
+    nome: "Preço — Do Menor ao Maior",
+    descricao:
+      "A página é uma tabela: do imóvel mais barato ao mais caro, com o valor ocupando a largura e a foto como célula. Amarelo e preto, letra condensada, impossível não ver o preço.",
+    fundo: "claro",
+    ordem: ["hero", "imoveis", "como", "anunciar", "bairros", "depoimento", "contato"],
+    slogan: "Todo imóvel com o preço na tela.",
+    textos: {
+      hero: {
+        texto: "Venda e aluguel, do menor valor para o maior.",
+        cta: "Ver a lista",
+        ctaSecundaria: "Anunciar imóvel",
+      },
+      imoveis: {
+        titulo: "Do menor ao maior preço",
+        cta: "Procuro outro valor",
+        ctaSecundaria: "Agendar visita",
+      },
+      bairros: {
+        titulo: "Escolha o lugar",
+        itens: [
+          { titulo: "Rua tranquila", subtitulo: "Pouco movimento" },
+          { titulo: "Perto do centro", subtitulo: "Banco, loja e serviço" },
+          { titulo: "Perto do comércio", subtitulo: "Compra do dia a pé" },
+          { titulo: "Perto da praça", subtitulo: "Espaço ao ar livre" },
+          { titulo: "Mais verde", subtitulo: "Longe do barulho" },
+        ],
+      },
+      como: {
+        titulo: "Sem enrolação",
+        itens: [
+          { titulo: "Viu o preço", texto: "É o que está na tela. Dúvida sobre taxa ou condomínio, é só perguntar." },
+          { titulo: "Marcou a visita", texto: "Pelo WhatsApp, já com o imóvel certo na mensagem." },
+          { titulo: "Fez a proposta", texto: "A gente leva ao dono e volta com a resposta." },
+        ],
+      },
+      anunciar: {
+        titulo: "Quanto vale o seu imóvel?",
+        texto: "Mande o endereço e umas fotos. A gente conversa sobre o preço, para vender ou para alugar.",
+        cta: "Quero anunciar o meu",
+      },
+      contato: {
+        titulo: "Fale direto",
+        texto: "Pergunte o que quiser sobre qualquer imóvel da lista.",
+        cta: "Abrir o WhatsApp",
+      },
+    },
+  },
+  {
+    theme: LADOS,
+    nome: "Lados — Comprar de Cá, Alugar de Lá",
+    descricao:
+      "A página é partida ao meio de cima a baixo: de um lado os imóveis à venda, do outro os de aluguel, e o nome atravessa a divisa trocando de cor. Verde e branco-verde.",
+    fundo: "claro",
+    ordem: ["hero", "imoveis", "anunciar", "como", "bairros", "depoimento", "contato"],
+    slogan: "Escolha o seu lado.",
+    textos: {
+      hero: {
+        texto: "Casas e apartamentos para comprar ou alugar.",
+        cta: "Ver imóveis",
+        ctaSecundaria: "Anunciar o meu",
+      },
+      imoveis: {
+        titulo: "Comprar ou alugar",
+        cta: "Não achei. Me ajuda?",
+        ctaSecundaria: "Visitar",
+      },
+      bairros: {
+        titulo: "Cada lugar é um jeito de morar",
+        itens: [
+          { titulo: "Rua tranquila", subtitulo: "Para dormir de janela aberta" },
+          { titulo: "Perto do centro", subtitulo: "Menos tempo no trânsito" },
+          { titulo: "Perto do comércio", subtitulo: "Padaria na esquina" },
+          { titulo: "Perto da praça", subtitulo: "Banco, sombra e criança brincando" },
+          { titulo: "Mais verde", subtitulo: "Quintal e passarinho" },
+        ],
+      },
+      como: {
+        titulo: "O caminho é o mesmo",
+        itens: [
+          { titulo: "Escolha", texto: "Toque no imóvel e a mensagem já sai com o nome dele." },
+          { titulo: "Visite", texto: "A gente combina o dia e vai junto." },
+          { titulo: "Feche", texto: "Contrato de compra ou de aluguel, lido com calma." },
+        ],
+      },
+      anunciar: {
+        titulo: "Tem um imóvel?",
+        texto: "Venda ou alugue com a gente. Comece mandando uma foto.",
+        cta: "Quero anunciar",
+      },
+      contato: {
+        titulo: "Fale com a gente",
+        texto: "Diga de que lado você está: comprar, alugar ou anunciar.",
+        cta: "Chamar no WhatsApp",
       },
     },
   },

@@ -274,8 +274,8 @@ export const SKINS: SkinDefinition[] = [
     componente: () => import("@/components/demos/imobiliaria/Skin").then((m) => m.ImobiliariaCurada),
     variantes: IMOBILIARIA_VARIANTES,
     // Ids das variantes anteriores, gravados em demo publicada: a escura abre
-    // na escura e as três claras em claras.
-    themeAliases: { terracota: "busca", salvia: "busca", argila: "busca", noturno: "catalogo" },
+    // na escura e as três claras em claras, pela cor de cada uma.
+    themeAliases: { terracota: "preco", salvia: "lados", argila: "busca", noturno: "catalogo" },
     themeDefault: IMOBILIARIA_VARIANTES[0].theme,
     themePresets: IMOBILIARIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: IMOBILIARIA_VARIANTES[0].exemplo,
