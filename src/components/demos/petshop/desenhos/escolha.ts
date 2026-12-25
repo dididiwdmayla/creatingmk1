@@ -77,7 +77,7 @@ export const ESCOLHA_CSS = `
 .pf .pf-grupo-porte :checked + label .pf-quadro { outline-width: 4px; }
 .pf .pf-envio { margin-top: 1.6rem; }
 .pf .pf-envio-rotulo { font-weight: 700; }
-.pf .pf-mensagem { margin-top: .5rem; padding: 1.1rem 1.2rem; border-radius: var(--r) var(--r) var(--r) 0; background: var(--d-bg-elev); color: var(--d-text); font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+.pf .pf-mensagem { margin-top: .5rem; padding: 1.1rem 1.2rem; border-radius: var(--r); background: var(--d-bg-elev); color: var(--d-text); font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 .pf .pf-envio .pf-botao { width: 100%; margin-top: .8rem; background: var(--d-bg); color: var(--d-text); }
 
 .pf .pf-faixa { padding-block: calc(var(--d-sec-y) * .9); }
@@ -98,9 +98,9 @@ export const ESCOLHA_CSS = `
 .pf .pf-equipe-lista .pf-quadro { aspect-ratio: 1; border-radius: var(--r); }
 .pf .pf-equipe-texto { padding: .8rem .2rem 0; }
 
-/* Duas colunas desencontradas, encostadas na borda da tela. */
+/* Duas colunas desencontradas. */
 .pf .pf-galeria { background: var(--d-bg-elev); padding-top: 0; }
-.pf .pf-galeria-lista { columns: 2; column-gap: .5rem; margin: 1.4rem calc(.5rem - var(--goteira)) 0; }
+.pf .pf-galeria-lista { columns: 2; column-gap: .5rem; margin-top: 1.4rem; }
 .pf .pf-galeria-lista li { break-inside: avoid; margin-bottom: .5rem; }
 .pf .pf-galeria-lista .pf-quadro { aspect-ratio: 1; border-radius: var(--r); }
 .pf .pf-galeria-lista li:is(:nth-child(1), :nth-child(5)) .pf-quadro { aspect-ratio: 4 / 5; }

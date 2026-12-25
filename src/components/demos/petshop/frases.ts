@@ -26,8 +26,8 @@ export interface FrasesDoPet {
   qualServico: string;
   suaMensagem: string;
   /** Legendas do par de fotos da abertura da `visita`. */
-  chega: string;
-  sai: string;
+  banho: string;
+  tosa: string;
   /** Botão quando o único canal é o telefone. */
   ligar: string;
   /** "Para um cachorro de porte médio"; vazio quando nada foi escolhido. */
@@ -77,8 +77,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Qual o porte?",
       qualServico: "Qual serviço?",
       suaMensagem: "Sua mensagem",
-      chega: "Chega assim",
-      sai: "Sai assim",
+      banho: "Banho",
+      tosa: "Tosa",
       ligar: "Ligar para marcar",
     },
     "e",
@@ -94,8 +94,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "What size?",
       qualServico: "Which service?",
       suaMensagem: "Your message",
-      chega: "Before",
-      sai: "After",
+      banho: "Bath",
+      tosa: "Haircut",
       ligar: "Call to book",
     },
     "and",
@@ -111,8 +111,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "¿Qué tamaño?",
       qualServico: "¿Qué servicio?",
       suaMensagem: "Tu mensaje",
-      chega: "Llega así",
-      sai: "Sale así",
+      banho: "Baño",
+      tosa: "Corte",
       ligar: "Llamar para reservar",
     },
     "y",
@@ -128,8 +128,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Quelle taille ?",
       qualServico: "Quel service ?",
       suaMensagem: "Votre message",
-      chega: "À l’arrivée",
-      sai: "À la sortie",
+      banho: "Bain",
+      tosa: "Coupe",
       ligar: "Appeler pour réserver",
     },
     "et",
@@ -145,8 +145,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Welche Größe?",
       qualServico: "Welche Leistung?",
       suaMensagem: "Ihre Nachricht",
-      chega: "Vorher",
-      sai: "Nachher",
+      banho: "Bad",
+      tosa: "Schnitt",
       ligar: "Anrufen und buchen",
     },
     "und",
@@ -165,8 +165,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Che taglia?",
       qualServico: "Quale servizio?",
       suaMensagem: "Il tuo messaggio",
-      chega: "Arriva così",
-      sai: "Esce così",
+      banho: "Bagno",
+      tosa: "Tosatura",
       ligar: "Chiama per prenotare",
     },
     "e",
@@ -182,8 +182,8 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Welk formaat?",
       qualServico: "Welke behandeling?",
       suaMensagem: "Je bericht",
-      chega: "Ervoor",
-      sai: "Erna",
+      banho: "Wassen",
+      tosa: "Knippen",
       ligar: "Bel voor een afspraak",
     },
     "en",

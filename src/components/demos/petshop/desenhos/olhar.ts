@@ -26,6 +26,10 @@ export const OLHAR_CSS = `
 .pf .pf-fatia[data-pf-slot="galeria-4"] { --ex: .33; --ey: .225; --z: 2.2; }
 .pf .pf-fatia[data-pf-slot="galeria-5"] { --ex: .556; --ey: .25; --z: 1.45; }
 .pf .pf-fatia[data-pf-slot="galeria-6"] { --ex: .465; --ey: .485; --z: 2.3; }
+.pf .pf-fatia[data-pf-slot="servico-1"] { --ex: .68; --ey: .42; --ar: .667; --z: 2; }
+.pf .pf-fatia[data-pf-slot="servico-2"] { --ex: .45; --ey: .4; --ar: .667; --z: 1.9; }
+.pf .pf-fatia[data-pf-slot="servico-3"] { --ex: .5; --ey: .38; --ar: .667; --z: 1.35; }
+.pf .pf-fatia[data-pf-slot="servico-4"] { --ex: .52; --ey: .52; --ar: .797; --z: 1.04; }
 /* O movimento só dela: a fatia desliza de leve enquanto passa, como quem segue com os olhos. */
 @keyframes pf-segue { from { transform: translateX(-3.2%); } to { transform: translateX(3.2%); } }
 @media (prefers-reduced-motion: no-preference) {
@@ -48,7 +52,7 @@ export const OLHAR_CSS = `
 
 .pf .pf-servicos-lista { margin: 1.5rem calc(50% - 50vw) 0; }
 .pf .pf-servicos-lista li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; row-gap: .6rem; align-items: start; padding-bottom: 1.6rem; }
-.pf .pf-servicos-lista .pf-fatia { grid-column: 1 / -1; height: 31vw; max-height: 15rem; }
+.pf .pf-servicos-lista .pf-fatia { grid-column: 1 / -1; height: 31vw; max-height: 8.5rem; }
 .pf .pf-servicos-lista li > :not(.pf-fatia) { margin-inline: var(--goteira); }
 .pf .pf-servico-texto { grid-area: 2 / 1 / 4 / 2; margin-right: 0 !important; }
 .pf .pf-servico-texto p { margin-top: .2rem; line-height: 1.35; color: var(--d-muted); }
@@ -59,9 +63,8 @@ export const OLHAR_CSS = `
 .pf .pf-servicos .pf-acoes { display: none; }
 .pf .pf-servicos { padding-bottom: calc(var(--d-sec-y) * .5); }
 
-/* Quatro fotos de trabalho encostadas, e três palavras embaixo. */
+/* Três frases em branco, de borda a borda. */
 .pf .pf-faixa { padding: 0; }
-.pf .pf-maos { display: grid; grid-template-columns: repeat(4, 1fr); height: clamp(8rem, 38vw, 22rem); }
 .pf .pf-faixa-lista { display: grid; padding: 1.3rem var(--goteira) 1.5rem; background: var(--d-bloco); color: var(--d-bloco-ink); font-family: var(--d-display); font-size: 1.45rem; line-height: 1.4; }
 
 .pf .pf-pedido { background: var(--d-bg-alt); }
@@ -109,7 +112,7 @@ export const OLHAR_CSS = `
 .pf .pf-fala-autor { display: grid; margin-top: .6rem; color: var(--d-muted); }
 
 .pf .pf-ctaFinal { background: var(--d-accent); color: var(--d-accent-ink); }
-.pf .pf-ctaFinal .pf-titulo { font-size: clamp(3rem, 14vw, 7rem); line-height: .98; }
+.pf .pf-ctaFinal .pf-titulo { font-size: clamp(3rem, 14vw, 7rem); line-height: 1.1; }
 .pf .pf-ctaFinal .pf-lide { color: inherit; }
 .pf .pf-ctaFinal .pf-botao { width: 100%; margin-top: 1.4rem; background: var(--d-accent-ink); color: var(--d-accent); }
 
@@ -122,6 +125,7 @@ export const OLHAR_CSS = `
 .pf .pf-contato .pf-acoes { margin-top: 1.5rem; }
 .pf .pf-rodape { margin-top: 2.2rem; color: var(--d-muted); }
 
+@media (min-width: 480px) { .pf .pf-galeria-lista { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1000px) {
   .pf .pf-hero { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr auto auto 1fr; min-height: min(100svh, 58rem); }
   .pf .pf-topo { grid-area: 1 / 1; }
@@ -132,7 +136,7 @@ export const OLHAR_CSS = `
   .pf .pf-hero > .pf-acoes { grid-area: 4 / 1; margin-top: 1.8rem; }
   .pf .pf-pilha { grid-area: 1 / 2 / 6 / 3; }
   .pf .pf-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1.5rem; }
-  .pf .pf-servicos-lista .pf-fatia { height: 17vw; }
+  .pf .pf-servicos-lista .pf-fatia { height: 17vw; max-height: 17rem; }
   .pf .pf-faixa-lista { grid-auto-flow: column; justify-content: space-around; font-size: 1.9rem; padding-block: 2rem; }
   .pf .pf-ficha { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: end; }
   .pf .pf-grupo-servicos > div { grid-template-columns: repeat(3, 1fr); }

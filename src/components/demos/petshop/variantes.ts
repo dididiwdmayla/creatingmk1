@@ -47,8 +47,8 @@ const DECLARACOES: readonly Declaracao[] = [
     slogan: "Banho e tosa para quem manda na casa.",
     descricoes: [
       "Lavado, seco e escovado.",
-      "Máquina ou tesoura, no comprimento combinado.",
-      "O cuidado completo numa visita só.",
+      "Aparo da barriga e da região íntima.",
+      "O cuidado completo, com o corte combinado.",
       "Unhas aparadas e pelo limpo entre os dedos.",
       "Devolve maciez ao pelo ressecado.",
       "Sai o pelo solto, saem os nós.",
@@ -59,19 +59,20 @@ const DECLARACOES: readonly Declaracao[] = [
         cta: "Marcar horário",
         ctaSecundaria: "Ver serviços",
       },
-      servicos: { titulo: "Serviços e preços" },
-      pedido: { titulo: "Quem vem, e para quê?", texto: "Toque no que combina com ele. A mensagem se escreve sozinha." },
+      servicos: { titulo: "O que a gente faz" },
+      faixa: { itens: [{ titulo: "Cachorro e gato" }, { titulo: "Banho, tosa e escovação" }, { titulo: "Horário combinado com você" }] },
+      pedido: { titulo: "É só tocar", texto: "A mensagem se escreve sozinha. Dia e hora a gente acerta na conversa." },
       comoFunciona: {
-        titulo: "Como é a visita",
+        titulo: "Do começo ao fim",
         itens: [
           { titulo: "Chegada", texto: "A conversa vem antes do banho: jeito, medos e corte." },
-          { titulo: "Banho", texto: "Água, shampoo e enxágue, com calma na cabeça." },
+          { titulo: "Banho", texto: "Água, shampoo e enxágue, com cuidado perto dos olhos." },
           { titulo: "Secagem e tosa", texto: "Seca, escova e só então corta." },
           { titulo: "Saída", texto: "Você olha de perto e leva para casa." },
         ],
       },
       equipe: {
-        titulo: "Quem faz cada parte",
+        titulo: "Do balcão à tesoura",
         itens: [
           { titulo: "Recepção", texto: "Conhece o bicho antes de começar." },
           { titulo: "Banho", texto: "Cuida da água e do shampoo." },
@@ -97,7 +98,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: VISITA,
     nome: "Visita — Da Chegada à Saída",
     descricao:
-      "A página anda na ordem da visita: o nome fica entre o bicho que chega e o que sai, e chegada, banho, tosa e saída vêm em fotos grandes, uma cobrindo a outra. Branca e verde-folha.",
+      "A página anda na ordem da visita: o nome fica entre o banho e a tosa, e chegada, banho, tosa e saída vêm em fotos grandes, uma cobrindo a outra. Branca e verde-folha.",
     fundo: "claro",
     ordem: [
       "hero", "comoFunciona", "servicos", "pedido", "equipe", "faixa",
@@ -106,8 +107,8 @@ const DECLARACOES: readonly Declaracao[] = [
     slogan: "Banho e tosa, da chegada à saída.",
     descricoes: [
       "Banho, secagem e escovação.",
-      "Na tesoura ou na máquina, do jeito combinado.",
-      "Tudo na mesma visita.",
+      "Barriga e região íntima aparadas.",
+      "Banho e corte completo na mesma visita.",
       "Unhas curtas e pata limpa.",
       "Tratamento para pelo seco ou opaco.",
       "Para quem solta muito pelo.",
@@ -119,18 +120,19 @@ const DECLARACOES: readonly Declaracao[] = [
         ctaSecundaria: "Ver serviços e preços",
       },
       servicos: { titulo: "Serviços e preços" },
-      pedido: { titulo: "Ficha do pedido", texto: "Preencha tocando. A mensagem fica pronta embaixo." },
+      faixa: { itens: [{ titulo: "Banho e tosa" }, { titulo: "Para cães e gatos" }, { titulo: "Só com hora marcada" }] },
+      pedido: { titulo: "Ficha do pedido", texto: "Marque os quadrados e mande. Dia e hora a gente combina na conversa." },
       comoFunciona: {
         titulo: "Como é a visita",
         itens: [
           { titulo: "Chegada", texto: "Você conta a idade, o jeito e o que ele não gosta." },
           { titulo: "Banho", texto: "Molhar, ensaboar e enxaguar bem." },
           { titulo: "Secagem e tosa", texto: "Pelo seco e escovado, depois a tesoura." },
-          { titulo: "Saída", texto: "Você confere tudo e leva um bicho limpo." },
+          { titulo: "Saída", texto: "Você confere tudo e leva para casa." },
         ],
       },
       equipe: {
-        titulo: "Quem está em cada etapa",
+        titulo: "Cuidado em cada etapa",
         itens: [
           { titulo: "Recepção", texto: "Ouve você e anota o pedido." },
           { titulo: "Banho", texto: "Lava, seca e escova." },
@@ -148,7 +150,7 @@ const DECLARACOES: readonly Declaracao[] = [
         ],
       },
       galeria: { titulo: "Prontos para casa" },
-      ctaFinal: { titulo: "Vamos marcar a visita?", texto: "Escolha o dia e mande a mensagem." },
+      ctaFinal: { titulo: "Traga ele aqui", texto: "Diga na mensagem o dia que fica bom." },
       contato: { titulo: "Como chegar até nós" },
     },
   },
@@ -162,19 +164,20 @@ const DECLARACOES: readonly Declaracao[] = [
       "hero", "servicos", "pedido", "galeria", "diferenciais", "comoFunciona",
       "equipe", "numeros", "depoimentos", "faixa", "ctaFinal", "contato",
     ],
-    slogan: "Banho e tosa com o preço na tela.",
+    slogan: "Banho e tosa com hora marcada.",
     descricoes: [
       "Com secagem e escovação.",
-      "Máquina ou tesoura.",
-      "Os dois de uma vez.",
+      "Barriga e região íntima.",
+      "Banho e corte completo.",
       "Unhas e pelo entre os dedos.",
       "Para pelo seco ou embolado.",
       "Sem pelo solto, sem nó.",
     ],
     textos: {
-      hero: { texto: "Para cachorro e gato.", cta: "Marcar horário", ctaSecundaria: "Ver a tabela inteira" },
-      servicos: { titulo: "Tabela", cta: "Marcar no WhatsApp" },
-      pedido: { titulo: "Seu pedido", texto: "Toque para escolher. A mensagem sai pronta." },
+      hero: { texto: "Toque no serviço que ele precisa.", cta: "Marcar horário", ctaSecundaria: "Ver a tabela inteira" },
+      faixa: { itens: [{ titulo: "Hora marcada" }, { titulo: "Pequeno, médio e grande" }, { titulo: "Cachorro e gato" }] },
+      servicos: { titulo: "Tabela", texto: "Toque para marcar. O valor final depende do porte e da pelagem.", cta: "Continuar o pedido" },
+      pedido: { titulo: "Seu pedido", texto: "Toque para escolher. Dia e hora a gente combina na conversa." },
       comoFunciona: {
         titulo: "Passo a passo",
         itens: [
@@ -185,7 +188,7 @@ const DECLARACOES: readonly Declaracao[] = [
         ],
       },
       equipe: {
-        titulo: "Quem faz",
+        titulo: "Cada parte",
         itens: [
           { titulo: "Recepção", texto: "Anota o que você pediu." },
           { titulo: "Banho", texto: "Lava, seca e escova." },

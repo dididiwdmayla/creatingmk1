@@ -11,7 +11,8 @@ import type { DemoData, DemoServico } from "@/lib/demos/types";
  *    de função, nunca de quantas pessoas são.
  * 3. **No máximo uma frase bem-humorada por página.**
  * 4. Preços na escada 99/199/499/999, sempre "a partir de"; são ponto de partida
- *    para o operador. "Banho e tosa" nunca sai mais caro que a soma.
+ *    para o operador. A tosa avulsa é a higiênica (99); a completa só vem com o
+ *    banho (199), senão um dos dois sairia de graça na soma.
  * 5. A galeria não inventa nome de bicho: a legenda só existe se o operador
  *    escrever.
  * 6. `numeros` e `depoimentos` nascem vazios. `hero.itens` também: é onde
@@ -19,7 +20,7 @@ import type { DemoData, DemoServico } from "@/lib/demos/types";
  */
 const CATALOGO: readonly (readonly [nome: string, precoValor: number])[] = [
   ["Banho", 99],
-  ["Tosa", 199],
+  ["Tosa higiênica", 99],
   ["Banho e tosa", 199],
   ["Patas e unhas", 99],
   ["Hidratação", 99],
@@ -42,8 +43,8 @@ export const PETSHOP_EXEMPLO: DemoData = {
   slogan: "Banho e tosa para cachorro e gato.",
   servicos: servicos([
     "Lava, seca e escova.",
-    "Na máquina ou na tesoura, no comprimento que você pedir.",
-    "Os dois na mesma visita.",
+    "Barriga e região íntima.",
+    "Banho completo e corte do pelo todo.",
     "Corte das unhas e aparo do pelo entre os dedos.",
     "Para pelo seco, sem brilho ou que embola fácil.",
     "Tira o pelo solto e desfaz os nós.",
@@ -64,12 +65,12 @@ export const PETSHOP_EXEMPLO: DemoData = {
       rotulo: "Serviços",
       titulo: "O que ele precisa?",
       texto: "O valor final depende do porte e da pelagem.",
-      cta: "Marcar no WhatsApp",
+      cta: "Continuar",
     },
     pedido: {
       rotulo: "Marcar horário",
-      titulo: "Monte o pedido",
-      texto: "Diga quem vem, o porte e o serviço. A mensagem sai escrita.",
+      titulo: "Confira e mande",
+      texto: "O que você já marcou está aqui. Diga o porte e mande. Dia e hora a gente combina na conversa.",
       cta: "Mandar no WhatsApp",
     },
     comoFunciona: {
@@ -85,7 +86,7 @@ export const PETSHOP_EXEMPLO: DemoData = {
     depoimentos: { rotulo: "Depoimentos", titulo: "Quem já trouxe" },
     equipe: {
       rotulo: "Quem cuida",
-      titulo: "Quem cuida dele",
+      titulo: "Cuidado em cada parte",
       itens: [
         { titulo: "Recepção", texto: "Recebe, ouve o que você quer e anota." },
         { titulo: "Banho", texto: "Cuida da água, do shampoo e da orelha." },

@@ -49,24 +49,19 @@ const MEDIDAS: Record<string, readonly [number, number]> = {
   "equipe-3": [800, 800],
   "equipe-4": [800, 800],
 };
-/** O mesmo, das fotos sem fundo de /demos/petshop/recorte. */
+/** O mesmo, das duas fotos sem fundo de /demos/petshop/recorte. */
 const RECORTES: Record<string, readonly [number, number]> = {
   hero: [828, 1100],
   "galeria-1": [539, 720],
-  "galeria-2": [720, 631],
-  "galeria-3": [643, 720],
-  "galeria-4": [426, 720],
-  "galeria-5": [707, 720],
-  "galeria-6": [412, 597],
 };
 const QUADRADA = [1000, 1000] as const;
 const GALERIA = 6;
 const PASTA = "/demos/petshop/";
 
 /** Foto de cada serviço, na ordem; os que não têm slot próprio repetem outra. */
-const FOTO_DO_SERVICO = ["servico-1", "servico-2", "servico-3", "servico-4", "hero", "equipe-3"];
+const FOTO_DO_SERVICO = ["servico-1", "servico-2", "servico-3", "servico-4", "galeria-4", "galeria-1"];
 /** Foto de cada etapa da visita. */
-const FOTO_DA_ETAPA = ["equipe-1", "servico-1", "equipe-3", "galeria-4"];
+const FOTO_DA_ETAPA = ["equipe-1", "equipe-2", "servico-2", "galeria-4"];
 /** Um bicho de cada porte. */
 const FOTO_DO_PORTE = { pequeno: "galeria-6", medio: "galeria-2", grande: "galeria-4" } as const;
 
@@ -322,9 +317,9 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
     },
   ].filter((d): d is { slot: string; rotulo: string; valor: string; href?: string } => Boolean(d));
 
-  const fotosDosServicos = (classe: string) => (
+  const fotosDosServicos = (classe: string, numeros: readonly number[]) => (
     <div className={classe}>
-      {[1, 2, 3, 4].map((n) => (
+      {numeros.map((n) => (
         <Quadro key={n} slot={`servico-${n}`} {...comum} />
       ))}
     </div>
@@ -347,12 +342,12 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
     visita: () => (
       <>
         <figure className="pf-chega">
-          <Quadro slot="servico-3" {...comum} eager repetida classe="pf-cheia" />
-          <figcaption>{f.chega}</figcaption>
+          <Quadro slot="servico-1" {...comum} eager classe="pf-cheia" />
+          <figcaption>{f.banho}</figcaption>
         </figure>
         <figure className="pf-sai">
           <Quadro slot="hero" {...comum} eager classe="pf-cheia" />
-          <figcaption>{f.sai}</figcaption>
+          <figcaption>{f.tosa}</figcaption>
         </figure>
       </>
     ),
@@ -361,8 +356,10 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
         <ul>
           {data.servicos.slice(0, 3).map((servico, i) => (
             <li key={i}>
-              <span>{servico.nome}</span>
+              <CaixaDoServico i={i} id={`pf-abertura-servico-${i}`} />
+              <label htmlFor={`pf-abertura-servico-${i}`}>{servico.nome}</label>
               {preco(servico)}
+              <span className="pf-visto" aria-hidden="true" />
             </li>
           ))}
         </ul>
@@ -438,7 +435,6 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
     faixa: () =>
       (s.faixa?.itens?.length ?? 0) > 0 && (
         <section {...secao("faixa")}>
-          {desenho === "olhar" && fotosDosServicos("pf-maos")}
           <ul className="pf-faixa-lista">
             {s.faixa.itens!.map((it, i) => (
               <li key={i} data-demo-slot={`secoes.faixa.itens.${i}.titulo`}>
@@ -484,16 +480,17 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
               {titulo("servicos")}
               {desenho === "escolha" && <ParaQuem />}
               {lide("servicos")}
-              {desenho === "tabela" && <Recorte slot="galeria-6" {...comum} repetida classe="pf-senta" />}
+              {desenho === "tabela" && <Recorte slot="galeria-1" {...comum} repetida classe="pf-senta" />}
             </div>
+            {desenho === "visita" && fotosDosServicos("pf-par", [3, 4])}
             <ul className="pf-servicos-lista">
               {data.servicos.map((servico, i) => {
-                const slot = desenho === "olhar" ? `galeria-${(i % GALERIA) + 1}` : FOTO_DO_SERVICO[i];
+                const slot = FOTO_DO_SERVICO[i];
                 const textoNome = <span data-demo-slot={`servicos.${i}.nome`}>{servico.nome}</span>;
                 return (
                   <li key={i} style={{ "--i": i } as CSSProperties}>
                     {marcavel && <CaixaDoServico i={i} id={`pf-servico-${i}`} />}
-                    {desenho !== "tabela" && slot && (
+                    {(desenho === "escolha" || desenho === "olhar") && slot && (
                       <Quadro
                         slot={slot}
                         {...comum}
@@ -517,8 +514,16 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
                 );
               })}
             </ul>
-            <div className="pf-acoes">{botao("servicos")}</div>
-            {desenho === "tabela" && fotosDosServicos("pf-celulas")}
+            <div className="pf-acoes">
+              {visiveis.includes("pedido") && s.servicos?.cta ? (
+                <a href="#pedido" data-demo-slot="secoes.servicos.cta" className="pf-botao">
+                  {s.servicos.cta}
+                </a>
+              ) : (
+                botao("servicos")
+              )}
+            </div>
+            {desenho === "tabela" && fotosDosServicos("pf-celulas", [1, 2, 3, 4])}
           </div>
         </section>
       );
@@ -660,7 +665,6 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
       ),
 
     galeria: () => {
-      const Foto = desenho === "tabela" ? Recorte : Quadro;
       return (
         <section {...secao("galeria")}>
           <div className="pf-caixa">
@@ -673,7 +677,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
                 if (!data.imagens[slot] && !it?.titulo) return null;
                 return (
                   <li key={i}>
-                    <Foto slot={slot} {...comum} />
+                    <Quadro slot={slot} {...comum} />
                     {it?.titulo && <div className="pf-legenda">{item("galeria", i, it)}</div>}
                   </li>
                 );
@@ -700,7 +704,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
     contato: () =>
       s.contato && (
         <section {...secao("contato")}>
-          {desenho === "olhar" && <Quadro slot="galeria-1" {...comum} repetida classe="pf-fatia" />}
+          {desenho === "olhar" && <Quadro slot="galeria-5" {...comum} repetida classe="pf-fatia" />}
           <div className="pf-caixa">
             {titulo("contato")}
             {dados.length > 0 && (

@@ -1,7 +1,7 @@
 /**
- * `visita`: a página conta a visita. Abre com "chega assim" em cima e "sai
- * assim" embaixo, com o nome no meio; no como funciona, cada etapa é uma foto
- * de tela inteira que cobre a anterior ao rolar. Branco e um verde só.
+ * `visita`: a página conta a visita. Abre com a foto do banho em cima e a da tosa
+ * embaixo, com o nome no meio; no como funciona, cada etapa é uma foto
+ * de tela inteira que cobre a anterior ao rolar. Branco e verde-escuro.
  */
 export const VISITA_CSS = `
 .pf { --av: .68; }
@@ -16,7 +16,7 @@ export const VISITA_CSS = `
 .pf .pf-hero figure { margin: 0; }
 .pf .pf-hero figcaption { position: absolute; left: 0; bottom: 0; padding: .4rem .9rem .4rem var(--goteira); background: var(--d-bloco); color: var(--d-bloco-ink); font-weight: 700; }
 .pf .pf-chega figcaption { padding-block: .5rem 0; }
-.pf .pf-chega [data-pf-padrao] img { object-position: 100% 30%; }
+.pf .pf-chega [data-pf-padrao] img { object-position: 80% 28%; }
 .pf .pf-topo { grid-row: 1; }
 .pf .pf-chega { grid-row: 2; }
 .pf .pf-hero .pf-nome-caixa { grid-row: 3; }
@@ -43,7 +43,8 @@ export const VISITA_CSS = `
 /* Etapas: cada uma gruda no alto e a seguinte passa por cima. */
 .pf .pf-comoFunciona { padding-bottom: 0; }
 .pf .pf-etapas { margin: 1.5rem calc(50% - 50vw) 0; }
-.pf .pf-etapas li { position: sticky; top: 0; display: grid; grid-template-rows: 1fr auto; height: min(51svh, 30rem); background: var(--d-bg); }
+.pf .pf-etapas li { position: sticky; top: 0; display: grid; grid-template-rows: 1fr auto; height: min(50svh, 30rem); background: var(--d-bg); }
+.pf .pf-etapas [data-pf-slot="equipe-2"][data-pf-padrao] img { object-position: 45% 8%; }
 .pf .pf-etapa-texto { display: grid; grid-template-columns: auto 1fr; gap: 1rem; min-height: 7.4rem; padding: 1.1rem var(--goteira) 1.3rem; background: var(--d-bg); }
 .pf .pf-etapas li:nth-child(even) .pf-etapa-texto { background: var(--d-bg-alt); }
 .pf .pf-etapas li:last-child .pf-etapa-texto { background: var(--d-bloco); color: var(--d-bloco-ink); }
@@ -53,27 +54,31 @@ export const VISITA_CSS = `
 .pf .pf-item-texto { margin-top: .25rem; color: var(--d-muted); }
 .pf .pf-item-sub { font-weight: 600; }
 
-.pf .pf-servicos-lista { margin-top: 1.4rem; }
-.pf .pf-servicos-lista li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1.1rem; row-gap: .6rem; padding-block: 1.1rem; border-top: 1px solid var(--d-border); }
-.pf .pf-servicos-lista .pf-quadro { grid-row: 1 / 3; width: 6.5rem; height: 100%; min-height: 8rem; }
-.pf .pf-servicos-lista li:not(:has(.pf-quadro)) { grid-template-columns: 0 1fr; column-gap: 0; }
-.pf .pf-servico-texto p { margin-top: .2rem; line-height: 1.35; color: var(--d-muted); }
-.pf .pf-servicos-lista li { grid-template-columns: 6.5rem 1fr auto; }
-.pf .pf-servico-texto { grid-column: 2 / 4; }
-.pf .pf-preco { display: grid; align-self: end; }
-.pf .pf-preco b { font-size: 1.3rem; }
-.pf .pf-marcar { grid-column: 3; align-self: end; border: 2px solid var(--d-accent); color: var(--d-accent); }
+.pf .pf-servicos .pf-caixa { display: flex; flex-direction: column; }
+.pf .pf-par { display: grid; grid-template-columns: 1.25fr 1fr; gap: .5rem; height: 11.5rem; margin-top: 1.3rem; }
+/* Sem miniatura: o nome grande, o preço e o botão na mesma linha de leitura. */
+.pf .pf-servicos-lista { margin-top: .6rem; }
+.pf .pf-servicos-lista li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; row-gap: .35rem; align-items: center; padding-block: 1rem 1.05rem; }
+.pf .pf-servicos-lista li + li { border-top: 1px solid var(--d-border); }
+.pf .pf-servico-texto { grid-column: 1 / -1; }
+.pf .pf-servico-texto h3 { font-size: 1.6rem; }
+.pf .pf-servico-texto p { margin-top: .15rem; line-height: 1.35; color: var(--d-muted); }
+.pf .pf-preco b { font-size: 1.35rem; }
+.pf .pf-marcar { background: var(--d-accent); color: var(--d-accent-ink); }
 .pf .pf-servicos .pf-acoes { display: none; }
 
 /* A ficha: papel branco com fio verde sobre o fundo claro. */
 .pf .pf-pedido { background: var(--d-bg-alt); }
 .pf .pf-ficha { margin-top: 1.4rem; border: 2px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-bg-elev); overflow: hidden; }
-.pf .pf-grupo { padding: .9rem 1rem 1rem; border-bottom: 1px solid var(--d-border); }
-.pf .pf-grupo legend { float: left; width: 100%; margin-bottom: .55rem; font-weight: 700; }
-.pf .pf-grupo > div { clear: both; display: flex; flex-wrap: wrap; gap: .5rem; }
-.pf .pf-grupo:not(.pf-grupo-servicos) > div > * { flex: 1; }
-.pf .pf-opcao-nome { display: grid; place-items: center; min-height: 2.9rem; padding: .3rem .9rem; border-radius: 2rem; background: var(--d-bg-alt); font-weight: 600; transition: background .18s, color .18s; }
-.pf .pf-opcao :checked + label .pf-opcao-nome { background: var(--d-accent); color: var(--d-accent-ink); }
+.pf .pf-grupo { padding: .9rem 1rem .55rem; border-bottom: 1px solid var(--d-border); }
+.pf .pf-grupo legend { float: left; width: 100%; margin-bottom: .1rem; color: var(--d-muted); }
+.pf .pf-grupo > div { clear: both; display: grid; grid-template-columns: 1fr 1fr; }
+.pf .pf-grupo-porte > div { grid-template-columns: repeat(3, auto); }
+/* Quadradinho de ficha, preenchido quando marcado. */
+.pf .pf-opcao-nome { display: flex; align-items: center; gap: .55rem; min-height: 2.9rem; font-weight: 600; line-height: 1.2; }
+.pf .pf-opcao-nome::before { content: ""; flex: none; box-sizing: border-box; width: 1.3rem; height: 1.3rem; border: 2px solid var(--d-accent); }
+.pf .pf-opcao :checked + label .pf-opcao-nome { color: var(--d-accent); font-weight: 700; }
+.pf .pf-opcao :checked + label .pf-opcao-nome::before { background: var(--d-accent); box-shadow: inset 0 0 0 3px var(--d-bg-elev); }
 .pf .pf-envio { padding: 1.1rem 1rem 1rem; background: var(--d-bloco); color: var(--d-bloco-ink); }
 .pf .pf-mensagem { margin-top: .3rem; font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
 .pf .pf-envio .pf-botao { width: 100%; margin-top: 1rem; background: var(--d-bg-elev); color: var(--d-accent); }
@@ -115,6 +120,7 @@ export const VISITA_CSS = `
 .pf .pf-contato .pf-botao { background: var(--d-bg-elev); color: var(--d-accent); }
 .pf .pf-rodape { margin-top: 2.2rem; }
 
+@media (min-width: 480px) { .pf .pf-equipe-lista .pf-quadro { aspect-ratio: 16 / 9; } }
 @media (min-width: 1000px) {
   .pf .pf-hero { grid-template-columns: 1fr 1.15fr 1fr; grid-template-rows: auto 1fr auto auto 1fr; min-height: min(100svh, 56rem); }
   .pf .pf-topo { grid-column: 1 / -1; }
@@ -132,13 +138,14 @@ export const VISITA_CSS = `
   .pf .pf-passo { font-size: 8rem; }
   .pf .pf-etapa-texto h3 { font-size: 2.4rem; }
   .pf .pf-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
-  .pf .pf-servicos-lista li { grid-template-columns: 10rem 1fr auto; }
-  .pf .pf-servicos-lista .pf-quadro { width: 10rem; min-height: 10rem; }
+  .pf .pf-servicos-lista li:nth-child(2) { border-top: 0; }
+  .pf .pf-par { height: 24rem; gap: 1rem; }
   .pf .pf-ficha { display: grid; grid-template-columns: 1.3fr 1fr; }
   .pf .pf-escolhas .pf-grupo:last-child { border-bottom: 0; }
   .pf .pf-envio { display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; }
   .pf .pf-mensagem { font-size: 1.7rem; }
   .pf .pf-equipe-lista { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  .pf .pf-equipe-lista .pf-quadro { aspect-ratio: 5 / 4; }
   .pf .pf-galeria-lista { padding-inline: max(var(--goteira), calc(50vw - 38rem)); }
   .pf .pf-galeria-lista .pf-quadro { height: 30rem; }
   .pf .pf-diferenciais .pf-caixa { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; }
