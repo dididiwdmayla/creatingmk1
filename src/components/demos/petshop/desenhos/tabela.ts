@@ -6,8 +6,8 @@
 export const TABELA_CSS = `
 .pf { --av: .45; --fio: 4px solid var(--d-text); }
 .pf .pf-secao { padding-block: var(--d-sec-y); }
-.pf .pf-titulo { font-size: clamp(3.6rem, 18vw, 9rem); font-weight: 900; line-height: .84; letter-spacing: -.01em; text-transform: uppercase; }
-.pf h3 { font-size: 2.1rem; font-weight: 800; line-height: .95; }
+.pf .pf-titulo { font-size: calc(clamp(3.6rem, 18vw, 9rem) * var(--letra)); font-weight: 900; line-height: .84; letter-spacing: -.01em; text-transform: uppercase; }
+.pf h3 { font-size: calc(2.1rem * var(--letra)); font-weight: 800; line-height: .95; }
 .pf .pf-lide { margin-top: .7rem; font-size: 1.1rem; }
 
 .pf .pf-hero { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 5.2rem; }
@@ -22,7 +22,7 @@ export const TABELA_CSS = `
 .pf .pf-amostra ul { display: grid; grid-auto-rows: 1fr; }
 .pf .pf-amostra li { display: grid; align-content: center; }
 .pf .pf-amostra li + li { border-top: 2px solid var(--d-text); }
-.pf .pf-amostra li { font-family: var(--d-display); font-weight: 800; font-size: 1.55rem; line-height: 1; }
+.pf .pf-amostra li { font-family: var(--d-display); font-weight: 800; font-size: max(1.05rem, calc(1.55rem * var(--letra))); line-height: 1; }
 .pf .pf-amostra li { position: relative; grid-template-columns: 1fr auto; column-gap: .5rem; margin-left: calc(-1 * var(--goteira)); padding-left: var(--goteira); transition: background .15s, color .15s; }
 .pf .pf-amostra li > * { grid-column: 1; }
 .pf .pf-amostra li > .pf-visto { grid-area: 1 / 2 / 3 / 3; width: 1.4rem; height: 1.4rem; margin-right: .5rem; }
@@ -36,7 +36,7 @@ export const TABELA_CSS = `
 }
 .pf .pf-hero > .pf-acoes { margin-top: .9rem; }
 .pf .pf-hero .pf-botao { width: 100%; }
-.pf .pf-botao { font-family: var(--d-display); font-size: 1.65rem; font-weight: 800; letter-spacing: .005em; }
+.pf .pf-botao { font-family: var(--d-display); font-size: max(1.05rem, calc(1.65rem * var(--letra))); font-weight: 800; letter-spacing: .005em; }
 
 /* A tabela. */
 .pf .pf-servicos { padding-bottom: 0; }
@@ -48,11 +48,11 @@ export const TABELA_CSS = `
 .pf .pf-servicos-lista li { display: grid; grid-template-columns: 1fr auto; column-gap: .6rem; row-gap: .3rem; align-items: start; padding: .85rem max(var(--goteira), calc(50vw - 38rem)) .9rem; border-bottom: 2px solid var(--d-text); transition: background .15s, color .15s; }
 .pf .pf-servico-texto { display: contents; }
 .pf .pf-servico-texto p { grid-area: 2 / 1; }
-.pf .pf-servico-texto h3 { grid-area: 1 / 1; font-size: clamp(2.4rem, 11.8vw, 5.4rem); font-weight: 900; line-height: .86; text-transform: uppercase; }
+.pf .pf-servico-texto h3 { grid-area: 1 / 1; font-size: calc(clamp(2.4rem, 11.8vw, 5.4rem) * var(--letra)); font-weight: 900; line-height: .86; text-transform: uppercase; }
 .pf .pf-servico-texto p { line-height: 1.3; }
 .pf .pf-preco { display: grid; justify-items: end; }
 .pf .pf-servicos-lista .pf-preco { grid-area: 2 / 2; }
-.pf .pf-servicos-lista .pf-preco b { font-family: var(--d-display); font-size: 2rem; font-weight: 900; line-height: .95; }
+.pf .pf-servicos-lista .pf-preco b { font-family: var(--d-display); font-size: max(1.05rem, calc(2rem * var(--letra))); font-weight: 900; line-height: .95; }
 .pf .pf-visto { grid-area: 1 / 2; justify-self: end; align-self: center; box-sizing: border-box; width: 1.7rem; height: 1.7rem; border: 3px solid currentColor; }
 .pf li:has(:checked) > .pf-visto { background: currentColor; box-shadow: inset 0 0 0 .2rem var(--d-bloco); }
 .pf .pf-servicos-lista li:has(:checked) { background: var(--d-bloco); color: var(--d-bloco-ink); }
@@ -70,21 +70,21 @@ export const TABELA_CSS = `
 .pf .pf-grupo-servicos .pf-opcao:nth-child(even) .pf-opcao-nome { border-left: 2px solid var(--d-text); }
 .pf .pf-grupo-servicos .pf-opcao:nth-child(n+3) .pf-opcao-nome { border-top: 2px solid var(--d-text); }
 .pf .pf-grupo-servicos .pf-opcao-nome { padding-left: var(--goteira); }
-.pf .pf-opcao-nome { display: grid; align-items: center; min-height: 3rem; padding: .3rem .8rem; font-family: var(--d-display); font-size: 1.55rem; font-weight: 800; line-height: .95; transition: background .15s, color .15s; }
-.pf .pf-grupo:not(.pf-grupo-servicos) .pf-opcao-nome { min-height: 4.2rem; justify-items: center; font-size: 2.3rem; font-weight: 900; border-top: 2px solid var(--d-text); }
+.pf .pf-opcao-nome { display: grid; align-items: center; min-height: 3rem; padding: .3rem .8rem; font-family: var(--d-display); font-size: max(1.05rem, calc(1.55rem * var(--letra))); font-weight: 800; line-height: .95; transition: background .15s, color .15s; }
+.pf .pf-grupo:not(.pf-grupo-servicos) .pf-opcao-nome { min-height: 4.2rem; justify-items: center; font-size: calc(2.3rem * var(--letra)); font-weight: 900; border-top: 2px solid var(--d-text); }
 .pf .pf-grupo:not(.pf-grupo-servicos) .pf-opcao + .pf-opcao .pf-opcao-nome { border-left: 2px solid var(--d-text); }
 .pf .pf-opcao :checked + label .pf-opcao-nome { background: var(--d-bloco); color: var(--d-bloco-ink); }
 .pf .pf-envio { margin-top: 1.5rem; }
-.pf .pf-mensagem { margin-top: .3rem; font-family: var(--d-display); font-size: 2.3rem; font-weight: 800; line-height: .98; }
+.pf .pf-mensagem { margin-top: .3rem; font-family: var(--d-display); font-size: calc(2.3rem * var(--letra)); font-weight: 800; line-height: .98; }
 .pf .pf-envio .pf-botao { width: 100%; margin-top: 1.1rem; }
 
 .pf .pf-faixa { padding: 0; background: var(--d-bloco); color: var(--d-bloco-ink); }
-.pf .pf-faixa-lista { padding: 1.2rem var(--goteira); font-family: var(--d-display); font-size: clamp(2.3rem, 11vw, 4rem); font-weight: 800; line-height: 1; }
+.pf .pf-faixa-lista { padding: 1.2rem var(--goteira); font-family: var(--d-display); font-size: calc(clamp(2.3rem, 11vw, 4rem) * var(--letra)); font-weight: 800; line-height: 1; }
 .pf .pf-faixa-lista li + li { margin-top: .35rem; }
 
 .pf .pf-etapas { margin-top: 1.4rem; border-top: var(--fio); }
 .pf .pf-etapa-texto { display: grid; grid-template-columns: 3.4rem 1fr; padding-block: .9rem; border-bottom: 2px solid var(--d-text); }
-.pf .pf-passo { font-family: var(--d-display); font-size: 4rem; font-weight: 900; line-height: .8; }
+.pf .pf-passo { font-family: var(--d-display); font-size: calc(4rem * var(--letra)); font-weight: 900; line-height: .8; }
 .pf .pf-item-texto { margin-top: .3rem; }
 .pf .pf-item-sub { font-weight: 700; }
 
@@ -106,20 +106,20 @@ export const TABELA_CSS = `
 
 .pf .pf-numeros-lista { display: grid; gap: .8rem; }
 .pf .pf-numeros-lista li { display: flex; align-items: baseline; gap: .8rem; border-bottom: 2px solid var(--d-text); }
-.pf .pf-numeros-lista b { font-family: var(--d-display); font-size: 4.6rem; font-weight: 900; line-height: .9; }
+.pf .pf-numeros-lista b { font-family: var(--d-display); font-size: calc(4.6rem * var(--letra)); font-weight: 900; line-height: .9; }
 .pf .pf-falas { margin-top: 1.4rem; border-top: var(--fio); }
 .pf .pf-falas li { padding-block: 1.1rem; border-bottom: 2px solid var(--d-text); }
 .pf .pf-falas blockquote { font-size: 1.25rem; line-height: 1.35; }
 .pf .pf-fala-autor { display: grid; margin-top: .6rem; }
 
 .pf .pf-ctaFinal { background: var(--d-bloco); color: var(--d-bloco-ink); }
-.pf .pf-ctaFinal .pf-titulo { font-size: clamp(4.6rem, 25vw, 15rem); line-height: .94; }
+.pf .pf-ctaFinal .pf-titulo { font-size: calc(clamp(4.6rem, 25vw, 15rem) * var(--letra)); line-height: .94; }
 .pf .pf-ctaFinal .pf-botao { width: 100%; margin-top: 1.3rem; background: var(--d-bg); color: var(--d-text); }
 
 .pf .pf-contato { padding-bottom: 1.6rem; }
 .pf .pf-dados { margin-top: 1.2rem; border-top: var(--fio); }
 .pf .pf-dados > div { padding-block: .7rem; border-bottom: 2px solid var(--d-text); }
-.pf .pf-dados dd { font-family: var(--d-display); font-size: 1.8rem; font-weight: 800; line-height: 1.02; }
+.pf .pf-dados dd { font-family: var(--d-display); font-size: calc(1.8rem * var(--letra)); font-weight: 800; line-height: 1.02; }
 .pf .pf-contato .pf-acoes { margin-top: 1.3rem; }
 .pf .pf-rodape { margin-top: 1.8rem; }
 
@@ -136,21 +136,21 @@ export const TABELA_CSS = `
   .pf .pf-amostra { grid-area: 1 / 2 / 5 / 3; grid-template-columns: 36% 1fr; margin: 3rem 0 -2.5rem; border-bottom: 0; border-left: var(--fio); padding-left: 2rem; }
   .pf .pf-amostra .pf-recorte img { height: 108%; }
   .pf .pf-amostra ul { padding-bottom: 2rem; }
-  .pf .pf-amostra li { font-size: 2.2rem; }
+  .pf .pf-amostra li { font-size: calc(2.2rem * var(--letra)); }
   .pf .pf-servicos-topo { grid-template-columns: 1fr 16rem; }
   .pf .pf-servicos-topo > .pf-senta { height: 20rem; }
   .pf .pf-servicos-lista li { grid-template-columns: 1.3fr 1fr 13.5rem 1.7rem; column-gap: 2rem; align-items: center; }
   .pf .pf-servico-texto p { grid-area: 1 / 2; }
   .pf .pf-servicos-lista .pf-preco { grid-area: 1 / 3; }
   .pf .pf-visto { grid-area: 1 / 4; }
-  .pf .pf-servicos-lista .pf-preco b { font-size: 3.6rem; }
+  .pf .pf-servicos-lista .pf-preco b { font-size: calc(3.6rem * var(--letra)); }
   .pf .pf-servicos .pf-botao, .pf .pf-envio .pf-botao { width: auto; padding-inline: 2.6rem; }
   .pf .pf-ficha { display: grid; grid-template-columns: 1.3fr 1fr; gap: 4rem; align-items: end; }
   .pf .pf-escolhas { margin-inline: 0; }
   .pf .pf-grupo legend { padding-inline: 0; }
   .pf .pf-grupo-servicos > div { grid-template-columns: 1fr 1fr; }
   .pf .pf-grupo-servicos .pf-opcao-nome { padding-left: .8rem; }
-  .pf .pf-mensagem { font-size: 3.4rem; line-height: .95; }
+  .pf .pf-mensagem { font-size: calc(3.4rem * var(--letra)); line-height: .95; }
   .pf .pf-faixa-lista { display: flex; justify-content: space-around; gap: 2rem; }
   .pf .pf-faixa-lista li + li { margin: 0; }
   .pf .pf-galeria-lista .pf-quadro { height: 26vw; }

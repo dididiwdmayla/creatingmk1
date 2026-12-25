@@ -117,7 +117,7 @@ const DECLARACOES: readonly Declaracao[] = [
       hero: {
         texto: "Cachorro e gato, com hora marcada.",
         cta: "Marcar horário",
-        ctaSecundaria: "Ver serviços e preços",
+        ctaSecundaria: "Ver preços",
       },
       servicos: { titulo: "Serviços e preços" },
       faixa: { itens: [{ titulo: "Banho e tosa" }, { titulo: "Para cães e gatos" }, { titulo: "Só com hora marcada" }] },

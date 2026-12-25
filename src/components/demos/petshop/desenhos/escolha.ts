@@ -99,7 +99,7 @@ export const ESCOLHA_CSS = `
 .pf .pf-equipe-texto { padding: .8rem .2rem 0; }
 
 /* Duas colunas desencontradas. */
-.pf .pf-galeria { background: var(--d-bg-elev); padding-top: 0; }
+.pf .pf-galeria { background: var(--d-bg-elev); }
 .pf .pf-galeria-lista { columns: 2; column-gap: .5rem; margin-top: 1.4rem; }
 .pf .pf-galeria-lista li { break-inside: avoid; margin-bottom: .5rem; }
 .pf .pf-galeria-lista .pf-quadro { aspect-ratio: 1; border-radius: var(--r); }
@@ -121,8 +121,7 @@ export const ESCOLHA_CSS = `
 .pf .pf-falas blockquote { font-size: 1.2rem; line-height: 1.35; }
 .pf .pf-fala-autor { display: grid; margin-top: .8rem; }
 
-.pf .pf-ctaFinal { padding-top: calc(var(--d-sec-y) * .4); }
-.pf .pf-diferenciais + *, .pf .pf-ctaFinal { background: var(--d-bg); }
+.pf .pf-ctaFinal { background: var(--d-bg); }
 .pf .pf-ctaFinal .pf-titulo { font-size: clamp(3.2rem, 15vw, 7rem); }
 .pf .pf-ctaFinal .pf-botao { width: 100%; margin-top: 1.4rem; font-size: 1.2rem; min-height: 4rem; }
 

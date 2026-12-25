@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
+import { PETSHOP_DESENHOS } from "@/components/demos/petshop/desenhos";
 import { frasesDoPet } from "@/components/demos/petshop/frases";
 import { montarDemoData } from "../montar";
 import { getSkin, getTheme } from "../registry";
@@ -226,4 +227,24 @@ it("o exemplo não inventa número, pessoa nem serviço que ninguém disse que e
       expect(s.descricao).toBeTruthy();
     }
   }
+});
+
+it("cor escolhida no editor só entra como fundo com a tinta dela, nunca como letra sobre fundo fixo", () => {
+  for (const [nome, folha] of Object.entries(PETSHOP_DESENHOS)) {
+    for (const regra of folha.split("\n").filter((l) => l.includes("var(--d-accent)"))) {
+      expect(regra, nome).toMatch(/background: var\(--d-accent\); color: var\(--d-accent-ink\)|background: var\(--d-accent-ink\); color: var\(--d-accent\)/);
+    }
+  }
+});
+
+it("fonte larga escolhida no editor entra menor na `tabela`, e só nela", () => {
+  const base = montarDemoData(exemploDaSkin(skin, "tabela"), lead, undefined, skin.id);
+  const letra = (id: string, display?: string) => {
+    const theme = getTheme(skin, id);
+    const doc = abrir(base, display ? { ...theme, fontes: { ...theme.fontes, display } } : theme);
+    return doc.querySelector(".pf")!.getAttribute("style")!.match(/--letra:([\d.]+)/)![1];
+  };
+  expect(letra("tabela")).toBe("1");
+  expect(Number(letra("tabela", "var(--font-demo-playfair), serif"))).toBeLessThan(0.7);
+  expect(letra("escolha", "var(--font-demo-playfair), serif")).toBe("1");
 });

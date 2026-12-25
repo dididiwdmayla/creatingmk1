@@ -46,7 +46,7 @@
  *
  * Uso:
  *   node scripts/qa-cls.mjs                  # as três telas, PORTÃO ligado
- *   node scripts/qa-cls.mjs --so=skins
+ *   node scripts/qa-cls.mjs --so=skins [--skin=<id>]
  *   node scripts/qa-cls.mjs --so=editor
  *   node scripts/qa-cls.mjs --so=app
  *   node scripts/qa-cls.mjs --sem-portao      # só mede e reporta
@@ -583,7 +583,7 @@ async function main() {
       // default — a troca de composição/fonte é exatamente onde o CLS de
       // uma variante pode divergir das outras três (mesmo raciocínio do
       // §13, D8, do plano da tatuagem-pigmento-vivo).
-      for (const skin of SKINS) {
+      for (const skin of SKINS.filter((id) => !opcao("skin") || id === opcao("skin"))) {
         const variantes = VARIANTES_POR_SKIN[skin];
         for (const preset of variantes ?? [undefined]) {
           const url = `${BASE}/interno/demo-qa?skin=${skin}&imagens=foto&intro=0${preset ? `&preset=${preset}` : ""}`;

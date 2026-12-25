@@ -8,7 +8,7 @@ trabalho: `claude/epic-wright-v1lixk`, a partir da padrão
 
 - [x] Item 1: base nova, `escolha` e `olhar`
 - [x] Item 2: `visita`, `tabela` e a prova de olhar
-- [ ] Item 3: textos, demos salvas, listas, testes
+- [x] Item 3: textos, demos salvas, listas, testes
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
@@ -92,3 +92,11 @@ até a mensagem; "Q" longe da linha de baixo; cão azulado (`galeria-2`) em cor 
 
 **Fica como está:** o esqueleto comum (mesmas seções e campos) é do contrato, e
 as fotos são as mesmas quinze nas quatro.
+
+## Achados do teste com demo antiga
+
+Com destaque amarelo, título em Playfair e outra ordem de seções: a `visita`
+escrevia texto na cor de destaque (amarelo sobre branco) e agora só a usa como
+fundo; a `tabela`, medida para letra estreita, estourava com fonte larga e agora
+encolhe os títulos (`--letra`); a `escolha` tirava o respiro da galeria contando
+com a vizinha.

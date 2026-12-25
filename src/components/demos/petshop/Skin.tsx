@@ -191,6 +191,8 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
     "--maior": medido.maior,
     "--folga": fonteTrocada ? (desenho === "tabela" ? 1.9 : 1.3) : 1,
     "--espaco": heroTitulo.espacamento,
+    // A `tabela` é medida para letra estreita; fonte larga escolhida no editor entra menor.
+    "--letra": desenho === "tabela" && !fontes.display.includes("--font-pf-display") ? 0.58 : 1,
   } as CSSProperties;
 
   // Por onde se marca: WhatsApp → telefone → WhatsApp sem número, que abre com

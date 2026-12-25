@@ -3,6 +3,8 @@
  * embaixo, com o nome no meio; no como funciona, cada etapa é uma foto
  * de tela inteira que cobre a anterior ao rolar. Branco e verde-escuro.
  */
+/* O destaque só pinta fundo de botão, sempre com a tinta dele: o resto é do bloco,
+   para continuar legível com qualquer cor escolhida no editor. */
 export const VISITA_CSS = `
 .pf { --av: .68; }
 .pf .pf-secao { padding-block: var(--d-sec-y); }
@@ -11,7 +13,7 @@ export const VISITA_CSS = `
 .pf .pf-lide { margin-top: .7rem; font-size: 1.1rem; color: var(--d-muted); }
 
 /* Abertura: foto, bloco verde com o nome, foto. */
-.pf .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(8.5rem, 1fr) auto auto auto minmax(15rem, 1.8fr); min-height: 100svh; background: var(--d-bloco); color: var(--d-bloco-ink); }
+.pf .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(8.5rem, 22svh) auto auto auto minmax(15rem, 1fr); min-height: 100svh; background: var(--d-bloco); color: var(--d-bloco-ink); }
 .pf .pf-chega, .pf .pf-sai { position: relative; display: grid; min-height: 0; }
 .pf .pf-hero figure { margin: 0; }
 .pf .pf-hero figcaption { position: absolute; left: 0; bottom: 0; padding: .4rem .9rem .4rem var(--goteira); background: var(--d-bloco); color: var(--d-bloco-ink); font-weight: 700; }
@@ -31,7 +33,7 @@ export const VISITA_CSS = `
 .pf .pf-hero-texto { margin-top: .7rem; }
 .pf .pf-slogan { font-size: 1.15rem; line-height: 1.3; }
 .pf .pf-hero .pf-acoes { margin-block: .9rem 1.1rem; }
-.pf .pf-hero .pf-botao { background: var(--d-bg-elev); color: var(--d-accent); }
+.pf .pf-hero .pf-botao { background: var(--d-bg-elev); color: var(--d-bloco); }
 @keyframes pf-abre { from { transform: scale(1.12); } to { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .pf:not([data-d-anim="nenhuma"]) .pf-sai img { animation: pf-abre 1.4s cubic-bezier(.2, .8, .2, 1) both; }
@@ -43,7 +45,7 @@ export const VISITA_CSS = `
 /* Etapas: cada uma gruda no alto e a seguinte passa por cima. */
 .pf .pf-comoFunciona { padding-bottom: 0; }
 .pf .pf-etapas { margin: 1.5rem calc(50% - 50vw) 0; }
-.pf .pf-etapas li { position: sticky; top: 0; display: grid; grid-template-rows: 1fr auto; height: min(50svh, 30rem); background: var(--d-bg); }
+.pf .pf-etapas li { position: sticky; top: 0; display: grid; grid-template-rows: 1fr auto; height: min(49svh, 30rem); background: var(--d-bg); }
 .pf .pf-etapas [data-pf-slot="equipe-2"][data-pf-padrao] img { object-position: 45% 8%; }
 .pf .pf-etapa-texto { display: grid; grid-template-columns: auto 1fr; gap: 1rem; min-height: 7.4rem; padding: 1.1rem var(--goteira) 1.3rem; background: var(--d-bg); }
 .pf .pf-etapas li:nth-child(even) .pf-etapa-texto { background: var(--d-bg-alt); }
@@ -69,19 +71,19 @@ export const VISITA_CSS = `
 
 /* A ficha: papel branco com fio verde sobre o fundo claro. */
 .pf .pf-pedido { background: var(--d-bg-alt); }
-.pf .pf-ficha { margin-top: 1.4rem; border: 2px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-bg-elev); overflow: hidden; }
+.pf .pf-ficha { margin-top: 1.4rem; border: 2px solid var(--d-bloco); border-radius: var(--d-radius); background: var(--d-bg-elev); overflow: hidden; }
 .pf .pf-grupo { padding: .9rem 1rem .55rem; border-bottom: 1px solid var(--d-border); }
 .pf .pf-grupo legend { float: left; width: 100%; margin-bottom: .1rem; color: var(--d-muted); }
-.pf .pf-grupo > div { clear: both; display: grid; grid-template-columns: 1fr 1fr; }
+.pf .pf-grupo > div { clear: both; display: grid; grid-template-columns: 1fr 1fr; column-gap: .6rem; }
 .pf .pf-grupo-porte > div { grid-template-columns: repeat(3, auto); }
 /* Quadradinho de ficha, preenchido quando marcado. */
 .pf .pf-opcao-nome { display: flex; align-items: center; gap: .55rem; min-height: 2.9rem; font-weight: 600; line-height: 1.2; }
-.pf .pf-opcao-nome::before { content: ""; flex: none; box-sizing: border-box; width: 1.3rem; height: 1.3rem; border: 2px solid var(--d-accent); }
-.pf .pf-opcao :checked + label .pf-opcao-nome { color: var(--d-accent); font-weight: 700; }
-.pf .pf-opcao :checked + label .pf-opcao-nome::before { background: var(--d-accent); box-shadow: inset 0 0 0 3px var(--d-bg-elev); }
+.pf .pf-opcao-nome::before { content: ""; flex: none; box-sizing: border-box; width: 1.3rem; height: 1.3rem; border: 2px solid var(--d-bloco); }
+.pf .pf-opcao :checked + label .pf-opcao-nome { color: var(--d-bloco); font-weight: 700; }
+.pf .pf-opcao :checked + label .pf-opcao-nome::before { background: var(--d-bloco); box-shadow: inset 0 0 0 3px var(--d-bg-elev); }
 .pf .pf-envio { padding: 1.1rem 1rem 1rem; background: var(--d-bloco); color: var(--d-bloco-ink); }
 .pf .pf-mensagem { margin-top: .3rem; font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
-.pf .pf-envio .pf-botao { width: 100%; margin-top: 1rem; background: var(--d-bg-elev); color: var(--d-accent); }
+.pf .pf-envio .pf-botao { width: 100%; margin-top: 1rem; background: var(--d-bg-elev); color: var(--d-bloco); }
 
 .pf .pf-equipe-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem .9rem; margin-top: 1.4rem; }
 .pf .pf-equipe-lista .pf-quadro { aspect-ratio: 5 / 4; }
@@ -104,9 +106,9 @@ export const VISITA_CSS = `
 
 .pf .pf-numeros-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 .pf .pf-numeros-lista li { display: grid; }
-.pf .pf-numeros-lista b { font-family: var(--d-display); font-size: 2.8rem; font-weight: 800; line-height: 1.05; letter-spacing: -.04em; color: var(--d-accent); }
+.pf .pf-numeros-lista b { font-family: var(--d-display); font-size: 2.8rem; font-weight: 800; line-height: 1.05; letter-spacing: -.04em; color: var(--d-bloco); }
 .pf .pf-falas { display: grid; gap: 1.5rem; margin-top: 1.4rem; }
-.pf .pf-falas li { padding-left: 1.1rem; border-left: 4px solid var(--d-accent); }
+.pf .pf-falas li { padding-left: 1.1rem; border-left: 4px solid var(--d-bloco); }
 .pf .pf-falas blockquote { font-size: 1.25rem; line-height: 1.4; }
 .pf .pf-fala-autor { display: grid; margin-top: .6rem; color: var(--d-muted); }
 
@@ -117,7 +119,7 @@ export const VISITA_CSS = `
 .pf .pf-dados { margin-top: 1.2rem; }
 .pf .pf-dados > div { display: grid; grid-template-columns: 6.2rem 1fr; gap: 1rem; padding-block: .8rem; border-top: 1px solid rgb(255 255 255 / .35); }
 .pf .pf-contato .pf-acoes { margin-top: 1.4rem; }
-.pf .pf-contato .pf-botao { background: var(--d-bg-elev); color: var(--d-accent); }
+.pf .pf-contato .pf-botao { background: var(--d-bg-elev); color: var(--d-bloco); }
 .pf .pf-rodape { margin-top: 2.2rem; }
 
 @media (min-width: 480px) { .pf .pf-equipe-lista .pf-quadro { aspect-ratio: 16 / 9; } }
