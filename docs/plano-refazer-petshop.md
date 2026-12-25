@@ -6,7 +6,7 @@ trabalho: `claude/epic-wright-v1lixk`, a partir da padrão
 
 ## Andamento
 
-- [ ] Item 1: base nova, `escolha` e `olhar`
+- [x] Item 1: base nova, `escolha` e `olhar`
 - [ ] Item 2: `visita`, `tabela` e a prova de olhar
 - [ ] Item 3: textos, demos salvas, listas, testes
 - [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
@@ -16,7 +16,7 @@ trabalho: `claude/epic-wright-v1lixk`, a partir da padrão
 | | `escolha` | `olhar` | `visita` | `tabela` |
 |---|---|---|---|---|
 | Ideia, como estrutura | A página é uma escolha: as fotos são os botões, e o que vem embaixo responde. | A página é uma pilha de fatias de foto, de borda a borda, cada uma com o olhar de um bicho, e cada olhar abre um serviço. | A página anda na ordem da visita: o bicho que chega em cima, o que sai embaixo, e a casa é o que acontece no meio. | A página é a tabela de preços da casa em letra enorme, e o bicho recortado atravessa as linhas dela. |
-| O nome na primeira tela | no alto, em letra gorda, acima de duas fotos tocáveis | num bloco azul entre duas fatias de olhar | num bloco verde preso entre a foto da chegada e a da saída | na largura toda, com o cachorro saindo por baixo da linha |
+| O nome na primeira tela | no alto, em letra gorda, acima de duas fotos tocáveis | no alto, em azul, com três fatias de olhar empilhadas até o pé da tela | num bloco verde preso entre a foto da chegada e a da saída | na largura toda, com o cachorro saindo por baixo da linha |
 | Fundo | amarelo-gema (claro) | azul-cobalto (escuro) | branco e verde-folha (claro) | rosa-forte (claro) |
 | Outras cores | marrom-chocolate, branco | branco, pêssego | verde-escuro | vinho, branco |
 | Título | Gabarito 900 | Young Serif | Hepta Slab 800 | Sofia Sans Extra Condensed 900 |

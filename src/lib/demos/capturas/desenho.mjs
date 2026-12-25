@@ -20,7 +20,6 @@ const ANTES_DA_REGRA = new Set([
   "lancheria-2",
   "lancheria-chapa-burger",
   "multimarcas-vortice",
-  "petshop-focinho-feliz",
   "tatuagem-editorial",
   "tatuagem-pigmento-vivo",
 ]);

@@ -1,227 +1,145 @@
-import type { DemoData } from "@/lib/demos/types";
+import type { DemoData, DemoServico } from "@/lib/demos/types";
 
 /**
- * DemoData de exemplo da skin de petshop — a base que a ficha do lead
- * pré-preenche e sobrescreve. O copy vem do material bruto
- * (skins-raw/petshop, "Aumigo & Cia"), com marca e fotos genéricas: nada
- * aqui identifica o cliente original (Rua das Acácias, Vila Mariana etc.
- * viraram endereço/bairro fictícios).
+ * Conteúdo de exemplo da skin de pet shop (base = variante `escolha`).
+ *
+ * Regras de cópia, valem aqui e em ./variantes.ts:
+ *
+ * 1. **Nada que o lead não disse**: sem nota, quantidade de pets, anos de casa,
+ *    nome de pessoa, veterinário, câmera, aplicativo, táxi ou promessa de método.
+ * 2. **Serve para quem trabalha sozinho e para casa com equipe.** `equipe` fala
+ *    de função, nunca de quantas pessoas são.
+ * 3. **No máximo uma frase bem-humorada por página.**
+ * 4. Preços na escada 99/199/499/999, sempre "a partir de"; são ponto de partida
+ *    para o operador. "Banho e tosa" nunca sai mais caro que a soma.
+ * 5. A galeria não inventa nome de bicho: a legenda só existe se o operador
+ *    escrever.
+ * 6. `numeros` e `depoimentos` nascem vazios. `hero.itens` também: é onde
+ *    voltam os fatos curtos que uma demo antiga tenha editado.
  */
+const CATALOGO: readonly (readonly [nome: string, precoValor: number])[] = [
+  ["Banho", 99],
+  ["Tosa", 199],
+  ["Banho e tosa", 199],
+  ["Patas e unhas", 99],
+  ["Hidratação", 99],
+  ["Escovação", 99],
+];
+
+/** O mesmo catálogo nas quatro variantes; a descrição é a voz de cada uma. */
+export function servicos(descricoes: readonly string[]): DemoServico[] {
+  return CATALOGO.map(([nome, precoValor], i) => ({
+    nome,
+    preco: "",
+    precoPrefixo: "a partir de",
+    precoValor,
+    descricao: descricoes[i],
+  }));
+}
+
 export const PETSHOP_EXEMPLO: DemoData = {
   nome: "Focinho Feliz",
-  slogan: "Banho, tosa, spa e mimos para quem te recebe abanando o rabo.",
-  endereco: "Rua das Begônias, 240 — Jardim das Flores",
-  servicos: [
-    {
-      nome: "Banho & Tosa",
-      preco: "",
-      precoPrefixo: "a partir de",
-      precoValor: 59,
-      descricao: "Banho morno, shampoo hipoalergênico e tosa no estilo que combina com ele.",
-    },
-    {
-      nome: "Hidratação & Spa",
-      preco: "",
-      precoPrefixo: "a partir de",
-      precoValor: 99,
-      descricao: "Máscara hidratante, escovação profunda e aquele brilho de comercial.",
-    },
-    {
-      nome: "Day Care",
-      preco: "",
-      precoPrefixo: "a partir de",
-      precoValor: 79,
-      descricao: "Um dia inteiro de brincadeira supervisionada enquanto você trabalha.",
-    },
-    {
-      nome: "Táxi Pet",
-      preco: "",
-      precoPrefixo: "a partir de",
-      precoValor: 29,
-      descricao: "Buscamos e devolvemos seu pet em casa, com cinto e ar-condicionado.",
-    },
-  ],
-  depoimentos: [
-    {
-      autor: "Nina — golden retriever, tutora Carla M.",
-      texto:
-        "A Nina entra correndo e nem olha pra trás. Fico até com ciúmes, mas passa quando ela volta cheirosa.",
-      nota: 5,
-    },
-    {
-      autor: "Thor — bulldog francês, tutor Rafael S.",
-      texto: "O Thor odiava banho. Hoje ele senta na porta do carro esperando o dia de spa. Inexplicável.",
-      nota: 5,
-    },
-    {
-      autor: "Mel — SRD, tutora Juliana P.",
-      texto:
-        "A tosa da Mel ficou tão boa que a vizinha perguntou se era outra cachorra. Era só a Mel, deslumbrante.",
-      nota: 5,
-    },
-  ],
+  slogan: "Banho e tosa para cachorro e gato.",
+  servicos: servicos([
+    "Lava, seca e escova.",
+    "Na máquina ou na tesoura, no comprimento que você pedir.",
+    "Os dois na mesma visita.",
+    "Corte das unhas e aparo do pelo entre os dedos.",
+    "Para pelo seco, sem brilho ou que embola fácil.",
+    "Tira o pelo solto e desfaz os nós.",
+  ]),
+  depoimentos: [],
   secoes: {
     hero: {
-      rotulo: "Banho · Tosa · Spa · Day care",
-      texto: "Banho quentinho, tosa com estilo e um time que trata cada pet como o pet favorito. Spoiler: aqui, são todos.",
-      cta: "Agendar horário",
-      ctaSecundaria: "Conhecer serviços",
-      itens: [
-        { titulo: "4,9★", subtitulo: "480 avaliações no Google" },
-        { titulo: "agende hoje · rabo abanando · agende hoje ·" },
-      ],
+      texto: "Quem vem hoje? Toque na foto.",
+      cta: "Marcar horário",
+      ctaSecundaria: "Ver serviços e preços",
+      itens: [],
     },
     faixa: {
-      itens: [
-        { titulo: "amor de verdade" },
-        { titulo: "secagem sem gaiola" },
-        { titulo: "produtos hipoalergênicos" },
-        { titulo: "câmeras ao vivo pro tutor" },
-        { titulo: "táxi pet porta a porta" },
-        { titulo: "petiscos no final" },
-      ],
+      itens: [{ titulo: "Cães e gatos" }, { titulo: "Do porte pequeno ao grande" }, { titulo: "Com hora marcada" }],
     },
-    numeros: {
-      itens: [
-        { titulo: "+3.000", subtitulo: "pets atendidos (e cheirados)" },
-        { titulo: "12", subtitulo: "anos de carinho no bairro" },
-        { titulo: "4,9★", subtitulo: "de nota no Google" },
-      ],
-    },
+    numeros: { itens: [] },
     servicos: {
       rotulo: "Serviços",
-      titulo: "Do banho rápido ao dia de spa completo",
-      cta: "Ver todos os serviços",
+      titulo: "O que ele precisa?",
+      texto: "O valor final depende do porte e da pelagem.",
+      cta: "Marcar no WhatsApp",
+    },
+    pedido: {
+      rotulo: "Marcar horário",
+      titulo: "Monte o pedido",
+      texto: "Diga quem vem, o porte e o serviço. A mensagem sai escrita.",
+      cta: "Mandar no WhatsApp",
     },
     comoFunciona: {
       rotulo: "Como funciona",
-      titulo: "Simples assim, em três passos",
+      titulo: "O dia do banho",
       itens: [
-        {
-          titulo: "Agende em 2 minutos",
-          texto: "Escolha serviço, dia e horário direto pelo site. Sem telefone ocupado.",
-        },
-        {
-          titulo: "Traga seu melhor amigo",
-          texto: "Recepção com carinho, ficha de cuidados e câmera ao vivo pra você espiar.",
-        },
-        {
-          titulo: "Busque ele feliz",
-          texto: "Cheiroso, macio e convencido. Prepare-se para muitos elogios na rua.",
-        },
+        { titulo: "Chegada", texto: "Você conta como ele é: idade, medos, alergia e o corte que quer." },
+        { titulo: "Banho", texto: "Molha, ensaboa e enxágua até a água sair limpa." },
+        { titulo: "Secagem e tosa", texto: "Pelo seco e escovado primeiro, tesoura depois." },
+        { titulo: "Saída", texto: "Você confere o corte antes de levar." },
       ],
     },
-    depoimentos: {
-      rotulo: "Depoimentos",
-      titulo: "Quem já saiu daqui abanando o rabo",
-    },
+    depoimentos: { rotulo: "Depoimentos", titulo: "Quem já trouxe" },
     equipe: {
-      rotulo: "Equipe",
-      titulo: "Gente que fala “quem é o bebê?” sem vergonha",
-      texto: "Nossa equipe é contratada por dois critérios: competência técnica e quantidade de fotos de animais no celular.",
+      rotulo: "Quem cuida",
+      titulo: "Quem cuida dele",
       itens: [
-        {
-          titulo: "Marina Duarte",
-          subtitulo: "Fundadora",
-          texto: "“Tutora de três resgatados. Chora em comercial de ração.”",
-        },
-        {
-          titulo: "Beto Sales",
-          subtitulo: "Groomer sênior",
-          texto: "“12 anos de tesoura. Pai de 3 gatos resgatados — sim, ele insiste no 'pai'.”",
-        },
-        {
-          titulo: "Dra. Fernanda Lima",
-          subtitulo: "Veterinária parceira",
-          texto: "“Especialista em pets idosos. Fala com os pacientes em voz de bebê, sem exceção.”",
-        },
-        {
-          titulo: "Kaique Rocha",
-          subtitulo: "Recreador do day care",
-          texto: "“Corre 5km por dia — 4 deles atrás de cachorro no quintal. Ídolo da turma da tarde.”",
-        },
+        { titulo: "Recepção", texto: "Recebe, ouve o que você quer e anota." },
+        { titulo: "Banho", texto: "Cuida da água, do shampoo e da orelha." },
+        { titulo: "Tosa", texto: "Acerta o comprimento e o acabamento." },
+        { titulo: "Entrega", texto: "Mostra como ficou e devolve na guia." },
       ],
     },
     diferenciais: {
-      rotulo: "Diferenciais",
-      titulo: "No que a gente não abre mão",
+      rotulo: "Bom saber",
+      titulo: "Antes de marcar",
       itens: [
-        {
-          titulo: "Secagem sem gaiola",
-          texto: "Nunca tivemos, nunca teremos. Secagem é manual, no colo ou na mesa, no ritmo de cada pet.",
-        },
-        {
-          titulo: "Produtos hipoalergênicos",
-          texto: "Linha completa hipoalergênica e vegana. Pele sensível não é problema, é só uma informação.",
-        },
-        {
-          titulo: "Câmeras ao vivo",
-          texto: "Acompanhe tudo pelo app, em tempo real. Transparência total — e vídeos fofos de bônus.",
-        },
-        {
-          titulo: "Um pet por vez",
-          texto: "Nada de linha de produção. Cada pet tem seu horário, seu profissional e sua atenção exclusiva.",
-        },
-        {
-          titulo: "Manejo gentil, sempre",
-          texto: "Sem contenção forçada. Pet estressado ganha pausa, paciência e outra tentativa — nunca força.",
-        },
-        {
-          titulo: "Preço transparente",
-          texto: "O valor combinado é o valor cobrado. Qualquer acréscimo é avisado antes, nunca na hora de pagar.",
-        },
+        { titulo: "Ele tem medo?", texto: "De água, de secador ou de estranhos: conte na mensagem." },
+        { titulo: "Pelo embolado", texto: "Mande uma foto. O nó muda o tempo e o tipo de tosa." },
+        { titulo: "Alergia ou pele sensível", texto: "Diga o que ele não pode usar." },
+        { titulo: "O preço", texto: "O valor é combinado com você antes de começar." },
       ],
     },
-    galeria: {
-      rotulo: "Clientes da semana",
-      titulo: "Clientes da semana",
-      texto: "Passe o mouse para conhecer a turma que saiu daqui cheirosa.",
-      itens: [
-        { titulo: "Pipoca" },
-        { titulo: "Baguete" },
-        { titulo: "Frida" },
-        { titulo: "Simba" },
-        { titulo: "Olívia" },
-        { titulo: "Jorge" },
-      ],
-    },
+    galeria: { rotulo: "Fotos", titulo: "Pelo em dia", itens: [] },
     ctaFinal: {
-      titulo: "Bora marcar aquele banho que ele finge que odeia?",
-      texto: "Agende online em dois minutos. A gente cuida do resto — inclusive dos beijos de despedida.",
-      cta: "Agendar horário",
+      titulo: "Vamos marcar?",
+      texto: "Mande o dia que fica bom. O horário a gente combina na conversa.",
+      cta: "Marcar horário",
     },
     contato: {
+      rotulo: "Contato",
+      titulo: "Fale com a gente",
       cta: "Chamar no WhatsApp",
-      texto: "Feito com carinho e pelos de pet no teclado.",
+      ctaSecundaria: "Traçar rota",
+      texto: "Todos os direitos reservados.",
     },
   },
-  ordemSecoes: [
-    "faixa",
-    "numeros",
-    "servicos",
-    "comoFunciona",
-    "depoimentos",
-    "equipe",
-    "diferenciais",
-    "galeria",
-    "ctaFinal",
-    "contato",
-  ],
-  imagens: {
-    hero: "/demos/petshop/hero.svg",
-    "servico-1": "/demos/petshop/servico-1.svg",
-    "servico-2": "/demos/petshop/servico-2.svg",
-    "servico-3": "/demos/petshop/servico-3.svg",
-    "servico-4": "/demos/petshop/servico-4.svg",
-    "equipe-1": "/demos/petshop/equipe-1.svg",
-    "equipe-2": "/demos/petshop/equipe-2.svg",
-    "equipe-3": "/demos/petshop/equipe-3.svg",
-    "equipe-4": "/demos/petshop/equipe-4.svg",
-    "galeria-1": "/demos/petshop/galeria-1.svg",
-    "galeria-2": "/demos/petshop/galeria-2.svg",
-    "galeria-3": "/demos/petshop/galeria-3.svg",
-    "galeria-4": "/demos/petshop/galeria-4.svg",
-    "galeria-5": "/demos/petshop/galeria-5.svg",
-    "galeria-6": "/demos/petshop/galeria-6.svg",
+  imagensAlt: {
+    hero: "Cachorro de pelo claro, limpo e escovado, olhando para a câmera",
+    "servico-1": "Cachorro pequeno molhado dentro da banheira",
+    "servico-2": "Cachorro de pé na mesa de tosa",
+    "servico-3": "Dois cachorros rolando na grama",
+    "servico-4": "Mão de luva segurando a pata de um cachorro",
+    "equipe-1": "Cachorro no banco do carro, chegando",
+    "equipe-2": "Cachorro de pelo molhado visto de perto",
+    "equipe-3": "Tosa na tesoura em um cachorro branco",
+    "equipe-4": "Pessoa de avental brincando com um cachorro no gramado",
+    "galeria-1": "Spitz branco com a língua para fora",
+    "galeria-2": "Cachorro cinza de orelhas em pé, de boca aberta",
+    "galeria-3": "Gato de olhos azuis",
+    "galeria-4": "Golden de pelo escovado",
+    "galeria-5": "Gato cinza de olhos cor de laranja",
+    "galeria-6": "Filhote marrom sentado",
   },
+  imagens: Object.fromEntries(
+    [
+      "hero",
+      ...["servico-1", "servico-2", "servico-3", "servico-4"],
+      ...["equipe-1", "equipe-2", "equipe-3", "equipe-4"],
+      ...["galeria-1", "galeria-2", "galeria-3", "galeria-4", "galeria-5", "galeria-6"],
+    ].map((slot) => [slot, `/demos/petshop/${slot}.svg`]),
+  ),
 };

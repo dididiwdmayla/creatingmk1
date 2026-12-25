@@ -407,6 +407,11 @@ export interface Barbearia2Composicao {
   desenho: "parede" | "risca" | "lateral" | "pedido";
 }
 
+/** Composição da `petshop-focinho-feliz`: um desenho (uma folha inteira) por variante. */
+export interface PetshopComposicao {
+  desenho: "escolha" | "olhar" | "visita" | "tabela";
+}
+
 /** Composição da `barbearia-brasileira`: um desenho (uma folha inteira) por variante. */
 export interface Barbearia3Composicao {
   desenho: "couro" | "folhinha" | "pente" | "degrade";
@@ -573,6 +578,7 @@ export interface Theme {
   barbearia?: BarbeariaComposicao;
   barbearia2?: Barbearia2Composicao;
   barbearia3?: Barbearia3Composicao;
+  petshop?: PetshopComposicao;
   tatuagem?: TatuagemComposicao;
   chapa?: ChapaComposicao;
   multimarcas?: MultimarcasComposicao;

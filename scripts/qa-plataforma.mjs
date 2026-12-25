@@ -6484,7 +6484,7 @@ const LEADS_AUTOMACAO = () => [
     "lateral",
     { estado: "rodando", execucaoId: "cap-2", pedidoEm: iso(0.01), iniciadoEm: new Date(AGORA.getTime() - 60000).toISOString() },
   ),
-  leadAutomatico("auto-3", "Pet Shop Focinho Molhado", "petshop", "petshop-focinho-feliz", "menta", {
+  leadAutomatico("auto-3", "Pet Shop Focinho Molhado", "petshop", "petshop-focinho-feliz", "visita", {
     estado: "enfileirado",
     execucaoId: "cap-3",
     pedidoEm: new Date(AGORA.getTime() - 60000).toISOString(),

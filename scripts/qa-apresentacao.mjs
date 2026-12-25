@@ -83,7 +83,7 @@ const SKINS = [
   ["lancheria-chapa-burger", "balcao", "chapa"],
   ["imobiliaria-curada", "terracota", "noturno"],
   ["multimarcas-vortice", "vortice", "garagem"],
-  ["petshop-focinho-feliz", "pastel", "meia-noite"],
+  ["petshop-focinho-feliz", "escolha", "olhar"],
   ["lancheria-2", "lancheria-diner", "lancheria-meia-noite"],
   ["advocacia-acervo", "acervo", "gabinete"],
   ["estetica-estudio-nove", "azulejo", "toalha"],
@@ -137,7 +137,7 @@ function semear() {
     id: "qa-avulsa",
     demo: {
       skinId: "petshop-focinho-feliz",
-      themeId: "pastel",
+      themeId: "escolha",
       dados: { nome: "Casa Avulsa" },
       simulacao: { modulos: ["agendamento"], pedirNome: false },
       tema: { intro: false },

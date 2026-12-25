@@ -7,7 +7,6 @@ import { VARIANTES_POR_SKIN } from "./variantes.mjs";
 
 export const PRESETS_SEM_VARIANTES = {
   "imobiliaria-curada": ["terracota", "salvia", "argila", "noturno"],
-  "petshop-focinho-feliz": ["pastel", "menta", "blush", "meia-noite"],
 };
 
 export const TEMAS_POR_SKIN = { ...PRESETS_SEM_VARIANTES, ...VARIANTES_POR_SKIN };

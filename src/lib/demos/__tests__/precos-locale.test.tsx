@@ -28,21 +28,24 @@ const LOCALES = [
 ] as const;
 
 /**
+ * O texto que se lê: "a partir de" e o valor podem ter tamanhos diferentes
+ * (duas tags), desde que saiam juntos e na ordem.
+ *
  * `renderToStaticMarkup` escapa aspas simples em texto (ex.: "499'000" via
  * `Intl.NumberFormat("de-CH", …)`, que usa apóstrofo como separador de
  * milhar) como entidade `&#x27;` — decodificação mínima só pra comparar
  * com a string "crua" que `formatarPrecoServico` devolve; o navegador
  * decodifica a entidade normalmente, então não é um bug de verdade.
  */
-function semEntidadesHtml(html: string): string {
-  return html.replace(/&#x27;/g, "'").replace(/&#39;/g, "'");
+function textoLido(html: string): string {
+  return html.replace(/<style[^>]*>[^]*?<\/style>/g, "").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&#39;/g, "'");
 }
 
 async function renderComLocale(skin: (typeof SKINS)[number], idioma: string, moeda: string) {
   const data = montarDemoData(skin.demoDataExemplo);
   const theme = aplicarTema(getTheme(skin, undefined), undefined, skin.heroEscalaLimites);
   const Skin = await skin.componente();
-  const html = semEntidadesHtml(
+  const html = textoLido(
     renderToStaticMarkup(<Skin data={data} theme={theme} idioma={idioma} moeda={moeda} />),
   );
   return { html, data };

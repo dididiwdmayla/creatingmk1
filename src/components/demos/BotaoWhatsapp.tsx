@@ -17,11 +17,8 @@ import type { Theme } from "@/lib/demos/types";
  * não pode desmontá-lo. O verde tem contraste AA com o texto branco.
  */
 
-/** Skins com um botão flutuante próprio, no desenho delas. */
-const COM_BOTAO_PROPRIO: Record<string, "sempre" | "com numero"> = {
-  "petshop-focinho-feliz": "sempre",
-  "multimarcas-vortice": "com numero",
-};
+/** Skins com um botão flutuante próprio, no desenho delas, que só existe com número. */
+const COM_BOTAO_PROPRIO: ReadonlySet<string> = new Set(["multimarcas-vortice"]);
 
 /**
  * Skins de pedido, com barra fixa embaixo e um "+" na ponta direita de cada
@@ -36,9 +33,7 @@ export function mostraBotaoWhatsapp(
   whatsapp: string | undefined,
 ): boolean {
   if (theme.botaoWhatsapp === false) return false;
-  const proprio = COM_BOTAO_PROPRIO[skinId];
-  if (proprio === "sempre") return false;
-  return !(proprio && (whatsapp ?? "").replace(/\D/g, ""));
+  return !(COM_BOTAO_PROPRIO.has(skinId) && (whatsapp ?? "").replace(/\D/g, ""));
 }
 
 const ESTILO = `
