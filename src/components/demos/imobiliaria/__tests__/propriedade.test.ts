@@ -1,61 +1,61 @@
 import { describe, expect, it } from "vitest";
 
-import { formatarPreco, parseImovel } from "../propriedade";
+import { lerImovel, precoDoImovel } from "../propriedade";
+import { descreverImovel } from "../textos";
 
-describe("parseImovel — convenção 'Selo • especificações' de descricao", () => {
-  it("separa selo e especificações no bullet", () => {
-    expect(parseImovel("Casa • 4 suítes · 420 m² · piscina de borda verde")).toEqual({
-      selo: "Casa",
-      especificacoes: "4 suítes · 420 m² · piscina de borda verde",
+describe("lerImovel", () => {
+  it("lê o formato novo", () => {
+    expect(lerImovel("Casa à venda • 3 quartos · 2 vagas · 180 m² · rua tranquila")).toEqual({
+      selo: "Casa à venda",
+      tipo: "Casa",
+      negocios: ["venda"],
+      quartos: { numero: "3", rotulo: "quartos" },
+      vagas: { numero: "2", rotulo: "vagas" },
+      area: { numero: "180", rotulo: "m²" },
+      extras: ["rua tranquila"],
     });
   });
 
-  it("sem bullet, tudo vira especificação e não há selo", () => {
-    expect(parseImovel("4 suítes · 420 m²")).toEqual({
-      selo: undefined,
-      especificacoes: "4 suítes · 420 m²",
-    });
+  it("lê o texto das demos já salvas, sem adivinhar venda ou aluguel", () => {
+    const antigo = lerImovel("Cobertura • 4 suítes · 420 m² · piscina");
+    expect(antigo).toMatchObject({ tipo: "Cobertura", negocios: [], quartos: { numero: "4", rotulo: "suítes" }, area: { numero: "420" }, extras: ["piscina"] });
+    expect(lerImovel("só um texto solto").extras).toEqual(["só um texto solto"]);
+    expect(lerImovel("").extras).toEqual([]);
   });
 
-  it("descricao ausente/vazia não quebra", () => {
-    expect(parseImovel(undefined)).toEqual({ selo: undefined, especificacoes: undefined });
-    expect(parseImovel("   ")).toEqual({ selo: undefined, especificacoes: undefined });
+  it.each([
+    ["Apartamento para alugar • 2 quartos", "aluguel"],
+    ["Apartment for rent • 2 bedrooms", "aluguel"],
+    ["Wohnung zur Miete • 2 Zimmer", "aluguel"],
+    ["Appartement à louer • 2 chambres", "aluguel"],
+    ["Casa en venta • 3 dormitorios", "venda"],
+    ["Casa in vendita • 3 camere", "venda"],
+    ["Huis te koop • 3 kamers", "venda"],
+  ])("%s", (texto, negocio) => {
+    const lido = lerImovel(texto);
+    expect(lido.negocios).toEqual([negocio]);
+    expect(lido.quartos).toBeDefined();
   });
 
-  it("bullet sem selo antes (string começa com •) não gera selo vazio", () => {
-    expect(parseImovel("• só especificação")).toEqual({
-      selo: undefined,
-      especificacoes: "só especificação",
-    });
+  it("venda ou aluguel no mesmo imóvel vale para os dois", () => {
+    expect(lerImovel("Sala para venda ou aluguel • 40 m²").negocios.toSorted()).toEqual(["aluguel", "venda"]);
   });
 });
 
-describe("formatarPreco — precoValor/precoPrefixo formatados, fallback semPreco", () => {
-  it("precoValor formatado pelo locale/moeda da demo", () => {
-    expect(formatarPreco({ preco: "", precoValor: 2980000 }, "pt-BR", "BRL", "Sob consulta")).toBe(
-      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(2980000),
-    );
-  });
+it("preço redondo sai sem centavos; quebrado, com", () => {
+  const preco = (precoValor: number, porMes?: string) => {
+    const p = precoDoImovel({ nome: "", preco: "", precoValor }, "pt-BR", "BRL", porMes);
+    return `${p.valor}${p.sufixo ?? ""}`.replace(/\s/g, " ");
+  };
+  expect(preco(499000)).toBe("R$ 499.000");
+  expect(preco(1999, "/mês")).toBe("R$ 1.999/mês");
+  expect(preco(1999.5)).toBe("R$ 1.999,50");
+});
 
-  it("precoPrefixo some antes do valor formatado", () => {
-    expect(
-      formatarPreco({ preco: "", precoPrefixo: "A partir de", precoValor: 999 }, "de-CH", "CHF", "Sob consulta"),
-    ).toBe(
-      `A partir de ${new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF" }).format(999)}`,
-    );
-  });
-
-  it("nem prefixo nem valor: cai no preco legado", () => {
-    expect(formatarPreco({ preco: "R$ 2.980.000" }, "pt-BR", "BRL", "Sob consulta")).toBe(
-      "R$ 2.980.000",
-    );
-  });
-
-  it("preco vazio/ausente cai no semPreco recebido", () => {
-    expect(formatarPreco({ preco: "" }, "pt-BR", "BRL", "Sob consulta")).toBe("Sob consulta");
-    expect(formatarPreco({ preco: "   " }, "pt-BR", "BRL", "Sob consulta")).toBe("Sob consulta");
-    expect(formatarPreco({ preco: "" }, "en-US", "USD", "Price on request")).toBe(
-      "Price on request",
-    );
-  });
+it("a mensagem chama o imóvel do jeito que se fala", () => {
+  const que = (d: string, idioma?: string) => descreverImovel(lerImovel(d), "Nome", idioma);
+  expect(que("Casa à venda • 3 quartos")).toBe("a casa de 3 quartos");
+  expect(que("Studio para alugar • 1 quarto")).toBe("o studio de 1 quarto");
+  expect(que("3 quartos")).toBe('o imóvel "Nome"');
+  expect(que("Casa à venda • 3 quartos", "en-US")).toBe('"Nome"');
 });

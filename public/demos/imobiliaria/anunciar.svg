@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Foto da entrega das chaves">
+  <defs>
+    <linearGradient id="g" gradientTransform="rotate(62 .5 .5)">
+      <stop offset="0" stop-color="#a9b4b8"/>
+      <stop offset=".52" stop-color="#7c898e"/>
+      <stop offset=".53" stop-color="#66747a"/>
+      <stop offset="1" stop-color="#465258"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+</svg>

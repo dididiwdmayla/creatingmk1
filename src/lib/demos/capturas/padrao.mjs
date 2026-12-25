@@ -27,7 +27,8 @@ export const ANCORAS_PADRAO = /** @type {Record<string, string[]>} */ ({
   "barbearia2-sul": ["hero", "servicos", "galeria"],
   // `depoimentos` nasce vazia.
   "barbearia-brasileira": ["hero", "servicos", "agendamentoRapido"],
-  "imobiliaria-curada": ["hero", "imoveis", "depoimento"],
+  // `depoimento` nasce vazia.
+  "imobiliaria-curada": ["hero", "imoveis", "anunciar"],
   "lancheria-chapa-burger": ["hero", "cardapio", "contato"],
   // "estoque" saiu: o estoque de nove carros é a seção mais alta da página
   // no celular (o caso ruim da moldura de captura); "destaque" mostra um

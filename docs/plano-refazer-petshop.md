@@ -9,7 +9,7 @@ trabalho: `claude/epic-wright-v1lixk`, a partir da padrão
 - [x] Item 1: base nova, `escolha` e `olhar`
 - [x] Item 2: `visita`, `tabela` e a prova de olhar
 - [x] Item 3: textos, demos salvas, listas, testes
-- [ ] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
+- [x] Fechamento: padrão na branch, suíte, lint, build, ARCHITECTURE, PR
 
 ## As quatro identidades
 
@@ -41,9 +41,9 @@ Ids antigos, por luminância: `pastel` → `escolha`, `menta` → `visita`,
 
 ## Decisões
 
-- **A imobiliária ainda não está na padrão** (nenhum PR aberto nem mesclado em
-  24/12/2026). O trabalho segue assim mesmo; no fechamento a padrão volta para
-  cá, e as duas migrações só se cruzam nas listas.
+- **A imobiliária entrou na padrão durante o fechamento** (PR #148). Os conflitos
+  eram só de lista e de documentação; ficaram as entradas dos dois lados, e
+  `PRESETS_SEM_VARIANTES` ficou vazio.
 - **O contrato cresce em uma seção**: `pedido` (Pedido de horário), logo depois
   de `servicos`. É sempre o pedido completo (bicho, porte, serviços, mensagem),
   porque o operador pode ocultar qualquer outra. Abertura e serviços só são

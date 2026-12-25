@@ -81,7 +81,7 @@ const SKINS = [
   ["tatuagem-editorial", "xilogravura", "vitral"],
   ["tatuagem-pigmento-vivo", "aquarela", "meia-noite"],
   ["lancheria-chapa-burger", "balcao", "chapa"],
-  ["imobiliaria-curada", "terracota", "noturno"],
+  ["imobiliaria-curada", "busca", "catalogo"],
   ["multimarcas-vortice", "vortice", "garagem"],
   ["petshop-focinho-feliz", "escolha", "olhar"],
   ["lancheria-2", "lancheria-diner", "lancheria-meia-noite"],

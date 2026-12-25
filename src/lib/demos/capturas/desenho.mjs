@@ -16,7 +16,6 @@ const ANTES_DA_REGRA = new Set([
   "barbearia-brasileira",
   "barbearia2-sul",
   "estetica-estudio-nove",
-  "imobiliaria-curada",
   "lancheria-2",
   "lancheria-chapa-burger",
   "multimarcas-vortice",

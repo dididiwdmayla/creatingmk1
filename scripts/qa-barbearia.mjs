@@ -1,7 +1,7 @@
 /**
- * Contrato das barbearias e do pet shop no navegador (`barbearia-editorial` por padrão,
- * as outras com `--skin=`): as quatro identidades, com e
- * sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
+ * Contrato das barbearias, do pet shop e da imobiliária no navegador
+ * (`barbearia-editorial` por padrão, as outras com `--skin=`): as quatro identidades, com
+ * e sem JavaScript, em 360/390/540/1440, com nome curto e nome longo. Reprova
  * se o nome não estiver inteiro no primeiro quadro, se algo passar da borda,
  * se um texto ficar escondido sem JS, se a página passar da altura-alvo no
  * celular ou se houver `filter` animado / `mix-blend-mode`.
@@ -10,6 +10,7 @@
  *   node scripts/qa-barbearia.mjs --skin=barbearia-brasileira [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=barbearia2-sul [--sem-build]
  *   node scripts/qa-barbearia.mjs --skin=petshop-focinho-feliz [--sem-build]
+ *   node scripts/qa-barbearia.mjs --skin=imobiliaria-curada [--sem-build]
  *   QA_BARBEARIA_TEMAS=cadeira,rolo node scripts/qa-barbearia.mjs --sem-build
  */
 import fs from 'node:fs/promises';
@@ -30,6 +31,13 @@ const SKINS = {
     classe: 'pf', pasta: 'petshop', temas: 'escolha,olhar,visita,tabela', alturaAlvo: 7500,
     nomes: { curto: 'Tob', longo: 'Pet Shop e Banho e Tosa Amigo Fiel' },
     secoes: ['hero', 'faixa', 'numeros', 'servicos', 'pedido', 'comoFunciona', 'depoimentos', 'equipe', 'diferenciais', 'galeria', 'ctaFinal', 'contato'],
+  },
+  'imobiliaria-curada': {
+    classe: 'im', pasta: 'imobiliaria', temas: 'busca,catalogo,preco,lados',
+    secoes: ['hero', 'imoveis', 'bairros', 'como', 'anunciar', 'depoimento', 'contato'],
+    nomes: { curto: 'Lar', longo: 'Imobiliária Irmãos Albuquerque e Filhos' },
+    // Na `catalogo` cada um dos cinco imóveis é uma tela.
+    alturaAlvo: 9500,
   },
 };
 const skin = process.argv.find((a) => a.startsWith('--skin='))?.slice(7) ?? 'barbearia-editorial';
@@ -69,7 +77,7 @@ async function conferir({ id, largura, porte, js }) {
         h1: h1.length,
         nome: h1[0].textContent.replace(/\s+/g, ' ').trim(),
         secoes: [...document.querySelectorAll('[data-d-secao]')].map((e) => e.dataset.dSecao),
-        vazia: Math.max(0, ...['depoimentos', 'numeros'].map((id) => document.querySelector(`[data-d-secao="${id}"]`)?.getBoundingClientRect().height ?? 0)),
+        vazia: Math.max(0, ...['depoimentos', 'depoimento', 'numeros'].map((id) => document.querySelector(`[data-d-secao="${id}"]`)?.getBoundingClientRect().height ?? 0)),
         esquerda: caixa.left, direita: caixa.right, base: caixa.bottom, opacidade: opacidade(h1[0]),
         rolagem: document.documentElement.scrollWidth - innerWidth,
         altura: document.documentElement.scrollHeight,

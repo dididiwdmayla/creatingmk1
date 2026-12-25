@@ -1,13 +1,11 @@
 /**
  * Alvos dos laços colapso, barra e avulsa: skin × preset/variante.
- * As próximas migrações saem de PRESETS_SEM_VARIANTES e entram em
- * VARIANTES_POR_SKIN. O teste exige equivalência exata com o registro.
+ * PRESETS_SEM_VARIANTES está vazio desde a última migração; skin nova sem
+ * variantes entra ali, e com variantes em VARIANTES_POR_SKIN. O teste exige equivalência exata com o registro.
  */
 import { VARIANTES_POR_SKIN } from "./variantes.mjs";
 
-export const PRESETS_SEM_VARIANTES = {
-  "imobiliaria-curada": ["terracota", "salvia", "argila", "noturno"],
-};
+export const PRESETS_SEM_VARIANTES = {};
 
 export const TEMAS_POR_SKIN = { ...PRESETS_SEM_VARIANTES, ...VARIANTES_POR_SKIN };
 export const ALVOS_QA = Object.entries(TEMAS_POR_SKIN).flatMap(([skinId, temas]) =>

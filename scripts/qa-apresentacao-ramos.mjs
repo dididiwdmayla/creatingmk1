@@ -399,6 +399,7 @@ export function criarPassosDosRamos(f) {
         visivel: window.__visivel,
         // Há skin que escreve o "77" e o ",00" em elementos separados.
         preco: /77\s*,00/.test(document.body.innerText),
+        redondo: /R\$\s*77(?![\d.,])/.test(document.body.innerText),
       }));
       await foto(a, "3-depois");
       const refaz = alvo.skin === "lancheria-2";
@@ -406,7 +407,9 @@ export function criarPassosDosRamos(f) {
       exigir(Math.abs(depois.y - rolagem) <= 1, `${nome}: rolagem de ${rolagem} para ${depois.y}`);
       exigir(depois.cls <= 0.1, `${nome}: deslocamento ${depois.cls.toFixed(4)}`);
       exigir(depois.visivel > 0.95, `${nome}: sem piscar (${depois.visivel.toFixed(2)})`);
-      if (comPreco) exigir(depois.preco, `${nome}: preço novo na página`);
+      // A imobiliária escreve preço redondo sem centavos.
+      const preco = alvo.skin === "imobiliaria-curada" ? depois.redondo && !depois.preco : depois.preco;
+      if (comPreco) exigir(preco, `${nome}: preço novo na página`);
 
       if (/imobiliaria|multimarcas/.test(alvo.skin)) {
         await linhas.first().tap();
