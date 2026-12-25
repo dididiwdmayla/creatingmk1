@@ -84,9 +84,8 @@ describe("aviso de slot não exibido na variante", () => {
   });
 
   it("skin sem variantes não ganha aviso nenhum", () => {
-    // tatuagem-pigmento-vivo ganhou variantes nesta migração — imobiliaria-
-    // curada continua sem o eixo (SkinDefinition.variantes ausente).
-    const outra = getSkin("imobiliaria-curada")!;
+    // A única que continua sem o eixo (SkinDefinition.variantes ausente).
+    const outra = getSkin("petshop-focinho-feliz")!;
     expect(html(outra, outra.themeDefault.id)).not.toContain("data-editor-aviso");
   });
 });

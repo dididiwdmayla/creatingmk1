@@ -19,12 +19,9 @@ import { BARBEARIA3_VARIANTES } from "@/components/demos/barbearia3/variantes";
 import { fontesBarbearia2 } from "@/components/demos/barbearia2/fontes";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
 import { BARBEARIA2_VARIANTES } from "@/components/demos/barbearia2/variantes";
-import { IMOBILIARIA_EXEMPLO } from "@/components/demos/imobiliaria/exemplo";
+import { fontesImobiliaria } from "@/components/demos/imobiliaria/fontes";
 import { IMOBILIARIA_SECOES } from "@/components/demos/imobiliaria/secoes";
-import {
-  IMOBILIARIA_THEME_DEFAULT,
-  IMOBILIARIA_THEME_PRESETS,
-} from "@/components/demos/imobiliaria/themes";
+import { IMOBILIARIA_VARIANTES } from "@/components/demos/imobiliaria/variantes";
 import { LANCHERIA_DECORATIVE_FLOATS } from "@/components/demos/lancheria/decorativeFloats";
 import { LANCHERIA_SECOES } from "@/components/demos/lancheria/secoes";
 import { LANCHERIA_VARIANTES } from "@/components/demos/lancheria/variantes";
@@ -273,17 +270,23 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_IMOBILIARIA,
     nome: "Imobiliária Curada",
     descricao:
-      "Imobiliária boutique editorial: serif calorosa + sans neutra, nav que troca de tema claro/escuro no scroll, manifesto revelado palavra a palavra, bento de imóveis com selo e vitrine de bairros arrastável.",
+      "Imobiliária de cidade média em quatro estruturas de página: a pergunta que abre com a busca, um imóvel por tela, a tabela do mais barato ao mais caro e a página partida entre comprar e alugar. Preço grande e botão de WhatsApp em cada imóvel.",
     componente: () => import("@/components/demos/imobiliaria/Skin").then((m) => m.ImobiliariaCurada),
-    themeDefault: IMOBILIARIA_THEME_DEFAULT,
-    themePresets: IMOBILIARIA_THEME_PRESETS,
-    demoDataExemplo: IMOBILIARIA_EXEMPLO,
+    variantes: IMOBILIARIA_VARIANTES,
+    // Ids das variantes anteriores, gravados em demo publicada: a escura abre
+    // na escura e as três claras em claras, pela cor de cada uma.
+    themeAliases: { terracota: "preco", salvia: "lados", argila: "busca", noturno: "catalogo" },
+    themeDefault: IMOBILIARIA_VARIANTES[0].theme,
+    themePresets: IMOBILIARIA_VARIANTES.map((v) => v.theme),
+    demoDataExemplo: IMOBILIARIA_VARIANTES[0].exemplo,
+    // CRECI.
+    camposIdentidade: ["registroProfissional"],
     secoes: IMOBILIARIA_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.3 },
     thumbnail: "/demos/imobiliaria/thumb.svg",
-    // Sem videoSlots: o material bruto não tem vídeo-no-título.
-    // Serifs editoriais calorosas + sans neutra — o par tipográfico do material bruto.
-    fontesRecomendadas: ["fraunces", "cormorant", "playfair", "dm-serif", "hanken-grotesk", "lora"],
+    // Fonte DEFAULT por variante (ver components/demos/imobiliaria/fontes.ts).
+    fontesVariante: fontesImobiliaria,
+    fontesRecomendadas: ["archivo", "hanken-grotesk", "dm-serif", "oswald", "montserrat", "lora"],
   },
   {
     id: "multimarcas-vortice",

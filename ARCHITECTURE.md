@@ -386,7 +386,7 @@ public/
   demos/barbearia3/*.svg             # ✅ placeholders por slot + thumb.svg; fotos em barbearia3/foto/
   demos/barbearia2/*.svg            # ✅ placeholders por slot + thumb.svg; miniatura .jpg por variante; fotos em barbearia2/foto/
   demos/tatuagem2/*.svg             # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
-  demos/imobiliaria/*.svg           # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
+  demos/imobiliaria/*.svg           # ✅ placeholders por slot + thumb.svg; miniatura .jpg por variante; fotos em imobiliaria/foto/
   demos/multimarcas/*.svg           # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
   demos/petshop/*.svg               # ✅ placeholders locais por slot de imagem + thumb.svg (passo de escolha de skin)
 ```
@@ -1233,6 +1233,43 @@ da página.
   [docs/plano-refazer-barbearia-sul.md](docs/plano-refazer-barbearia-sul.md).
   Harness: `/interno/demo-qa?skin=barbearia2-sul&preset=<variante>`.
 
+### Imobiliária Curada (`imobiliaria-curada`) — busca, catalogo, preco e lados
+
+A imobiliária de cidade média, com porta na rua, e o corretor autônomo. Pasta
+`imobiliaria/`, prefixo `.im-`. Refeita em 25/12/2026; antes eram quatro cores da
+mesma página. **Nenhuma casa, chave, placa ou planta é desenhada**: o imóvel
+aparece em foto, e a ideia de cada identidade é a estrutura da página.
+
+| Variante | Ideia | Como o nome aparece | Movimento só dela | Fundo |
+|---|---|---|---|---|
+| `busca` | a pergunta (comprar ou alugar, tipo, quartos) abre a página e a lista responde | no alto, em uma ou duas linhas | os imóveis se arrumam quando a escolha muda | azul-céu, claro |
+| `catalogo` | cada imóvel é uma tela: foto parada, ficha que sobe por cima | grande, na primeira ficha | a ficha cobre a foto com a rolagem | vinho, escuro |
+| `preco` | uma tabela do menor ao maior preço, com o valor ocupando a largura | condensado, de borda a borda | a régua de cada linha corre até o fim | amarelo, claro |
+| `lados` | a página partida ao meio: compra de um lado, aluguel do outro | na divisa, trocando de cor no meio | as metades da abertura chegam uma de cima e outra de baixo | verde e branco-verde, claro |
+
+- **Uma marcação, quatro folhas** (`imobiliaria/desenhos/`).
+- **Contrato**: as seis seções de sempre mais `anunciar` (quem quer vender ou
+  alugar o próprio imóvel, com mensagem própria); os slots foram de doze para
+  treze, com `anunciar`.
+- **Um imóvel é um `servico`** e a descrição carrega a ficha
+  (`propriedade.ts`): "Casa à venda • 3 quartos · 2 vagas · 180 m² · rua
+  tranquila". O texto antigo ("Casa • 4 suítes · 420 m² · piscina") continua
+  lido: sem dizer venda ou aluguel, a página não adivinha, e a `lados` enche as
+  duas colunas sem os títulos.
+- **Botão em cada imóvel**, com a mensagem dizendo qual é (`textos.ts`). Preço
+  redondo sai sem centavos, e aluguel leva "/mês".
+- **Filtro** (`interactive/Filtro.tsx`): cada grupo só existe com mais de um
+  valor. Sem JavaScript, todos os imóveis aparecem.
+- **CRECI** é `registroProfissional`. Vazio, some com o rótulo.
+- **O `h1` é sempre o nome.** `secoes.hero.titulo` editado vira a linha de apoio.
+- **Ids antigos** (`themeAliases`, por luminância): `noturno` abre na `catalogo`;
+  `argila`, na `busca`; `terracota`, na `preco`; `salvia`, na `lados`.
+- **Teste próprio**: `imobiliaria-contrato.test.tsx`. Portões em
+  [qa/imobiliaria/STATUS.md](qa/imobiliaria/STATUS.md); no navegador,
+  `node scripts/qa-barbearia.mjs --skin=imobiliaria-curada`. Plano e prova de olhar
+  em [docs/plano-refazer-imobiliaria.md](docs/plano-refazer-imobiliaria.md).
+  Harness: `/interno/demo-qa?skin=imobiliaria-curada&preset=<variante>`.
+
 O diff de ordem compara com a BASE da variante, não com o contrato neutro:
 abrir/salvar uma variante não pode congelar seu arranjo como edição do operador.
 
@@ -1252,9 +1289,8 @@ arquivos e relatórios. São 36 combinações no registro atual (9 × 4). O test
 sem sobreposição ou ID duplicado. `--skin=<id>` filtra explicitamente o alvo;
 sem filtro, o laço percorre todas as combinações.
 
-**Para as DUAS migrações que faltam** (`imobiliaria-curada` e
-`petshop-focinho-feliz`; a última feita foi a Barbearia Sul): remover a
-entrada de `PRESETS_SEM_VARIANTES`, adicionar suas variantes em
+**Para a migração que falta** (`petshop-focinho-feliz`; a última feita foi a
+Imobiliária Curada): remover a entrada de `PRESETS_SEM_VARIANTES`, adicionar suas variantes em
 `VARIANTES_POR_SKIN` e manter o teste verde. Não
 reintroduzir uma lista só de skins nem confiar que quatro presets existem só
 porque o default passou. A matriz visual inclui os cinco modos de cor,
@@ -1270,10 +1306,9 @@ neste bloco, conforme escopo aprovado. `CAMPOS_IDENTIDADE_DEMO` não inclui
 
 | Skin | Endereço do exemplo que aparece no HTML sem dado do lead |
 |---|---|
-| `imobiliaria-curada` | Rua Principal, 100 — Centro |
 | `petshop-focinho-feliz` | Rua das Begônias, 240 — Jardim das Flores |
 
-A `barbearia2-sul` saiu ao ser refeita (ver "Barbearia Sul" acima). A
+A `barbearia2-sul` e a `imobiliaria-curada` saíram ao ser refeitas (ver acima). A
 `tatuagem-editorial` saiu desta tabela na migração dela (ver abaixo):
 `TATUAGEM_EXEMPLO` não declara mais `endereco`, e o contrato SSR da skin
 cobre isso por variante. A `lancheria-chapa-burger` saiu na migração dela
@@ -1283,7 +1318,7 @@ abaixo) — o endereço fictício aqui era pior que texto: ligava os botões
 Waze e Google Maps, exclusivos desta skin, para um lugar inventado. A
 `tatuagem-pigmento-vivo` saiu na migração dela (ver "Tatuagem Pigmento
 Vivo" abaixo) — o "Rua das Aquarelas, 88 — Centro" já tinha saído do
-exemplo antes desta tabela chegar a listá-la. Restam TRÊS skins nativas
+exemplo antes desta tabela chegar a listá-la. Resta UMA skin nativa
 com o defeito.
 
 Na `barbearia-editorial`, o endereço fictício foi retirado de `BARBEARIA_EXEMPLO`;
@@ -1750,8 +1785,8 @@ jogo." na Meia-noite).
 — Centro") saiu do exemplo na sessão de fundação desta migração (item 3
 do plano, §15) — antes da sessão de portões e documentação. A linha
 correspondente na tabela "Auditoria de endereço" acima só foi removida
-agora, junto com a atualização desta seção (ver "Restam TRÊS skins
-nativas").
+agora, junto com a atualização desta seção (ver "Resta UMA skin
+nativa").
 
 #### O portão de cinza formal (`scripts/qa-pigmento.mjs --so=cinza`)
 
