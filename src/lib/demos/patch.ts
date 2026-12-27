@@ -37,8 +37,18 @@ export const CAMPOS_IDENTIDADE_DEMO: readonly string[] = CAMPOS_IDENTIDADE;
 
 const CAMPOS_SECAO = ["rotulo", "titulo", "texto", "cta", "ctaSecundaria"] as const;
 
-function igualJson(a: unknown, b: unknown): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+/** JSON com as chaves em ordem fixa: o Firestore devolve os mapas reordenados. */
+function jsonCanonico(valor: unknown): string | undefined {
+  return JSON.stringify(valor, (_chave, v: unknown) =>
+    v !== null && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
+}
+
+/** Mesmo conteúdo, sem contar a ordem das chaves nem chave `undefined`. */
+export function igualJson(a: unknown, b: unknown): boolean {
+  return jsonCanonico(a) === jsonCanonico(b);
 }
 
 function diffSecao(
@@ -62,7 +72,10 @@ function diffSecao(
     secao.itens = atual.itens;
   }
 
-  if (atual.oculta === true) secao.oculta = true;
+  // Nos dois sentidos: a variante pode já nascer com a seção oculta, e aí é
+  // o `false` ("exibir") que precisa ser gravado.
+  const oculta = atual.oculta === true;
+  if (oculta !== (base?.oculta === true)) secao.oculta = oculta;
 
   // Só o `false` (animação DESLIGADA) precisa ser persistido: ausente já
   // significa ligada, o padrão de toda demo publicada antes do controle.

@@ -4,7 +4,7 @@ import type { Lead } from "@/lib/leads/types";
 import { aplicarPatch, dadosDoLead, montarDemoData } from "../montar";
 import { migrarPrecos } from "../precos";
 import { getSkin } from "../registry";
-import type { DemoData } from "../types";
+import type { DemoData, DemoDataPatch, LeadDemo } from "../types";
 
 const exemplo: DemoData = {
   nome: "Barbearia Exemplo",
@@ -242,9 +242,17 @@ describe("montarDemoData", () => {
   });
 
   describe("varredura de demos salvas: defaults históricos de identidade ignorados na leitura", () => {
+    /** O filtro só vale para demo de lead criada antes de 31/07/2026. */
+    const demoAntiga = (dados: DemoDataPatch): LeadDemo => ({
+      skinId: "barbearia2-sul",
+      themeId: getSkin("barbearia2-sul")!.themeDefault.id,
+      dados,
+      criadoEm: "2026-07-10T00:00:00.000Z",
+      atualizadoEm: "2026-07-10T00:00:00.000Z",
+    });
+
     it('demo salva com o antigo "BARBEARIA & SUL" no hero cai pro nome real do lead, não pro texto congelado', () => {
       const skin = getSkin("barbearia2-sul")!;
-      const lead = makeLead({ nome: "Barbearia do Zé", endereco: undefined });
       const patchSalvo = {
         // Persistido por uma demo salva ANTES de secoes.hero.titulo virar
         // "ausente fica ausente" — valor idêntico ao antigo exemplo.ts.
@@ -252,6 +260,11 @@ describe("montarDemoData", () => {
         cidade: "Sua Cidade — UF",
         instagram: "@suabarbearia",
       };
+      const lead = makeLead({
+        nome: "Barbearia do Zé",
+        endereco: undefined,
+        demo: demoAntiga(patchSalvo),
+      });
 
       const data = montarDemoData(skin.demoDataExemplo, lead, patchSalvo, skin.id);
 
@@ -267,11 +280,11 @@ describe("montarDemoData", () => {
 
     it("edição real do usuário (diferente do default histórico) continua valendo", () => {
       const skin = getSkin("barbearia2-sul")!;
-      const lead = makeLead();
       const patchSalvo = {
         secoes: { hero: { titulo: "NOVA\nIDENTIDADE" } },
         cidade: "Curitiba — PR",
       };
+      const lead = makeLead({ demo: demoAntiga(patchSalvo) });
 
       const data = montarDemoData(skin.demoDataExemplo, lead, patchSalvo, skin.id);
 
@@ -280,8 +293,9 @@ describe("montarDemoData", () => {
     });
 
     it("sem skinId (fixture avulsa, sem skin real) não filtra nada, mesmo com valor igual a um default histórico de outra skin", () => {
-      const lead = makeLead();
-      const data = montarDemoData(exemplo, lead, { cidade: "Sua Cidade — UF" });
+      const patchSalvo = { cidade: "Sua Cidade — UF" };
+      const lead = makeLead({ demo: demoAntiga(patchSalvo) });
+      const data = montarDemoData(exemplo, lead, patchSalvo);
       expect(data.cidade).toBe("Sua Cidade — UF");
     });
   });

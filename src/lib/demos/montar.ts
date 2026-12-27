@@ -130,6 +130,21 @@ export function aplicarPatch(base: DemoData, patch: DemoDataPatch | undefined): 
   };
 }
 
+/** Corte dos defaults históricos: os exemplos deixaram de tê-los em 30/07/2026. */
+const FIM_DEFAULTS_HISTORICOS = Date.parse("2026-07-31T00:00:00.000Z");
+
+/**
+ * Só demo DE LEAD criada antes do corte pode trazer um default histórico
+ * salvo como edição (sem data legível, conta como antiga). Avulsa só passou
+ * a existir em agosto, e de lá em diante o valor igual foi digitado:
+ * "Maringá - PR" é uma cidade.
+ */
+function podeTerDefaultsHistoricos(lead: Lead | undefined): boolean {
+  if (!lead?.demo) return false;
+  const criada = Date.parse(lead.demo.criadoEm);
+  return Number.isNaN(criada) || criada < FIM_DEFAULTS_HISTORICOS;
+}
+
 /**
  * Remove do patch SALVO qualquer campo de identidade cujo valor seja
  * idêntico ao default histórico daquela skin (ver ./legado.ts) — demos
@@ -168,7 +183,7 @@ function semDefaultsHistoricos(
  * DemoData efetivo do lead: exemplo do template ← dados do lead ← edições.
  * `lead` opcional (a ficha monta a prévia dos campos antes de salvar).
  * `skinId` opcional: usado pra filtrar defaults históricos do patch salvo
- * (ver semDefaultsHistoricos) e pra resolver a base de `imagens` conforme
+ * em demo antiga de lead (ver podeTerDefaultsHistoricos) e pra resolver a base de `imagens` conforme
  * `imagensModo` (ver baseImagemSlot em ./imagens-modo.ts) — ausente = sem
  * filtragem de históricos e sem exclusão de slot sem foto (fixtures de
  * teste com DemoData avulso, sem skin real, continuam funcionando).
@@ -195,7 +210,10 @@ export function montarDemoData(
     ),
   };
   const comLead = lead ? aplicarPatch(exemploComModo, dadosDoLead(lead)) : exemploComModo;
-  const efetivo = aplicarPatch(comLead, semDefaultsHistoricos(patch, skinId));
+  const efetivo = aplicarPatch(
+    comLead,
+    podeTerDefaultsHistoricos(lead) ? semDefaultsHistoricos(patch, skinId) : patch,
+  );
   // Self-heal: serviço salvo antes de precoPrefixo/precoValor existirem
   // ganha os dois campos migrados do `preco` livre, na leitura — mesmo
   // padrão do resto da Forja (garantirEnvioToken, semDefaultsHistoricos).
