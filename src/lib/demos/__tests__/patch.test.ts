@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { montarDemoData } from "../montar";
+import { aplicarPatch, montarDemoData } from "../montar";
 import { montarPatch } from "../patch";
-import { DEFAULT_SKIN } from "../registry";
+import { DEFAULT_SKIN, getSkin } from "../registry";
 import type { DemoData } from "../types";
+import { exemploDaSkin } from "../variantes";
 
 /**
  * montarPatch é o inverso de aplicarPatch: o patch gerado, aplicado sobre
@@ -65,6 +66,29 @@ describe("montarPatch", () => {
     // Aplicado sobre a base, reproduz o estado editado (inverso de aplicarPatch).
     const efetivo = montarDemoData(BASE, undefined, patch);
     expect(efetivo.secoes.filosofia.animacaoEntrada).toBe("deslizar-esquerda");
+  });
+
+  it("oculta entra quando difere da base, nos dois sentidos", () => {
+    const skin = getSkin("lancheria-2")!;
+    const baseDe = (id: string) => montarDemoData(exemploDaSkin(skin, id));
+    const pratico = baseDe("lancheria-pratico");
+    expect(pratico.secoes.sugestoes.oculta).toBe(true);
+    expect(montarPatch(pratico, clone(pratico), skin)).toEqual({});
+
+    // "Exibir" na aba Estrutura grava `undefined`; na base, a seção é oculta.
+    for (const oculta of [undefined, false]) {
+      const atual = clone(pratico);
+      atual.secoes.sugestoes = { ...atual.secoes.sugestoes, oculta };
+      const patch = montarPatch(pratico, atual, skin);
+      expect(patch).toEqual({ secoes: { sugestoes: { oculta: false } } });
+      expect(aplicarPatch(pratico, patch).secoes.sugestoes.oculta).toBe(false);
+    }
+
+    // Base que já mostra: exibir não é edição.
+    const diner = baseDe("lancheria-diner");
+    const atual = clone(diner);
+    atual.secoes.sugestoes = { ...atual.secoes.sugestoes, oculta: false };
+    expect(montarPatch(diner, atual, skin)).toEqual({});
   });
 
   it("oculta=true entra; alinhamento só quando difere do natural da skin", () => {

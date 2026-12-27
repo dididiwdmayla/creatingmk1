@@ -217,3 +217,22 @@ describe("aviso de demo misturada", () => {
     expect(container.textContent).not.toContain(AVISO);
   });
 });
+
+it('"Exibir" uma seção que a variante esconde vai no PUT, e ela reabre visível', async () => {
+  const registro = lead({ ...demo("lancheria-pratico", {}), skinId: "lancheria-2" });
+  api.getLead.mockResolvedValue({ lead: registro });
+  api.putLeadDemo.mockImplementation(async (_id: string, corpo: CorpoSalvar) => ({
+    lead: { ...registro, demo: { ...registro.demo!, dados: corpo.dados } },
+  }));
+  await abrir("lead");
+  await tocar("Estrutura");
+  await tocar("Exibir");
+  await tocar("Salvar");
+  expect(salvo(api.putLeadDemo).dados).toEqual({ secoes: { sugestoes: { oculta: false } } });
+
+  act(() => root.unmount());
+  api.getLead.mockResolvedValue(await api.putLeadDemo.mock.results[0].value);
+  await abrir("lead");
+  await tocar("Estrutura");
+  expect(botao("Exibir")).toBeUndefined();
+});

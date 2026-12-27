@@ -91,6 +91,19 @@ function doBanco<T>(valor: T): T {
   ) as T;
 }
 
+/**
+ * Demo misturada só foi gravada pelo editor antigo, que nunca escrevia
+ * `oculta: false`. Hoje esse valor é sempre um "Exibir" do operador, e o
+ * botão do aviso o respeita.
+ */
+function comoOEditorAntigoGravava(patch: DemoDataPatch): DemoDataPatch {
+  const secoes = Object.entries(patch.secoes ?? {}).map(([id, secao]) => {
+    const { oculta, ...resto } = secao;
+    return [id, oculta === true ? secao : resto] as const;
+  });
+  return { ...patch, secoes: Object.fromEntries(secoes) };
+}
+
 it("cobre todos os pares do registro", () => {
   const total = CASOS.reduce((n, c) => n + c.pares.length, 0);
   const esperado = SKINS.reduce((n, s) => {
@@ -143,7 +156,8 @@ describe.each(CASOS)("$rotulo", ({ tipo, registro, nascida, skin, pares }) => {
     temTextoDeOutraVariante({ montagem: cliente, registro, skin, dados, themeId: id });
 
   it.each(pares)("textos de %s salvos em %s: avisa, e o botão conserta", (a, b) => {
-    const aberta = nascerEm(b, doBanco(salvarEm(b, nascerEm(a))));
+    const gravado = comoOEditorAntigoGravava(salvarEm(b, nascerEm(a)));
+    const aberta = nascerEm(b, doBanco(gravado));
     expect(aberta).not.toEqual(nascerEm(b));
     expect(temAviso(b, aberta)).toBe(true);
 
@@ -161,6 +175,46 @@ describe.each(CASOS)("$rotulo", ({ tipo, registro, nascida, skin, pares }) => {
       const oculta = { ...editada.secoes, [secao]: { ...editada.secoes[secao], oculta: true } };
       expect(temAviso(id, { ...editada, secoes: oculta }), secao).toBe(false);
     }
+  });
+});
+
+describe.each(FAMILIAS)('"Na prensa" exibida no Prático ($tipo)', ({ tipo, registro, nascida }) => {
+  const cliente = clienteDaDemo(tipo);
+  const skin = SKINS.find((s) => s.id === "lancheria-2")!;
+  const PRATICO = "lancheria-pratico";
+  const DINER = "lancheria-diner";
+  const trocar = (dados: DemoData, de: string, para: string) =>
+    trocarVariante({ montagem: cliente, registro, skin, dados, de, para });
+  const reabrir = (id: string, dados: DemoData) =>
+    cliente.montar(
+      registro,
+      skin,
+      doBanco(montarPatch(cliente.base(registro, skin, id), dados, skin)),
+      id,
+    );
+  const nascido = cliente.montar(registro, skin, nascida, PRATICO);
+  const exibida: DemoData = {
+    ...nascido,
+    secoes: { ...nascido.secoes, sugestoes: { ...nascido.secoes.sugestoes, oculta: undefined } },
+  };
+  const oculta = (dados: DemoData) => dados.secoes.sugestoes?.oculta === true;
+
+  it("continua exibida ao salvar e reabrir", () => {
+    expect(oculta(nascido)).toBe(true);
+    expect(oculta(reabrir(PRATICO, exibida))).toBe(false);
+  });
+
+  it("vai a Diner e volta exibida, e volta oculta se ninguém exibiu", () => {
+    const noDiner = trocar(exibida, PRATICO, DINER);
+    expect(oculta(noDiner)).toBe(false);
+    expect(oculta(trocar(noDiner, DINER, PRATICO))).toBe(false);
+    expect(oculta(trocar(trocar(nascido, PRATICO, DINER), DINER, PRATICO))).toBe(true);
+  });
+
+  it("no Diner a escolha não vira patch", () => {
+    const noDiner = trocar(exibida, PRATICO, DINER);
+    const base = cliente.base(registro, skin, DINER);
+    expect(montarPatch(base, noDiner, skin).secoes?.sugestoes).toBeUndefined();
   });
 });
 

@@ -72,7 +72,10 @@ function diffSecao(
     secao.itens = atual.itens;
   }
 
-  if (atual.oculta === true) secao.oculta = true;
+  // Nos dois sentidos: a variante pode já nascer com a seção oculta, e aí é
+  // o `false` ("exibir") que precisa ser gravado.
+  const oculta = atual.oculta === true;
+  if (oculta !== (base?.oculta === true)) secao.oculta = oculta;
 
   // Só o `false` (animação DESLIGADA) precisa ser persistido: ausente já
   // significa ligada, o padrão de toda demo publicada antes do controle.

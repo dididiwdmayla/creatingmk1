@@ -97,8 +97,19 @@ export function trocarVariante<R>({
   de: string;
   para: string;
 }): DemoData {
-  const patch = montarPatch(montagem.base(registro, skin, de), dados, skin);
-  return montagem.montar(registro, skin, semTextoDeTemplate(skin, patch), para);
+  const patch = semTextoDeTemplate(
+    skin,
+    montarPatch(montagem.base(registro, skin, de), dados, skin),
+  );
+  // Seção que o operador mandou EXIBIR numa variante que a esconde: nas que
+  // já a mostram isso não é diferença e some do patch. Sem levar a escolha
+  // adiante, ir a outra variante e voltar esconderia a seção de novo.
+  for (const [id, secao] of Object.entries(dados.secoes)) {
+    if (secao.oculta === false) {
+      patch.secoes = { ...patch.secoes, [id]: { ...patch.secoes?.[id], oculta: false } };
+    }
+  }
+  return montagem.montar(registro, skin, patch, para);
 }
 
 /** O patch sem as ocultações, que são arranjo e não texto. */
