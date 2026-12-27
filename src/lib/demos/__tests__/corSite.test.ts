@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { contrasteWcag } from "../contraste";
-import { ajusteDaCor, folhaNaCor, pintarPaleta } from "../corSite";
+import { ajusteDaCor, botaoNoBloco, folhaNaCor, paraLch, pintarPaleta } from "../corSite";
 import { SKINS } from "../registry";
+import { aplicarTema } from "../tema";
 import type { ThemePaleta } from "../types";
 
 /** As 12 cores de letreiro da prova: as fortes, as difíceis e as sem matiz. */
@@ -125,4 +126,35 @@ describe("folhaNaCor", () => {
   it("guarda o resultado", () => {
     expect(folhaNaCor(".b{color:#661b24}", corSite)).toBe(folhaNaCor(".b{color:#661b24}", { ...corSite }));
   });
+});
+
+describe("botão dentro de um bloco da cor do texto", () => {
+  const TEMAS = SKINS.flatMap((s) => s.themePresets.map((t) => [`${s.id}/${t.id}`, t] as const));
+
+  it.each(TEMAS)("%s: sem a cor não emite nada; com ela, só quando os dois se confundem", (_, tema) => {
+    expect(botaoNoBloco(aplicarTema(tema, undefined))).toEqual({});
+    for (const cor of Object.values(CORES)) {
+      const pintado = aplicarTema(tema, { corSite: cor });
+      const { destaque, destaqueInk, texto } = pintado.paleta;
+      expect(botaoNoBloco(pintado)).toEqual(
+        contrasteWcag(destaque, texto) < 1.5
+          ? { "--d-bloco-botao": destaqueInk, "--d-bloco-botao-ink": destaque }
+          : {},
+      );
+    }
+  });
+
+  it("azul-marinho e preto precisam da troca em alguma personalidade", () => {
+    for (const cor of [CORES.azulMarinho, CORES.preto]) {
+      expect(TEMAS.some(([, t]) => "--d-bloco-botao" in botaoNoBloco(aplicarTema(t, { corSite: cor })))).toBe(true);
+    }
+  });
+});
+
+it("a segunda cor que cai longe da escolhida fica mais calma que no original", () => {
+  // Roxo com amarelo: em vermelho, o amarelo gira para o lado oposto da roda.
+  const base = SKINS[0].themePresets[0].paleta;
+  const roxa = { ...base, fundo: "#4b1d8f", fundoAlt: "#3f1779", fundoElevado: "#572aa0", destaque: "#ffd400", texto: "#ffffff", acentoSecundario: "#ffd400" };
+  const pintada = pintarPaleta(roxa, CORES.vermelho);
+  expect(paraLch(pintada.acentoSecundario)[1]).toBeLessThan(0.8 * paraLch("#ffd400")[1]);
 });

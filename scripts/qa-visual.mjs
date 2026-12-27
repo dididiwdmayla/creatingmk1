@@ -29,6 +29,7 @@
  *   node scripts/qa-visual.mjs --so=fps        # quadros por segundo no celular (ver abaixo)
  *   node scripts/qa-visual.mjs --so=variante --skin=lancheria-2  # variante × modo de cor
  *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2       # portão por célula (variante × modo)
+ *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2 --site=c8102e  # idem, com "Cor do site"
  *   node scripts/qa-visual.mjs --so=colapso    # PORTÃO: nenhuma foto com w/h zero (todas as skins)
  *   node scripts/qa-visual.mjs --so=desenho    # PORTÃO: nenhum objeto desenhado em tamanho grande (todas as skins)
  *   node scripts/qa-visual.mjs --so=cor        # PORTÃO: "Cor do site" em toda personalidade (ver qa-cor.mjs)
@@ -279,6 +280,8 @@ function url({
   identidade,
 }) {
   const q = new URLSearchParams({ skin: SKIN, preset: preset ?? PRESET_PADRAO, intro: "0" });
+  // `--site=<hex>`: a mesma medição, com a "Cor do site" ligada.
+  if (opcao("site")) q.set("site", opcao("site"));
   if (efeito) q.set("efeito", efeito);
   if (intensidade !== undefined) q.set("intensidade", String(intensidade));
   if (led) q.set("led", led);
@@ -1452,11 +1455,20 @@ async function capturaPaginaInteiraPorLadrilhos(page, larguraCss) {
   while (true) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
     await page.waitForTimeout(60);
-    const yReal = await page.evaluate(() => window.scrollY);
+    // Página com rolagem suave chega depois; `fim` é o fim de AGORA, porque ela
+    // pode ter encolhido enquanto rolava.
+    const chegou = () => page.evaluate((yy) => {
+      const fim = document.documentElement.scrollHeight - innerHeight;
+      return { yReal: scrollY, parou: scrollY >= Math.min(yy, fim) - 2, acabou: scrollY >= fim - 2 };
+    }, y);
+    let estado = await chegou();
+    for (let i = 0; i < 40 && !estado.parou; i++) {
+      await page.waitForTimeout(50);
+      estado = await chegou();
+    }
     const buf = await page.screenshot();
-    ladrilhos.push({ y: yReal, base64: buf.toString("base64") });
-    // `yReal < y`: a página encolheu enquanto rolava, e o fim já chegou.
-    if (yReal + alturaViewport >= alturaTotal || yReal < y - 2) break;
+    ladrilhos.push({ y: estado.yReal, base64: buf.toString("base64") });
+    if (estado.acabou || estado.yReal + alturaViewport >= alturaTotal) break;
     y += alturaViewport;
   }
   await page.evaluate(() => window.scrollTo(0, 0));

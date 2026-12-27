@@ -44,7 +44,8 @@ describe("cor do site no HTML de cada personalidade", () => {
   // Letreiro preto dá site neutro: qualquer matiz que sobrar é cor escrita à
   // mão que não passou pela pintura.
   it.each(TODAS)("%s em preto: não sobra cor da personalidade", async (_, skin, id) => {
-    const pintado = await html(skin, id, { corSite: "#000000" });
+    // O verde do WhatsApp fica: sai só a variável dele, não a cor em geral.
+    const pintado = (await html(skin, id, { corSite: "#000000" })).replace(/--ch-zap:#[0-9a-f]{6}/gi, "");
     const cores = pintado.match(/(?<=#|%23)[0-9a-f]{6}(?![\w-])|(?<=#|%23)[0-9a-f]{3,4}(?=[\s;,)"'])|rgba?\([^)v]*\)/gi) ?? [];
     const sobra = new Set(
       cores
@@ -52,6 +53,14 @@ describe("cor do site no HTML de cada personalidade", () => {
         .filter((c) => !DO_OBJETO.has(c) && vivacidade(c) > QUASE_PRETO),
     );
     expect([...sobra]).toEqual([]);
+  });
+
+  it("o botão de WhatsApp da chapa-burger continua no verde da skin", async () => {
+    const skin = SKINS.find((s) => s.id === "lancheria-chapa-burger")!;
+    for (const { id, paleta } of skin.themePresets) {
+      expect(await html(skin, id, { corSite: "#c8102e" })).toContain(`--ch-zap:${paleta.acentoTerciario}`);
+      expect(await html(skin, id)).not.toContain("--ch-zap:");
+    }
   });
 
   it.each(TODAS)("%s sem a cor: o HTML não muda com o campo ausente", async (_, skin, id) => {

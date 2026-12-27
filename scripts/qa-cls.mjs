@@ -46,7 +46,7 @@
  *
  * Uso:
  *   node scripts/qa-cls.mjs                  # as três telas, PORTÃO ligado
- *   node scripts/qa-cls.mjs --so=skins [--skin=<id>]
+ *   node scripts/qa-cls.mjs --so=skins [--skin=<id>] [--site=<hex>]
  *   node scripts/qa-cls.mjs --so=editor
  *   node scripts/qa-cls.mjs --so=app
  *   node scripts/qa-cls.mjs --sem-portao      # só mede e reporta
@@ -91,6 +91,7 @@ const SKINS = [
   "tatuagem-editorial",
   "tatuagem-pigmento-vivo",
   "lancheria-chapa-burger",
+  "lancheria-2",
   "imobiliaria-curada",
   "multimarcas-vortice",
   "petshop-focinho-feliz",
@@ -586,7 +587,7 @@ async function main() {
       for (const skin of SKINS.filter((id) => !opcao("skin") || id === opcao("skin"))) {
         const variantes = VARIANTES_POR_SKIN[skin];
         for (const preset of variantes ?? [undefined]) {
-          const url = `${BASE}/interno/demo-qa?skin=${skin}&imagens=foto&intro=0${preset ? `&preset=${preset}` : ""}`;
+          const url = `${BASE}/interno/demo-qa?skin=${skin}&imagens=foto&intro=0${preset ? `&preset=${preset}` : ""}${opcao("site") ? `&site=${opcao("site")}` : ""}`;
           const resultado = await medirPagina(page, url);
           const rotulo = preset ? `${skin}:${preset}` : skin;
           relatorio.push({ tela: `skin:${rotulo}`, ...resultado });
