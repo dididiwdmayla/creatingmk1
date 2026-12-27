@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { luminancia } from "@/lib/demos/contraste";
+import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -147,13 +148,16 @@ function nomeDaAbertura(nome: string, abertura: string): string {
   return `${palavras.slice(0, corte).join(" ")}\n${palavras.slice(corte).join(" ")}`;
 }
 
+/** Contraste pedido à tinta contra os planos lisos: sobra para o cartão com 16% de mancha por cima. */
+const TINTA_SOBRE_MANCHA = 6.2;
+
 export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) {
   const { paleta, fontes } = theme;
   const m = microcopiaDemo(idioma);
   // Tons legíveis (tinta) — texto, número, estrela e ícone. Nunca fundo de
   // mancha ou campo de cor (ver PigmentoTokens em lib/demos/types.ts).
   const pigmentos: [string, string, string] = [
-    paleta.destaque,
+    destaqueDeTexto(theme, TINTA_SOBRE_MANCHA) ?? paleta.destaque,
     paleta.acentoSecundario,
     paleta.acentoTerciario,
   ];
@@ -181,6 +185,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
+    "--d-accent-texto": destaqueDeTexto(theme),
     "--d-accent-ink": paleta.destaqueInk,
     "--d-accent-2": paleta.acentoSecundario,
     "--d-accent-3": paleta.acentoTerciario,
@@ -837,7 +842,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
         <div className="pv-contato-principal flex flex-col gap-2.5">
           <span className="pv-contato-nome font-[family-name:var(--d-display)] text-[1.9rem] text-[var(--d-text)]">
             <span data-demo-slot="nome">{data.nome}</span>
-            <span style={{ color: "var(--d-accent)" }}>.</span>
+            <span style={{ color: "var(--d-accent-texto, var(--d-accent))" }}>.</span>
           </span>
           {temDadosContato && (
             <div className="pv-contato-dados flex flex-col gap-2.5">

@@ -84,7 +84,7 @@ export function Nav({
           className="d-press inline-block font-[family-name:var(--d-display)] text-[22px] font-extrabold tracking-[3px] text-[var(--d-text)] transition-[letter-spacing] duration-300 hover:tracking-[5px]"
         >
           {nome.toUpperCase()}
-          <span className="text-[var(--d-accent)]">.</span>
+          <span className="text-[var(--d-accent-texto,var(--d-accent))]">.</span>
         </a>
 
         <div className="hidden items-center gap-[30px] xl:flex">
@@ -97,7 +97,7 @@ export function Nav({
                 className={
                   ultimo
                     ? "d-press whitespace-nowrap rounded-full border px-5 py-2.5 font-[family-name:var(--d-corpo)] text-xs font-semibold tracking-[2.5px] text-[var(--d-text)] transition-colors hover:bg-[var(--d-accent)] hover:text-[var(--d-accent-ink)]"
-                    : "whitespace-nowrap font-[family-name:var(--d-corpo)] text-xs font-semibold tracking-[2.5px] text-[var(--d-text)]/70 transition-colors hover:text-[var(--d-accent)]"
+                    : "whitespace-nowrap font-[family-name:var(--d-corpo)] text-xs font-semibold tracking-[2.5px] text-[var(--d-text)]/70 transition-colors hover:text-[var(--d-accent-texto,var(--d-accent))]"
                 }
                 style={ultimo ? { borderColor: "color-mix(in srgb, var(--d-accent) 55%, transparent)" } : undefined}
               >
@@ -150,7 +150,7 @@ export function Nav({
                 style={entradaDoItem(i)}
                 className="flex items-baseline gap-3.5 py-2 font-[family-name:var(--d-display)] text-4xl font-bold tracking-tight text-[var(--d-text)] md:text-5xl"
               >
-                <span className="font-[family-name:var(--d-mono)] text-[13px] font-semibold tabular-nums text-[var(--d-accent)]">
+                <span className="font-[family-name:var(--d-mono)] text-[13px] font-semibold tabular-nums text-[var(--d-accent-texto,var(--d-accent))]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {l.rotulo.toUpperCase()}
@@ -162,7 +162,7 @@ export function Nav({
               target="_blank"
               rel="noopener noreferrer"
               style={entradaDoItem(links.length)}
-              className="mt-6 inline-flex items-center gap-2.5 font-[family-name:var(--d-corpo)] text-sm font-semibold text-[var(--d-accent)]"
+              className="mt-6 inline-flex items-center gap-2.5 font-[family-name:var(--d-corpo)] text-sm font-semibold text-[var(--d-accent-texto,var(--d-accent))]"
             >
               {m.conversarNoWhatsapp} →
             </a>

@@ -1,14 +1,21 @@
 import { contrasteWcag, luminancia } from "@/lib/demos/contraste";
-import type { TatuagemComposicao } from "@/lib/demos/types";
+import { folhaNaCor } from "@/lib/demos/corSite";
+import type { CorSiteDoTema, TatuagemComposicao } from "@/lib/demos/types";
 import type { LimiteDeLuz } from "@/lib/demos/titulo/videoEmCanvas";
 
 /** Com que tinta o nome é escrito e sobre qual superfície, em cada identidade. */
-export const NOME: Record<TatuagemComposicao["identidade"], { tinta: string; fundo: string }> = {
+const NOME: Record<TatuagemComposicao["identidade"], { tinta: string; fundo: string }> = {
   vitral: { tinta: "#ffd98c", fundo: "#33060b" },
   decalque: { tinta: "#34108a", fundo: "#ece4fb" },
   botica: { tinta: "#0f2a1c", fundo: "#f1ecc9" },
   xilogravura: { tinta: "#dddccf", fundo: "#12100e" },
 };
+
+/** O par do nome, já na cor do site quando ela foi escolhida (a folha faz a mesma troca). */
+export function nomeDe(identidade: TatuagemComposicao["identidade"], corSite?: CorSiteDoTema) {
+  const { tinta, fundo } = NOME[identidade];
+  return { tinta: folhaNaCor(tinta, corSite), fundo: folhaNaCor(fundo, corSite) };
+}
 
 const CONTRASTE_DO_NOME = 5.2;
 

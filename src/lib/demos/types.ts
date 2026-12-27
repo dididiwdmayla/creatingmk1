@@ -263,6 +263,13 @@ export interface ThemePaleta {
   acentoTerciario: string;
 }
 
+/** O que a skin precisa para levar a própria folha à cor do site (ver ./corSite.ts). */
+export interface CorSiteDoTema {
+  cor: string;
+  /** A paleta da personalidade ANTES da cor, de onde sai a tradução. */
+  origem: ThemePaleta;
+}
+
 /**
  * Famílias tipográficas como valores CSS prontos — normalmente
  * `var(--font-demo-*)` (carregadas via next/font em src/app/demo) + fallback.
@@ -595,6 +602,12 @@ export interface Theme {
   id: string;
   nome: string;
   paleta: ThemePaleta;
+  /**
+   * Só com cor do site escolhida (`TemaPatch.corSite`): `paleta` já vem
+   * pintada, e isto é o que a skin passa a `folhaNaCor` para as cores que
+   * estão escritas na folha dela. Nenhum preset declara.
+   */
+  corSite?: CorSiteDoTema;
   fontes: ThemeFontes;
   /** Raio de borda base (ex.: "0px" editorial, "12px" soft). */
   raio: string;
@@ -825,7 +838,16 @@ export interface TemaPatch {
   fonteDisplay?: string;
   /** Id da fonte curada para o corpo (fontes.corpo). */
   fonteCorpo?: string;
-  /** Cor primária (#rrggbb) — substitui paleta.destaque do preset. */
+  /**
+   * Cor do site (#rrggbb), a do letreiro: leva a paleta INTEIRA da
+   * personalidade para a família dela (ver ./corSite.ts). Ausente = as cores
+   * da personalidade.
+   */
+  corSite?: string;
+  /**
+   * Cor dos botões (#rrggbb): substitui paleta.destaque, e entra DEPOIS de
+   * `corSite`, então as duas convivem (fundo do letreiro e botão).
+   */
   destaque?: string;
   /** Raio de borda base — um de TEMA_RAIOS (./tema.ts). */
   raio?: string;

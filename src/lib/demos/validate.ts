@@ -322,6 +322,7 @@ function validaTema(value: unknown, problemas: string[]): TemaPatch | undefined 
       ![
         "fonteDisplay",
         "fonteCorpo",
+        "corSite",
         "destaque",
         "quente",
         "frio",
@@ -425,14 +426,9 @@ function validaTema(value: unknown, problemas: string[]): TemaPatch | undefined 
     }
   }
 
-  for (const campo of ["quente", "frio"] as const) {
+  for (const campo of ["corSite", "destaque", "quente", "frio"] as const) {
     if (value[campo] !== undefined && (typeof value[campo] !== "string" || !HEX_RE.test(value[campo])))
       problemas.push(`tema.${campo} deve ser cor hex (#rrggbb)`);
-  }
-  if (value.destaque !== undefined) {
-    if (typeof value.destaque !== "string" || !HEX_RE.test(value.destaque)) {
-      problemas.push("tema.destaque deve ser cor hex (#rrggbb)");
-    }
   }
 
   if (value.raio !== undefined && !TEMA_RAIOS.includes(value.raio as string)) {

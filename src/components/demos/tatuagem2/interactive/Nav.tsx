@@ -37,7 +37,7 @@ export function Nav({
 
         <nav className="hidden items-center gap-[clamp(14px,2.4vw,32px)] text-sm font-medium text-[var(--d-text)] md:flex">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="transition-colors hover:text-[var(--d-accent)]">
+            <a key={link.href} href={link.href} className="transition-colors hover:text-[var(--d-accent-texto,var(--d-accent))]">
               {link.label}
             </a>
           ))}

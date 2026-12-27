@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { botaoNoBloco } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -151,6 +152,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
+    ...botaoNoBloco(theme),
     "--d-accent-ink": paleta.destaqueInk,
     "--d-accent-2": paleta.acentoSecundario,
     "--d-accent-3": paleta.acentoTerciario,

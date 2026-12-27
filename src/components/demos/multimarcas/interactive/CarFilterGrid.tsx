@@ -195,7 +195,7 @@ export function CarFilterGrid({
                   className="relative z-[1] flex-none whitespace-nowrap rounded-full border px-5 py-[11px] font-[family-name:var(--d-corpo)] text-[13px] font-semibold tracking-[0.5px] transition-colors"
                   style={{
                     borderColor: ativo ? "transparent" : "var(--d-border)",
-                    color: ativo ? "var(--d-accent)" : "var(--d-muted)",
+                    color: ativo ? "var(--d-accent-texto, var(--d-accent))" : "var(--d-muted)",
                   }}
                 >
                   {ativo && (

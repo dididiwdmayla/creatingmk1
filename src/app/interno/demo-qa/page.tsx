@@ -63,6 +63,7 @@ import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
  *   heroEscala=<num>     `heroTitulo.escala` (recortada por heroEscalaLimites)
  *   heroEspacamento=<num> `heroTitulo.espacamento` (entre-letras em em, somado ao da skin)
  *   heroAlinhamento=esquerda|centro|direita
+ *   site=<hex>           cor do site (`TemaPatch.corSite`), com ou sem "#"
  *   video=<url>          `videos.titulo` — vídeo-no-título sem precisar de upload/lead
  */
 
@@ -105,7 +106,8 @@ export async function generateViewport({ searchParams }: Props): Promise<Viewpor
   const query = await searchParams;
   const skin = getSkin(texto(query.skin) ?? "barbearia-editorial");
   if (!skin) return {};
-  const theme = aplicarTema(getTheme(skin, texto(query.preset)), barraDaQuery(query), skin.heroEscalaLimites);
+  const patch = { ...barraDaQuery(query), ...corSiteDaQuery(query) };
+  const theme = aplicarTema(getTheme(skin, texto(query.preset)), patch, skin.heroEscalaLimites);
   return { themeColor: corDaBarra(theme) };
 }
 
@@ -114,6 +116,12 @@ function barraDaQuery(query: { [key: string]: string | string[] | undefined }): 
   const modo = texto(query.barra);
   if (!barraModoValido(modo)) return {};
   return { barraCor: { modo, cor: texto(query.barraCor) } };
+}
+
+/** "Cor do site" da aba Tema. O "#" some fácil numa URL, então ele é opcional. */
+function corSiteDaQuery(query: { [key: string]: string | string[] | undefined }): TemaPatch {
+  const cor = texto(query.site);
+  return cor ? { corSite: `#${cor.replace(/^#/, "")}` } : {};
 }
 
 /** Bloco "Título principal (hero)" da aba Tema, montado da query. */
@@ -190,6 +198,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
     // declarar dois espalhados faria o segundo apagar o primeiro.
     ...heroTituloDaQuery(query),
     ...barraDaQuery(query),
+    ...corSiteDaQuery(query),
   };
   const theme = aplicarTema(
     getTheme(skin, texto(query.preset)),

@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { destaqueDeTexto, folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -202,6 +203,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
+    "--d-accent-texto": destaqueDeTexto(theme),
     "--d-accent-ink": paleta.destaqueInk,
     "--d-accent-2": paleta.acentoSecundario,
     "--d-accent-3": paleta.acentoTerciario,
@@ -632,7 +634,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="es"
     >
-      <style>{ESTETICA_DESENHOS[desenho]}</style>
+      <style>{folhaNaCor(ESTETICA_DESENHOS[desenho], theme.corSite)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <Nav nome={nome} links={links} menuTexto={m.menu} />
       <main>

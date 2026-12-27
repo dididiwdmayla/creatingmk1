@@ -19,7 +19,7 @@ export const TOALHA_CSS = `
 .es .es-secao { position: relative; }
 .es .es-botao { border-radius: 99px; padding-inline: 1.9rem; }
 .es .es-botao:hover { border-color: var(--d-text); background: var(--d-text); }
-.es .es-botao-linha { background: transparent; color: var(--d-accent); }
+.es .es-botao-linha { background: transparent; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-nav-nome { font-family: var(--d-display); font-size: 1.25rem; }
 .es .es-nav-menu nav { text-align: left; }
 
@@ -51,7 +51,7 @@ export const TOALHA_CSS = `
 .es .es-equipe .es-quadro { aspect-ratio: 4 / 5; }
 .es .es-equipe .es-quadro img { object-position: 50% 0; }
 .es .es-equipe .es-quadro[data-es-foto] { margin-top: 1.5rem; border-radius: var(--d-radius); }
-.es .es-equipe .es-item-sub { margin-top: 1rem; color: var(--d-accent); }
+.es .es-equipe .es-item-sub { margin-top: 1rem; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-equipe h3 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.3rem); }
 .es .es-equipe .es-item-texto { margin-top: .4rem; font-size: .98rem; color: var(--d-muted); }
 
@@ -59,7 +59,7 @@ export const TOALHA_CSS = `
 .es .es-servicos { background: var(--d-bg-alt); }
 .es .es-servicos .es-caixa { max-width: 62rem; }
 .es .es-familia + .es-familia { margin-top: 3rem; }
-.es .es-familia-nome { margin-bottom: 1rem; font-size: 1.7rem; color: var(--d-accent); }
+.es .es-familia-nome { margin-bottom: 1rem; font-size: 1.7rem; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-servicos-lista { filter: drop-shadow(0 1.25rem 1.5rem rgb(0 0 0 / .25)); }
 .es .es-servico { position: relative; padding: 1.35rem 1.15rem 1.6rem 2.1rem; border-radius: 2.6rem .7rem .7rem 2.6rem; background: linear-gradient(90deg, rgb(0 0 0 / .2), transparent 1.4rem), radial-gradient(rgb(20 51 77 / .06) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--tecido); color: var(--linha); text-align: left; }
 .es .es-servico + .es-servico { margin-top: 3px; }
@@ -68,7 +68,7 @@ export const TOALHA_CSS = `
 .es .es-servico:nth-child(3n) { margin-inline: .2rem .45rem; }
 .es .es-servico:nth-child(4n + 1) { --tecido: var(--d-text); --linha: var(--d-bg); }
 .es .es-servico:nth-child(4n + 2) { --tecido: var(--d-accent-2); --linha: var(--d-bg); }
-.es .es-servico:nth-child(4n + 3) { --tecido: var(--d-accent); --linha: var(--d-bg); }
+.es .es-servico:nth-child(4n + 3) { --tecido: var(--d-accent); --linha: var(--d-accent-ink); }
 .es .es-servico:nth-child(4n) { --tecido: var(--d-accent-3); --linha: var(--d-bg); }
 .es .es-servico-numero { display: none; }
 .es .es-servico-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1.5rem; }
@@ -123,7 +123,7 @@ export const TOALHA_CSS = `
 .es .es-faixas dt { font-family: var(--d-display); font-size: 1.8rem; line-height: 1.2; }
 .es .es-faixas dd { font-weight: 600; }
 .es .es-fatores { display: grid; gap: 1.4rem 2.5rem; margin-top: 2.25rem; }
-.es .es-fatores h3 { font-size: 1.35rem; color: var(--d-accent); }
+.es .es-fatores h3 { font-size: 1.35rem; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-fatores .es-item-texto { color: var(--d-muted); }
 
 .es .es-duvidas { background: var(--d-bg-elev); }

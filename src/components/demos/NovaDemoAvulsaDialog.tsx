@@ -20,7 +20,7 @@ import { PAISES_COM_IDIOMA } from "@/lib/idioma";
  *
  * Duas metades: os MESMOS quatro seletores do diálogo de geração em lote
  * (skin, preset, efeito, modo de imagem — `ConfigDemoCampos`, componente
- * compartilhado) e os campos de identidade, digitados à mão.
+ * compartilhado), mais a cor do site, e os campos de identidade, digitados à mão.
  *
  * Campo de identidade deixado vazio SOME da página publicada — não cai no
  * texto de exemplo do template (ver `identidadeEmBranco` em
@@ -207,7 +207,7 @@ export function NovaDemoAvulsaDialog({
         </p>
 
         <div className="mt-3">
-          <ConfigDemoCampos config={config} onChange={setConfig} desabilitado={criando} />
+          <ConfigDemoCampos config={config} onChange={setConfig} desabilitado={criando} comCorDoSite />
         </div>
 
         <section className="mt-4 rounded-md border border-line bg-surface-2 p-3">

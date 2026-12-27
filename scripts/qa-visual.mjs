@@ -29,8 +29,10 @@
  *   node scripts/qa-visual.mjs --so=fps        # quadros por segundo no celular (ver abaixo)
  *   node scripts/qa-visual.mjs --so=variante --skin=lancheria-2  # variante × modo de cor
  *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2       # portão por célula (variante × modo)
+ *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2 --site=c8102e  # idem, com "Cor do site"
  *   node scripts/qa-visual.mjs --so=colapso    # PORTÃO: nenhuma foto com w/h zero (todas as skins)
  *   node scripts/qa-visual.mjs --so=desenho    # PORTÃO: nenhum objeto desenhado em tamanho grande (todas as skins)
+ *   node scripts/qa-visual.mjs --so=cor        # PORTÃO: "Cor do site" em toda personalidade (ver qa-cor.mjs)
  *   node scripts/qa-visual.mjs --so=avulsa     # demo sem lead: identidade em branco × preenchida
  *   node scripts/qa-visual.mjs --so=pigmento --skin=tatuagem-pigmento-vivo --secao=hero
  *                                                # seção nas 4 variantes, 390×844 + 1100×700
@@ -58,6 +60,7 @@ import { desenhoGrandeReprova, LADO_MAXIMO_DO_DESENHO } from "../src/lib/demos/c
 import { ALVOS_QA } from "../src/lib/demos/capturas/temas.mjs";
 import { IMAGENS_OCULTAS_POR_VARIANTE, VARIANTES_POR_SKIN } from "../src/lib/demos/capturas/variantes.mjs";
 import { lerPng } from "./png.mjs";
+import { verificarCor } from "./qa-cor.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SAIDA = path.join(RAIZ, "qa-shots");
@@ -277,6 +280,8 @@ function url({
   identidade,
 }) {
   const q = new URLSearchParams({ skin: SKIN, preset: preset ?? PRESET_PADRAO, intro: "0" });
+  // `--site=<hex>`: a mesma medição, com a "Cor do site" ligada.
+  if (opcao("site")) q.set("site", opcao("site"));
   if (efeito) q.set("efeito", efeito);
   if (intensidade !== undefined) q.set("intensidade", String(intensidade));
   if (led) q.set("led", led);
@@ -1450,10 +1455,20 @@ async function capturaPaginaInteiraPorLadrilhos(page, larguraCss) {
   while (true) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
     await page.waitForTimeout(60);
-    const yReal = await page.evaluate(() => window.scrollY);
+    // Página com rolagem suave chega depois; `fim` é o fim de AGORA, porque ela
+    // pode ter encolhido enquanto rolava.
+    const chegou = () => page.evaluate((yy) => {
+      const fim = document.documentElement.scrollHeight - innerHeight;
+      return { yReal: scrollY, parou: scrollY >= Math.min(yy, fim) - 2, acabou: scrollY >= fim - 2 };
+    }, y);
+    let estado = await chegou();
+    for (let i = 0; i < 40 && !estado.parou; i++) {
+      await page.waitForTimeout(50);
+      estado = await chegou();
+    }
     const buf = await page.screenshot();
-    ladrilhos.push({ y: yReal, base64: buf.toString("base64") });
-    if (yReal + alturaViewport >= alturaTotal) break;
+    ladrilhos.push({ y: estado.yReal, base64: buf.toString("base64") });
+    if (estado.acabou || estado.yReal + alturaViewport >= alturaTotal) break;
     y += alturaViewport;
   }
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -2095,6 +2110,21 @@ async function main() {
 
     /* ── Portão: nenhum objeto desenhado em tamanho grande ────────── */
     if (querido("desenho")) gerados.push(...(await medirDesenhoGrande(browser, page, secret)));
+
+    /* ── Portão: "Cor do site" em toda personalidade ──────────────── */
+    if (querido("cor")) {
+      gerados.push(
+        ...(await verificarCor({
+          browser,
+          base: BASE,
+          cookie: { name: "radar_session", value: criarSessaoToken({ userId: "qa", papel: "admin", versao: 1 }, secret), url: BASE },
+          saida: SAIDA,
+          marca,
+          alvos: ALVOS_DE_LACO,
+          capturarPagina: capturaPaginaInteiraPorLadrilhos,
+        })),
+      );
+    }
 
     await browser.close();
   } finally {

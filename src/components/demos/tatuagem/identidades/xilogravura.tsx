@@ -385,7 +385,7 @@ const CSS = `
 .ts .xi-contato { background: var(--preto); color: var(--osso); }
 .ts .xi-contato .xi-cima { height: clamp(11rem, 44vw, 24rem); }
 .ts .xi-contato-grade { display: grid; gap: 2.25rem; padding-block: 1rem 3rem; }
-.ts .xi-chamada { display: grid; gap: 1.5rem; }
+.ts .xi-chamada { display: grid; gap: 1.5rem; } .ts .xi-chamada .ts-botao { background: var(--d-bloco-botao, var(--d-accent)); color: var(--d-bloco-botao-ink, var(--d-accent-ink)); }
 .ts .xi-contato .ts-dados { display: grid; }
 .ts .xi-contato .ts-dados > div { padding-block: .8rem; border-top: 3px solid var(--osso); }
 .ts .ts-dados dt { font-family: var(--d-display); font-weight: 900; font-size: 1.35rem; line-height: 1; text-transform: uppercase; }

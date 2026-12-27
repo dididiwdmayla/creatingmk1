@@ -13,3 +13,11 @@ export const BARBEARIA3_DESENHOS: Record<Barbearia3Composicao["desenho"], string
   pente: BASE_CSS + PENTE_CSS,
   degrade: BASE_CSS + DEGRADE_CSS,
 };
+
+/** Cores que são do objeto, e não do letreiro: ficam como estão com a cor do site. */
+export const CORES_DE_OBJETO: readonly string[] = [
+  // Metal do ilhós, no couro.
+  "#b9b4aa",
+  // Lata do calendário, prego e tinta da caneta, na folhinha.
+  ...["#f4f6f6", "#aab4b4", "#dfe5e5", "#8d9999", "#6d7979", "#566260", "#1d3fb0"],
+];

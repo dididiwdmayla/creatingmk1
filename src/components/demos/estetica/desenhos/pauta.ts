@@ -87,7 +87,7 @@ export const PAUTA_CSS = `
 .es .es-protocolo .es-quadro img { padding: 1.5rem 2rem; }
 .es .es-etapas { border-top: 1px solid var(--d-border); }
 .es .es-etapas li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .75rem; padding-block: 1rem; border-bottom: 1px solid var(--d-border); }
-.es .es-etapa-numero { padding-top: .3rem; color: var(--d-accent); }
+.es .es-etapa-numero { padding-top: .3rem; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-etapas h3 { font-size: var(--t2); }
 .es .es-etapas .es-item-texto { max-width: 50ch; margin-top: .4rem; }
 
