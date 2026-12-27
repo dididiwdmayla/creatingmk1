@@ -134,6 +134,15 @@ export function horariosLivres(
   );
 }
 
+/** As janelas de sempre deste dia, em minutos dele, sem olhar o que o dono mudou hoje. */
+export function janelasSemExcecao({ faixas }: Pick<ConfigAgendamento, "faixas">, dia: number): { de: number; ate: number }[] {
+  const base = diaDaSemana(dia) * MIN_DIA;
+  return faixas
+    .map(({ de, ate }) => ({ de: Math.max(0, de - base), ate: Math.min(MIN_DIA, ate - base) }))
+    .filter(({ de, ate }) => ate > de && de < MIN_DIA)
+    .sort((a, b) => a.de - b.de);
+}
+
 /** Os próximos dias em que o negócio atende, a partir de hoje ou da reabertura. */
 export function diasAbertos(config: ConfigAgendamento, agora: number): number[] {
   const corte = primeiroMinuto(config, agora);

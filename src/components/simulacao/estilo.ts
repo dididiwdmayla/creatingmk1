@@ -186,7 +186,7 @@ export const ESTILO_SIMULACAO = `
 .apx-linha time{font-family:var(--medida);font-variant-numeric:tabular-nums lining-nums;font-size:17px}
 .apx-linha>div{min-width:0}
 .apx-linha[data-exemplo]{color:var(--s)}
-.apx-links{display:flex;gap:20px;margin-top:2px}
+.apx-links{display:flex;align-items:center;gap:20px;margin-top:2px}
 .apx-links button{min-height:44px;font-size:15px;color:var(--a);text-decoration:underline;text-underline-offset:4px}
 .apx-paga{display:flex;flex-direction:column;gap:14px}
 .apx-paga-aviso{font-size:14px;font-weight:600;line-height:1.3;border-top:1px solid var(--b);padding-top:12px}
@@ -271,7 +271,6 @@ export const ESTILO_SIMULACAO = `
 .apx-item small{display:block;margin-top:2px;font-size:14px;font-weight:400;opacity:.8}
 .apx-anuncio{position:fixed;left:0;right:0;top:0;z-index:2147483646;padding:calc(9px + env(safe-area-inset-top)) 18px 10px;text-align:center;font-size:15px;line-height:1.3;font-weight:500;background:var(--d);color:var(--i);border-bottom:1px solid var(--c);animation:apx-anuncia .28s ease-out both}
 .apx-bloco{display:block}
-.apx-bloco-aviso{margin-top:18px}
 .apx-fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .apx-miniatura{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:min(var(--rc),12px);background:var(--f-c);border:1px solid var(--b)}
 .apx-miniatura img{width:100%;height:100%;object-fit:cover}
@@ -285,8 +284,30 @@ export const ESTILO_SIMULACAO = `
 .apx-quadro canvas{position:absolute;max-width:none;width:var(--l);height:var(--a);left:var(--x);top:var(--y);pointer-events:none}
 .apx-zoom{display:block}
 .apx-zoom input{width:100%;height:44px;accent-color:var(--c)}
+.apx-novo-item{min-height:60px;font-size:18px}
+.apx-agora{display:flex;flex-direction:column;gap:18px}
+.apx-agora>.apx-h2{margin:0}
+textarea.apx-campo{resize:vertical;min-height:96px}
+.apx-dica{padding:12px 14px;background:var(--f-c);color:var(--t-c);border-inline-start:4px solid var(--c);border-radius:min(var(--rc),10px)}
+.apx-a-caminho{display:flex;align-items:center;gap:12px}
+.apx-a-caminho img{width:56px;height:56px;object-fit:cover;border-radius:min(var(--rc),10px)}
+.apx-a-caminho p{display:flex;flex-direction:column;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+.apx-a-caminho span{font-size:14px;color:var(--s)}
+.apx-a-caminho button{min-height:44px;color:var(--a);text-decoration:underline;text-underline-offset:4px}
+.apx-form-novo{gap:16px}
+.apx-form-novo .apx-rotulo{display:block;margin-bottom:6px}
+.apx-escolhida{display:flex;flex-direction:column;align-items:center;gap:4px}
+.apx-escolhida img{max-width:100%;max-height:34vh;border-radius:min(var(--rc),12px)}
+.apx-escolhida button{min-height:44px;color:var(--a);text-decoration:underline;text-underline-offset:4px}
+.apx-duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apx-mudancas li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:6px 0;border-top:1px solid var(--b)}
+.apx-mudancas li:last-child{border-bottom:1px solid var(--b)}
+.apx-mudancas span{min-width:0;overflow-wrap:anywhere}
+.apx-mudancas button{flex:none;min-height:44px;padding:0 4px;color:var(--a);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.apx-do-dono{font-size:18px;font-weight:600;line-height:1.35}
+.apx s{opacity:.7;font-weight:400}
 .apx-vitrine{display:block;width:100%;border:1px solid var(--b);border-radius:min(var(--r),18px);overflow:hidden}
-.apx-vitrine-tela{position:relative;display:flex;align-items:flex-end;height:136px;background:var(--f-c);color:var(--t-c);overflow:hidden}
+.apx-vitrine-tela{position:relative;display:flex;align-items:flex-end;height:120px;background:var(--f-c);color:var(--t-c);overflow:hidden}
 .apx-vitrine-tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .apx-vitrine-tela small{position:absolute;left:0;right:0;top:0;padding:6px 12px;background:var(--d);color:var(--i);font-size:13px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .apx-vitrine-tela b{position:relative;width:100%;padding:10px 14px;background:var(--f);color:var(--t);font-family:var(--titulo);font-weight:var(--peso);letter-spacing:var(--espaco);font-size:22px;line-height:1.15;overflow-wrap:anywhere}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
-import { itemDoToque, linhasDoCarrinho, type LinhaDoCarrinho } from "@/lib/simulacao/itens";
+import { itemDoToque, itensNaOrdem, linhasDoCarrinho, type LinhaDoCarrinho } from "@/lib/simulacao/itens";
 import { cobrancaAprovada } from "@/lib/simulacao/modulos/pagamento";
 import {
   etapasDo,
@@ -114,7 +114,9 @@ function Montar({
   const { textos } = ambientacao;
   const config = estado.config.pedido!;
   const { itens, aberto } = estado.config.agendamento!;
-  const f = falasDe(config.idioma).ped;
+  const falas = falasDe(config.idioma);
+  const f = falas.ped;
+  const espera = estado.modulos.site?.espera;
   const [qtd, setQtd] = useState(inicial.qtd);
   const [montados, setMontados] = useState(inicial.montados);
   // O carrinho do site já escolheu os itens: começa direto em como receber.
@@ -123,7 +125,7 @@ function Montar({
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState<string>();
 
-  const doCardapio = itens.flatMap((item, i) => (pedivel(item) ? [{ ...item, i }] : []));
+  const doCardapio = itensNaOrdem(itens).flatMap(({ item, i }) => (pedivel(item) ? [{ ...item, i }] : []));
   // O que o botão do site já dizia vem primeiro: é o que a pessoa foi buscar.
   const lista = [...doCardapio].sort((a, b) => (inicial.qtd[b.i] ? 1 : 0) - (inicial.qtd[a.i] ? 1 : 0));
   const escolhidos = lista.filter((x) => qtd[x.i]);
@@ -201,7 +203,9 @@ function Montar({
                 <li key={x.i}>
                   <div>
                     <p className="apx-oque">{x.nome}</p>
-                    <p className="apx-det">{x.preco}</p>
+                    <p className="apx-det">
+                      {x.precoAntes && <s>{x.precoAntes}</s>} {x.preco}
+                    </p>
                   </div>
                   {passo(x.nome, qtd[x.i] ?? 0, (novo) => setQtd({ ...qtd, [x.i]: novo }))}
                 </li>
@@ -220,6 +224,7 @@ function Montar({
       <div className="apx-pe">
         <div aria-live="polite">
           {(parado || recusa) && <p className="apx-alerta">{parado ?? recusa}</p>}
+          {espera && !parado && <p className="apx-det">{falas.gestor.esperaFaixa.replace("{n}", String(espera))}</p>}
           <p className="apx-soma">
             <span>{f.total}</span>
             <b>{emDinheiro(total, config)}</b>

@@ -5,13 +5,14 @@ import { useRef, useState } from "react";
 import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
-import { itemDoToque } from "@/lib/simulacao/itens";
+import { itemDoToque, itemUnico, itensNaOrdem } from "@/lib/simulacao/itens";
 import { MAX_SERVICOS, PORTES, type Orcamento, type Porte } from "@/lib/simulacao/modulos/orcamento";
 
 import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { prepararFoto } from "../conversa/foto";
 import { emDinheiro } from "../pagamento/pecas";
+import { PrecoDoItem } from "../PrecoDoItem";
 import { Foto, nomeDoPorte } from "./pecas";
 
 /** O pedido de orçamento: serviços, tamanho e uma foto. A resposta chega aqui. */
@@ -59,7 +60,8 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
   const falas = falasDe(config.idioma);
   const f = falas.orc;
   const [servicos, setServicos] = useState<readonly number[]>(() => {
-    if (itens.length === 1) return [0];
+    const unico = itemUnico(itens);
+    if (unico !== undefined) return [unico];
     const citado = "toque" in abertura ? itemDoToque(abertura.toque, itens) : undefined;
     return citado === undefined ? [] : [citado];
   });
@@ -136,7 +138,7 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
         <section className="apx-secao" role="group" aria-label={f.servicos}>
           <h3 className="apx-rotulo">{f.servicos}</h3>
           <ul className="apx-lista">
-            {itens.map((item, i) => {
+            {itensNaOrdem(itens).map(({ item, i }) => {
               const dentro = servicos.includes(i);
               return (
                 <li key={i}>
@@ -145,11 +147,11 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
                     className="apx-item"
                     data-escolhido={dentro ? "" : undefined}
                     aria-pressed={dentro}
-                    disabled={itens.length === 1 || (!dentro && servicos.length >= MAX_SERVICOS)}
+                    disabled={itemUnico(itens) !== undefined || !!item.vendido || (!dentro && servicos.length >= MAX_SERVICOS)}
                     onClick={() => setServicos(dentro ? servicos.filter((s) => s !== i) : [...servicos, i])}
                   >
                     <b>{item.nome}</b>
-                    {item.preco && <span>{item.preco}</span>}
+                    <PrecoDoItem item={item} idioma={config.idioma} />
                   </button>
                 </li>
               );

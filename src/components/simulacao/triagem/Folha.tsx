@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
-import { itemDoToque } from "@/lib/simulacao/itens";
+import { itemDoToque, itensNaOrdem } from "@/lib/simulacao/itens";
 import { LUGARES, URGENCIAS, type Ficha, type Lugar, type Urgencia } from "@/lib/simulacao/modulos/triagem";
 import { preencher } from "@/lib/simulacao/texto";
 
@@ -69,7 +69,7 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
   const passo = assunto === undefined ? 1 : cidade === undefined ? 2 : 3;
   const opcoes: { rotulo: string; aoTocar(): void }[] =
     passo === 1
-      ? [...itens.map((i, n) => ({ rotulo: i.nome, aoTocar: () => setAssunto(n) })), { rotulo: f.outro, aoTocar: () => setAssunto(OUTRO) }]
+      ? [...itensNaOrdem(itens).map(({ item, i }) => ({ rotulo: item.nome, aoTocar: () => setAssunto(i) })), { rotulo: f.outro, aoTocar: () => setAssunto(OUTRO) }]
       : passo === 2
         ? LUGARES.map((l) => ({ rotulo: nomeDoLugar(l, config, f), aoTocar: () => setCidade(l) }))
         : URGENCIAS.map((u) => ({ rotulo: f[u], aoTocar: () => void enviar(u) }));

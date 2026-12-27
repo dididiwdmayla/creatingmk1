@@ -3,6 +3,7 @@ import type { ModuloSimulacao } from "./modulos/contrato";
 import { ligar } from "./modulos/ligacoes";
 import { comSite } from "./modulos/site";
 import { agoraDaSessao } from "./relogio";
+import { contarFeito } from "./mudancas";
 import { contarToque } from "./uso";
 import {
   LIMITE_EVENTOS,
@@ -74,6 +75,9 @@ export function aplicarEvento(
     uso: contarToque(estado.uso, evento),
     modulos: { ...estado.modulos, ...resultado.outros, [id]: resultado.estado },
   };
+  const doSite = cru.config.site;
+  const dono = doSite && id === "site" && contarFeito(doSite, depois.uso?.dono, estado.modulos.site!, depois.modulos.site!);
+  if (dono && depois.uso) depois.uso = { ...depois.uso, dono };
   const ligado = { ...ligar(estado, depois, naSessao), config: cru.config };
   if (tamanhoDoEstado(ligado) > MAX_ESTADO_BYTES) return { ok: false, motivo: "limite" };
   return { ok: true, estado: ligado };

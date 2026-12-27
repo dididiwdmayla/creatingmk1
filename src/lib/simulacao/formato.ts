@@ -13,6 +13,11 @@ export function formatarHora(minuto: number, idioma: string): string {
   return formatar(minuto, idioma, { hour: "numeric", minute: "2-digit" });
 }
 
+/** "8 de janeiro". */
+export function diaPorExtenso(minuto: number, idioma: string): string {
+  return formatar(minuto, idioma, { day: "numeric", month: "long" });
+}
+
 interface Palavras {
   hoje: string;
   amanha: string;

@@ -5,26 +5,18 @@ import { useState } from "react";
 import { MAX_FOTOS_SITE } from "@/lib/simulacao/arquivos";
 import { falasDe } from "@/lib/simulacao/falas";
 import type { FalasGestor } from "@/lib/simulacao/falas/gestor";
-import { fotosEmUso, itensDoSite, type ConfigSite, type EstadoSite } from "@/lib/simulacao/modulos/site";
+import { nomeDaFoto } from "@/lib/simulacao/mudancas";
+import { fotosEmUso, type ConfigSite, type EstadoSite } from "@/lib/simulacao/modulos/site";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 import type { FotoDoSite } from "@/lib/simulacao/trabalhos";
 
 import { Janela, TopoDaFolha, type Ambientacao } from "../comum";
 import { useArquivo, useEnvios, type Envio } from "./envios";
 import { EscolherFoto } from "./EscolherFoto";
+import type { Mandar } from "./Tela";
 
-type Mandar = (tipo: string, dados?: Record<string, unknown>) => Promise<boolean>;
 /** Quantas aparecem antes de "Ver todas". */
 const PRIMEIRAS = 6;
-
-/** De que é a foto, com o nome que o item tem agora. */
-export function nomeDaFoto(config: ConfigSite, estado: EstadoSite, slot: string, f: FalasGestor): string {
-  const fotos = config.fotos ?? [];
-  const n = fotos.findIndex((x) => x.slot === slot);
-  const { item, nome } = fotos[n] ?? {};
-  const i = item ? config.itens.findIndex((x) => x.origem === item) : -1;
-  return (i >= 0 ? itensDoSite(config, estado)[i].nome : nome) ?? f.fotoN.replace("{n}", String(n + 1));
-}
 
 /** As fotos do trabalho dele: tocar em uma é trocá-la. */
 export function Fotos({
@@ -57,7 +49,7 @@ export function Fotos({
             key={foto.slot}
             canal={canal}
             foto={foto}
-            nome={nomeDaFoto(config, site, foto.slot, f)}
+            nome={nomeDaFoto(config, site, foto.slot)}
             arquivo={site.fotos?.[foto.slot]}
             envio={lista.find((e) => e.chave === chaveDe(foto.slot))}
             f={f}

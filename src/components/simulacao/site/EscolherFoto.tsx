@@ -10,7 +10,18 @@ import { abrirFoto, ajustar, CENTRO, MAX_ZOOM, parteVisivel, recortar, type Quad
  * Câmera ou galeria, e o enquadramento na proporção do espaço. Entrega a foto
  * pronta para subir; quem chama decide para onde ela vai.
  */
-export function EscolherFoto({ razao, f, aoPronta }: { razao: number; f: FalasGestor; aoPronta(foto: Blob): void }) {
+export function EscolherFoto({
+  razao,
+  f,
+  aoPronta,
+  aoEnquadrar,
+}: {
+  razao: number;
+  f: FalasGestor;
+  aoPronta(foto: Blob): void;
+  /** Avisa quem tem mais campos na tela: enquadrando, só o quadro importa. */
+  aoEnquadrar?(sim: boolean): void;
+}) {
   const [foto, setFoto] = useState<HTMLCanvasElement>();
   const [abrindo, setAbrindo] = useState(false);
   const [erro, setErro] = useState<string>();
@@ -21,12 +32,16 @@ export function EscolherFoto({ razao, f, aoPronta }: { razao: number; f: FalasGe
     setAbrindo(true);
     const aberta = await abrirFoto(arquivo);
     setAbrindo(false);
-    if (aberta.ok) setFoto(aberta.tela);
-    else setErro(f[aberta.motivo]);
+    if (!aberta.ok) return setErro(f[aberta.motivo]);
+    setFoto(aberta.tela);
+    aoEnquadrar?.(true);
   }
 
   if (foto) {
-    return <Enquadrar foto={foto} razao={razao} f={f} aoPronta={aoPronta} aoOutra={() => setFoto(undefined)} />;
+    return <Enquadrar foto={foto} razao={razao} f={f} aoPronta={aoPronta} aoOutra={() => {
+          setFoto(undefined);
+          aoEnquadrar?.(false);
+        }} />;
   }
   return (
     <div className="apx-pilha">

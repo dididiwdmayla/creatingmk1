@@ -7,9 +7,9 @@ divergem, vale este. Desenho geral em "Modo Apresentação" no ARCHITECTURE.md.
 
 - [x] Item 1: "Site" vira aba do painel
 - [x] Item 2: trocar foto
-- [ ] Item 3: adicionar algo novo
-- [ ] Item 4: o que muda por ramo
-- [ ] Item 5: "O que você mudou" e a linha do resumo
+- [x] Item 3: adicionar algo novo
+- [x] Item 4: o que muda por ramo
+- [x] Item 5: "O que você mudou" e a linha do resumo
 - [ ] Verificação: tsc, eslint, vitest, dois navegadores por ramo, casos que quebram
 - [ ] ARCHITECTURE.md e PR para `claude/radar-architecture-setup-49czui`
 
@@ -39,7 +39,7 @@ lê com o segredo. Ramo por assunto não vê preço, promoção nem desconto.
    `scripts/medir-proporcoes.mjs`). Skin nova sem medida usa a reserva.
 5. **Item novo tem índice fixo.** Agenda, pedido e proposta guardam o índice do
    item; por isso o novo entra no FIM da lista da sessão e é MOSTRADO primeiro
-   (`ordemDosItens`). Removido, vira lápide: não aparece nem se escolhe, e quem já
+   (`itensNaOrdem`). Removido, vira lápide: não aparece nem se escolhe, e quem já
    marcou continua com o nome certo.
 6. **Quem desloca é o servidor, quem põe a foto é a camada.** `dadosComEdicoes`
    põe o novo no começo e empurra texto e foto juntos, no mesmo commit do React. A
@@ -58,6 +58,16 @@ lê com o segredo. Ramo por assunto não vê preço, promoção nem desconto.
     ainda assim vier em HEIC e o aparelho não abrir é recusado com uma frase.
 12. **Item sem preço em lista de preço não entra**, e onde a demo não mostra preço
     o campo não aparece.
+
+13. **Itens 3, 4 e 5 num commit só.** O "Voltar" de cada linha usa os mesmos
+    eventos das marcas e dos itens novos; separados, nenhum dos três funcionaria.
+14. **Antes e depois é uma foto só**, composta no aparelho com os dois nomes
+    escritos: cabe em qualquer cartão e conta como um arquivo.
+15. **O resumo conta o que ele fez, não o que sobrou.** Desfazer devolve o site,
+    e a linha continua: a contagem mora em `uso.dono`, uma vez por coisa.
+16. **A faixa do alto mostra três linhas no máximo.** Mais que isso cobria o site.
+17. **Skin que mostra fotos sem texto** (pet shop) declara `semTexto`: um nome só
+    na lista faria sumir as outras cinco fotos.
 
 ## Fora, e por quê
 

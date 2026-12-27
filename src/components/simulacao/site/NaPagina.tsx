@@ -166,16 +166,40 @@ const ATRIBUTO_VENDIDO = "data-ap-vendido";
 const ATRIBUTO_SELO = "data-ap-selo";
 const ATRIBUTO_PARADO = "data-ap-parado";
 const ATRIBUTO_ANTES = "data-ap-antes";
-const ATRIBUTOS = [ATRIBUTO_VENDIDO, ATRIBUTO_SELO, ATRIBUTO_PARADO, ATRIBUTO_ANTES];
+/** Selo por dentro, no cartão que corta o que passa da borda. */
+const ATRIBUTO_DENTRO = "data-ap-dentro";
+const ATRIBUTOS = [ATRIBUTO_VENDIDO, ATRIBUTO_SELO, ATRIBUTO_PARADO, ATRIBUTO_ANTES, ATRIBUTO_DENTRO];
 const CARTAO = "[data-car],[data-card],article,li";
 /** Foto menor que isto não segura um carimbo. */
 const FOTO_MINIMA = 96;
+
+const NOME_DE_ITEM = '[data-demo-slot$=".nome"],[data-demo-slot$=".titulo"]';
+
+/** Skin sem marcação de cartão: o maior bloco em volta do nome que ainda é só deste item. */
+function blocoDoItem(el: Element): Element | null {
+  const qual = el.getAttribute("data-demo-slot");
+  if (!qual) return null;
+  let bloco: Element | null = null;
+  for (let pai = el.parentElement; pai && !pai.matches("section,main,body"); pai = pai.parentElement) {
+    const outros = [...pai.querySelectorAll(NOME_DE_ITEM)].some((x) => x.getAttribute("data-demo-slot") !== qual);
+    if (outros) return bloco;
+    bloco = pai;
+  }
+  // Subiu até a seção sem achar vizinho: não é uma lista, e marcar tudo seria errado.
+  return null;
+}
+
+const corta = (el: Element | null) => {
+  if (!el) return false;
+  const { overflowY, clipPath } = getComputedStyle(el);
+  return overflowY !== "visible" || clipPath !== "none";
+};
 
 /** Os cartões de um item: pelo slot do editor, ou pelo nome escrito neles. */
 function cartoesDe({ nomes, origens }: Marcado): Set<Element> {
   const achados = new Set<Element>();
   const junta = (el: Element) => {
-    const cartao = el.closest(CARTAO);
+    const cartao = el.closest(CARTAO) ?? blocoDoItem(el);
     if (cartao && !el.closest(`[${ATRIBUTO_CAMADA}]`)) achados.add(cartao);
   };
   for (const origem of origens) {
@@ -189,12 +213,21 @@ function cartoesDe({ nomes, origens }: Marcado): Set<Element> {
   return achados;
 }
 
-/** Onde o preço está escrito no cartão: o menor elemento que o contém. */
-function precosDe(cartao: Element, preco: string): Element[] {
-  const numero = /\d(?:[\d.,'’\s]*\d)?/.exec(preco)?.[0].replace(/\s/g, "");
-  if (!numero) return [];
-  const contem = (el: Element) => (el.textContent ?? "").replace(/\s/g, "").includes(numero);
-  return [...cartao.querySelectorAll("*")].filter((el) => contem(el) && ![...el.children].some(contem));
+/** Tira os centavos zerados: há skin que escreve "R$ 450.000". */
+const semCentavos = (preco: string) => preco.replace(/[.,]00(?!\d)/, "");
+
+/** Onde o preço está escrito no cartão (o menor elemento que o contém), e como escrever o de antes ali. */
+function precosDe(cartao: Element, { preco, antes }: { preco: string; antes: string }): [Element, string][] {
+  const achar = (escrito: string, em: Element[]) => {
+    const numero = /\d(?:[\d.,'’\s]*\d)?/.exec(escrito)?.[0].replace(/\s/g, "");
+    const contem = (el: Element) => !!numero && (el.textContent ?? "").replace(/\s/g, "").includes(numero);
+    return em.filter((el) => contem(el) && ![...el.children].some(contem));
+  };
+  const comTudo = achar(preco, [...cartao.querySelectorAll("*")]);
+  if (comTudo.length > 0) return comTudo.map((el) => [el, antes]);
+  // Sem os centavos o número fica curto e pode estar em outro texto: só vale no lugar do preço.
+  const doPreco = [...cartao.querySelectorAll('[data-demo-slot$=".preco"]')].flatMap((el) => [el, ...el.querySelectorAll("*")]);
+  return achar(semCentavos(preco), doPreco).map((el) => [el, semCentavos(antes)]);
 }
 
 /** Marca os cartões por fora da skin, e de novo se ela os redesenhar. */
@@ -210,11 +243,9 @@ function useEtiquetas(marcados: readonly Marcado[]): void {
           const temFoto = [...cartao.querySelectorAll("img")].some((img) => img.offsetWidth >= FOTO_MINIMA);
           if (item.carimbo) por(cartao, temFoto ? ATRIBUTO_VENDIDO : ATRIBUTO_SELO, item.carimbo);
           if (item.selo) por(cartao, ATRIBUTO_SELO, item.selo);
+          if (corta(cartao) || corta(cartao.parentElement)) por(cartao, ATRIBUTO_DENTRO, "");
           if (item.parado) por(cartao, ATRIBUTO_PARADO, "");
-          if (item.oferta) {
-            const { preco, antes } = item.oferta;
-            precosDe(cartao, preco).forEach((el) => por(el, ATRIBUTO_ANTES, antes));
-          }
+          if (item.oferta) precosDe(cartao, item.oferta).forEach(([el, antes]) => por(el, ATRIBUTO_ANTES, antes));
         });
       }
       for (const atributo of ATRIBUTOS) {
@@ -254,7 +285,8 @@ function estiloDasEtiquetas({ cores, fontes, pesoTitulo }: AparenciaSimulacao): 
 ${vendido} img{filter:grayscale(1) brightness(.72)}
 ${vendido}::after{content:attr(${ATRIBUTO_VENDIDO});position:absolute;z-index:3;left:50%;top:min(34%,132px);transform:translate(-50%,-50%) rotate(-7deg);padding:7px 18px;${chapa};border:2px solid ${cores.contorno};font-size:26px;line-height:1.15;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 ${selo}::after{content:attr(${ATRIBUTO_SELO});position:absolute;z-index:3;top:0;right:0;left:auto;bottom:auto;width:auto;height:auto;transform:translateY(-50%);padding:3px 9px;${chapa};font-size:12px;line-height:1.3;letter-spacing:0;text-transform:none}
-${parado}:not(${vendido})>*{opacity:.5}
+${selo}[${ATRIBUTO_DENTRO}]::after{top:8px;right:10px;transform:none}
+${parado}:not(${vendido})>*{filter:opacity(.5)}
 ${parado} :is(a,button,label,input){pointer-events:none}
 [${ATRIBUTO_ANTES}]::before{content:attr(${ATRIBUTO_ANTES});margin-right:.5em;font-size:.66em;font-weight:400;opacity:.7;text-decoration:line-through;white-space:nowrap}
 `;

@@ -17,18 +17,20 @@ export function Vitrine({
   estado,
   ambientacao,
   foto,
+  agora,
   aoVerSite,
 }: {
   estado: EstadoApresentacao;
   ambientacao: Ambientacao;
   foto: string | undefined;
+  agora: number;
   /** Um celular só: o site está logo atrás do painel. */
   aoVerSite?(): void;
 }) {
   const [vendo, setVendo] = useState(false);
   const { negocio, textos, idioma, paginaVer } = ambientacao;
   const f = falasDe(idioma).site;
-  const [faixa] = avisosDoSite(estado);
+  const [faixa] = avisosDoSite(estado, agora);
   const abrir = aoVerSite ?? (paginaVer ? () => setVendo(true) : undefined);
 
   return (

@@ -287,7 +287,7 @@ function aplicar(
     }
     case "cartao": {
       const itens = sessao.config.agendamento?.itens ?? [];
-      if (!Number.isInteger(dados.item) || !itens[dados.item as number]) return invalido;
+      if (!Number.isInteger(dados.item) || !itens[dados.item as number] || itens[dados.item as number].fora) return invalido;
       return { ok: true, estado: escrever({ servico: dados.item as number }) };
     }
     case "localizacao":

@@ -7,6 +7,7 @@ import { formatarHora } from "@/lib/simulacao/formato";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 import { preencher } from "@/lib/simulacao/texto";
+import { itensNaOrdem } from "@/lib/simulacao/itens";
 
 import { Etiqueta, Globo, Lugar, Relogio, Voltar } from "./icones";
 import { FotoDoContato } from "./Topo";
@@ -82,10 +83,10 @@ export function Perfil({
             <div>
               <h3>{app.servicos}</h3>
               <ul className="msg-servicos">
-                {agenda.itens.map((i) => (
-                  <li key={i.nome}>
-                    {i.nome}
-                    {i.preco && <span>{i.preco}</span>}
+                {itensNaOrdem(agenda.itens).map(({ item, i }) => (
+                  <li key={i}>
+                    {item.nome}
+                    {item.preco && <span>{item.preco}</span>}
                   </li>
                 ))}
               </ul>

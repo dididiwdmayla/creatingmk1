@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import type { DestinoDoArquivo } from "@/lib/simulacao/arquivos";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 
 /**
@@ -16,10 +17,13 @@ export interface Envio {
   /** Endereço local, para mostrar antes de chegar. */
   url: string;
   situacao: "enviando" | "falhou" | "semSinal";
+  /** Do que se trata, quando não há um espaço que o diga. */
+  rotulo?: string;
 }
 
 interface Trabalho extends Envio {
   conteudos: readonly Blob[];
+  para: DestinoDoArquivo;
   /** Recebe os ids e manda o evento; `false` se a sessão recusou. */
   concluir(ids: string[]): Promise<boolean>;
 }
@@ -38,9 +42,14 @@ class Envios {
     return () => void this.ouvintes.delete(ouvinte);
   };
 
-  mandar(chave: string, conteudos: readonly Blob[], concluir: Trabalho["concluir"]): void {
+  mandar(
+    chave: string,
+    conteudos: readonly Blob[],
+    concluir: Trabalho["concluir"],
+    { rotulo, para = "site" }: { rotulo?: string; para?: DestinoDoArquivo } = {},
+  ): void {
     const url = URL.createObjectURL(conteudos[0]);
-    this.trocar(chave, { chave, url, situacao: "enviando", conteudos, concluir });
+    this.trocar(chave, { chave, url, situacao: "enviando", conteudos, concluir, rotulo, para });
     void this.subir(chave);
   }
 
@@ -58,7 +67,7 @@ class Envios {
   private async subir(chave: string): Promise<void> {
     const trabalho = this.fila.find((t) => t.chave === chave)!;
     const vale = () => this.fila.includes(trabalho);
-    const ids = await Promise.all(trabalho.conteudos.map((c) => this.canal.arquivos.enviar(c, "site")));
+    const ids = await Promise.all(trabalho.conteudos.map((c) => this.canal.arquivos.enviar(c, trabalho.para)));
     // Outra foto tomou o lugar desta enquanto ela subia.
     if (!vale()) return;
     if (ids.every((id) => id !== undefined) && (await trabalho.concluir(ids as string[]))) {

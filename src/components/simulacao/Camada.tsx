@@ -14,7 +14,7 @@ import {
 import type { ModuloId } from "@/lib/simulacao/tipos";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
-import { Janela, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
+import { Janela, useAgoraDaSessao, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
 import { reveladorDo } from "./conversa/revelador";
 import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
@@ -241,7 +241,8 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
 }
 
 function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
-  return <FaixaDoSite avisos={avisosDoSite(useCanal(canal).estado)} />;
+  const { estado } = useCanal(canal);
+  return <FaixaDoSite avisos={avisosDoSite(estado, useAgoraDaSessao(canal))} />;
 }
 
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */

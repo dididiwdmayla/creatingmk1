@@ -1,5 +1,5 @@
 import { migrarPrecoServico, trocarValorNoTexto } from "@/lib/demos/precos";
-import type { DemoData } from "@/lib/demos/types";
+import type { DemoData, DemoItem } from "@/lib/demos/types";
 
 import { falasDe } from "./falas";
 import { indiceDe, inteiro } from "./modulos/dados";
@@ -98,7 +98,7 @@ function comNovos(data: DemoData, config: ConfigSite, mudancas: Mudancas): DemoD
   for (const lista of novo.listas) {
     const entram = entramEm(lista, mudancas);
     if (entram.length === 0) continue;
-    const { em, fotos } = lista;
+    const { em, fotos, semTexto } = lista;
     const juntar = <T>(novos: T[], antigos: readonly T[]): T[] =>
       fotos ? [...novos, ...antigos].slice(0, Math.max(antigos.length, fotos.length)) : [...novos, ...antigos];
 
@@ -126,13 +126,16 @@ function comNovos(data: DemoData, config: ConfigSite, mudancas: Mudancas): DemoD
     } else {
       const id = em.slice("secoes.".length);
       const secao = nova.secoes[id] ?? {};
+      const { itens: escritos = [] } = secao;
+      // Um texto só faria a skin mostrar uma foto só: as que estavam sem nome continuam.
+      const antigos: readonly DemoItem[] = semTexto && escritos.length === 0 && fotos ? fotos.map(() => ({ titulo: "" })) : escritos;
       const itens = entram.map(({ novo: x }) => ({
         titulo: x.nome,
         ...(x.texto && { texto: x.texto }),
         // Galeria que acha o preço pelo nome do serviço (barbearia2-sul).
         ...(x.valorCent && ramo?.novo === "corte" && { subtitulo: x.nome }),
       }));
-      nova = { ...nova, secoes: { ...nova.secoes, [id]: { ...secao, itens: juntar(itens, secao.itens ?? []) } } };
+      nova = { ...nova, secoes: { ...nova.secoes, [id]: { ...secao, itens: juntar<DemoItem>(itens, antigos) } } };
     }
 
     if (fotos) {

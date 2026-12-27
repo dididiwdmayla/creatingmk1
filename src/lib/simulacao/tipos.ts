@@ -51,6 +51,8 @@ export interface UsoDaSessao {
   de: number;
   ate: number;
   toques: Partial<Record<RecursoId, number>>;
+  /** O que o dono fez no próprio site, uma vez por coisa (ver ./mudancas.ts). Não vai para a ficha. */
+  dono?: { fotos: string[]; precos: number[]; nomes: number[]; novos: number };
 }
 
 /** Uma apresentação que aconteceu, na ficha do lead. */

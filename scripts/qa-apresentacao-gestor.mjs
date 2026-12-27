@@ -201,13 +201,216 @@ export function criarPassosDoGestor(f) {
         const caixas = await a.evaluate((q) => [...document.querySelectorAll(q)].map((i) => [i.offsetWidth, i.offsetHeight]), img);
         exigir(caixas.every(([l, al], i) => Math.abs(l - antes[i][2]) <= 1 && Math.abs(al - antes[i][3]) <= 1), `${nome}: a caixa da foto não mudou`);
         await foto(b, "7-grade-depois");
-        await b.locator(".apx-miolo > .apx-botao[data-leve]").last().tap();
+        await b.locator(".apx-miolo > .apx-pilha > .apx-botao[data-leve]").last().tap();
         await a.waitForFunction(
           ([q, orig]) => [...document.querySelectorAll(q)].every((i, n) => i.getAttribute("src") === orig[n][0] && i.getAttribute("srcset") === orig[n][1]),
           [img, antes],
           { timeout: 8_000 },
         );
         exigir(true, `${nome}: desfazer devolve a original`);
+      }),
+    );
+  }
+
+  /** Tudo o que o cliente lê e vê no site, sem a camada: serve para provar que o "Desfazer" devolve. */
+  const retrato = (page) =>
+    page.evaluate(() => {
+      const texto = [];
+      const anda = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (anda.nextNode()) {
+        const pai = anda.currentNode.parentElement;
+        if (!pai.closest("[data-apx],script,style,[aria-live]") && anda.currentNode.data.trim()) texto.push(anda.currentNode.data.trim());
+      }
+      const fotos = [...document.querySelectorAll('img[data-demo-slot^="imagens."]')].map((i) => `${i.dataset.demoSlot}|${i.getAttribute("src")}|${i.getAttribute("srcset")}`);
+      return JSON.stringify([texto, fotos]);
+    });
+
+  /** Passa pela página inteira: o que entra em cena ao aparecer (preço que conta, foto preguiçosa) termina. */
+  const percorrer = (page) =>
+    page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise((ok) => setTimeout(ok, 70));
+      }
+      await new Promise((ok) => setTimeout(ok, 1_200));
+      window.scrollTo(0, 0);
+    });
+
+  /** O nome do item que o dono cria. */
+  const NOVO = "Trabalho Novinho";
+
+  /** Um roteiro por ramo: o que só aquele ramo faz, e o que todos fazem. */
+  async function gestor(browser) {
+    console.log("\n── A área do dono, ramo a ramo ──");
+    await emParalelo(ALVOS, (alvo) =>
+      dupla(browser, alvo, async ({ a, b, foto, nome }) => {
+        const tem = (texto) => b.locator(".apx-miolo button", { hasText: texto }).count();
+        const toque = (texto, onde = ".apx-miolo") => b.locator(`${onde} button`, { hasText: texto }).first().tap();
+        await percorrer(a);
+        const original = await retrato(a);
+
+        // 1. O item novo, com foto quando a skin tem onde pôr.
+        const slot = SLOT_DO_NOVO[alvo.skin];
+        await b.locator(".apx-novo-item").tap();
+        await foto(b, "n1-formulario");
+        const form = b.locator(".apx-form-novo");
+        const comFoto = (await form.locator(".apx-arquivo").count()) > 0;
+        exigir(comFoto === !!slot, `${nome}: o formulário ${slot ? "pede" : "não pede"} foto`);
+        const carro = alvo.skin.startsWith("automotiva");
+        if (comFoto) {
+          if (carro) await form.locator("button", { hasText: "Antes e depois" }).tap();
+          for (const cor of carro ? ["#555", "#0a7"] : ["#7a3cc2"]) {
+            await form.locator(".apx-arquivo input").nth(1).setInputFiles(await fazerFoto(b, { l: 1500, a: 1100, cor, texto: carro ? (cor === "#555" ? "SUJO" : "LIMPO") : "FOTO" }));
+            await form.locator(".apx-enquadrar .apx-botao").first().tap();
+            await b.waitForTimeout(400);
+          }
+          await form.locator(".apx-escolhida img").waitFor();
+        }
+        const campos = form.locator(".apx-campo");
+        exigir((await campos.count()) + (comFoto ? 1 : 0) <= 3, `${nome}: três campos no máximo`);
+        await campos.nth(0).fill(NOVO);
+        const semPreco = ["petshop-focinho-feliz", "advocacia-acervo"].includes(alvo.skin);
+        if ((await campos.count()) > 1) await campos.nth(1).fill(semPreco ? "O prazo mudou. Fale com a gente." : alvo.skin.startsWith("imob") ? "450000" : alvo.skin.startsWith("multi") ? "88900" : "65");
+        if (await form.locator("button", { hasText: "Desenho disponível" }).count()) await form.locator("button", { hasText: "Desenho disponível" }).tap();
+        await foto(b, "n2-preenchido");
+        await a.evaluate(() => {
+          window.__cls = 0;
+          new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__cls += e.value))).observe({ type: "layout-shift" });
+        });
+        await form.locator("button[type=submit]").tap();
+        const t = Date.now();
+        await a.waitForFunction(
+          ([texto, qual]) =>
+            [...document.querySelectorAll("body *")].some((e) => !e.closest("[data-apx],script,style") && !e.children.length && e.textContent.trim().toLowerCase().startsWith(texto.toLowerCase())) &&
+            (!qual || [...document.querySelectorAll(qual)].some((i) => i.src.startsWith("blob:"))),
+          [NOVO, slot && imagemDo(slot)],
+          { timeout: 12_000, polling: 30 },
+        );
+        const levou = Date.now() - t;
+        exigir(levou <= 4_000, `${nome}: o item novo entrou em ${levou} ms`);
+        await a.waitForTimeout(500);
+        exigir((await a.evaluate(() => window.__cls)) <= 0.1, `${nome}: deslocamento ${(await a.evaluate(() => window.__cls)).toFixed(4)}`);
+        await a.evaluate((texto) => {
+          const e = [...document.querySelectorAll("body *")].find((x) => !x.closest("[data-apx],script,style") && !x.children.length && x.offsetWidth && x.textContent.trim().toLowerCase().startsWith(texto.toLowerCase()));
+          e?.scrollIntoView({ block: "center" });
+        }, NOVO);
+        await foto(a, "n3-no-site", false);
+
+        // 2. O primeiro item da casa: oferta e marca.
+        const linhas = b.locator(".apx-miolo .apx-item");
+        const daCasa = linhas.filter({ hasNotText: NOVO }).first();
+        const nomeDaCasa = (await daCasa.locator("b").innerText()).split("\n")[0].trim();
+        await daCasa.tap();
+        const editar = b.locator(".apx-editar").last();
+        const oferta = editar.locator("button", { hasText: /Promoção do dia|Condição da semana|Baixou o preço/ });
+        if (await oferta.count()) {
+          await oferta.first().tap();
+          await editar.locator(".apx-campo").nth(1).fill("9");
+          await foto(b, "o1-oferta");
+          await editar.locator("button[type=submit]").tap();
+          await a.locator("[data-ap-antes]").first().waitFor({ state: "attached", timeout: 6_000 });
+          await a.locator("[data-ap-antes]").first().evaluate((e) => e.scrollIntoView({ block: "center" }));
+          await foto(a, "o2-oferta-no-site", false);
+          await daCasa.tap();
+        }
+        const marca = b.locator(".apx-editar button", { hasText: /Indisponível hoje|Acabou hoje|Marcar como vendido/ });
+        if (await marca.count()) {
+          await marca.first().tap();
+          const marcado = a.locator("[data-ap-vendido],[data-ap-selo]");
+          await a.waitForFunction(() => [...document.querySelectorAll("[data-ap-vendido],[data-ap-selo]")].some((e) => /Indispon|Acabou|Vendido/.test((e.dataset.apVendido ?? "") + (e.dataset.apSelo ?? ""))), undefined, { timeout: 6_000 }).catch(() => {});
+          exigir((await marcado.count()) > 0, `${nome}: a marca apareceu no site`);
+          if (await marcado.count()) {
+            await a.evaluate(() => [...document.querySelectorAll("[data-ap-vendido],[data-ap-selo]")].find((e) => e.offsetWidth && /Indispon|Acabou|Vendido/.test((e.dataset.apVendido ?? "") + (e.dataset.apSelo ?? "")))?.scrollIntoView({ block: "center" }));
+            await foto(a, "m1-marca-no-site", false);
+          }
+          await foto(b, "m2-marca-no-painel");
+        }
+
+        // 3. O aviso do ramo, e o que só ele tem.
+        const pronto = b.locator(".apx-bloco-aviso .apx-trilho button").first();
+        const aviso = (await pronto.innerText()).trim();
+        await pronto.tap();
+        await b.locator(".apx-bloco-aviso .apx-botao").tap();
+        await a.locator(".apx-anuncio", { hasText: aviso }).waitFor({ timeout: 6_000 });
+        if (await tem("Fechada")) await toque("Fechada");
+        if (await tem("40 min")) await toque("40 min");
+        if (await b.locator('[aria-label="Quem não atende hoje"]').count()) await toque("Rafael", '[aria-label="Quem não atende hoje"]');
+        if (await tem("Mudar o horário de hoje")) {
+          await toque("Mudar o horário de hoje");
+          await b.locator(".apx-duas select").nth(0).selectOption("600");
+          await b.locator(".apx-duas select").nth(1).selectOption("900");
+          await foto(b, "h1-horario");
+          await b.locator(".apx-editar button[type=submit]").first().tap();
+          await a.locator(".apx-anuncio", { hasText: "10:00" }).waitFor({ timeout: 6_000 });
+        }
+        if (await tem("Aviso de prazo")) {
+          await toque("Aviso de prazo");
+          await b.locator(".apx-editar .apx-campo").nth(0).fill("Imposto de Renda");
+          await b.locator(".apx-editar .apx-campo").nth(1).fill("2027-05-31");
+          await foto(b, "h2-prazo");
+          await b.locator(".apx-editar button[type=submit]").first().tap();
+          await a.locator(".apx-anuncio", { hasText: "31 de maio" }).waitFor({ timeout: 6_000 });
+        }
+        await b.evaluate(() => window.scrollTo(0, 0));
+        await foto(b, "p1-agora");
+        await a.waitForTimeout(1_700);
+        await a.evaluate(() => window.scrollTo(0, 0));
+        await foto(a, "p2-faixa", false);
+        if (await tem("Ficou pronto")) {
+          await toque("Ficou pronto");
+          await b.locator(".apx-folha .apx-arquivo input").nth(0).setInputFiles(await fazerFoto(b, { l: 1200, a: 1600, cor: "#c26a3c", texto: "PRONTO" }));
+          await usar(b);
+          await a.locator(".apx-aviso").waitFor({ timeout: 8_000 });
+          await foto(a, "p3-ficou-pronto", false);
+          await a.waitForTimeout(400);
+          await a.locator(".apx-aviso").tap();
+          await a.locator(".msg-tela").waitFor();
+          await a.waitForTimeout(900);
+          await foto(a, "p4-na-conversa", false);
+          await a.locator(".msg-topo button").first().tap();
+          await a.locator(".msg-tela").waitFor({ state: "detached" });
+        }
+
+        // 4. Na folha do cliente: o novo em primeiro, o marcado sem escolha.
+        await tocarNoSite(a, ".apx-folha, .msg-tela");
+        if (await a.locator(".apx-folha").count()) {
+          await foto(a, "f1-folha", false);
+          const lista = (await a.locator(".apx-folha").innerText()).toLowerCase();
+          const naLista = lista.indexOf(NOVO.toLowerCase());
+          if (!semPreco) exigir(naLista >= 0, `${nome}: o novo está na folha do cliente`);
+          const pos = lista.indexOf(nomeDaCasa.toLowerCase());
+          if (naLista >= 0 && pos >= 0) exigir(naLista < pos, `${nome}: e em primeiro`);
+        }
+
+        // 5. O que mudou, o resumo e o desfazer.
+        const mudancas = b.locator(".apx-mudancas li");
+        exigir((await mudancas.count()) >= 2, `${nome}: ${await mudancas.count()} mudanças na lista`);
+        await b.locator(".apx-mudancas").evaluate((e) => e.scrollIntoView({ block: "center" }));
+        await foto(b, "z1-mudou");
+        const quantas = await mudancas.count();
+        await mudancas.last().locator("button").tap();
+        await b.waitForFunction((q) => document.querySelectorAll(".apx-mudancas li").length === q - 1, quantas);
+        exigir(true, `${nome}: "Voltar" desfaz uma só`);
+        await b.locator(".apx-miolo > .apx-pilha > .apx-botao[data-leve]").last().tap();
+        while (await a.locator(".apx-x, .msg-topo button").count()) {
+          await a.locator(".apx-x, .msg-topo button").first().tap();
+          await a.waitForTimeout(400);
+        }
+        await a.waitForFunction(() => !document.querySelector(".apx-anuncio,[data-ap-vendido],[data-ap-selo],[data-ap-antes]"), undefined, { timeout: 8_000 });
+        await percorrer(a);
+        const voltou = async () => (await retrato(a)) === original;
+        for (let i = 0; i < 20 && !(await voltou()); i += 1) await a.waitForTimeout(250);
+        if (!(await voltou())) {
+          const [x, y] = [JSON.parse(original), JSON.parse(await retrato(a))];
+          const dif = [0, 1].map((k) => `${x[k].filter((z) => !y[k].includes(z)).slice(0, 3)} => ${y[k].filter((z) => !x[k].includes(z)).slice(0, 3)}`);
+          exigir(false, `${nome}: "Desfazer tudo" devolve o original (${dif.join(" ## ")})`);
+        } else exigir(true, `${nome}: "Desfazer tudo" devolve o original`);
+        await b.locator(".apx-abas button", { hasText: "Ajustes" }).tap();
+        await b.locator(".apx button", { hasText: "Ver o que aconteceu" }).last().tap();
+        await b.locator(".apx-do-dono").waitFor();
+        await foto(b, "z2-resumo");
+        console.log(`       ${nome}: ${await b.locator(".apx-do-dono").innerText()}`);
       }),
     );
   }
@@ -327,7 +530,7 @@ export function criarPassosDoGestor(f) {
     await page.locator(".apx-aviso").tap();
   }
 
-  return { abaSite, fotos, fotosDificeis };
+  return { abaSite, fotos, fotosDificeis, gestor };
 }
 
 /** A primeira foto da grade em cada skin (ver src/lib/simulacao/trabalhos.ts). */
@@ -344,4 +547,10 @@ const PRIMEIRO_SLOT = {
   "advocacia-acervo": "escritorio",
   "estetica-estudio-nove": "galeria-1",
   "automotiva-reflexo": "pintura",
+};
+
+/** O espaço em que entra a foto do item novo; sem ele, o formulário não pede foto. */
+const SLOT_DO_NOVO = {
+  ...PRIMEIRO_SLOT,
+  "advocacia-acervo": undefined,
 };

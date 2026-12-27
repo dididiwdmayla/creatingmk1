@@ -40,6 +40,8 @@ export interface TrabalhoDaSkin {
     fotos?: readonly string[];
     /** Tabela de preços: só entra o que tem preço. */
     soComPreco?: true;
+    /** A skin mostra as fotos mesmo sem nenhum texto na lista. */
+    semTexto?: true;
   }[];
   /** A foto única de uma lista sem foto por item: é ali que entra a do item novo. */
   capa?: string;
@@ -146,7 +148,7 @@ export const TRABALHOS: Record<string, TrabalhoDaSkin> = {
       { secao: "equipe", slots: n("equipe", 4), texto: "secoes.equipe" },
       { secao: "hero", slots: ["hero"] },
     ],
-    novo: [{ lista: "secoes.galeria", fotos: DO_CARTAO.galeria6 }],
+    novo: [{ lista: "secoes.galeria", fotos: DO_CARTAO.galeria6, semTexto: true }],
   },
   "advocacia-acervo": {
     fotos: [
@@ -190,7 +192,8 @@ export interface FotoDoSite {
 
 /** O que o botão "Novo…" pede e onde o item entra. Decidido ao abrir a sessão. */
 export interface EntradaDoNovo {
-  listas: { em: ListaDeTexto; fotos?: string[]; soComPreco?: true }[];
+  /** `semTexto`: a skin mostra as fotos mesmo com a lista vazia (ver TrabalhoDaSkin). */
+  listas: { em: ListaDeTexto; fotos?: string[]; soComPreco?: true; semTexto?: true }[];
   capa?: string;
   preco?: "sempre" | "opcional";
   /** `precisa`: a lista é de fotos, e um item sem ela abriria um buraco. */
@@ -251,7 +254,7 @@ export function trabalhoDaDemo(
 
   const secaoDaLista = (lista: ListaDeTexto) =>
     skin.fotos.find((g) => g.texto === lista)?.secao ?? (lista.startsWith("secoes.") ? lista.slice(7) : "servicos");
-  const listas = skin.novo.flatMap(({ lista, fotos: doCartao, soComPreco }) => {
+  const listas = skin.novo.flatMap(({ lista, fotos: doCartao, soComPreco, semTexto }) => {
     const secao = secaoDaLista(lista);
     if (!visivel(data, secao)) return [];
     if (lista !== "servicos" && lista !== "extras" && !data.secoes[secao]) return [];
@@ -259,7 +262,7 @@ export function trabalhoDaDemo(
     if (soComPreco && !temPreco) return [];
     const usados = doCartao?.filter((slot) => data.imagens[slot] && aparece(slot));
     if (doCartao && !usados?.length) return [];
-    return [{ em: lista, ...(usados && { fotos: usados }), ...(soComPreco && { soComPreco }) }];
+    return [{ em: lista, ...(usados && { fotos: usados }), ...(soComPreco && { soComPreco }), ...(semTexto && { semTexto }) }];
   });
   if (listas.length === 0) return { fotos };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { falasDe } from "@/lib/simulacao/falas";
+import { fraseDoDono } from "@/lib/simulacao/mudancas";
 import { duracaoEmTexto, resumoDaSessao } from "@/lib/simulacao/resumo";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
 
@@ -14,6 +15,7 @@ export function TelaResumo({ canal, ambientacao }: { canal: CanalSimulacao; ambi
   const r = resumoDaSessao(estado);
   if (r.vistos.length === 0) return <p className="apx-nota">{res.vazio}</p>;
 
+  const doDono = fraseDoDono(estado.uso?.dono, ambientacao.idioma);
   const numeros = [
     [res.agendamentos, r.agendamentos],
     [res.pedidos, r.pedidos],
@@ -40,6 +42,7 @@ export function TelaResumo({ canal, ambientacao }: { canal: CanalSimulacao; ambi
           ))}
         </dl>
       )}
+      {doDono && <p className="apx-do-dono">{doDono}</p>}
       <section aria-label={res.vistos}>
         <h2 className="apx-rotulo">{res.vistos}</h2>
         <ul className="apx-vistos">

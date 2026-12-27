@@ -105,3 +105,40 @@ export function recortar(foto: HTMLCanvasElement, quadro: Quadro, razao: number)
     ),
   );
 }
+
+/** O antes e o depois numa imagem só, com o nome de cada metade escrito. */
+export async function juntarFotos(
+  fotos: readonly [antes: Blob, depois: Blob],
+  razao: number,
+  nomes: readonly [string, string],
+): Promise<Blob | undefined> {
+  try {
+    const imagens = await Promise.all(fotos.map((foto) => createImageBitmap(foto)));
+    const deitada = razao >= 1;
+    const vao = 0.006;
+    const pronta = await emJpeg(razao, 1_200, (pincel, l, a) => {
+      pincel.fillStyle = "#fff";
+      pincel.fillRect(0, 0, l, a);
+      const fresta = Math.max(l, a) * vao;
+      const [cl, ca] = deitada ? [(l - fresta) / 2, a] : [l, (a - fresta) / 2];
+      const letra = Math.max(18, Math.round(Math.min(cl, ca) * 0.075));
+      pincel.font = `600 ${letra}px system-ui, sans-serif`;
+      pincel.textBaseline = "middle";
+      imagens.forEach((imagem, i) => {
+        const [x, y] = deitada ? [i * (cl + fresta), 0] : [0, i * (ca + fresta)];
+        const { l: pl, a: pa } = parteVisivel(imagem.width / imagem.height, cl / ca, 1);
+        const [ol, oa] = [pl * imagem.width, pa * imagem.height];
+        pincel.drawImage(imagem, (imagem.width - ol) / 2, (imagem.height - oa) / 2, ol, oa, x, y, cl, ca);
+        const largura = pincel.measureText(nomes[i]).width + letra;
+        pincel.fillStyle = "rgba(0,0,0,.72)";
+        pincel.fillRect(x, y + ca - letra * 1.8, largura, letra * 1.8);
+        pincel.fillStyle = "#fff";
+        pincel.fillText(nomes[i], x + letra / 2, y + ca - letra * 0.88);
+      });
+    });
+    imagens.forEach((i) => i.close());
+    return pronta;
+  } catch {
+    return undefined;
+  }
+}

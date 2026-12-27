@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
-import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
-import { itemDoToque } from "@/lib/simulacao/itens";
+import { itemDoToque, itemUnico, itensNaOrdem } from "@/lib/simulacao/itens";
 import { clienteDoHorario, nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { useNome } from "../CampoNome";
+import { PrecoDoItem } from "../PrecoDoItem";
 import { precoDoHorario } from "./preco";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
@@ -29,7 +29,8 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
 
   const [registro, setRegistro] = useState("rever" in abertura ? abertura.rever : null);
   const [item, setItem] = useState<number | null>(() => {
-    if (config.itens.length === 1) return 0;
+    const unico = itemUnico(config.itens);
+    if (unico !== undefined) return unico;
     return "toque" in abertura ? (itemDoToque(abertura.toque, config.itens) ?? null) : null;
   });
 
@@ -52,7 +53,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
         aoFechar={aoFechar}
         aoRepetir={() => {
           // Recusado: mesmo serviço, só falta o horário. Outro: do começo.
-          setItem(!ocupaHorario(meu) || config.itens.length === 1 ? meu.item : null);
+          setItem(!ocupaHorario(meu) || itemUnico(config.itens) !== undefined ? meu.item : null);
           setRegistro(null);
         }}
       />
@@ -149,7 +150,7 @@ function Escolha({
         <section className="apx-secao" role="group" aria-label={palavras.item}>
           <h3 className="apx-rotulo">{palavras.item}</h3>
           <ul className="apx-lista">
-            {itens.map((opcao, i) =>
+            {itensNaOrdem(itens).map(({ item: opcao, i }) =>
               item === null || item === i ? (
                 <li key={i}>
                   <button
@@ -157,12 +158,12 @@ function Escolha({
                     className="apx-item"
                     data-escolhido={item === i ? "" : undefined}
                     aria-pressed={item === i}
-                    disabled={itens.length === 1 || opcao.vendido}
+                    disabled={itemUnico(itens) !== undefined || opcao.vendido}
                     // Escolhido, a lista se recolhe; tocar nele abre de novo.
                     onClick={() => setItem(item === i ? null : i)}
                   >
                     <b>{opcao.nome}</b>
-                    {opcao.vendido ? <span>{falasDe(idioma).prop.vendido}</span> : opcao.preco && <span>{opcao.preco}</span>}
+                    <PrecoDoItem item={opcao} idioma={idioma} />
                   </button>
                 </li>
               ) : null,

@@ -2,15 +2,6 @@ import { colunas } from "./colunas";
 
 /** "Meu site": o que o dono muda na hora, e o que o site do cliente diz. */
 export const SITE = colunas({
-  dica: [
-    "Mude aqui e olhe o celular do cliente.",
-    "Change it here and watch the client's phone.",
-    "Cambia aquí y mira el celular del cliente.",
-    "Changez ici et regardez le téléphone du client.",
-    "Hier ändern und auf das Kundenhandy schauen.",
-    "Modifica qui e guarda il telefono del cliente.",
-    "Wijzig hier en kijk op de telefoon van de klant.",
-  ],
   soAqui: [
     "Vale só nesta demonstração.",
     "Only counts in this demo.",
@@ -32,9 +23,6 @@ export const SITE = colunas({
   voltarAoPainel: ["Voltar ao painel", "Back to the panel", "Volver al panel", "Retour au panneau", "Zurück zum Panel", "Torna al pannello", "Terug naar het paneel"],
   avisoTitulo: ["Aviso no topo do site", "Notice at the top of the site", "Aviso arriba del sitio", "Annonce en haut du site", "Hinweis oben auf der Website", "Avviso in cima al sito", "Melding boven aan de site"],
   avisoCampo: ["Escreva o aviso", "Write the notice", "Escribe el aviso", "Écrivez l'annonce", "Hinweis schreiben", "Scrivi l'avviso", "Schrijf de melding"],
-  avisoFecha: ["Hoje fechamos às 16h", "We close at 4 pm today", "Hoy cerramos a las 16 h", "Aujourd'hui, fermeture à 16 h", "Heute schließen wir um 16 Uhr", "Oggi chiudiamo alle 16", "Vandaag sluiten we om 16 uur"],
-  avisoFeriado: ["Abrimos no feriado", "Open on the holiday", "Abrimos el feriado", "Ouvert le jour férié", "Am Feiertag geöffnet", "Aperti nel giorno festivo", "Open op de feestdag"],
-  avisoVaga: ["Abriu horário para hoje", "A slot opened up today", "Se liberó un horario hoy", "Un créneau s'est libéré aujourd'hui", "Heute ist ein Termin frei geworden", "Si è liberato un posto oggi", "Er is vandaag een plek vrij"],
   publicar: ["Mostrar no site", "Show on the site", "Mostrar en el sitio", "Afficher sur le site", "Auf der Website zeigen", "Mostra sul sito", "Op de site tonen"],
   tirarAviso: ["Tirar aviso", "Remove notice", "Quitar aviso", "Retirer l'annonce", "Hinweis entfernen", "Togli avviso", "Melding weghalen"],
   noAr: ["No site agora", "On the site now", "En el sitio ahora", "Sur le site en ce moment", "Jetzt auf der Website", "Sul sito adesso", "Nu op de site"],
@@ -57,8 +45,6 @@ export const SITE = colunas({
   nome: ["Nome", "Name", "Nombre", "Nom", "Name", "Nome", "Naam"],
   preco: ["Preço", "Price", "Precio", "Prix", "Preis", "Prezzo", "Prijs"],
   salvar: ["Mudar no site", "Change on the site", "Cambiar en el sitio", "Changer sur le site", "Auf der Website ändern", "Cambia sul sito", "Wijzig op de site"],
-  vender: ["Marcar como vendido", "Mark as sold", "Marcar como vendido", "Marquer comme vendu", "Als verkauft markieren", "Segna come venduto", "Markeren als verkocht"],
-  voltarVenda: ["Voltar a anunciar", "List again", "Volver a anunciar", "Remettre en vente", "Wieder anbieten", "Rimetti in vendita", "Weer aanbieden"],
   mudado: ["Mudado", "Changed", "Cambiado", "Modifié", "Geändert", "Modificato", "Gewijzigd"],
   desfazer: ["Desfazer tudo", "Undo everything", "Deshacer todo", "Tout annuler", "Alles rückgängig machen", "Annulla tutto", "Alles ongedaan maken"],
   comoEra: ["O site está como o original.", "The site is as it was.", "El sitio está como el original.", "Le site est comme à l'origine.", "Die Website ist im Original.", "Il sito è come l'originale.", "De site is zoals het origineel."],

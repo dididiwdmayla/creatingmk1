@@ -420,9 +420,11 @@ export function criarPassosDosRamos(f) {
         await a.locator("[data-ap-vendido]").first().waitFor({ timeout: 5000 });
         await foto(a, "4-vendido");
       }
-      await b.locator(".apx-miolo .apx-trilho .apx-opcao").first().tap();
+      const pronto = b.locator(".apx-bloco-aviso .apx-trilho .apx-opcao").first();
+      const aviso = (await pronto.innerText()).trim();
+      await pronto.tap();
       await botao(b, "Mostrar no site").tap();
-      await a.locator(".apx-anuncio", { hasText: "16h" }).waitFor({ timeout: 5000 });
+      await a.locator(".apx-anuncio", { hasText: aviso }).waitFor({ timeout: 5000 });
       await b.locator(".apx-miolo .apx-tres .apx-opcao").nth(1).tap();
       await a.locator(".apx-anuncio", { hasText: "fechado" }).or(a.locator(".apx-anuncio", { hasText: "Fechado" })).first().waitFor({ timeout: 5000 });
       await foto(a, "5-aviso");

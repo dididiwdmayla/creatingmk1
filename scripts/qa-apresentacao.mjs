@@ -41,6 +41,9 @@
  *   --so=abaSite  a aba Site em 360 px e "Ver como o cliente vê".
  *   --so=fotos    o dono troca uma foto em toda skin. PORTÕES: 3 s, sem quadro
  *                 vazio, sem rolar, e o "Desfazer" devolve a original.
+ *   --so=gestor   um roteiro por ramo na aba Site: item novo com foto, marca,
+ *                 oferta, aviso, o que é só do ramo, a folha do cliente, o que
+ *                 mudou, o resumo e "Desfazer tudo". As imagens são para OLHAR.
  *   --so=fotosDificeis  12 MB, HEIC, rede cortada, dois envios, recarregar, um só.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
@@ -133,7 +136,11 @@ function semear() {
     };
     const demo = { ...banco[`leads/${id}`].demo };
     // O nome tem roteiro próprio (--so=dono); os outros medem outra coisa.
-    demo.simulacao = { pedirNome: false };
+    demo.simulacao = {
+      pedirNome: false,
+      // Folga do dia só existe com equipe cadastrada.
+      ...(alvo.skin.startsWith("barbearia") && i % 2 === 1 && { profissionais: ["Marina", "Rafael"] }),
+    };
     banco[`leads/dono-${id}`] = { ...banco[`leads/${id}`], placeId: `dono-${id}`, demo: { ...demo, simulacao: { modulos: ["agendamento", "conversa", "pagamento", "tempo"] } } };
     banco[`leads/${idCheio(alvo)}`] = { ...banco[`leads/${id}`], placeId: idCheio(alvo), demo };
   });

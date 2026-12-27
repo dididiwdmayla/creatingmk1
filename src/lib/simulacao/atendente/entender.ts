@@ -114,11 +114,11 @@ function vocabulario(lexico: Lexico): Set<string> {
  */
 export function itensCitados(
   frase: { cita(palavra: string): boolean },
-  itens: readonly { nome: string }[],
+  itens: readonly { nome: string; fora?: true }[],
   vazias: readonly string[],
 ): number[] {
-  const notas = itens.map(({ nome }, indice) => {
-    const partes = [...new Set(palavras(nome))].filter((p) => p.length >= 3 && !vazias.includes(p));
+  const notas = itens.map(({ nome, fora }, indice) => {
+    const partes = fora ? [] : [...new Set(palavras(nome))].filter((p) => p.length >= 3 && !vazias.includes(p));
     const achadas = partes.filter((p) => frase.cita(p)).length;
     return { indice, achadas, inteiro: achadas > 0 && achadas === partes.length };
   });
@@ -157,7 +157,7 @@ export function entender(
     raiz,
     itens,
     hoje,
-  }: { raiz: RaizFalas; itens: readonly { nome: string }[]; /** Dia local de hoje. */ hoje: number },
+  }: { raiz: RaizFalas; itens: readonly { nome: string; fora?: true }[]; /** Dia local de hoje. */ hoje: number },
 ): Entendido {
   const lexico = LEXICOS[raiz];
   const frase = new Frase(texto, lexico);
