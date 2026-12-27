@@ -465,7 +465,7 @@ export function criarCanalLocal({
     quadros.painel.trocar(foto("painel", estado));
   }
 
-  const arquivos = arquivosNaMemoria();
+  const arquivos = arquivosNaMemoria({ onde: ambiente.guarda, chave: `radar-ap:foto:${chave}` });
   const ponta = (autor: PapelApresentacao): CanalSimulacao => ({
     ler: quadros[autor].ler,
     assinar: quadros[autor].assinar,

@@ -4,7 +4,7 @@ import type { ConfigAgendamento } from "../modulos/agendamento";
 
 /** Quando o negócio abre e fecha, das mesmas faixas que fazem a agenda. Puro. */
 
-type Relogio = Pick<ConfigAgendamento, "faixas" | "offsetMin">;
+type Relogio = Pick<ConfigAgendamento, "faixas" | "offsetMin" | "excecao">;
 
 export interface Janela {
   /** Minuto local. */
@@ -13,7 +13,8 @@ export interface Janela {
 }
 
 /** As janelas que ABREM neste dia do calendário. */
-export function janelasDoDia({ faixas }: Relogio, dia: number): Janela[] {
+export function janelasDoDia({ faixas, excecao }: Relogio, dia: number): Janela[] {
+  if (excecao?.dia === dia) return [{ abre: dia * MIN_DIA + excecao.de, fecha: dia * MIN_DIA + excecao.ate }];
   const semana = diaDaSemana(dia);
   const domingo = (dia - semana) * MIN_DIA;
   return faixas

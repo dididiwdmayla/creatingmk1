@@ -6,7 +6,7 @@ divergem, vale este. Desenho geral em "Modo Apresentação" no ARCHITECTURE.md.
 ## Andamento
 
 - [x] Item 1: "Site" vira aba do painel
-- [ ] Item 2: trocar foto
+- [x] Item 2: trocar foto
 - [ ] Item 3: adicionar algo novo
 - [ ] Item 4: o que muda por ramo
 - [ ] Item 5: "O que você mudou" e a linha do resumo

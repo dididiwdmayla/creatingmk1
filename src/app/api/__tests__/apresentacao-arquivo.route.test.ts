@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sessaoCompleta } from "@/lib/simulacao/__tests__/apoio";
-import { MAX_ARQUIVO_BYTES, MAX_ARQUIVOS_SESSAO } from "@/lib/simulacao/arquivos";
+import { MAX_ARQUIVO_BYTES, MAX_ARQUIVOS_SESSAO, MAX_FOTOS_SITE } from "@/lib/simulacao/arquivos";
 import { novoIdEvento } from "@/lib/simulacao/nucleo";
 import { abrirApresentacao, encerrarApresentacao, limparApresentacoes, type Apresentacao } from "@/lib/simulacao/servidor/repo";
 import { FakeFirestore } from "@/lib/testing/fake-firestore";
@@ -205,6 +205,77 @@ describe("orçamento com foto", () => {
     expect((await baixar(ap.segredoPainel, foto)).status).toBe(404);
     await limparApresentacoes(db);
     expect(await guardados()).toBe(0);
+  });
+});
+
+describe("fotos do site", () => {
+  const doSite = (segredo: string, id = novoIdEvento(), conteudo: Uint8Array = JPEG()) =>
+    POST(
+      new Request(`http://localhost/x?id=${id}&para=site`, {
+        method: "POST",
+        headers: { "x-apresentacao": segredo, "Content-Type": "image/jpeg" },
+        body: conteudo as BodyInit,
+      }),
+    );
+  const trocar = (segredo: string, slot: string, arquivo: string) =>
+    EVENTO(
+      new Request("http://localhost/x", {
+        method: "POST",
+        body: JSON.stringify({ segredo, evento: { id: novoIdEvento(), modulo: "site", tipo: "foto", dados: { slot, arquivo } } }),
+      }),
+    );
+  const espacos = Array.from({ length: MAX_FOTOS_SITE }, (_, i) => `galeria-${i + 1}`);
+
+  beforeEach(async () => {
+    const { config } = sessaoCompleta();
+    const comSite = {
+      ...config,
+      modulos: [...config.modulos.filter((m) => m !== "site"), "site" as const],
+      site: { idioma: "pt-BR", moeda: "BRL", itens: [], fotos: espacos.map((slot) => ({ slot, url: "/x.jpg", razao: 1 })) },
+    };
+    ({ apresentacao: ap } = await abrirApresentacao(db, { ...pedido, demoId: "S", config: comSite }));
+  });
+
+  it("só o dono sobe, e só foto; o cliente lê com o segredo dele", async () => {
+    const id = novoIdEvento();
+    expect((await doSite(ap.segredoCliente, id)).status).toBe(415);
+    expect((await doSite(ap.segredoPainel, id, WEBM)).status).toBe(415);
+    expect((await doSite(ap.segredoPainel, id)).status).toBe(200);
+    expect((await trocar(ap.segredoPainel, "galeria-1", id)).status).toBe(200);
+    expect((await baixar(ap.segredoCliente, id)).status).toBe(200);
+    expect((await baixar("0".repeat(56), id)).status).toBe(404);
+  });
+
+  it("foto da conversa e id inventado não entram no site", async () => {
+    const id = novoIdEvento();
+    await subir(ap.segredoPainel, JPEG(), id);
+    for (const arquivo of [id, novoIdEvento()]) {
+      expect(await (await trocar(ap.segredoPainel, "galeria-1", arquivo)).json()).toMatchObject({ motivo: "arquivo" });
+    }
+  });
+
+  it("as contas são separadas: conversa cheia não trava o site, nem o contrário", async () => {
+    for (let i = 0; i < MAX_ARQUIVOS_SESSAO; i += 1) await subir(ap.segredoCliente, JPEG());
+    expect((await subir(ap.segredoCliente, JPEG())).status).toBe(429);
+    for (const slot of espacos) {
+      const id = novoIdEvento();
+      expect((await doSite(ap.segredoPainel, id)).status).toBe(200);
+      expect((await trocar(ap.segredoPainel, slot, id)).status).toBe(200);
+    }
+    // As doze estão no site: não há qual tirar.
+    expect((await doSite(ap.segredoPainel)).status).toBe(429);
+    expect(await guardados()).toBe(MAX_ARQUIVOS_SESSAO + MAX_FOTOS_SITE);
+  });
+
+  it("trocar a mesma foto trinta vezes não trava: sai a que o site já não mostra", async () => {
+    let ultima = "";
+    for (let i = 0; i < 30; i += 1) {
+      ultima = novoIdEvento();
+      expect((await doSite(ap.segredoPainel, ultima)).status).toBe(200);
+      expect((await trocar(ap.segredoPainel, "galeria-1", ultima)).status).toBe(200);
+    }
+    expect(await guardados()).toBe(MAX_FOTOS_SITE);
+    expect((await baixar(ap.segredoCliente, ultima)).status).toBe(200);
   });
 });
 

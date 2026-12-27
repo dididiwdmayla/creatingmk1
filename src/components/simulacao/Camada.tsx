@@ -184,7 +184,7 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={cliente} />
-      <SiteNaPagina canal={cliente} dados={dados} />
+      <SiteNaPagina canal={cliente} dados={dados} coberta={painelAberto || pilha.length > 0} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
         const naFrente = i === pilha.length - 1;

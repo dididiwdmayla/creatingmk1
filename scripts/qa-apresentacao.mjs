@@ -39,6 +39,9 @@
  *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
  *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
  *   --so=abaSite  a aba Site em 360 px e "Ver como o cliente vê".
+ *   --so=fotos    o dono troca uma foto em toda skin. PORTÕES: 3 s, sem quadro
+ *                 vazio, sem rolar, e o "Desfazer" devolve a original.
+ *   --so=fotosDificeis  12 MB, HEIC, rede cortada, dois envios, recarregar, um só.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
  *                 completo, agenda, ficha, clientes, caixa e horário marcado
@@ -420,7 +423,7 @@ const conferirLayout = () => {
   const ruins = [];
   const largura = document.documentElement.clientWidth;
   for (const el of document.querySelectorAll(".apx *")) {
-    if (el.closest(".apx-trilho, .apx-aquece") || !el.getClientRects().length) continue;
+    if (el.closest(".apx-trilho, .apx-aquece, .apx-quadro") || !el.getClientRects().length) continue;
     const r = el.getBoundingClientRect();
     if (r.right > largura + 1 || r.left < -1) ruins.push(`estoura: ${el.className || el.tagName} ${Math.round(r.right)}`);
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && !el.matches(".apx-resumo, .msg-previa")) {

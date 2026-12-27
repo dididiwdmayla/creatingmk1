@@ -1,9 +1,11 @@
 import { agendaDeExemplo, semAntecedencia, situacaoDoHorario, vagaEm, type FaixaSemana } from "../agenda";
 import type { ModoConfirmacao } from "../ajustes";
 import { nomeDigitado } from "../nome";
+import type { Marca } from "../ramos";
 import type { EstadoApresentacao, EventoSimulacao, MotivoRecusa } from "../tipos";
 import type { ModuloSimulacao } from "./contrato";
 import { indiceDe, recusa, soTemChaves } from "./dados";
+import type { HorarioDeHoje } from "./site";
 
 /**
  * MÓDULO DE AGENDAMENTO — as regras. A agenda é uma lista só; "livre" é
@@ -20,8 +22,15 @@ export interface ItemAgenda {
   preco?: string;
   /** O mesmo preço em centavos; sem ele, não há o que cobrar. */
   valorCent?: number;
-  /** O dono marcou como vendido em "Meu site". */
+  /** Não se escolhe: o dono marcou na área do site. Sem `marca`, foi vendido. */
   vendido?: true;
+  marca?: Exclude<Marca, "vendido">;
+  /** Em oferta: o preço de antes, já formatado. */
+  precoAntes?: string;
+  /** Criado pelo dono nesta sessão. */
+  novo?: true;
+  /** Nem se lista: removido, ou criado só para a página. O índice continua valendo. */
+  fora?: true;
 }
 
 export interface ConfigAgendamento {
@@ -49,6 +58,12 @@ export interface ConfigAgendamento {
   vazia?: true;
   /** "Aberto agora" ou "fechado agora", dito pelo dono em "Meu site". */
   aberto?: boolean;
+  /** Quem não atende neste dia. */
+  folgaDoDia?: { dia: number; quem: number[] };
+  /** Agenda fechada até este minuto. */
+  desde?: number;
+  /** Neste dia o horário é outro. */
+  excecao?: HorarioDeHoje;
 }
 
 export type StatusAgendamento =

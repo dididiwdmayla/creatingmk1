@@ -15,6 +15,8 @@ import {
 } from "@/lib/simulacao/modulos/site";
 
 import { textoDaRecusa, useCanal, type PropsPainelModulo } from "../comum";
+import { useArquivo } from "./envios";
+import { Fotos } from "./Fotos";
 import { lerValor, valorParaDigitar } from "./valor";
 import { Vitrine } from "./Vitrine";
 
@@ -39,10 +41,11 @@ export function TelaSite({ canal, ambientacao, aoVerSite }: PropsPainelModulo & 
     return r.tipo !== "recusado";
   };
   const mudou = mudouAlgo(site);
+  const capa = useArquivo(canal, site.fotos?.hero);
 
   return (
     <>
-      <Vitrine estado={estado} ambientacao={ambientacao} foto={ambientacao.foto} aoVerSite={aoVerSite} />
+      <Vitrine estado={estado} ambientacao={ambientacao} foto={capa ?? ambientacao.foto} aoVerSite={aoVerSite} />
       <p className="apx-det">
         {f.dica} {f.soAqui}
       </p>
@@ -52,6 +55,7 @@ export function TelaSite({ canal, ambientacao, aoVerSite }: PropsPainelModulo & 
         </p>
       )}
       <Agora site={site} f={f} mandar={mandar} />
+      <Fotos canal={canal} ambientacao={ambientacao} config={config} site={site} mandar={mandar} />
       <Itens config={config} site={site} f={f} mandar={mandar} />
       <button type="button" className="apx-botao" data-leve="" disabled={!mudou} onClick={() => mandar("desfazer")}>
         {mudou ? f.desfazer : f.comoEra}

@@ -1,0 +1,80 @@
+{
+  "automotiva-reflexo": {
+    "farol": {"hero":1.64,"interior":1.33,"pintura":1.33,"roda":1.33},
+    "prancha": {"hero":3.22,"interior":1.34,"pintura":1.34,"roda":1.34},
+    "faixa": {"hero":0.53,"interior":0.75,"pintura":1,"roda":0.75},
+    "gota": {"hero":1.04,"interior":1,"pintura":1,"roda":1}
+  },
+  "advocacia-acervo": {
+    "acervo": {"escritorio":0.69,"hero":0.61},
+    "gabinete": {"escritorio":0.69,"hero":0.61},
+    "beca": {"escritorio":0.69,"hero":0.61},
+    "cartorio": {"escritorio":0.69,"hero":0.51}
+  },
+  "estetica-estudio-nove": {
+    "dia": {"equipe-1":0.8,"equipe-2":0.8,"galeria-1":1.14,"galeria-2":1.14,"galeria-3":1.14,"galeria-4":1.14,"galeria-5":1.14,"galeria-6":1.14,"hero":1.2,"protocolo":1.78,"unhas-1":1,"unhas-2":1},
+    "leque": {"equipe-1":0.8,"equipe-2":0.8,"galeria-1":0.75,"galeria-2":0.75,"galeria-3":0.75,"galeria-4":0.75,"galeria-5":0.75,"galeria-6":0.75,"hero":1,"protocolo":1.78,"unhas-1":1,"unhas-2":1},
+    "azulejo": {"equipe-1":1,"equipe-2":1,"galeria-1":1,"galeria-2":1,"galeria-3":1,"galeria-4":1,"galeria-5":1,"galeria-6":1,"hero":2.03,"protocolo":2.28,"unhas-1":1,"unhas-2":1},
+    "toalha": {"equipe-1":0.8,"equipe-2":0.8,"galeria-1":0.85,"galeria-2":0.85,"galeria-3":0.85,"galeria-4":0.85,"galeria-5":0.85,"galeria-6":0.85,"hero":2,"protocolo":2,"unhas-1":1,"unhas-2":1}
+  },
+  "barbearia-editorial": {
+    "cadeira": {"agendamento-rapido":2.35,"equipe-1":1.52,"equipe-2":1,"equipe-3":1,"hero":1.49,"mapa":1.23,"servicos":2.65},
+    "fachada": {"agendamento-rapido":0.9,"equipe-1":0.79,"equipe-2":0.79,"equipe-3":0.79,"hero":0.86,"mapa":1.22,"servicos":1.43},
+    "tabela": {"agendamento-rapido":0.98,"equipe-1":0.91,"equipe-2":0.91,"equipe-3":0.91,"hero":0.74,"mapa":1.76,"servicos":0.94},
+    "rolo": {"agendamento-rapido":1.69,"equipe-1":1.22,"equipe-2":1.22,"equipe-3":1.22,"hero":0.43,"mapa":1.93,"servicos":2.73}
+  },
+  "barbearia2-sul": {
+    "parede": {"casa":1.25,"equipe-1":0.75,"equipe-2":0.75,"galeria-1":1,"galeria-2":0.8,"galeria-3":0.8,"galeria-4":0.8,"galeria-5":0.8,"hero":1.22},
+    "risca": {"casa":1.19,"equipe-1":0.79,"equipe-2":0.92,"galeria-1":1.06,"galeria-2":1.06,"galeria-3":1.06,"galeria-4":1.06,"galeria-5":1.06,"hero":0.82},
+    "lateral": {"casa":1.25,"equipe-1":0.55,"equipe-2":0.55,"galeria-1":1,"galeria-2":1,"galeria-3":1,"galeria-4":1,"galeria-5":1,"hero":0.53},
+    "pedido": {"casa":1.33,"equipe-1":0.74,"equipe-2":0.74,"galeria-1":0.75,"galeria-2":0.75,"galeria-3":0.75,"galeria-4":0.75,"galeria-5":0.75,"hero":1.4}
+  },
+  "barbearia-brasileira": {
+    "couro": {"agendamento-rapido":1.28,"casa":1,"equipe-1":1.68,"equipe-2":1.68,"equipe-3":1.68,"hero":0.53,"servicos":1.95},
+    "folhinha": {"agendamento-rapido":1.58,"casa":1.58,"equipe-1":0.8,"equipe-2":0.96,"equipe-3":0.8,"hero":1.66,"servicos":2.76},
+    "pente": {"agendamento-rapido":1.06,"casa":3.3,"equipe-1":0.34,"equipe-2":0.38,"equipe-3":0.42,"hero":0.82,"servicos":3.74},
+    "degrade": {"agendamento-rapido":1.22,"casa":1.74,"equipe-1":1.43,"equipe-2":2.12,"equipe-3":3.75,"hero":2.07,"servicos":2.44}
+  },
+  "imobiliaria-curada": {
+    "busca": {"anunciar":1.61,"bairro-1":1.08,"bairro-2":1.08,"bairro-3":1.08,"bairro-4":1.08,"bairro-5":1.08,"hero":1.44,"imovel-1":0.58,"imovel-2":0.54,"imovel-3":0.58,"imovel-4":0.54,"imovel-5":0.58},
+    "catalogo": {"anunciar":1.01,"bairro-1":0.8,"bairro-2":0.8,"bairro-3":0.8,"bairro-4":0.8,"bairro-5":0.8,"hero":1.07,"imovel-1":0.89,"imovel-2":0.89,"imovel-3":0.89,"imovel-4":0.89,"imovel-5":0.89},
+    "preco": {"anunciar":1.63,"bairro-1":1.07,"bairro-2":1.07,"bairro-3":0.99,"bairro-4":1.07,"bairro-5":1.07,"hero":1.44,"imovel-1":1.06,"imovel-2":1.06,"imovel-3":1.06,"imovel-4":1.06,"imovel-5":1.06},
+    "lados": {"anunciar":0.58,"bairro-1":1.16,"bairro-2":1.16,"bairro-3":1.16,"bairro-4":1.16,"bairro-5":1.16,"hero":0.55,"imovel-1":1,"imovel-2":0.55,"imovel-3":1,"imovel-4":1,"imovel-5":1}
+  },
+  "tatuagem-editorial": {
+    "vitral": {"hero":1.63,"portfolio-1":0.85,"portfolio-2":0.51,"portfolio-3":0.51,"portfolio-4":0.85,"portfolio-5":1.43,"portfolio-6":0.8,"portfolio-7":0.8,"portfolio-8":1.95,"sobre":0.75},
+    "decalque": {"hero":0.49,"portfolio-1":0.76,"portfolio-2":0.55,"portfolio-3":0.58,"portfolio-4":0.7,"portfolio-5":1.33,"portfolio-6":0.85,"portfolio-7":0.64,"portfolio-8":0.92,"sobre":1.06},
+    "botica": {"hero":1.28,"portfolio-1":0.67,"portfolio-2":0.63,"portfolio-3":0.44,"portfolio-4":0.88,"portfolio-5":1.44,"portfolio-6":0.58,"portfolio-7":0.44,"portfolio-8":0.65,"sobre":0.8},
+    "xilogravura": {"hero":1.82,"portfolio-1":1.3,"portfolio-2":0.63,"portfolio-3":0.58,"portfolio-4":0.55,"portfolio-5":0.79,"portfolio-6":1.63,"portfolio-7":0.71,"portfolio-8":0.85,"sobre":1.11}
+  },
+  "tatuagem-pigmento-vivo": {
+    "aquarela": {"portfolio-1":0.8,"portfolio-2":0.8,"portfolio-3":0.8,"portfolio-4":0.8,"portfolio-5":0.8,"portfolio-6":0.8,"portfolio-7":0.8,"portfolio-8":0.8},
+    "boreal": {"portfolio-1":0.8,"portfolio-2":1,"portfolio-3":1,"portfolio-4":1,"portfolio-5":1,"portfolio-6":1,"portfolio-7":1,"portfolio-8":1},
+    "meia-noite": {"portfolio-1":0.8,"portfolio-2":0.8,"portfolio-3":0.8,"portfolio-4":0.8,"portfolio-5":0.8,"portfolio-6":0.8,"portfolio-7":0.8,"portfolio-8":0.8},
+    "terra": {"portfolio-1":0.8,"portfolio-2":0.8,"portfolio-3":0.8,"portfolio-4":0.8,"portfolio-5":0.8,"portfolio-6":0.8,"portfolio-7":0.8,"portfolio-8":0.8}
+  },
+  "lancheria-chapa-burger": {
+    "chapa": {"acompanhamento-1":1,"acompanhamento-2":1,"acompanhamento-3":1,"acompanhamento-4":1,"bebida-1":1,"bebida-2":1,"bebida-3":1,"bebida-4":1,"bebida-5":1,"flutuante-bacon":1,"flutuante-bebida":1,"flutuante-queijo":1,"hero":0.46,"lanche-1":1.69,"lanche-2":1.69,"lanche-3":1.69,"lanche-4":1.69,"lanche-5":1.69,"lanche-6":1.69,"prato-vazio":1.69},
+    "balcao": {"acompanhamento-1":1,"acompanhamento-2":1,"acompanhamento-3":1,"acompanhamento-4":1,"hero":2.24,"lanche-1":1,"lanche-2":1,"lanche-3":1,"lanche-4":1,"lanche-5":1,"lanche-6":1,"prato-vazio":1},
+    "sala": {"hero":1.32,"lanche-1":1.6,"lanche-2":1.6,"lanche-3":1.6,"lanche-4":1.6,"lanche-5":1.6,"lanche-6":1.6,"prato-vazio":1.6},
+    "praca": {"acompanhamento-1":1,"acompanhamento-2":1,"acompanhamento-3":1,"acompanhamento-4":1,"bebida-1":1,"bebida-2":1,"bebida-3":1,"bebida-4":1,"bebida-5":1,"flutuante-bacon":1,"flutuante-bebida":1,"flutuante-queijo":1,"hero":1,"lanche-1":1,"lanche-2":1,"lanche-3":1,"lanche-4":1,"lanche-5":1,"lanche-6":1,"prato-vazio":1}
+  },
+  "multimarcas-vortice": {
+    "vortice": {"carro-1":1.6,"carro-2":1.6,"carro-3":1.6,"carro-4":1.6,"carro-5":1.6,"carro-6":1.6,"carro-7":1.6,"carro-8":1.6,"carro-9":1.6,"destaque":1.33},
+    "patio": {"carro-1":1.33,"carro-2":1.33,"carro-3":1.33,"carro-4":1.33,"carro-5":1.33,"carro-6":1.33,"carro-7":1.33,"carro-8":1.33,"carro-9":1.33,"destaque":1},
+    "garagem": {"carro-1":1.6,"carro-2":1.6,"carro-3":1.6,"carro-4":1.6,"carro-5":1.6,"carro-6":1.6,"carro-7":1.6,"carro-8":1.6,"carro-9":1.6,"destaque":1.79,"hero":0.46},
+    "campo": {"carro-1":1.33,"carro-2":1.33,"carro-3":1.33,"carro-4":1.33,"carro-5":1.33,"carro-6":1.33,"carro-7":1.33,"carro-8":1.33,"carro-9":1.33,"destaque":1,"hero":1.35}
+  },
+  "petshop-focinho-feliz": {
+    "escolha": {"equipe-1":1,"equipe-2":1,"equipe-3":1,"equipe-4":1,"galeria-1":0.8,"galeria-2":1,"galeria-3":1.26,"galeria-4":0.61,"galeria-5":0.52,"galeria-6":1,"hero":0.52,"servico-1":1,"servico-2":1,"servico-3":1,"servico-4":1},
+    "olhar": {"equipe-1":1.23,"equipe-2":1.23,"equipe-3":1.23,"equipe-4":1.23,"galeria-1":1,"galeria-2":1,"galeria-3":1,"galeria-4":1,"galeria-5":1,"galeria-6":1,"hero":0.92,"servico-1":1.5,"servico-2":1.5,"servico-3":1.5,"servico-4":1.26},
+    "visita": {"equipe-1":1.33,"equipe-2":1.32,"equipe-3":1.24,"equipe-4":1.24,"galeria-1":0.9,"galeria-2":0.65,"galeria-3":0.65,"galeria-4":1.32,"galeria-5":0.65,"galeria-6":0.65,"hero":1.16,"servico-1":2.1,"servico-2":1.32,"servico-3":1.04,"servico-4":0.83},
+    "tabela": {"equipe-1":0.95,"equipe-2":0.95,"equipe-3":0.95,"equipe-4":0.95,"galeria-1":0.71,"galeria-2":0.79,"galeria-3":0.81,"galeria-4":0.79,"galeria-5":0.79,"galeria-6":0.81,"hero":0.75,"servico-1":0.78,"servico-2":0.75,"servico-3":0.75,"servico-4":0.75}
+  },
+  "lancheria-2": {
+    "lancheria-meia-noite": {"hero":2.32,"historia":0.67},
+    "lancheria-diner": {"historia":0.67},
+    "lancheria-pratico": {"historia":0.93},
+    "lancheria-cantina": {"historia":0.67}
+  }
+}

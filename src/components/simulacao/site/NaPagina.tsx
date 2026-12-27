@@ -1,31 +1,113 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
+import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
 import { falasDe } from "@/lib/simulacao/falas";
+import { itensDoSite, novosNoSite, type ConfigSite, type EstadoSite } from "@/lib/simulacao/modulos/site";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
-import { assinaturaDaPagina, cookieDoSite, MAX_COOKIE } from "@/lib/simulacao/site";
+import {
+  assinaturaDaPagina,
+  cookieDoSite,
+  fotosNaPagina,
+  lerAssinatura,
+  MAX_COOKIE,
+  origemNaPagina,
+} from "@/lib/simulacao/site";
 import type { CanalSimulacao } from "@/lib/simulacao/sincronia";
-import { DURACAO_SESSAO_MS } from "@/lib/simulacao/tipos";
+import { DURACAO_SESSAO_MS, type ConfigSessao } from "@/lib/simulacao/tipos";
 
 import { useCanal } from "../comum";
 import { ATRIBUTO_CAMADA } from "../interceptacao";
+import { useFotosDaPagina } from "./fotosDaPagina";
 
 /** As mudanças do dono aparecendo na página do cliente. */
-export function SiteNaPagina({ canal, dados }: { canal: CanalSimulacao; dados: DadosDaApresentacao }) {
+export function SiteNaPagina({
+  canal,
+  dados,
+  coberta = false,
+}: {
+  canal: CanalSimulacao;
+  dados: DadosDaApresentacao;
+  /** Há uma folha ou o painel na frente: o destaque da foto nova espera. */
+  coberta?: boolean;
+}) {
   const { config, modulos } = useCanal(canal).estado;
-  usePaginaEmDia(assinaturaDaPagina(modulos.site), dados);
+  const site = config.site;
+  const estado = modulos.site;
+  const { sitePintado, aparencia } = dados;
+  // O que a página tem escrito AGORA: até ela se refazer, os espaços são estes.
+  const pintado = useMemo(() => lerAssinatura(sitePintado, site), [sitePintado, site]);
+  const esperam = novosNoSite(estado ?? {}).flatMap(({ novo }) => novo.foto ?? []);
 
-  const vendidos = (config.site?.itens ?? []).flatMap(({ origem }, i) => {
-    const item = config.agendamento?.itens[i];
-    return item?.vendido ? [{ nomes: [item.nome, config.site!.itens[i].nome], origem: origem ?? "" }] : [];
+  usePaginaEmDia(assinaturaDaPagina(estado), dados, async () => {
+    // O item novo entra já com a foto: a página espera por ela, sem travar.
+    const fotos = Promise.all(esperam.map((id) => canal.arquivos.abrir(id)));
+    await Promise.race([fotos, new Promise((r) => setTimeout(r, ESPERA_DA_FOTO_MS))]);
   });
-  useEtiquetas(vendidos);
-  if (vendidos.length === 0) return null;
-  return <style>{estiloDaEtiqueta(dados.aparencia, falasDe(config.site!.idioma).prop.vendido)}</style>;
+  useFotosDaPagina(site && estado ? fotosNaPagina(site, estado, pintado) : [], {
+    arquivos: canal.arquivos,
+    adiantar: esperam,
+    pintado: sitePintado,
+    coberta,
+    cor: aparencia.cores.destaque,
+  });
+
+  const marcados = site ? itensMarcados(config, estado, pintado) : [];
+  useEtiquetas(marcados);
+  return marcados.length > 0 && <style>{estiloDasEtiquetas(aparencia)}</style>;
 }
+
+const ESPERA_DA_FOTO_MS = 4_000;
+
+/** Um item com algo a dizer no cartão dele. */
+interface Marcado {
+  nomes: string[];
+  origens: string[];
+  /** Vai por cima da foto; em cartão sem foto, vira selo. */
+  carimbo?: string;
+  selo?: string;
+  /** Não se escolhe hoje: os botões do cartão param. */
+  parado?: true;
+  /** Preço de agora e o de antes, que aparece riscado. */
+  oferta?: { preco: string; antes: string };
+}
+
+function itensMarcados(
+  { site, agendamento }: ConfigSessao,
+  estado: EstadoSite | undefined,
+  pintado: Pick<EstadoSite, "novos">,
+): Marcado[] {
+  if (!site || !agendamento || !estado) return [];
+  const f = falasDe(site.idioma).gestor;
+  const oferta = site.ramo?.oferta;
+  return itensDoSite(site, estado).flatMap((item, i): Marcado[] => {
+    const novo = estado.novos?.[i - site.itens.length];
+    if (novo?.fora) return [];
+    // O criado só para a página não existe na agenda, mas o cartão dele existe.
+    const { nome, vendido, marca, valorCent, antesCent } = novo ?? { ...item, antesCent: undefined };
+    const antes = item.precoAntes ?? (novo && antesCent && valorCent ? precoEscrito(site, antesCent) : undefined);
+    const preco = item.preco ?? (novo && valorCent ? precoEscrito(site, valorCent) : undefined);
+    const marcado: Marcado = {
+      nomes: [nome, ...(site.itens[i] ? [site.itens[i].nome] : [])],
+      origens: origemNaPagina(site, pintado, i),
+      ...(vendido
+        ? { carimbo: f.marcas[marca ?? "vendido"], ...(marca && marca !== "alugado" && { parado: true as const }) }
+        : antes && oferta
+          ? { selo: f.ofertas[oferta] }
+          : novo?.disponivel
+            ? { selo: f.disponivel }
+            : {}),
+      ...(antes && preco && { oferta: { preco, antes } }),
+    };
+    return marcado.carimbo || marcado.selo || marcado.oferta ? [marcado] : [];
+  });
+}
+
+const precoEscrito = ({ idioma, moeda }: ConfigSite, cent: number) =>
+  formatarPrecoServico({ preco: "", precoValor: cent / 100 }, idioma, moeda);
 
 /**
  * A página é montada no servidor. Quando o que o dono escreveu não é o que
@@ -35,8 +117,9 @@ export function SiteNaPagina({ canal, dados }: { canal: CanalSimulacao; dados: D
  * Só com rede comprovada: sem ela, o Next recarregaria a página inteira e o
  * site sumiria na frente do cliente. Fica para quando a rede voltar.
  */
-function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApresentacao): void {
+function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApresentacao, preparar: () => Promise<void>): void {
   const router = useRouter();
+  const aprontar = useEffectEvent(preparar);
   useEffect(() => {
     if (quer === sitePintado) return;
     let vale = true;
@@ -48,6 +131,7 @@ function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApres
           cache: "no-store",
           signal: AbortSignal.timeout(4_000),
         });
+        await aprontar();
       } catch {
         return;
       }
@@ -79,36 +163,70 @@ function gravarCookie(segredo: string, assinatura: string): void {
 }
 
 const ATRIBUTO_VENDIDO = "data-ap-vendido";
+const ATRIBUTO_SELO = "data-ap-selo";
+const ATRIBUTO_PARADO = "data-ap-parado";
+const ATRIBUTO_ANTES = "data-ap-antes";
+const ATRIBUTOS = [ATRIBUTO_VENDIDO, ATRIBUTO_SELO, ATRIBUTO_PARADO, ATRIBUTO_ANTES];
 const CARTAO = "[data-car],[data-card],article,li";
+/** Foto menor que isto não segura um carimbo. */
+const FOTO_MINIMA = 96;
 
-/** O cartão de cada vendido: pelo slot do editor, ou pelo nome escrito nele. */
-function cartoesDe(vendidos: readonly { nomes: string[]; origem: string }[]): Set<Element> {
+/** Os cartões de um item: pelo slot do editor, ou pelo nome escrito neles. */
+function cartoesDe({ nomes, origens }: Marcado): Set<Element> {
   const achados = new Set<Element>();
   const junta = (el: Element) => {
     const cartao = el.closest(CARTAO);
     if (cartao && !el.closest(`[${ATRIBUTO_CAMADA}]`)) achados.add(cartao);
   };
-  for (const { origem } of vendidos) {
-    document.querySelectorAll(`[data-demo-slot="${CSS.escape(origem)}.nome"]`).forEach(junta);
+  for (const origem of origens) {
+    document
+      .querySelectorAll(["nome", "titulo"].map((campo) => `[data-demo-slot="${CSS.escape(origem)}.${campo}"]`).join())
+      .forEach(junta);
   }
-  const nomes = new Set(vendidos.flatMap((v) => v.nomes));
   document.querySelectorAll("h2,h3,h4").forEach((el) => {
-    if (nomes.has(el.textContent?.trim() ?? "")) junta(el);
+    if (nomes.includes(el.textContent?.trim() ?? "")) junta(el);
   });
   return achados;
 }
 
+/** Onde o preço está escrito no cartão: o menor elemento que o contém. */
+function precosDe(cartao: Element, preco: string): Element[] {
+  const numero = /\d(?:[\d.,'’\s]*\d)?/.exec(preco)?.[0].replace(/\s/g, "");
+  if (!numero) return [];
+  const contem = (el: Element) => (el.textContent ?? "").replace(/\s/g, "").includes(numero);
+  return [...cartao.querySelectorAll("*")].filter((el) => contem(el) && ![...el.children].some(contem));
+}
+
 /** Marca os cartões por fora da skin, e de novo se ela os redesenhar. */
-function useEtiquetas(vendidos: readonly { nomes: string[]; origem: string }[]): void {
-  const chave = JSON.stringify(vendidos);
+function useEtiquetas(marcados: readonly Marcado[]): void {
+  const chave = JSON.stringify(marcados);
   useEffect(() => {
-    const lista = JSON.parse(chave) as { nomes: string[]; origem: string }[];
+    const lista = JSON.parse(chave) as Marcado[];
     const marcar = () => {
-      const certos = cartoesDe(lista);
-      document.querySelectorAll(`[${ATRIBUTO_VENDIDO}]`).forEach((el) => {
-        if (!certos.has(el)) el.removeAttribute(ATRIBUTO_VENDIDO);
-      });
-      certos.forEach((el) => el.setAttribute(ATRIBUTO_VENDIDO, ""));
+      const certos = new Map<Element, Record<string, string>>();
+      const por = (el: Element, atributo: string, valor: string) => certos.set(el, { ...certos.get(el), [atributo]: valor });
+      for (const item of lista) {
+        cartoesDe(item).forEach((cartao) => {
+          const temFoto = [...cartao.querySelectorAll("img")].some((img) => img.offsetWidth >= FOTO_MINIMA);
+          if (item.carimbo) por(cartao, temFoto ? ATRIBUTO_VENDIDO : ATRIBUTO_SELO, item.carimbo);
+          if (item.selo) por(cartao, ATRIBUTO_SELO, item.selo);
+          if (item.parado) por(cartao, ATRIBUTO_PARADO, "");
+          if (item.oferta) {
+            const { preco, antes } = item.oferta;
+            precosDe(cartao, preco).forEach((el) => por(el, ATRIBUTO_ANTES, antes));
+          }
+        });
+      }
+      for (const atributo of ATRIBUTOS) {
+        document.querySelectorAll(`[${atributo}]`).forEach((el) => {
+          if (certos.get(el)?.[atributo] === undefined) el.removeAttribute(atributo);
+        });
+      }
+      certos.forEach((atributos, el) =>
+        Object.entries(atributos).forEach(([atributo, valor]) => {
+          if (el.getAttribute(atributo) !== valor) el.setAttribute(atributo, valor);
+        }),
+      );
     };
     marcar();
     if (lista.length === 0) return;
@@ -125,12 +243,19 @@ function useEtiquetas(vendidos: readonly { nomes: string[]; origem: string }[]):
   }, [chave]);
 }
 
-/** Carimbo sobre a foto. Só desenho: o cartão não muda de tamanho nem de lugar. */
-function estiloDaEtiqueta({ cores, fontes, pesoTitulo }: AparenciaSimulacao, texto: string): string {
-  const a = `[${ATRIBUTO_VENDIDO}]`;
+/** Carimbo e selo por cima do cartão. Só desenho: ele não muda de tamanho nem de lugar. */
+function estiloDasEtiquetas({ cores, fontes, pesoTitulo }: AparenciaSimulacao): string {
+  const vendido = `[${ATRIBUTO_VENDIDO}]`;
+  const selo = `[${ATRIBUTO_SELO}]`;
+  const parado = `[${ATRIBUTO_PARADO}]`;
+  const chapa = `background:${cores.destaque};color:${cores.tinta};font-family:${fontes.titulo};font-weight:${pesoTitulo};white-space:nowrap;pointer-events:none`;
   return `
-${a}:not(.absolute,.fixed){position:relative}
-${a} img{filter:grayscale(1) brightness(.72)}
-${a}::after{content:${JSON.stringify(texto)};position:absolute;z-index:3;left:50%;top:min(34%,132px);transform:translate(-50%,-50%) rotate(-7deg);padding:7px 18px;background:${cores.destaque};color:${cores.tinta};border:2px solid ${cores.contorno};font-family:${fontes.titulo};font-weight:${pesoTitulo};font-size:26px;line-height:1.15;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+:is(${vendido},${selo}):not(.absolute,.fixed){position:relative}
+${vendido} img{filter:grayscale(1) brightness(.72)}
+${vendido}::after{content:attr(${ATRIBUTO_VENDIDO});position:absolute;z-index:3;left:50%;top:min(34%,132px);transform:translate(-50%,-50%) rotate(-7deg);padding:7px 18px;${chapa};border:2px solid ${cores.contorno};font-size:26px;line-height:1.15;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+${selo}::after{content:attr(${ATRIBUTO_SELO});position:absolute;z-index:3;top:0;right:0;left:auto;bottom:auto;width:auto;height:auto;transform:translateY(-50%);padding:3px 9px;${chapa};font-size:12px;line-height:1.3;letter-spacing:0;text-transform:none}
+${parado}:not(${vendido})>*{opacity:.5}
+${parado} :is(a,button,label,input){pointer-events:none}
+[${ATRIBUTO_ANTES}]::before{content:attr(${ATRIBUTO_ANTES});margin-right:.5em;font-size:.66em;font-weight:400;opacity:.7;text-decoration:line-through;white-space:nowrap}
 `;
 }

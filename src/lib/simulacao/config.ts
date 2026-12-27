@@ -15,8 +15,11 @@ import { nomesDeExemplo } from "./falas";
 import { itensComOrigem, semOrigem } from "./itens";
 import type { ConfigConversa } from "./modulos/conversa";
 import { SINAL_LIMITES, SINAL_PADRAO_PCT, type Metodo } from "./modulos/pagamento";
+import type { ConfigSite } from "./modulos/site";
 import { padraoDoNicho, type PadraoNicho } from "./nichos";
+import { ramoDoNicho, type FuncaoDoRamo } from "./ramos";
 import { textoSeguro } from "./texto";
+import { trabalhoDaDemo } from "./trabalhos";
 import {
   MODULOS_DE_ESCOLHA,
   type ConfigSessao,
@@ -80,6 +83,9 @@ export interface FonteSimulacao {
   semPreco?: boolean;
   /** A skin tem regras de texto (`SkinDefinition.regrasTexto`). */
   restrito?: boolean;
+  /** Qual skin e qual variante: é o que diz que fotos são do dono (./trabalhos.ts). */
+  skinId?: string;
+  variante?: string;
 }
 
 /** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
@@ -104,6 +110,37 @@ function metodosDaMoeda(moeda: string): Metodo[] {
 function metodosLigados(pedidos: readonly Metodo[] | undefined, possiveis: Metodo[]): Metodo[] {
   const certos = possiveis.filter((m) => !pedidos || pedidos.includes(m));
   return certos.length > 0 ? certos : possiveis;
+}
+
+/** O que o dono pode fazer no próprio site, nesta demo e com estes módulos. */
+function areaDoDono(
+  { nicho, skinId = "", variante = "", data, simulacao = {} }: FonteSimulacao,
+  modulos: readonly ModuloId[],
+  temPreco: boolean,
+): Pick<ConfigSite, "ramo" | "fotos" | "novo"> {
+  const { novo, escolhe, marcas, oferta, avisos, funcoes } = ramoDoNicho(nicho);
+  const trabalho = trabalhoDaDemo({ skinId, variante, data }, ramoDoNicho(nicho), { temPreco });
+  const temAgenda = modulos.includes("agendamento");
+  const cabe: Partial<Record<FuncaoDoRamo, boolean>> = {
+    folga: temAgenda && (simulacao.profissionais?.length ?? 0) > 1,
+    agendaDoMes: temAgenda,
+    disponivel: !!trabalho.novo?.preco,
+    espera: modulos.includes("pedido"),
+    pronto: modulos.includes("conversa"),
+    antesDepois: !!trabalho.novo?.foto,
+  };
+  return {
+    ramo: {
+      novo,
+      escolhe,
+      marcas: [...marcas],
+      ...(oferta && temPreco && { oferta }),
+      avisos: [...avisos],
+      funcoes: funcoes.filter((f) => cabe[f] ?? true),
+    },
+    ...(trabalho.fotos.length > 0 && { fotos: trabalho.fotos }),
+    ...(trabalho.novo && { novo: trabalho.novo }),
+  };
 }
 
 export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
@@ -162,7 +199,13 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     ...(modulos.includes("triagem") && { triagem: { idioma, ...(cidade && { cidade }) } }),
     ...(modulos.includes("orcamento") && { orcamento: { idioma, moeda, medida: padrao.medida } }),
     ...(modulos.includes("tempo") && { tempo: { idioma } }),
-    site: { idioma, moeda, itens: doSite, ...(padrao.catalogo && { catalogo: true as const }) },
+    site: {
+      idioma,
+      moeda,
+      itens: doSite,
+      ...(padrao.catalogo && { catalogo: true as const }),
+      ...areaDoDono(fonte, modulos, itens.some((i) => i.valorCent)),
+    },
     agendamento: {
       vocabulario: padrao.vocabulario,
       itens,

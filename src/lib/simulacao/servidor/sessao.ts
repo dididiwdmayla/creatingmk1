@@ -5,7 +5,7 @@ import { dadosEfetivos } from "@/lib/demos/fonte";
 import { idiomaEfetivoDemo } from "@/lib/demos/idioma";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
 import { moedaDaDemo } from "@/lib/demos/moeda";
-import { getSkin } from "@/lib/demos/registry";
+import { getSkin, getTheme } from "@/lib/demos/registry";
 import type { LeadDemo } from "@/lib/demos/types";
 import { NotFoundError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
@@ -112,6 +112,8 @@ export async function configDaDemo(
   const data = dadosEfetivos(skin, demo, lead);
   return montarConfigSessao({
     nicho: skin.nicho,
+    skinId: skin.id,
+    variante: getTheme(skin, demo.themeId).id,
     data,
     idioma,
     moeda,

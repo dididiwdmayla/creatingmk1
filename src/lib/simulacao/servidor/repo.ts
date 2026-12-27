@@ -77,6 +77,8 @@ export interface ArquivoDaSessao {
   id: string;
   papel: PapelApresentacao;
   tipo: "foto" | "audio";
+  /** Subiu para o site, e não para a conversa: conta à parte. */
+  site?: true;
 }
 
 /** Sem renovar por este tempo, ninguém está mais digitando. */
@@ -392,8 +394,13 @@ function arquivoConfere(
       ? { id: dados.arquivo, tipo: dados.tipo }
       : modulo === "orcamento" && dados.foto !== undefined
         ? { id: dados.foto, tipo: "foto" }
-        : undefined;
-  return !citado || arquivos.some((a) => a.id === citado.id && a.papel === papel && a.tipo === citado.tipo);
+        : modulo === "site" && dados.arquivo !== undefined
+          ? { id: dados.arquivo, tipo: "foto", site: true }
+          : undefined;
+  return (
+    !citado ||
+    arquivos.some((a) => a.id === citado.id && a.papel === papel && a.tipo === citado.tipo && (!("site" in citado) || a.site))
+  );
 }
 
 /** Cron diário: apaga o que venceu ou foi encerrado. Devolve quantas. */
