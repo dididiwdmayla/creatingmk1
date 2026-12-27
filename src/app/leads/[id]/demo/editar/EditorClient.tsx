@@ -1296,8 +1296,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                             {skin.themePresets.find((p) => p.id === sugestao.themeId)?.nome ??
                               sugestao.themeId}
                           </li>
+                          {tema.corSite && <li>Cor do site: continua a que você escolheu</li>}
                           {temaCalibrado(skin) ? (
-                            <>
+                            !tema.corSite && <>
                               <li className="flex items-center gap-1.5">
                                 Comida (quente):
                                 <span
@@ -1317,14 +1318,16 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                             </>
                           ) : (
                             <>
-                              <li className="flex items-center gap-1.5">
-                                Cor primária:
-                                <span
-                                  className="inline-block h-3.5 w-3.5 rounded-full border border-line"
-                                  style={{ backgroundColor: sugestao.destaque }}
-                                />
-                                <code className="font-mono">{sugestao.destaque}</code>
-                              </li>
+                              {!tema.corSite && (
+                                <li className="flex items-center gap-1.5">
+                                  Cor dos botões:
+                                  <span
+                                    className="inline-block h-3.5 w-3.5 rounded-full border border-line"
+                                    style={{ backgroundColor: sugestao.destaque }}
+                                  />
+                                  <code className="font-mono">{sugestao.destaque}</code>
+                                </li>
+                              )}
                               <li>
                                 Fonte dos títulos:{" "}
                                 {getFonte(sugestao.fonteDisplay)?.nome ?? sugestao.fonteDisplay}

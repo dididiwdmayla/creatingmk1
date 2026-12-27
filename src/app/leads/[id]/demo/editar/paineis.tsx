@@ -4,7 +4,9 @@ import Image from "next/image";
 import { Reorder, useDragControls } from "motion/react";
 import { useRef, type ChangeEvent, type ReactNode } from "react";
 
+import { CorDoSite } from "@/components/demos/CorDoSite";
 import { amostraDaBarra, corDaBarraPaleta } from "@/lib/demos/barra/modos";
+import { pintarPaleta } from "@/lib/demos/corSite";
 import { FUMACA_COLORIDA, resolverCoresAura } from "@/lib/demos/efeitos/aura/cores";
 import { EFEITOS, getEfeito, intensidadePadrao } from "@/lib/demos/efeitos/registry";
 import type { EfeitoIntensidade } from "@/lib/demos/efeitos/types";
@@ -1409,7 +1411,10 @@ export function PainelTema({
   // Veredito do portão de fps POR CÉLULA: o efeito reprova um modo em toda
   // parte, a variante reprova só nela. A união é o que o editor desabilita.
   const varianteAtiva = skin.variantes?.find((v) => v.id === themeId) ?? skin.variantes?.[0];
-  const destaque = tema.destaque ?? preset.paleta.destaque;
+  // A paleta de onde cada controle abaixo parte: a da personalidade, já na cor
+  // do site quando ela foi escolhida (a mesma conta de `aplicarTema`).
+  const paleta = tema.corSite ? pintarPaleta(preset.paleta, tema.corSite) : preset.paleta;
+  const destaque = tema.destaque ?? paleta.destaque;
 
   // Efeito de fundo efetivo (patch ou preset) — governa se o slider de
   // intensidade aparece e qual o default (nicho recomendado do efeito).
@@ -1545,10 +1550,16 @@ export function PainelTema({
         )}
       </div>
 
+      <CorDoSite
+        valor={tema.corSite}
+        onChange={(corSite) => setTema({ ...tema, corSite })}
+        paleta={preset.paleta}
+      />
+
       {calibrado && (
         // Esta skin não tem "acento genérico": tem DOIS papéis de cor
         // independentes — comida (preço, botão de pedir) e sistema
-        // (medição, estados do raio-x). Um seletor de "cor primária" só
+        // (medição, estados do raio-x). Um seletor de "cor dos botões" só
         // conseguiria mexer nos dois de uma vez, que é o que `aplicarTema`
         // recusa de propósito.
         <div className="flex flex-col gap-3">
@@ -1558,12 +1569,12 @@ export function PainelTema({
               <span className="flex items-center gap-2">
                 <input
                   type="color"
-                  value={tema[papel] ?? preset.paleta[papel] ?? "#000000"}
+                  value={tema[papel] ?? paleta[papel] ?? "#000000"}
                   onChange={(e) => setTema({ ...tema, [papel]: e.target.value })}
                   className="h-9 w-12 cursor-pointer rounded border border-line bg-surface-2 p-1"
                 />
                 <code className="font-mono text-xs text-ink-secondary">
-                  {tema[papel] ?? preset.paleta[papel]}
+                  {tema[papel] ?? paleta[papel]}
                 </code>
                 {tema[papel] && (
                   <button
@@ -1571,7 +1582,7 @@ export function PainelTema({
                     onClick={() => setTema({ ...tema, [papel]: undefined })}
                     className="text-[11px] text-ink-muted hover:text-foreground"
                   >
-                    usar a da variante
+                    {tema.corSite ? "usar a da cor do site" : "usar a da variante"}
                   </button>
                 )}
               </span>
@@ -1583,7 +1594,7 @@ export function PainelTema({
       {!calibrado && (
       <div className="flex items-end gap-3">
         <label className={LABEL_CLS}>
-          Cor primária
+          Cor dos botões
           <span className="flex items-center gap-2">
             <input
               type="color"
@@ -1594,7 +1605,7 @@ export function PainelTema({
             <code className="font-mono text-xs text-ink-secondary">{destaque}</code>
             <span
               className="rounded px-1.5 py-0.5 font-mono text-[10px]"
-              style={{ background: destaque, color: tema.destaque ? inkPara(destaque) : preset.paleta.destaqueInk }}
+              style={{ background: destaque, color: tema.destaque ? inkPara(destaque) : paleta.destaqueInk }}
             >
               Aa
             </span>
@@ -1606,7 +1617,7 @@ export function PainelTema({
             onClick={() => setTema({ ...tema, destaque: undefined })}
             className="pb-2 text-[11px] text-ink-muted hover:text-foreground"
           >
-            usar a do preset
+            {tema.corSite ? "usar a da cor do site" : "usar a do preset"}
           </button>
         )}
       </div>
@@ -1792,7 +1803,7 @@ export function PainelTema({
         <CoresModoControl
           titulo="Cor do efeito de fundo"
           valor={tema.efeitoCores}
-          paletaTema={preset.paleta}
+          paletaTema={paleta}
           onChange={(efeitoCores) => setTema({ ...tema, efeitoCores })}
           reprovados={[
             ...(efeitoFundoAtivo.modosDeCorReprovados ?? []),
@@ -1812,7 +1823,7 @@ export function PainelTema({
       {efeitoFundoAtivo?.id === "aura" && (tema.efeitoCores?.modo ?? "tema") === "tema" && (
         <AuraCoresControl
           auraCores={tema.auraCores}
-          paletaTema={preset.paleta}
+          paletaTema={paleta}
           onChange={(auraCores) => setTema({ ...tema, auraCores })}
         />
       )}
@@ -1841,14 +1852,14 @@ export function PainelTema({
         <CoresModoControl
           titulo="Cor do LED"
           valor={tema.ledCores}
-          paletaTema={preset.paleta}
+          paletaTema={paleta}
           onChange={(ledCores) => setTema({ ...tema, ledCores })}
         />
       )}
 
       <BarraCorControl
         valor={tema.barraCor}
-        paleta={{ ...preset.paleta, destaque }}
+        paleta={{ ...paleta, destaque }}
         onChange={(barraCor) => setTema({ ...tema, barraCor })}
       />
 

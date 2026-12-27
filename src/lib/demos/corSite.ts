@@ -16,12 +16,12 @@ import type { CorSiteDoTema, Theme, ThemePaleta } from "./types";
  */
 
 /** [claridade 0 a 1, croma, matiz em radianos]. */
-type Lch = [number, number, number];
+export type Lch = [number, number, number];
 
 const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gama = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
-function paraLch(hex: string): Lch {
+export function paraLch(hex: string): Lch {
   const puro = hex.slice(1);
   const h = puro.length === 3 ? puro.replace(/./g, "$&$&") : puro;
   const [r, g, b] = [0, 2, 4].map((i) => linear(parseInt(h.slice(i, i + 2), 16) / 255));
@@ -48,7 +48,7 @@ function paraRgbLinear([L, C, H]: Lch): number[] {
 }
 
 /** Cor fora da tela perde croma até caber: matiz e claridade não mudam. */
-function paraHex([claridade, croma, H]: Lch): string {
+export function paraHex([claridade, croma, H]: Lch): string {
   const L = Math.min(1, Math.max(0, claridade));
   let c = croma;
   for (let i = 0; i < 40 && paraRgbLinear([L, c, H]).some((v) => v < -0.0005 || v > 1.0005); i++) c *= 0.93;

@@ -1,5 +1,6 @@
 "use client";
 
+import { CorDoSite } from "@/components/demos/CorDoSite";
 import { EFEITOS } from "@/lib/demos/efeitos/registry";
 import { skinsDoNicho } from "@/lib/demos/nicho";
 import { SKINS, getSkin } from "@/lib/demos/registry";
@@ -30,6 +31,8 @@ export interface ConfigDemo {
   /** Id de um efeito do registro, ou "nenhum". */
   efeitoId: string;
   imagensModo: ImagensModo;
+  /** Cor do site (ver CorDoSite). Só o formulário da avulsa oferece. */
+  corSite?: string;
 }
 
 /**
@@ -66,6 +69,7 @@ export function ConfigDemoCampos({
   onChange,
   desabilitado = false,
   nicho,
+  comCorDoSite = false,
 }: {
   config: ConfigDemo;
   onChange: (config: ConfigDemo) => void;
@@ -77,6 +81,8 @@ export function ConfigDemoCampos({
    * vem de um grupo).
    */
   nicho?: string;
+  /** O lote não oferece: uma cor de letreiro só vale para um comércio. */
+  comCorDoSite?: boolean;
 }) {
   const skin = getSkin(config.skinId);
   const semSkinDoNicho = Boolean(nicho) && skinsDoNicho(nicho as string).length === 0;
@@ -101,7 +107,7 @@ export function ConfigDemoCampos({
           </option>
         ))}
       </select>
-      {!skin?.themeDefault.lancheria && <><select
+      {!skin?.themeDefault.lancheria && <select
         value={config.themeId}
         onChange={(event) => onChange({ ...config, themeId: event.target.value })}
         aria-label="Preset de tema"
@@ -113,8 +119,16 @@ export function ConfigDemoCampos({
             {preset.nome}
           </option>
         ))}
-      </select>
-      <select
+      </select>}
+      {comCorDoSite && skin && (
+        <CorDoSite
+          valor={config.corSite}
+          onChange={(corSite) => onChange({ ...config, corSite })}
+          paleta={(skin.themePresets.find((p) => p.id === config.themeId) ?? skin.themeDefault).paleta}
+          desabilitado={desabilitado}
+        />
+      )}
+      {!skin?.themeDefault.lancheria && <><select
         value={config.efeitoId}
         onChange={(event) => onChange({ ...config, efeitoId: event.target.value })}
         aria-label="Efeito de fundo"

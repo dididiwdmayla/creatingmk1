@@ -18,6 +18,8 @@ export interface ConfigCriacaoLote {
   /** Id de um efeito do registro (ver `efeitos/registry.ts`), ou "nenhum"/ausente = sem efeito. */
   efeitoId?: string;
   imagensModo: ImagensModo;
+  /** Cor do site (`TemaPatch.corSite`), só na criação de avulsa. */
+  corSite?: string;
 }
 
 /**
@@ -39,6 +41,7 @@ export function patchCriacaoLote(config: ConfigCriacaoLote): {
   if (config.efeitoId && config.efeitoId !== "nenhum") {
     tema.fundoEfeito = config.efeitoId;
   }
+  if (config.corSite) tema.corSite = config.corSite;
 
   return Object.keys(tema).length > 0 ? { dados, tema } : { dados };
 }
