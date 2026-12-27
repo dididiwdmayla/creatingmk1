@@ -9,7 +9,8 @@
  * ignora esse patch na leitura (trata como se o campo nunca tivesse sido
  * setado), pra não perpetuar pra sempre um texto de exemplo que nunca
  * identificou o negócio de verdade. NUNCA usado na escrita (PUT) — só
- * filtra o que já está salvo.
+ * filtra o que já está salvo, e só em demo de lead criada antes de
+ * 31/07/2026 (ver podeTerDefaultsHistoricos em ./montar.ts).
  */
 export interface DefaultsHistoricos {
   telefone?: string;

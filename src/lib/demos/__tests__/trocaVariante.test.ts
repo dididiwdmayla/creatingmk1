@@ -43,7 +43,8 @@ const FAMILIAS = [
     registro: { ...comum, id: "a1" } as RegistroDemo,
     nascida: patchIdentidadeAvulsa({
       nome,
-      cidade: "Londrina - PR",
+      // Cidade real, e a mesma do exemplo antigo da Tatuagem Editorial.
+      cidade: "Maringá - PR",
       whatsapp: "+55 44 98888-1111",
       instagram: "@casa.teste",
     }),
