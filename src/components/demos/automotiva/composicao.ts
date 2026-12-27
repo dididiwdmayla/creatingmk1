@@ -42,7 +42,7 @@ const BASE = `
 .ea .ea-preco small { font: 400 14px/1.3 var(--d-corpo); }
 
 .ea .ea-botao { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 28px; border: 1px solid var(--d-accent); border-radius: var(--d-radius); background: var(--d-accent); color: var(--d-accent-ink); font-weight: 600; line-height: 1.25; text-align: center; transition: background-color .2s, color .2s, box-shadow .2s, transform .2s; }
-.ea .ea-botao:hover { background: transparent; color: var(--d-accent); }
+.ea .ea-botao:hover { background: transparent; color: var(--d-accent-texto, var(--d-accent)); }
 .ea[data-d-hover="lift"] .ea-botao:hover { transform: translateY(-3px); }
 .ea[data-d-hover="zoom"] .ea-botao:hover { transform: scale(1.03); }
 .ea[data-d-clique="pressao"]:not([data-d-anim="nenhuma"]) .ea-botao:active { transform: scale(.97); }
@@ -261,7 +261,7 @@ const PRANCHA = `
 .ea[data-ea-processo="quadro"] .ea-etapas { border-top: 0; }
 .ea[data-ea-processo="quadro"] .ea-etapas li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 14px; padding: 16px 20px 18px; }
 .ea[data-ea-processo="quadro"] .ea-etapas li + li { border-top: var(--ea-fio); }
-.ea[data-ea-processo="quadro"] .ea-etapa-numero { grid-row: 1 / 3; font: 500 64px/.86 var(--d-display); color: var(--d-accent); }
+.ea[data-ea-processo="quadro"] .ea-etapa-numero { grid-row: 1 / 3; font: 500 64px/.86 var(--d-display); color: var(--d-accent-texto, var(--d-accent)); }
 .ea[data-ea-processo="quadro"] .ea-etapas p { color: var(--d-muted); font-size: 16px; line-height: 1.45; }
 @media (min-width: 900px) {
   .ea[data-ea-processo="quadro"] .ea-etapas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -357,7 +357,7 @@ const FAIXA = `
 .ea[data-ea-servicos="placas"] .ea-servicos-lista { display: grid; gap: 8px; margin-top: 32px; }
 .ea[data-ea-servicos="placas"] .ea-servicos-lista li { display: grid; align-content: start; gap: 5px; padding: 17px 20px 19px; background: var(--d-bg-elev); }
 .ea[data-ea-servicos="placas"] .ea-preco { order: -1; font-size: 21px; line-height: 1.1; letter-spacing: -.02em; }
-.ea[data-ea-servicos="placas"] .ea-preco[data-ea-numero] { font-size: clamp(31px, 3.1vw, 44px); color: var(--d-accent); }
+.ea[data-ea-servicos="placas"] .ea-preco[data-ea-numero] { font-size: clamp(31px, 3.1vw, 44px); color: var(--d-accent-texto, var(--d-accent)); }
 .ea[data-ea-servicos="placas"] .ea-descricao { color: var(--d-muted); font-size: 16px; line-height: 1.45; }
 @media (min-width: 640px) { .ea[data-ea-servicos="placas"] .ea-servicos-lista { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .ea[data-ea-servicos="placas"] .ea-servicos-lista li { grid-template-rows: 54px auto 1fr; align-items: start; padding: 26px 28px 30px; } }
@@ -449,7 +449,7 @@ const GOTA = `
 .ea[data-ea-servicos="carta"] .ea-servicos-lista { display: grid; gap: 32px 72px; max-width: 1000px; margin: 44px auto 0; }
 .ea[data-ea-servicos="carta"] .ea-servicos-lista li { text-align: center; }
 .ea[data-ea-servicos="carta"] .ea-descricao { max-width: 38ch; margin: 8px auto 0; color: var(--d-muted); }
-.ea[data-ea-servicos="carta"] .ea-preco { margin-top: 10px; font-size: 23px; line-height: 1.2; color: var(--d-accent); }
+.ea[data-ea-servicos="carta"] .ea-preco { margin-top: 10px; font-size: 23px; line-height: 1.2; color: var(--d-accent-texto, var(--d-accent)); }
 @media (min-width: 760px) { .ea[data-ea-servicos="carta"] .ea-servicos-lista { grid-template-columns: 1fr 1fr; gap: 60px 72px; } }
 
 /* Resultado (gotas): três círculos de tamanhos diferentes. */

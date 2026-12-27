@@ -5,7 +5,7 @@ import type { DemoMicrocopia } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
 
-import { limiteDeLuz, NOME } from "../composicao";
+import { limiteDeLuz, nomeDe } from "../composicao";
 import { medidaDe, palavraMaisLarga } from "../medidas";
 import { Wordmark } from "../Wordmark";
 
@@ -30,6 +30,8 @@ export interface Cena extends SkinProps {
 
 export interface Identidade {
   css: string;
+  /** Folha dos objetos de cor própria (vidro, cortiça): a cor do site não entra nela. */
+  objetos?: string;
   secoes: Record<string, (cena: Cena) => ReactNode>;
 }
 
@@ -59,7 +61,7 @@ export function Nome({ cena, maiusculas }: { cena: Cena; maiusculas?: boolean })
   // "e", "de", "do" andam com a palavra seguinte: nenhuma linha sai só com "e".
   const exibido = titulo.replace(/(^|[ \n])(\p{L}{1,2}) (?=\p{L}{3})/gu, "$1$2\u00a0");
   const texto = maiusculas ? exibido.toUpperCase() : exibido;
-  const { tinta, fundo } = NOME[identidade];
+  const { tinta, fundo } = nomeDe(identidade, theme.corSite);
   return (
     <h1 className="ts-nome" style={estilo({ "--larga": n1(palavraMaisLarga(texto, medida, theme.heroTitulo.espacamento) * 10.2) / 10 })}>
       <Wordmark

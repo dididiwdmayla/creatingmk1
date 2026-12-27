@@ -1,5 +1,5 @@
 import { contrasteWcag, HEX_RE, inkPara, luminancia } from "./contraste";
-import type { CorSiteDoTema, ThemePaleta } from "./types";
+import type { CorSiteDoTema, Theme, ThemePaleta } from "./types";
 
 /**
  * COR DO SITE: leva o mundo inteiro de uma personalidade (fundo, cartões,
@@ -254,6 +254,17 @@ export function ajusteDaCor(p: ThemePaleta, cor: string): "clara" | "fechada" | 
   const andou = onde.map((c) => paraLch(c)[0] - L).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
   if (Math.abs(andou) < 0.1) return undefined;
   return andou > 0 ? "clara" : "fechada";
+}
+
+/**
+ * O destaque quando ele é LETRA pequena. O botão só precisa de contorno (3:1),
+ * mas algumas skins escrevem com a mesma cor: ali ela anda até 4,5:1, ou até o
+ * que a personalidade já tinha. Sem cor do site, `undefined`: a folha usa o destaque.
+ */
+export function destaqueDeTexto({ corSite, paleta }: Theme): string | undefined {
+  if (!corSite) return undefined;
+  const { origem } = corSite;
+  return legivel(paleta.destaque, exigenciasDe(origem.destaque, planosDe(origem), planosDe(paleta)));
 }
 
 const SEM_FIXAS: readonly string[] = [];

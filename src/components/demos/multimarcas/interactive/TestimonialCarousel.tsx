@@ -136,7 +136,7 @@ export function TestimonialCarousel({
                     {d.autor}
                   </span>
                   {d.contexto && (
-                    <span className="mm-dep-contexto mt-0.5 block font-[family-name:var(--d-corpo)] text-xs font-medium text-[var(--d-accent)]">
+                    <span className="mm-dep-contexto mt-0.5 block font-[family-name:var(--d-corpo)] text-xs font-medium text-[var(--d-accent-texto,var(--d-accent))]">
                       {d.contexto}
                     </span>
                   )}

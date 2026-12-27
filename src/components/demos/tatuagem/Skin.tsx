@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Densidade, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
 
-import { NOME } from "./composicao";
+import { nomeDe } from "./composicao";
 import { BOTICA } from "./identidades/botica";
 import { BASE_CSS, estilo, type Cena, type Dado, type Identidade } from "./identidades/comum";
 import { DECALQUE } from "./identidades/decalque";
@@ -56,7 +57,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const identidade = theme.tatuagem?.identidade ?? "vitral";
-  const { css, secoes } = IDENTIDADES[identidade];
+  const { css, objetos = "", secoes } = IDENTIDADES[identidade];
   const s = data.secoes;
   const nome = data.nome.trim();
 
@@ -85,6 +86,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     dados,
   };
 
+  const doNome = nomeDe(identidade, theme.corSite);
   const vars = estilo({
     "--d-bg": paleta.fundo,
     "--d-bg-alt": paleta.fundoAlt,
@@ -103,8 +105,8 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     "--d-hero-escala": heroTitulo.escala,
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
-    "--tinta": NOME[identidade].tinta,
-    "--chao": NOME[identidade].fundo,
+    "--tinta": doNome.tinta,
+    "--chao": doNome.fundo,
   });
 
   const revealDe = (id: string): RevealTipo | null => {
@@ -134,7 +136,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="ts"
     >
-      <style>{BASE_CSS + css}</style>
+      <style>{folhaNaCor(BASE_CSS + css, theme.corSite) + objetos}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <header className="ts-topo">
         <a href="#topo" className="ts-topo-nome">

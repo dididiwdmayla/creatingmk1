@@ -109,7 +109,7 @@ export function CarCard({
         <div className="mm-carro-valores">
           {parcela && (
             <p className="mm-carro-parcela m-0">
-              <span className="block font-[family-name:var(--d-mono)] font-semibold tabular-nums text-[var(--d-accent)]">
+              <span className="block font-[family-name:var(--d-mono)] font-semibold tabular-nums text-[var(--d-accent-texto,var(--d-accent))]">
                 {parcela.valor}
               </span>
               <span className="block font-[family-name:var(--d-corpo)] text-[11px] font-semibold tracking-[1px] text-[var(--d-muted)]">
@@ -179,7 +179,7 @@ export function CarCard({
                   style={{ borderColor: "color-mix(in srgb, var(--d-accent) 45%, transparent)" }}
                 >
                   {m.simularEsteCarro}
-                  <span aria-hidden="true" style={{ color: "var(--d-accent)" }}>
+                  <span aria-hidden="true" style={{ color: "var(--d-accent-texto, var(--d-accent))" }}>
                     →
                   </span>
                 </a>

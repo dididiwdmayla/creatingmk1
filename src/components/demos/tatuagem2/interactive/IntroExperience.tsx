@@ -84,7 +84,7 @@ export function IntroExperience({
             })}
           >
             {nome}
-            <span style={{ color: "var(--d-accent)" }}>.</span>
+            <span style={{ color: "var(--d-accent-texto, var(--d-accent))" }}>.</span>
           </span>
         </div>
       )}

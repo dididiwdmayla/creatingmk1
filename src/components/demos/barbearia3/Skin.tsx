@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -9,7 +10,7 @@ import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 
-import { BARBEARIA3_DESENHOS } from "./desenhos";
+import { BARBEARIA3_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
 import { diaCivil, FUSO_DA_FOLHA } from "./calendario";
 import { Escolha } from "./interactive/Escolha";
 import { LedEdges } from "./interactive/LedEdges";
@@ -579,7 +580,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="bb"
     >
-      <style>{BARBEARIA3_DESENHOS[desenho]}</style>
+      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho], theme.corSite, CORES_DE_OBJETO)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {visiveis.map((id) => {

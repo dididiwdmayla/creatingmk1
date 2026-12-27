@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -767,7 +768,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="pf"
     >
-      <style>{PETSHOP_DESENHOS[desenho]}</style>
+      <style>{folhaNaCor(PETSHOP_DESENHOS[desenho], theme.corSite)}</style>
       <noscript>
         <style>{".pf .pf-escolhas,.pf .pf-input,.pf .pf-visto{display:none}"}</style>
       </noscript>

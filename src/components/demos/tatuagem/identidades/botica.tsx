@@ -248,14 +248,12 @@ const CSS = `
 .ts .ts-menu nav a:is(:hover, :focus-visible) { background: var(--garrafa); color: var(--papel); }
 .ts .ts-titulo { font-size: clamp(3.2rem, 14.8vw, 6.6rem); line-height: .92; }
 .ts .ts-lide { max-width: 34rem; margin-top: .9rem; }
-.bo-rolha { fill: #b98a52; stroke: #0f2a1c; stroke-width: 3; } .bo-rolha-fio { fill: none; stroke: #7d5527; stroke-width: 3; }
 
 /* O frasco */
 .ts .bo-hero { padding: 1rem 0 2.75rem; }
 .ts .bo-frasco { width: min(100% - 1.5rem, 34rem); margin-inline: auto; }
 .ts .bo-gargalo { display: block; width: 100%; height: clamp(7.5rem, 19svh, 11rem); }
-.bo-boca { fill: #17492f; stroke: #0f2a1c; stroke-width: 3; } .bo-ombro { fill: #0f2a1c; } .bo-reflexo { fill: none; stroke: #3f8a55; stroke-width: 7; stroke-linecap: round; opacity: .75; }
-.ts .bo-corpo { position: relative; overflow: hidden; margin-top: -1px; padding-top: .25rem; border-radius: 0 0 2.6rem 2.6rem; background: ${NERVURA}, linear-gradient(90deg, #0f2a1c, #1d5a39 14%, #123524 40%, #123524 70%, #1d5a39 90%, #0f2a1c); }
+.ts .bo-corpo { position: relative; overflow: hidden; margin-top: -1px; padding-top: .25rem; border-radius: 0 0 2.6rem 2.6rem; }
 .ts .bo-rotulo { position: relative; z-index: 2; margin-inline: .7rem; padding: 1.5rem .9rem 1.3rem; background: var(--papel); outline: 2px solid var(--garrafa); outline-offset: -8px; color: var(--garrafa); }
 .ts .bo-rotulo::before { content: ""; position: absolute; inset: 12px; border: 1px solid var(--garrafa); pointer-events: none; }
 .ts .bo-rotulo .ts-nome { position: relative; padding-inline: .35rem; }
@@ -294,7 +292,7 @@ const CSS = `
 .ts .bo-prateleiras { display: flex; flex-wrap: wrap; margin: 1.25rem calc(-1 * var(--borda)) 0; }
 .ts .bo-prateleiras li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; width: 50%; padding: 1.5rem .7rem 0; border-bottom: 14px solid var(--garrafa); }
 .ts .bo-pote { position: relative; padding-top: 1.5rem; }
-.ts .bo-pote::before { content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 1.5rem; background: #b98a52; border: 4px solid var(--garrafa); border-bottom: 0; border-radius: .35rem .35rem 0 0; }
+.ts .bo-pote::before { content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 1.5rem; background: var(--cortica); border: 4px solid var(--garrafa); border-bottom: 0; border-radius: .35rem .35rem 0 0; }
 .ts .bo-pote .ts-foto { height: 15rem; border: 5px solid var(--garrafa); border-radius: 1.7rem 1.7rem .7rem .7rem; }
 .ts .bo-prateleiras .ts-legenda { position: relative; z-index: 1; width: fit-content; max-width: calc(100% - 1.2rem); margin: -3.4rem auto .9rem; padding: .5rem .8rem .55rem; background: var(--papel); outline: 1.5px solid var(--garrafa); outline-offset: -5px; font-size: 1rem; line-height: 1.2; text-align: center; }
 .ts .bo-prateleiras h3 { font-size: 1.5rem; line-height: .95; }
@@ -314,7 +312,7 @@ const CSS = `
 .ts .bo-sobre .ts-titulo { margin-bottom: 1rem; }
 .ts .bo-sobre .ts-palavras { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 1.4rem; padding: 8px; background: #071a10; }
 .ts .bo-sobre .ts-palavras li { position: relative; display: grid; place-items: center; min-height: 6.2rem; padding: .7rem .7rem 1.9rem; background: ${NERVURA}, #17492f; }
-.ts .bo-sobre .ts-palavras li::after { content: ""; position: absolute; bottom: .6rem; left: 50%; width: 1.05rem; height: 1.05rem; margin-left: -.5rem; border-radius: 50%; background: #b98a52; box-shadow: 0 3px 0 #071a10; }
+.ts .bo-sobre .ts-palavras li::after { content: ""; position: absolute; bottom: .6rem; left: 50%; width: 1.05rem; height: 1.05rem; margin-left: -.5rem; border-radius: 50%; background: var(--cortica); box-shadow: 0 3px 0 #071a10; }
 .ts .bo-sobre .ts-palavras li { color: var(--papel); font-weight: 700; font-size: 1.2rem; text-align: center; line-height: 1.1; }
 .ts .bo-sobre .ts-palavras li:nth-child(5n) { grid-column: 1 / -1; }
 
@@ -376,8 +374,17 @@ const CSS = `
 }
 `;
 
+/** Vidro do frasco e cortiça: é a cor do material, e fica com qualquer letreiro. */
+const OBJETOS = `
+.ts { --cortica: #b98a52; }
+.bo-rolha { fill: var(--cortica); stroke: #0f2a1c; stroke-width: 3; } .bo-rolha-fio { fill: none; stroke: #7d5527; stroke-width: 3; }
+.bo-boca { fill: #17492f; stroke: #0f2a1c; stroke-width: 3; } .bo-ombro { fill: #0f2a1c; } .bo-reflexo { fill: none; stroke: #3f8a55; stroke-width: 7; stroke-linecap: round; opacity: .75; }
+.ts .bo-corpo { background: ${NERVURA}, linear-gradient(90deg, #0f2a1c, #1d5a39 14%, #123524 40%, #123524 70%, #1d5a39 90%, #0f2a1c); }
+`;
+
 export const BOTICA: Identidade = {
   css: CSS,
+  objetos: OBJETOS,
   secoes: {
     hero: (cena) => <Hero cena={cena} />,
     statement: ({ data }) =>

@@ -1,7 +1,7 @@
 import { barraCorValida } from "./barra/modos";
 import { fundoEfeitoAceito, idEfeitoAtual } from "./efeitos/registry";
 import { getFonte } from "./fontes";
-import { pintarPaleta } from "./corSite";
+import { folhaNaCor, pintarPaleta } from "./corSite";
 import { getLedEstilo } from "./led/registry";
 import { modoValido } from "./cores/modos";
 import {
@@ -10,6 +10,7 @@ import {
   HOVER_ESTILOS,
   LED_PRESETS,
   type CoresModoValor,
+  type PigmentoTokens,
   type TemaPatch,
   type Theme,
 } from "./types";
@@ -90,10 +91,18 @@ export function aplicarTema(
   if (patch.corSite && HEX_RE.test(patch.corSite)) {
     // A cor do site troca o PONTO DE PARTIDA (a paleta do preset) e nada mais:
     // o resto do patch, `destaque` incluído, entra por cima como sempre.
+    const corSite = { cor: patch.corSite, origem: preset.paleta };
+    const pintar = (cor: string) => folhaNaCor(cor, corSite);
+    const pintarManchas = ([a, b, c]: PigmentoTokens["manchas"]) => [pintar(a), pintar(b), pintar(c)] as const;
+    const { pigmento, ledCores } = preset;
     preset = {
       ...preset,
       paleta: pintarPaleta(preset.paleta, patch.corSite),
-      corSite: { cor: patch.corSite, origem: preset.paleta },
+      corSite,
+      // Cor que o preset declara fora da paleta: as manchas vivas da
+      // pigmento-vivo e o LED que a acompanha.
+      ...(pigmento && { pigmento: { ...pigmento, manchas: pintarManchas(pigmento.manchas) } }),
+      ...(ledCores?.cores && { ledCores: { ...ledCores, cores: ledCores.cores.map(pintar) } }),
     };
   }
   if (preset.lancheria) {

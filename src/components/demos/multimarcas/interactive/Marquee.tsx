@@ -28,7 +28,7 @@ export function Marquee({ marcas }: { marcas: string[] }) {
       {marcas.map((marca, i) => (
         <span key={`${chave}-${marca}-${i}`} className="flex items-center gap-11">
           {marca.toUpperCase()}
-          <span className="text-sm text-[var(--d-accent)]" aria-hidden="true">
+          <span className="text-sm text-[var(--d-accent-texto,var(--d-accent))]" aria-hidden="true">
             ◆
           </span>
         </span>

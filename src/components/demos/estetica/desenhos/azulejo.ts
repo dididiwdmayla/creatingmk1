@@ -15,7 +15,7 @@ export const AZULEJO_CSS = `
 .es .es-secao { border-top: 4px solid var(--d-border); }
 .es .es-botao { border-radius: 0; padding: .9rem 1.5rem; font-weight: 700; }
 .es .es-botao:hover { border-color: var(--d-text); background: var(--d-text); color: var(--d-bg-elev); }
-.es .es-botao-linha { border-color: var(--d-accent); background: var(--d-bg-elev); color: var(--d-accent); }
+.es .es-botao-linha { border-color: var(--d-accent); background: var(--d-bg-elev); color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-nav { border-bottom: 4px solid var(--d-border); background: var(--d-bg-elev); }
 .es .es-nav-nome { font-family: var(--d-display); font-size: .95rem; text-transform: uppercase; }
 .es .es-nav-links a { font-weight: 600; }
@@ -48,7 +48,7 @@ export const AZULEJO_CSS = `
 .es .es-etapas { grid-template-columns: 1fr 1fr; }
 .es .es-etapas li { padding: 1rem .9rem 1.15rem; background: var(--d-bg-elev); }
 .es .es-etapas li:nth-child(4n + 1), .es .es-etapas li:nth-child(4n) { background: var(--d-bg-alt); }
-.es .es-etapa-numero { display: block; font-family: var(--d-display); font-size: 4.5rem; line-height: 1; color: var(--d-accent); }
+.es .es-etapa-numero { display: block; font-family: var(--d-display); font-size: 4.5rem; line-height: 1; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-etapas h3 { margin-top: .75rem; font-family: var(--d-corpo); font-size: 1.15rem; font-weight: 700; text-transform: none; }
 .es .es-etapas .es-item-texto { margin-top: .3rem; font-size: .95rem; line-height: 1.4; }
 

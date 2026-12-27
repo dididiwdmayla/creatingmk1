@@ -15,7 +15,7 @@ export const LEQUE_CSS = `
 .es .es-lide { max-width: 44ch; font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); line-height: 1.45; color: var(--d-muted); }
 .es .es-botao { border-radius: 99px; padding-inline: 1.75rem; font-weight: 700; }
 .es .es-botao:hover { border-color: var(--d-text); background: var(--d-text); color: var(--d-bg-elev); }
-.es .es-botao-linha { background: transparent; color: var(--d-accent); }
+.es .es-botao-linha { background: transparent; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-nav-nome { font-family: var(--d-display); font-size: 1.35rem; }
 .es .es-nav-links a { font-weight: 600; }
 
@@ -23,7 +23,7 @@ export const LEQUE_CSS = `
 .es .es-hero { overflow: clip; }
 .es .es-hero-grade { padding-block: clamp(1.25rem, 3vw, 2.5rem) 2.5rem; }
 .es .es-hero-texto { display: grid; justify-items: start; }
-.es .es-hero-nome { font-size: calc(min(clamp(3.4rem, 17vw, 11rem) * var(--porte), (100vw - 2.5rem) / (var(--es-palavra) * .64)) * var(--d-hero-escala)); line-height: .92; color: var(--d-accent); }
+.es .es-hero-nome { font-size: calc(min(clamp(3.4rem, 17vw, 11rem) * var(--porte), (100vw - 2.5rem) / (var(--es-palavra) * .64)) * var(--d-hero-escala)); line-height: .92; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-hero-rotulo { margin-top: 1rem; font-size: 1.05rem; font-weight: 700; }
 .es :is(.es-hero-slogan, .es-hero-apoio) { max-width: 22ch; margin-top: .5rem; font-family: var(--d-display); font-size: clamp(1.4rem, 1.2rem + 1vw, 2.1rem); line-height: 1.1; }
 .es .es-hero-p { max-width: 40ch; margin-top: .75rem; font-size: 1.08rem; color: var(--d-muted); }
@@ -49,7 +49,7 @@ export const LEQUE_CSS = `
 /* Serviços: a cartela de pontas. No celular corre para o lado. */
 .es .es-servicos { background: var(--d-bg-alt); overflow: clip; }
 .es .es-familia + .es-familia { margin-top: 2.25rem; }
-.es .es-familia-nome { margin-bottom: 1rem; font-size: 1.6rem; color: var(--d-accent); }
+.es .es-familia-nome { margin-bottom: 1rem; font-size: 1.6rem; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-servicos-lista { display: flex; gap: .75rem; margin-inline: calc(var(--es-gutter) * -1); padding: .25rem var(--es-gutter) 1rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--es-gutter); scrollbar-width: thin; scrollbar-color: var(--d-accent) transparent; }
 .es .es-servico { position: relative; flex: 0 0 min(17rem, 74vw); scroll-snap-align: start; padding: 4.75rem 1.35rem 1.5rem; ${PONTA} background: var(--cor); color: var(--tinta); }
 .es .es-servico::before { position: absolute; top: 1.6rem; left: 21%; width: .6rem; height: 2.6rem; border-radius: 99px; background: currentColor; content: ""; opacity: .28; rotate: 24deg; }
@@ -88,7 +88,7 @@ export const LEQUE_CSS = `
 .es .es-materiais li:first-child .es-quadro { margin-right: -.75rem; }
 .es .es-materiais li:last-child .es-quadro { margin-left: -.75rem; background: var(--d-accent-2); }
 .es .es-materiais img { padding: 18%; }
-.es .es-materiais h3 { margin-top: 1rem; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.2rem); color: var(--d-accent); }
+.es .es-materiais h3 { margin-top: 1rem; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.2rem); color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-materiais .es-item-texto { max-width: 30ch; margin: .4rem auto 0; }
 .es .es-fatos { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 2rem; }
 .es .es-fatos li { display: flex; gap: .5rem; padding: .55rem 1.1rem; border-radius: 99px; background: var(--d-bg-alt); }
@@ -119,7 +119,7 @@ export const LEQUE_CSS = `
 .es .es-protocolo .es-quadro img { padding: 8% 14%; }
 .es .es-etapas { display: grid; gap: 1.5rem 2.5rem; }
 .es .es-etapas li { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); }
-.es .es-etapa-numero { font-family: var(--d-display); font-size: 4rem; line-height: .85; color: var(--d-accent); }
+.es .es-etapa-numero { font-family: var(--d-display); font-size: 4rem; line-height: .85; color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-etapas h3 { font-size: 1.45rem; }
 .es .es-etapas .es-item-texto { margin-top: .3rem; color: var(--d-muted); }
 
@@ -128,7 +128,7 @@ export const LEQUE_CSS = `
 .es .es-equipe .es-quadro { aspect-ratio: 4 / 5; --arco: 34%; ${PONTA} background: var(--d-accent-2); }
 .es .es-equipe li:nth-child(even) .es-quadro { background: var(--c7); }
 .es .es-equipe .es-quadro img { padding: 22% 16% 8%; }
-.es .es-equipe h3 { margin-top: .9rem; font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem); color: var(--d-accent); }
+.es .es-equipe h3 { margin-top: .9rem; font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem); color: var(--d-accent-texto, var(--d-accent)); }
 .es .es-equipe .es-item-sub { margin-top: .9rem; font-weight: 700; }
 .es .es-equipe .es-item-sub + h3 { margin-top: .1rem; }
 .es .es-equipe .es-item-texto { max-width: 34ch; margin: .3rem auto 0; color: var(--d-muted); }

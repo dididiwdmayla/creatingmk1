@@ -158,7 +158,7 @@ export const MULTIMARCAS_COMPOSICAO_CSS = `
   display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; list-style: none; margin: 0;
   padding: 1.75rem max(24px, 5vw) clamp(40px, 6vw, 64px); font-size: 13px;
 }
-.mm .mm-marcas li + li::before { content: "◆"; margin-right: 1.75rem; font-size: .7em; color: var(--d-accent); }
+.mm .mm-marcas li + li::before { content: "◆"; margin-right: 1.75rem; font-size: .7em; color: var(--d-accent-texto, var(--d-accent)); }
 .mm .mm-hero-foto { display: none; }
 .mm .mm-hero-faixas {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 2rem; max-width: 760px;
@@ -277,13 +277,13 @@ export const MULTIMARCAS_COMPOSICAO_CSS = `
   border-width: 1px 0 0; border-radius: 0;
 }
 .mm[data-mm-vantagens="editorial"] .mm-vant-num {
-  width: auto; height: auto; border: 0; background: transparent; font-size: 44px; line-height: 1; color: var(--d-accent);
+  width: auto; height: auto; border: 0; background: transparent; font-size: 44px; line-height: 1; color: var(--d-accent-texto, var(--d-accent));
 }
 
 .mm[data-mm-vantagens="quadrantes"] .mm-vant-lista { grid-template-columns: minmax(0, 1fr); gap: 1px; background: var(--d-border); border: 1px solid var(--d-border); }
 .mm[data-mm-vantagens="quadrantes"] .mm-vant-item { border: 0; border-radius: 0; padding: 2rem; }
 .mm[data-mm-vantagens="quadrantes"] .mm-vant-num {
-  width: auto; height: auto; justify-content: flex-start; border: 0; background: transparent; font-size: 72px; line-height: .9; color: var(--d-accent);
+  width: auto; height: auto; justify-content: flex-start; border: 0; background: transparent; font-size: 72px; line-height: .9; color: var(--d-accent-texto, var(--d-accent));
 }
 
 /* ── NÚMEROS ───────────────────────────────────────────────────────────
@@ -380,7 +380,7 @@ export const MULTIMARCAS_COMPOSICAO_CSS = `
 }
 .mm[data-mm-avaliacao="formulario"] .mm-aval-caixa { width: calc(100% - 2 * max(24px, 5vw)); }
 .mm[data-mm-avaliacao="formulario"] .mm-aval-titulo { font-size: clamp(32px, 4.6vw, 56px); }
-.mm[data-mm-avaliacao="formulario"] .mm-aval-texto [data-demo-slot="secoes.avaliacao.rotulo"] { color: var(--d-accent); }
+.mm[data-mm-avaliacao="formulario"] .mm-aval-texto [data-demo-slot="secoes.avaliacao.rotulo"] { color: var(--d-accent-texto, var(--d-accent)); }
 
 /* ── DEPOIMENTOS ───────────────────────────────────────────────────────
    carrossel (material bruto) · três cartões empilhados · uma citação

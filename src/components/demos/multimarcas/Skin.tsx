@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
+import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -103,7 +104,7 @@ function rotuloNavPadrao(id: string, m: DemoMicrocopia): string | undefined {
 function Rotulo({ texto, slot }: { texto?: string; slot?: string }) {
   if (!texto?.trim()) return null;
   return (
-    <p data-demo-slot={slot} className="mb-3.5 font-[family-name:var(--d-corpo)] text-[13px] font-semibold tracking-[4px] text-[var(--d-accent)]">
+    <p data-demo-slot={slot} className="mb-3.5 font-[family-name:var(--d-corpo)] text-[13px] font-semibold tracking-[4px] text-[var(--d-accent-texto,var(--d-accent))]">
       {texto.toUpperCase()}
     </p>
   );
@@ -189,6 +190,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
+    "--d-accent-texto": destaqueDeTexto(theme),
     "--d-accent-ink": paleta.destaqueInk,
     "--d-text": paleta.texto,
     "--d-muted": paleta.textoSuave,
@@ -589,7 +591,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
                       style={{ background: "var(--d-bg-elev)", borderColor: "var(--d-border)" }}
                     >
                       <span>{m.abrirNoWaze}</span>
-                      <span style={{ color: "var(--d-accent)" }}>→</span>
+                      <span style={{ color: "var(--d-accent-texto, var(--d-accent))" }}>→</span>
                     </a>
                   )}
                   {data.endereco && (
@@ -601,7 +603,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
                       style={{ background: "var(--d-bg-elev)", borderColor: "var(--d-border)" }}
                     >
                       <span>{m.abrirNoMaps}</span>
-                      <span style={{ color: "var(--d-accent)" }}>→</span>
+                      <span style={{ color: "var(--d-accent-texto, var(--d-accent))" }}>→</span>
                     </a>
                   )}
                   {s.contato?.cta?.trim() && linkWaMain && (

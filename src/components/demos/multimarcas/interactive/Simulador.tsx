@@ -201,7 +201,7 @@ export function Simulador({
           {m.simParcelaEstimada.toUpperCase()}
         </p>
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="font-[family-name:var(--d-mono)] text-xl font-semibold text-[var(--d-accent)]">{simbolo}</span>
+          <span className="font-[family-name:var(--d-mono)] text-xl font-semibold text-[var(--d-accent-texto,var(--d-accent))]">{simbolo}</span>
           <span className="mm-sim-parcela flex font-[family-name:var(--d-mono)] font-semibold leading-[1.1] tabular-nums tracking-[1px] text-[var(--d-text)]">
             {[...pmtStr].map((ch, i) =>
               /\d/.test(ch) ? (
