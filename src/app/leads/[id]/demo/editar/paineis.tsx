@@ -1519,8 +1519,8 @@ export function PainelTema({
         </div>
         {skin.variantes && (
           <p className="mt-1.5 text-[11px] text-ink-muted">
-            A variante troca paleta, textura e o arranjo inicial das seções. A aba Estrutura
-            reordena por cima dela.
+            Troca cores, desenho, textos de exemplo e a ordem das seções. O que você escreveu, as
+            fotos e os dados do negócio ficam.
           </p>
         )}
       </div>

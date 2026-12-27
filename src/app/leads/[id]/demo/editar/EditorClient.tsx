@@ -19,9 +19,10 @@ import { baseImagemSlot } from "@/lib/demos/imagens-modo";
 import { montarPatch } from "@/lib/demos/patch";
 import { DEFAULT_SKIN, getSkin, getTheme } from "@/lib/demos/registry";
 import { exemploDaSkin, temaCalibrado } from "@/lib/demos/variantes";
-import { aplicarSugestaoTexto, sugestaoTemTexto } from "@/lib/demos/sugestaoTexto";
+import { aplicarSugestaoTexto } from "@/lib/demos/sugestaoTexto";
 import { aplicarTema, migrarTemaPatch } from "@/lib/demos/tema";
 import { aplicarTraducaoDemo } from "@/lib/demos/traducaoTexto";
+import { trocarVariante } from "@/lib/demos/trocaVariante";
 import type { DemoData, ImagensModo, TemaPatch } from "@/lib/demos/types";
 import { formatBRL } from "@/lib/format";
 import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
@@ -359,6 +360,22 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     setSalvarErro(null);
   }
 
+  /**
+   * Os dados na variante `para` (ver lib/demos/trocaVariante.ts). Todo
+   * caminho que muda `themeId` com a demo aberta passa por aqui: `themeId`
+   * sozinho troca a base do diff e deixa os textos da anterior na tela.
+   */
+  function dadosNaVariante(atual: DemoData, para: string): DemoData {
+    if (!registro) return atual;
+    return trocarVariante({ montagem: cliente, registro, skin, dados: atual, de: themeId, para });
+  }
+
+  function handleVarianteChange(para: string) {
+    if (para === themeId) return;
+    atualizar((d) => dadosNaVariante(d, para));
+    setThemeId(para);
+  }
+
   const idiomaPadrao = registro?.idiomaPadrao ?? IDIOMA_PADRAO;
 
   async function handleSalvar() {
@@ -583,9 +600,13 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
           },
     );
 
-    if (sugestaoTemTexto(aplicada)) {
-      atualizar((d) => aplicarSugestaoTexto(aplicada, d));
-    }
+    // Primeiro a variante sugerida, depois os textos da IA por cima dela.
+    atualizar((d) =>
+      aplicarSugestaoTexto(
+        aplicada,
+        aplicada.themeId === themeId ? d : dadosNaVariante(d, aplicada.themeId),
+      ),
+    );
 
     setMostrarIA(false);
     setSugestao(null);
@@ -862,10 +883,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 onSkinChange={handleSkinChange}
                 skin={skin}
                 themeId={themeId}
-                setThemeId={(v) => {
-                  setThemeId(v);
-                  setSujo(true);
-                }}
+                setThemeId={handleVarianteChange}
                 tema={tema}
                 setTema={(patch) => {
                   setTema(patch);

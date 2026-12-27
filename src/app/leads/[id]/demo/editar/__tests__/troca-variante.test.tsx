@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { SugestaoDemo } from "@/lib/ai/sugestao";
+import { patchIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
+import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
+import { getSkin } from "@/lib/demos/registry";
+import type { DemoDataPatch, LeadDemo } from "@/lib/demos/types";
+import type { Lead } from "@/lib/leads/types";
+
+import type { CorpoSalvar } from "../cliente";
+
+/**
+ * O editor de verdade, montado e clicado: o que importa aqui é o corpo do
+ * PUT. A regra em si (o que é edição, o que é texto de template) está em
+ * lib/demos/__tests__/trocaVariante.test.ts, em todos os pares.
+ */
+const api = vi.hoisted(() => ({
+  getLead: vi.fn(),
+  putLeadDemo: vi.fn(),
+  getDemoAvulsa: vi.fn(),
+  putDemoAvulsa: vi.fn(),
+  iaStatus: vi.fn(),
+  iaNivel: vi.fn(),
+  salvarIaNivel: vi.fn(),
+  gerarSugestaoDemo: vi.fn(),
+  getUsage: vi.fn(),
+  getConfig: vi.fn(),
+}));
+vi.mock("@/lib/api-client", () => ({ api, ApiError: class ApiError extends Error {} }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+const EM = "2026-09-10T12:00:00.000Z";
+const skin = getSkin("tatuagem-editorial")!;
+const nome = "Ateliê Corvo";
+const nascida = patchIdentidadeAvulsa({ nome, cidade: "Londrina - PR" });
+const DE = "vitral";
+const PARA = "botica";
+const variante = (id: string) => skin.variantes!.find((v) => v.id === id)!;
+
+const demo = (themeId: string, dados: DemoDataPatch): LeadDemo => ({
+  skinId: skin.id,
+  themeId,
+  dados,
+  criadoEm: EM,
+  atualizadoEm: EM,
+});
+const avulsa = (themeId: string, dados: DemoDataPatch) =>
+  ({ id: "a1", demo: demo(themeId, dados), criadoEm: EM, atualizadoEm: EM }) as DemoAvulsa;
+const lead = (d?: LeadDemo): Lead => ({
+  placeId: "l1",
+  nome,
+  endereco: "Av. Brasil, 2785, Maringá, PR",
+  telefone: "(44) 3222-1111",
+  status: "novo",
+  enriquecido: false,
+  criadoEm: EM,
+  atualizadoEm: EM,
+  ...(d && { demo: d }),
+});
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  for (const fn of Object.values(api)) fn.mockReset().mockResolvedValue({});
+  api.iaStatus.mockResolvedValue({ disponivel: true });
+  api.iaNivel.mockResolvedValue({ nivel: "completo" });
+  api.getUsage.mockRejectedValue(new Error("fora do teste"));
+  api.getConfig.mockRejectedValue(new Error("fora do teste"));
+  api.putDemoAvulsa.mockImplementation(async (_id: string, corpo: CorpoSalvar) => ({
+    avulsa: avulsa(corpo.themeId, corpo.dados),
+  }));
+  api.putLeadDemo.mockImplementation(async (_id: string, corpo: CorpoSalvar) => ({
+    lead: lead(demo(corpo.themeId, corpo.dados)),
+  }));
+  container = document.createElement("div");
+  document.body.appendChild(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+async function abrir(tipo: "lead" | "avulsa") {
+  const { DemoEditorClient } = await import("../EditorClient");
+  root = createRoot(container);
+  await act(async () => root.render(<DemoEditorClient id="x" tipo={tipo} />));
+}
+const botao = (texto: string) =>
+  [...container.querySelectorAll("button")].find((b) => b.textContent?.trim().startsWith(texto));
+async function tocar(texto: string) {
+  const alvo = botao(texto);
+  if (!alvo) throw new Error(`botão "${texto}" não está na tela`);
+  await act(async () => alvo.click());
+}
+async function digitar(campo: string, valor: string) {
+  const el = container.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `#${CSS.escape(`campo-${campo}`)}`,
+  )!;
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(proto.prototype, "value")!.set!.call(el, valor);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+const salvo = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.at(-1)![1] as CorpoSalvar;
+
+describe("trocar de variante no editor", () => {
+  it("avulsa sem edição: salva só a identidade, nada da variante anterior", async () => {
+    api.getDemoAvulsa.mockResolvedValue({ avulsa: avulsa(DE, nascida) });
+    await abrir("avulsa");
+    await tocar("Tema");
+    await tocar(variante(PARA).theme.nome);
+    await tocar("Salvar");
+    expect(salvo(api.putDemoAvulsa)).toMatchObject({ themeId: PARA });
+    expect(salvo(api.putDemoAvulsa).dados).toEqual(nascida);
+  });
+
+  it("lead: o slogan escrito fica, e é a única coisa que vai no patch", async () => {
+    api.getLead.mockResolvedValue({ lead: lead(demo(DE, {})) });
+    await abrir("lead");
+    await digitar("slogan", "Traço fino desde sempre.");
+    await tocar("Tema");
+    await tocar(variante(PARA).theme.nome);
+    await tocar("Salvar");
+    expect(salvo(api.putLeadDemo)).toMatchObject({ themeId: PARA });
+    expect(salvo(api.putLeadDemo).dados).toEqual({ slogan: "Traço fino desde sempre." });
+  });
+
+  it("tocar na variante já ativa não suja a demo", async () => {
+    api.getLead.mockResolvedValue({ lead: lead(demo(DE, {})) });
+    await abrir("lead");
+    await tocar("Tema");
+    await tocar(variante(DE).theme.nome);
+    expect(container.textContent).not.toContain("Alterações não salvas");
+    await tocar(variante(PARA).theme.nome);
+    expect(container.textContent).toContain("Alterações não salvas");
+  });
+
+  it("sugestão de IA que muda a variante: textos da IA sobre os da variante nova", async () => {
+    const sugestao = { themeId: PARA, slogan: "Slogan da IA." } as SugestaoDemo;
+    api.getLead.mockResolvedValue({ lead: lead(demo(DE, {})) });
+    api.gerarSugestaoDemo.mockResolvedValue({ sugestao });
+    await abrir("lead");
+    await tocar("✨");
+    await tocar("Gerar sugestões");
+    await tocar("Aplicar");
+    await tocar("Salvar");
+    expect(salvo(api.putLeadDemo)).toMatchObject({ themeId: PARA });
+    expect(salvo(api.putLeadDemo).dados).toEqual({ slogan: "Slogan da IA." });
+  });
+});
