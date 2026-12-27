@@ -2,11 +2,12 @@ import { colunas } from "./colunas";
 
 /** O painel como produto pronto: abas, ficha do cliente, caixa e ajustes. */
 export const GESTAO = colunas({
-  // As abas: curtas, cabem cinco em 360 px.
+  // As abas: curtas, cabem seis em 360 px.
   abaHoje: ["Hoje", "Today", "Hoy", "Jour", "Heute", "Oggi", "Nu"],
   abaAgenda: ["Agenda", "Calendar", "Agenda", "Agenda", "Kalender", "Agenda", "Agenda"],
   abaClientes: ["Clientes", "Clients", "Clientes", "Clients", "Kunden", "Clienti", "Klanten"],
   abaCaixa: ["Caixa", "Money", "Caja", "Caisse", "Kasse", "Cassa", "Kassa"],
+  abaSite: ["Site", "Site", "Sitio", "Site", "Website", "Sito", "Site"],
   abaAjustes: ["Ajustes", "Settings", "Ajustes", "Réglages", "Optionen", "Opzioni", "Opties"],
 
   // Quem está marcando.

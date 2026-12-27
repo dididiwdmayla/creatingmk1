@@ -38,6 +38,7 @@
  *   --so=agenda   barbearia, pet shop e estética: conversa, agenda, sinal, lembrete.
  *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
  *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
+ *   --so=abaSite  a aba Site em 360 px e "Ver como o cliente vê".
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
  *                 completo, agenda, ficha, clientes, caixa e horário marcado
@@ -63,6 +64,7 @@ import { chromium } from "playwright-core";
 
 import { criarPassosDoDono } from "./qa-apresentacao-dono.mjs";
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
+import { criarPassosDoGestor } from "./qa-apresentacao-gestor.mjs";
 import { criarPassosDosRamos } from "./qa-apresentacao-ramos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
 
@@ -691,6 +693,7 @@ const PASSOS = {
   ...criarPassosDosModulos(FERRAMENTAS),
   ...criarPassosDosRamos(FERRAMENTAS),
   ...criarPassosDoDono(FERRAMENTAS),
+  ...criarPassosDoGestor(FERRAMENTAS),
 };
 
 semear();

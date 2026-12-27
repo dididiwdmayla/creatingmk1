@@ -216,6 +216,16 @@ describe("sem WhatsApp no lead", () => {
   });
 });
 
+describe("o dono olhando o próprio site (`&ver=1`)", () => {
+  it("abre com o segredo do painel, e só com ele", async () => {
+    const ap = await abrir("A", false);
+    const comum = await html(lead());
+    expect(await html(lead({ ap: ap.segredoPainel, ver: "1" }))).not.toBe(comum);
+    expect(await html(lead({ ap: ap.segredoCliente, ver: "1" }))).toBe(comum);
+    expect(await html(lead({ ap: ap.segredoPainel }))).toBe(comum);
+  });
+});
+
 describe("Meu site: mudar ao vivo", () => {
   const mudar = async (ap: Apresentacao, tipo: string, dados: Record<string, unknown>) => {
     const evento = { id: novoIdEvento(), modulo: "site", tipo, dados };

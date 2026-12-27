@@ -271,6 +271,16 @@ export const ESTILO_SIMULACAO = `
 .apx-item small{display:block;margin-top:2px;font-size:14px;font-weight:400;opacity:.8}
 .apx-anuncio{position:fixed;left:0;right:0;top:0;z-index:2147483646;padding:calc(9px + env(safe-area-inset-top)) 18px 10px;text-align:center;font-size:15px;line-height:1.3;font-weight:500;background:var(--d);color:var(--i);border-bottom:1px solid var(--c);animation:apx-anuncia .28s ease-out both}
 .apx-bloco{display:block}
+.apx-bloco-aviso{margin-top:18px}
+.apx-vitrine{display:block;width:100%;border:1px solid var(--b);border-radius:min(var(--r),18px);overflow:hidden}
+.apx-vitrine-tela{position:relative;display:flex;align-items:flex-end;height:164px;background:var(--f-c);color:var(--t-c);overflow:hidden}
+.apx-vitrine-tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.apx-vitrine-tela small{position:absolute;left:0;right:0;top:0;padding:6px 12px;background:var(--d);color:var(--i);font-size:13px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apx-vitrine-tela b{position:relative;width:100%;padding:10px 14px;background:var(--f);color:var(--t);font-family:var(--titulo);font-weight:var(--peso);letter-spacing:var(--espaco);font-size:22px;line-height:1.15;overflow-wrap:anywhere}
+.apx-vitrine-ver{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border-top:1px solid var(--b);font-weight:600}
+.apx-olhar{display:flex;flex-direction:column;overflow:hidden}
+.apx-olhar .apx-barra{flex:none;padding:calc(2px + env(safe-area-inset-top)) 16px 2px;border-bottom:1px solid var(--b);--hs:var(--s);--hb:var(--b);--ht:var(--t)}
+.apx-olhar iframe{flex:1;width:100%;border:0;background:var(--f)}
 .apx-erro{margin-top:8px;font-size:14px;font-weight:600;color:var(--t);border-inline-start:3px solid var(--c);padding-inline-start:10px}
 .apx-selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .apx-selo{flex:none;display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;line-height:1.2;padding:4px 9px;border-radius:min(var(--rb),999px);border:1px solid var(--b);color:var(--s)}

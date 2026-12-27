@@ -43,6 +43,38 @@ type Notificacao = Recado & { modulo: ModuloId };
  * pagamento, e fechar volta uma de cada vez até o site.
  */
 export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
+  return dados.ver ? <SoMostra dados={dados} /> : <CamadaDoCliente dados={dados} />;
+}
+
+/**
+ * O dono olhando o site de dentro do painel: as mudanças aparecem, e botão
+ * nenhum abre nada. Sem guardar nada no aparelho: a fila do painel, que é o
+ * mesmo aparelho, não pode ser mandada por aqui também.
+ */
+function SoMostra({ dados }: { dados: DadosDaApresentacao }) {
+  const [canal] = useState(() =>
+    criarCanalRemoto({
+      segredo: dados.segredo,
+      papel: "painel",
+      inicial: dados.estado,
+      outro: dados.outro,
+      ambiente: { ...ambienteDoNavegador("sessionStorage"), guarda: undefined },
+    }),
+  );
+  useEffect(() => canal.iniciar(), [canal]);
+  useEffect(() => {
+    window.__radarAp?.(() => {});
+    return () => window.__radarAp?.(null);
+  }, []);
+  return (
+    <>
+      <SiteAvisa canal={canal} />
+      <SiteNaPagina canal={canal} dados={dados} />
+    </>
+  );
+}
+
+function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   const [canais] = useState(() => abrirCanais(dados));
   const { cliente, painel } = canais;
   const [pilha, setPilha] = useState<readonly FolhaAberta[]>([]);

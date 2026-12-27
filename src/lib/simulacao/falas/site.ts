@@ -2,7 +2,6 @@ import { colunas } from "./colunas";
 
 /** "Meu site": o que o dono muda na hora, e o que o site do cliente diz. */
 export const SITE = colunas({
-  titulo: ["Meu site", "My site", "Mi sitio", "Mon site", "Meine Website", "Il mio sito", "Mijn site"],
   dica: [
     "Mude aqui e olhe o celular do cliente.",
     "Change it here and watch the client's phone.",
@@ -21,6 +20,16 @@ export const SITE = colunas({
     "Vale solo in questa dimostrazione.",
     "Geldt alleen in deze demonstratie.",
   ],
+  verComoCliente: [
+    "Ver como o cliente vê",
+    "See it as the client does",
+    "Ver como lo ve el cliente",
+    "Voir comme le client",
+    "Aus Kundensicht ansehen",
+    "Guarda come lo vede il cliente",
+    "Bekijk zoals de klant",
+  ],
+  voltarAoPainel: ["Voltar ao painel", "Back to the panel", "Volver al panel", "Retour au panneau", "Zurück zum Panel", "Torna al pannello", "Terug naar het paneel"],
   avisoTitulo: ["Aviso no topo do site", "Notice at the top of the site", "Aviso arriba del sitio", "Annonce en haut du site", "Hinweis oben auf der Website", "Avviso in cima al sito", "Melding boven aan de site"],
   avisoCampo: ["Escreva o aviso", "Write the notice", "Escribe el aviso", "Écrivez l'annonce", "Hinweis schreiben", "Scrivi l'avviso", "Schrijf de melding"],
   avisoFecha: ["Hoje fechamos às 16h", "We close at 4 pm today", "Hoy cerramos a las 16 h", "Aujourd'hui, fermeture à 16 h", "Heute schließen wir um 16 Uhr", "Oggi chiudiamo alle 16", "Vandaag sluiten we om 16 uur"],
@@ -29,7 +38,7 @@ export const SITE = colunas({
   publicar: ["Mostrar no site", "Show on the site", "Mostrar en el sitio", "Afficher sur le site", "Auf der Website zeigen", "Mostra sul sito", "Op de site tonen"],
   tirarAviso: ["Tirar aviso", "Remove notice", "Quitar aviso", "Retirer l'annonce", "Hinweis entfernen", "Togli avviso", "Melding weghalen"],
   noAr: ["No site agora", "On the site now", "En el sitio ahora", "Sur le site en ce moment", "Jetzt auf der Website", "Sul sito adesso", "Nu op de site"],
-  agora: ["Aberto ou fechado agora", "Open or closed right now", "Abierto o cerrado ahora", "Ouvert ou fermé maintenant", "Jetzt geöffnet oder geschlossen", "Aperto o chiuso adesso", "Nu open of gesloten"],
+  agora: ["Agora", "Right now", "Ahora", "En ce moment", "Jetzt", "Adesso", "Nu"],
   aberto: ["Aberto", "Open", "Abierto", "Ouvert", "Geöffnet", "Aperto", "Open"],
   fechado: ["Fechado", "Closed", "Cerrado", "Fermé", "Geschlossen", "Chiuso", "Gesloten"],
   automatico: ["Pelo horário", "By hours", "Por horario", "Selon l'horaire", "Nach Zeiten", "Da orario", "Volgens tijden"],

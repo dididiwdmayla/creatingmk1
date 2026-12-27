@@ -36,7 +36,10 @@ export function criarPassosDosRamos(f) {
   const botao = (page, texto) => page.locator(".apx button", { hasText: texto }).last();
   const leia = (page, texto) => page.getByText(texto).last().waitFor({ timeout: 5000 });
 
-  /** Os atalhos de "Meu site" e do resumo moram na aba Ajustes do painel. */
+  /** A aba "Site" do painel. */
+  const abrirAbaSite = (pagina) => pagina.locator(".apx-abas button", { hasText: "Site" }).tap();
+
+  /** O atalho do resumo mora na aba Ajustes do painel. */
   async function ajuste(pagina, qual) {
     await pagina.locator(".apx-abas button", { hasText: "Ajustes" }).tap();
     await botao(pagina, qual).tap();
@@ -119,9 +122,9 @@ export function criarPassosDosRamos(f) {
         await d.a.locator(".msg-barra textarea").fill("quanto custa?");
         await d.a.locator(".msg-manda").tap();
         await d.a.locator(".msg-opcao:enabled").first().waitFor();
-        await ajuste(d.b, "Meu site");
-        await d.b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(1).tap();
-        await d.b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(0).tap();
+        await abrirAbaSite(d.b);
+        await d.b.locator(".apx-miolo .apx-tres .apx-opcao").nth(1).tap();
+        await d.b.locator(".apx-miolo .apx-tres .apx-opcao").nth(0).tap();
         await d.b.waitForTimeout(500);
         const texto = await resumir(d, ["Etapa seguinte", "Conversas resolvidas sem ninguém digitar"]);
         exigir(!texto.includes("Incluído no site"), "o que não foi usado não aparece no resumo");
@@ -338,8 +341,8 @@ export function criarPassosDosRamos(f) {
   async function site(browser) {
     console.log("\n── Meu site ao vivo, em todas as skins ──");
     await deRamo(browser, [""], async ({ a, b, foto, nome, alvo }) => {
-      await ajuste(b, "Meu site");
-      const linhas = b.locator(".apx-tela-sobe .apx-item");
+      await abrirAbaSite(b);
+      const linhas = b.locator(".apx-miolo .apx-item");
       await linhas.first().waitFor();
       const original = (await linhas.first().locator("b").innerText()).trim();
       const comPreco = (await linhas.first().locator("span").count()) > 0;
@@ -417,13 +420,13 @@ export function criarPassosDosRamos(f) {
         await a.locator("[data-ap-vendido]").first().waitFor({ timeout: 5000 });
         await foto(a, "4-vendido");
       }
-      await b.locator(".apx-tela-sobe .apx-trilho .apx-opcao").first().tap();
+      await b.locator(".apx-miolo .apx-trilho .apx-opcao").first().tap();
       await botao(b, "Mostrar no site").tap();
       await a.locator(".apx-anuncio", { hasText: "16h" }).waitFor({ timeout: 5000 });
-      await b.locator(".apx-tela-sobe .apx-tres .apx-opcao").nth(1).tap();
+      await b.locator(".apx-miolo .apx-tres .apx-opcao").nth(1).tap();
       await a.locator(".apx-anuncio", { hasText: "fechado" }).or(a.locator(".apx-anuncio", { hasText: "Fechado" })).first().waitFor({ timeout: 5000 });
       await foto(a, "5-aviso");
-      await b.locator(".apx-tela-sobe").evaluate((e) => e.scrollTo(0, 0));
+      await b.evaluate(() => window.scrollTo(0, 0));
       await foto(b, "6-painel");
       await botao(b, "Desfazer tudo").tap();
       await a.waitForFunction((x) => window.__alvo.textContent.trim().toLowerCase() === x.toLowerCase() && !document.querySelector(".apx-anuncio,[data-ap-vendido]"), original, { timeout: 8000 });
@@ -447,13 +450,11 @@ export function criarPassosDosRamos(f) {
       await agendar(page);
       await page.locator(".apx-aviso").tap();
       const trocar = async (de, para) => {
-        await ajuste(page, "Meu site");
-        await page.locator(".apx-tela-sobe .apx-item", { hasText: de }).first().tap();
+        await abrirAbaSite(page);
+        await page.locator(".apx-miolo .apx-item", { hasText: de }).first().tap();
         await page.locator(".apx-editar .apx-campo").first().fill(para);
         await page.locator(".apx-editar .apx-botao").first().tap();
-        await page.locator(".apx-tela-sobe .apx-item", { hasText: para }).waitFor();
-        await page.locator(".apx-tela-sobe .apx-topo button").last().tap();
-        await page.locator(".apx-tela-sobe").waitFor({ state: "detached" });
+        await page.locator(".apx-miolo .apx-item", { hasText: para }).waitFor();
       };
       const naPagina = (t) =>
         page.waitForFunction(

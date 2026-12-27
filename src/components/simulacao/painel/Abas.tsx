@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import type { Falas } from "@/lib/simulacao/falas";
 
-export const ABAS = ["hoje", "agenda", "clientes", "caixa", "ajustes"] as const;
+export const ABAS = ["hoje", "agenda", "clientes", "caixa", "site", "ajustes"] as const;
 export type Aba = (typeof ABAS)[number];
 
 const TRACO = {
@@ -40,6 +40,11 @@ const ICONES: Record<Aba, ReactNode> = {
       <path d="M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm0 0a2 2 0 0 1 2-2h11M20 11h-4a2 2 0 0 0 0 4h4" />
     </svg>
   ),
+  site: (
+    <svg {...TRACO}>
+      <path d="M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM6.5 10.5h11M9.5 14h5M9.5 17h3" />
+    </svg>
+  ),
   ajustes: (
     <svg {...TRACO}>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
@@ -67,6 +72,7 @@ export function Abas({
     agenda: f.abaAgenda,
     clientes: f.abaClientes,
     caixa: f.abaCaixa,
+    site: f.abaSite,
     ajustes: f.abaAjustes,
   };
   return (

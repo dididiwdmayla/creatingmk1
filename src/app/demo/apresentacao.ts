@@ -9,9 +9,14 @@ import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
 import { carregarRotulos } from "@/lib/simulacao/servidor/rotulos";
-import { CAMINHO_PAGAR } from "@/lib/simulacao/enderecos";
+import { CAMINHO_PAGAR, caminhoParaVer } from "@/lib/simulacao/enderecos";
 import { assinaturaDaPagina, cookieDoSite, dadosComEdicoes, lerAssinatura } from "@/lib/simulacao/site";
-import { AP_QUERY_PARAM, UM_CELULAR_QUERY_PARAM, type RotulosRecursos } from "@/lib/simulacao/tipos";
+import {
+  AP_QUERY_PARAM,
+  UM_CELULAR_QUERY_PARAM,
+  VER_QUERY_PARAM,
+  type RotulosRecursos,
+} from "@/lib/simulacao/tipos";
 
 import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
 
@@ -48,15 +53,19 @@ export function dadosDaCamada(
     aparencia: aparenciaDoTema(theme),
     rotulos,
     paginaPagar: `${CAMINHO_PAGAR}${apresentacao.id}`,
+    ...(papel === "painel" && { paginaVer: caminhoParaVer(apresentacao, segredo) }),
   };
 }
 
 /**
  * A demo pública aberta como APRESENTAÇÃO (`?ap=<segredo do cliente>`).
  *
+ * O segredo do PAINEL só serve com `&ver=1`: é o dono olhando o site de dentro
+ * do painel, e ali a camada mostra as mudanças sem deixar marcar nada.
+ *
  * `undefined` = abra a demo comum, sem erro: sem o parâmetro, com segredo
- * vencido, de outra demo ou do painel, e SEMPRE que quem pede é o motor de
- * captura. Falha do banco também cai aqui — o site abre de qualquer jeito.
+ * vencido, de outra demo ou do papel errado, e SEMPRE que quem pede é o motor
+ * de captura. Falha do banco também cai aqui — o site abre de qualquer jeito.
  */
 export async function abrirComoApresentacao(
   db: AppDb,
@@ -70,6 +79,7 @@ export async function abrirComoApresentacao(
     return undefined;
   }
 
+  const ver = parametros[VER_QUERY_PARAM] === "1";
   const { fonte, data, theme } = resolvida;
   const acesso = await acessar(db, segredo).catch((error) => {
     console.error("[radar] falha ao abrir a apresentação:", error);
@@ -77,7 +87,7 @@ export async function abrirComoApresentacao(
   });
   if (
     !acesso ||
-    acesso.papel !== "cliente" ||
+    acesso.papel !== (ver ? "painel" : "cliente") ||
     acesso.apresentacao.demoId !== fonte.id ||
     acesso.apresentacao.avulsa !== fonte.avulsa ||
     encerrada(acesso.apresentacao, agora)
@@ -85,7 +95,7 @@ export async function abrirComoApresentacao(
     return undefined;
   }
 
-  const um = parametros[UM_CELULAR_QUERY_PARAM] === "1";
+  const um = !ver && parametros[UM_CELULAR_QUERY_PARAM] === "1";
   // Só quem tem o painel dentro do próprio site lê os rótulos por aqui.
   const rotulos = um ? await rotulosSemErro(db) : {};
   const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme, rotulos }, agora);
@@ -100,6 +110,7 @@ export async function abrirComoApresentacao(
     apresentacao: {
       ...camada,
       um,
+      ...(ver && { ver: true as const }),
       sitePintado: assinaturaDaPagina(mudancas),
       // Um celular só tem agenda própria: começa limpa, e nada do que acontece
       // nele aparece para quem está com o painel de verdade.

@@ -21,6 +21,8 @@ export interface Ambientacao {
   rotulos?: RotulosRecursos;
   /** Começo do endereço da página que o QR de pagamento abre. Ausente: não há outro celular. */
   paginaPagar?: string;
+  /** O site como o cliente vê. Ausente no modo de um celular: o site está logo atrás. */
+  paginaVer?: string;
 }
 
 /** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */

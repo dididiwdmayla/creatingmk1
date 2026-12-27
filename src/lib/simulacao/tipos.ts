@@ -189,6 +189,8 @@ export const MAX_ESTADO_BYTES = 190 * 1024;
 export const AP_QUERY_PARAM = "ap";
 /** Query param do modo de um celular só (`?ap=…&um=1`). */
 export const UM_CELULAR_QUERY_PARAM = "um";
+/** Query param do dono olhando o próprio site, com o segredo do PAINEL (`?ap=…&ver=1`). */
+export const VER_QUERY_PARAM = "ver";
 
 /** Funcionamento digitado no editor — só vale quando o lead não tem faixas reais. */
 export interface FuncionamentoSimulacao {
