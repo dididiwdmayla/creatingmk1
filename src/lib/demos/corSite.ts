@@ -1,5 +1,5 @@
 import { contrasteWcag, HEX_RE, inkPara, luminancia } from "./contraste";
-import type { ThemePaleta } from "./types";
+import type { CorSiteDoTema, ThemePaleta } from "./types";
 
 /**
  * COR DO SITE: leva o mundo inteiro de uma personalidade (fundo, cartões,
@@ -260,13 +260,6 @@ const SEM_FIXAS: readonly string[] = [];
 /** Folhas já pintadas. A chave leva a folha inteira; o teto segura a memória do servidor. */
 const prontas = new Map<string, string>();
 const TETO = 48;
-
-/** O que a skin precisa do tema: a paleta da personalidade e a cor escolhida. */
-export interface CorSiteDoTema {
-  cor: string;
-  /** A paleta da personalidade ANTES da cor, de onde sai a tradução. */
-  origem: ThemePaleta;
-}
 
 /** A folha da skin na cor do site; sem cor escolhida, a mesma referência de sempre. */
 export function folhaNaCor(

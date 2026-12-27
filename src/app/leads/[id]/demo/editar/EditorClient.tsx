@@ -613,12 +613,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     // Skins de tema CALIBRADO leem exclusivamente quente/frio — destaque/
     // fonteDisplay/animacao não têm efeito nelas (ver aplicarTema, ramo
     // preset.lancheria, em lib/demos/tema.ts).
+    // Com cor do site escolhida, as cores da sugestão não entram: elas foram
+    // pensadas para o preset, e a do letreiro é a que fica.
     setTema((atual) =>
       temaCalibrado(skin)
-        ? { ...atual, quente: aplicada.quente, frio: aplicada.frio }
+        ? { ...atual, ...(!atual.corSite && { quente: aplicada.quente, frio: aplicada.frio }) }
         : {
             ...atual,
-            destaque: aplicada.destaque,
+            ...(!atual.corSite && { destaque: aplicada.destaque }),
             fonteDisplay: aplicada.fonteDisplay,
             animacao: aplicada.animacao,
           },
