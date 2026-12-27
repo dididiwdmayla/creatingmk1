@@ -508,9 +508,26 @@ export function criarPassosDoGestor(f) {
       await usar(page);
       await trocada(page, slot);
       exigir(subiu.length === 0, "um celular só: a foto fica no aparelho");
+      await page.locator(".apx-novo-item").tap();
+      const form = page.locator(".apx-form-novo");
+      await form.locator(".apx-arquivo input").nth(1).setInputFiles(await fazerFoto(page, { l: 1500, a: 1100, texto: "NOVO UM" }));
+      await form.locator(".apx-enquadrar .apx-botao").first().tap();
+      await form.locator(".apx-escolhida img").waitFor();
+      await form.locator(".apx-campo").nth(0).fill(NOVO);
+      await form.locator(".apx-campo").nth(1).fill("65");
+      await form.locator("button[type=submit]").tap();
+      const noSite = () =>
+        page.waitForFunction(
+          (texto) => [...document.querySelectorAll('[data-demo-slot="servicos.0.nome"]')].some((e) => e.textContent.includes(texto)),
+          NOVO,
+          { timeout: 8_000 },
+        );
+      await noSite();
       await page.reload({ waitUntil: "load" });
       await trocada(page, slot);
       exigir(true, "um celular só: recarregar mantém a foto");
+      await noSite();
+      exigir(subiu.length === 0, "um celular só: o item novo entra, com foto, e fica ao recarregar");
     } catch (e) {
       await page.screenshot({ path: path.join(PASTA, "gestor-um-ERRO.png") }).catch(() => {});
       exigir(false, `um celular só: ${e.message.split("\n").slice(0, 3).join(" ")}`);

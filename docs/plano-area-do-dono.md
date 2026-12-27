@@ -10,8 +10,8 @@ divergem, vale este. Desenho geral em "Modo Apresentação" no ARCHITECTURE.md.
 - [x] Item 3: adicionar algo novo
 - [x] Item 4: o que muda por ramo
 - [x] Item 5: "O que você mudou" e a linha do resumo
-- [ ] Verificação: tsc, eslint, vitest, dois navegadores por ramo, casos que quebram
-- [ ] ARCHITECTURE.md e PR para `claude/radar-architecture-setup-49czui`
+- [x] Verificação: tsc, eslint, vitest, dois navegadores por ramo, casos que quebram
+- [x] ARCHITECTURE.md e PR para `claude/radar-architecture-setup-49czui`
 
 Cada item é um commit com push na branch de trabalho. O merge não é daqui.
 
