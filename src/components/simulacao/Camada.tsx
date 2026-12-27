@@ -14,7 +14,7 @@ import {
 import type { ModuloId } from "@/lib/simulacao/tipos";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
-import { Janela, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
+import { Janela, useAgoraDaSessao, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
 import { reveladorDo } from "./conversa/revelador";
 import { avisosDoSite, FaixaDoSite } from "./FaixaDoSite";
 import { Painel } from "./Painel";
@@ -43,6 +43,38 @@ type Notificacao = Recado & { modulo: ModuloId };
  * pagamento, e fechar volta uma de cada vez até o site.
  */
 export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
+  return dados.ver ? <SoMostra dados={dados} /> : <CamadaDoCliente dados={dados} />;
+}
+
+/**
+ * O dono olhando o site de dentro do painel: as mudanças aparecem, e botão
+ * nenhum abre nada. Sem guardar nada no aparelho: a fila do painel, que é o
+ * mesmo aparelho, não pode ser mandada por aqui também.
+ */
+function SoMostra({ dados }: { dados: DadosDaApresentacao }) {
+  const [canal] = useState(() =>
+    criarCanalRemoto({
+      segredo: dados.segredo,
+      papel: "painel",
+      inicial: dados.estado,
+      outro: dados.outro,
+      ambiente: { ...ambienteDoNavegador("sessionStorage"), guarda: undefined },
+    }),
+  );
+  useEffect(() => canal.iniciar(), [canal]);
+  useEffect(() => {
+    window.__radarAp?.(() => {});
+    return () => window.__radarAp?.(null);
+  }, []);
+  return (
+    <>
+      <SiteAvisa canal={canal} />
+      <SiteNaPagina canal={canal} dados={dados} />
+    </>
+  );
+}
+
+function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   const [canais] = useState(() => abrirCanais(dados));
   const { cliente, painel } = canais;
   const [pilha, setPilha] = useState<readonly FolhaAberta[]>([]);
@@ -152,7 +184,7 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={cliente} />
-      <SiteNaPagina canal={cliente} dados={dados} />
+      <SiteNaPagina canal={cliente} dados={dados} coberta={painelAberto || pilha.length > 0} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
         const naFrente = i === pilha.length - 1;
@@ -209,7 +241,8 @@ export default function Camada({ dados }: { dados: DadosDaApresentacao }) {
 }
 
 function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
-  return <FaixaDoSite avisos={avisosDoSite(useCanal(canal).estado)} />;
+  const { estado } = useCanal(canal);
+  return <FaixaDoSite avisos={avisosDoSite(estado, useAgoraDaSessao(canal))} />;
 }
 
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */

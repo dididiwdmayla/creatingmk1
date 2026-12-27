@@ -113,8 +113,24 @@ function citados(texto: string, itens: readonly ItemAgenda[]): { indice: number;
   const alvo = normaliza(texto);
   return itens
     .map((item, indice) => ({ indice, nome: normaliza(item.nome) }))
-    .filter(({ nome }) => nome.trim().length >= 3 && alvo.includes(nome))
+    .filter(({ indice, nome }) => !itens[indice].fora && nome.trim().length >= 3 && alvo.includes(nome))
     .sort((a, b) => b.nome.length - a.nome.length);
+}
+
+/**
+ * Como a lista aparece para quem escolhe: o que o dono acabou de criar vem
+ * primeiro, do mais novo ao mais antigo, e o que ele tirou não aparece. O
+ * índice é o de sempre: é por ele que agenda e pedido guardam.
+ */
+export function itensNaOrdem<T extends ItemAgenda>(itens: readonly T[]): { item: T; i: number }[] {
+  const todos = itens.map((item, i) => ({ item, i })).filter(({ item }) => !item.fora);
+  return [...todos.filter(({ item }) => item.novo).reverse(), ...todos.filter(({ item }) => !item.novo)];
+}
+
+/** Uma opção só não é escolha: já vem marcada. */
+export function itemUnico(itens: readonly ItemAgenda[]): number | undefined {
+  const lista = itensNaOrdem(itens);
+  return lista.length === 1 ? lista[0].i : undefined;
 }
 
 /**

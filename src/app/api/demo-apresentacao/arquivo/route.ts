@@ -7,12 +7,13 @@ import { guardarArquivo, lerArquivo } from "@/lib/simulacao/servidor/arquivos";
 import { corpoAte } from "@/lib/simulacao/servidor/corpo";
 
 /**
- * /api/demo-apresentacao/arquivo — áudio e foto da conversa. Rota PÚBLICA
+ * /api/demo-apresentacao/arquivo — áudio e foto da conversa, e as fotos que
+ * o dono põe no site (`&para=site`, só com o segredo do painel). Rota PÚBLICA
  * (exceção no proxy, como a dos eventos): quem abre é o segredo, no
  * cabeçalho `x-apresentacao`, nunca na URL. O corpo do POST é o arquivo cru.
  *
  * O formato sai dos primeiros bytes, não do que o aparelho declara; até
- * 200 KB cada e 20 por sessão. Sessão encerrada: não entra e não sai.
+ * 200 KB cada, 20 na conversa e 12 no site. Sessão encerrada: não entra e não sai.
  */
 
 const ERROS = {
@@ -51,8 +52,14 @@ export async function POST(req: Request) {
   try {
     const conteudo = await corpoAte(req, MAX_ARQUIVO_BYTES);
     if (!conteudo) return erro("grande");
-    const id = new URL(req.url).searchParams.get("id") ?? "";
-    const resultado = await guardarArquivo(getDb(), req.headers.get("x-apresentacao"), id, conteudo);
+    const { searchParams } = new URL(req.url);
+    const resultado = await guardarArquivo(
+      getDb(),
+      req.headers.get("x-apresentacao"),
+      searchParams.get("id") ?? "",
+      conteudo,
+      { para: searchParams.get("para") === "site" ? "site" : "conversa" },
+    );
     return resultado === "ok" ? NextResponse.json({ ok: true }) : erro(resultado);
   } catch (error) {
     return handleRouteError(error);

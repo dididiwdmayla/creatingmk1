@@ -38,6 +38,13 @@
  *   --so=agenda   barbearia, pet shop e estética: conversa, agenda, sinal, lembrete.
  *   --so=radar    os rótulos em /config, o resumo que os obedece e a ficha do lead.
  *   --so=siteUm   "Meu site" com um celular só, com a rede caindo no meio.
+ *   --so=abaSite  a aba Site em 360 px e "Ver como o cliente vê".
+ *   --so=fotos    o dono troca uma foto em toda skin. PORTÕES: 3 s, sem quadro
+ *                 vazio, sem rolar, e o "Desfazer" devolve a original.
+ *   --so=gestor   um roteiro por ramo na aba Site: item novo com foto, marca,
+ *                 oferta, aviso, o que é só do ramo, a folha do cliente, o que
+ *                 mudou, o resumo e "Desfazer tudo". As imagens são para OLHAR.
+ *   --so=fotosDificeis  12 MB, HEIC, rede cortada, dois envios, recarregar, um só.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
  *                 completo, agenda, ficha, clientes, caixa e horário marcado
@@ -63,6 +70,7 @@ import { chromium } from "playwright-core";
 
 import { criarPassosDoDono } from "./qa-apresentacao-dono.mjs";
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
+import { criarPassosDoGestor } from "./qa-apresentacao-gestor.mjs";
 import { criarPassosDosRamos } from "./qa-apresentacao-ramos.mjs";
 import { CHROMIUM, SAIDA, subirServidor } from "./qa-servidor.mjs";
 
@@ -128,7 +136,11 @@ function semear() {
     };
     const demo = { ...banco[`leads/${id}`].demo };
     // O nome tem roteiro próprio (--so=dono); os outros medem outra coisa.
-    demo.simulacao = { pedirNome: false };
+    demo.simulacao = {
+      pedirNome: false,
+      // Folga do dia só existe com equipe cadastrada.
+      ...(alvo.skin.startsWith("barbearia") && i % 2 === 1 && { profissionais: ["Marina", "Rafael"] }),
+    };
     banco[`leads/dono-${id}`] = { ...banco[`leads/${id}`], placeId: `dono-${id}`, demo: { ...demo, simulacao: { modulos: ["agendamento", "conversa", "pagamento", "tempo"] } } };
     banco[`leads/${idCheio(alvo)}`] = { ...banco[`leads/${id}`], placeId: idCheio(alvo), demo };
   });
@@ -418,7 +430,7 @@ const conferirLayout = () => {
   const ruins = [];
   const largura = document.documentElement.clientWidth;
   for (const el of document.querySelectorAll(".apx *")) {
-    if (el.closest(".apx-trilho, .apx-aquece") || !el.getClientRects().length) continue;
+    if (el.closest(".apx-trilho, .apx-aquece, .apx-quadro") || !el.getClientRects().length) continue;
     const r = el.getBoundingClientRect();
     if (r.right > largura + 1 || r.left < -1) ruins.push(`estoura: ${el.className || el.tagName} ${Math.round(r.right)}`);
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible" && !el.matches(".apx-resumo, .msg-previa")) {
@@ -691,6 +703,7 @@ const PASSOS = {
   ...criarPassosDosModulos(FERRAMENTAS),
   ...criarPassosDosRamos(FERRAMENTAS),
   ...criarPassosDoDono(FERRAMENTAS),
+  ...criarPassosDoGestor(FERRAMENTAS),
 };
 
 semear();

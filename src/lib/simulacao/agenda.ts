@@ -45,7 +45,13 @@ export function horariosDoDia(config: ConfigAgendamento, dia: number): number[] 
   const inicioDia = dia * MIN_DIA;
   const fimDia = inicioDia + MIN_DIA;
   const horarios = new Set<number>();
-  for (const faixa of config.faixas) {
+  const { excecao } = config;
+  // Dia com horário próprio: uma janela só, no lugar das da semana.
+  const faixas =
+    excecao?.dia === dia
+      ? [{ de: inicioDia - domingo + excecao.de, ate: inicioDia - domingo + excecao.ate }]
+      : config.faixas;
+  for (const faixa of faixas) {
     // A janela que abriu na semana passada pode chegar até aqui (sábado
     // 18h às 2h de domingo): por isso as duas voltas.
     for (const semana of [-MIN_SEMANA, 0]) {
@@ -90,6 +96,7 @@ export function vagaEm(
       tomadas.add(agendamento.profissional ?? 0);
     }
   }
+  if (config.folgaDoDia?.dia === diaDe(inicio)) config.folgaDoDia.quem.forEach((q) => tomadas.add(q));
   if (pedido !== undefined) return tomadas.has(pedido) ? undefined : pedido;
   if (preferido !== undefined && !tomadas.has(preferido)) return preferido;
   for (let cadeira = 0; cadeira < cadeiras; cadeira += 1) {
@@ -98,14 +105,19 @@ export function vagaEm(
   return undefined;
 }
 
-/** Daqui para a frente dá para marcar: agora, mais a antecedência pedida. */
+/** Daqui para a frente dá para marcar: agora, mais a antecedência, e com a agenda aberta. */
 export function primeiroMinuto(config: ConfigAgendamento, agora: number): number {
-  return minutoLocal(agora, config.offsetMin) + (config.antecedenciaMin ?? 0);
+  return Math.max(minutoLocal(agora, config.offsetMin) + (config.antecedenciaMin ?? 0), (config.desde ?? 0) - 1);
 }
 
-/** A mesma agenda sem a antecedência: quem está no balcão encaixa na hora. */
+/** O dia em que a oferta começa: hoje, ou quando a agenda reabre. */
+function primeiroDia(config: ConfigAgendamento, agora: number): number {
+  return Math.max(diaDe(minutoLocal(agora, config.offsetMin)), diaDe(config.desde ?? 0));
+}
+
+/** A mesma agenda sem antecedência nem mês fechado: quem está no balcão encaixa na hora. */
 export function semAntecedencia(config: ConfigAgendamento): ConfigAgendamento {
-  return config.antecedenciaMin ? { ...config, antecedenciaMin: 0 } : config;
+  return config.antecedenciaMin || config.desde ? { ...config, antecedenciaMin: 0, desde: undefined } : config;
 }
 
 /** Os horários que a tela oferece: do dia, ainda por vir, com vaga. */
@@ -122,12 +134,21 @@ export function horariosLivres(
   );
 }
 
-/** Os próximos dias em que o negócio atende, a partir de hoje. */
+/** As janelas de sempre deste dia, em minutos dele, sem olhar o que o dono mudou hoje. */
+export function janelasSemExcecao({ faixas }: Pick<ConfigAgendamento, "faixas">, dia: number): { de: number; ate: number }[] {
+  const base = diaDaSemana(dia) * MIN_DIA;
+  return faixas
+    .map(({ de, ate }) => ({ de: Math.max(0, de - base), ate: Math.min(MIN_DIA, ate - base) }))
+    .filter(({ de, ate }) => ate > de && de < MIN_DIA)
+    .sort((a, b) => a.de - b.de);
+}
+
+/** Os próximos dias em que o negócio atende, a partir de hoje ou da reabertura. */
 export function diasAbertos(config: ConfigAgendamento, agora: number): number[] {
   const corte = primeiroMinuto(config, agora);
-  const hoje = diaDe(minutoLocal(agora, config.offsetMin));
+  const primeiro = primeiroDia(config, agora);
   const dias: number[] = [];
-  for (let d = hoje; d < hoje + HORIZONTE_DIAS && dias.length < DIAS_OFERECIDOS; d += 1) {
+  for (let d = primeiro; d < primeiro + HORIZONTE_DIAS && dias.length < DIAS_OFERECIDOS; d += 1) {
     if (horariosDoDia(config, d).some((h) => h > corte)) dias.push(d);
   }
   return dias;
@@ -141,7 +162,7 @@ export function situacaoDoHorario(
 ): "ok" | "passou" | "invalido" {
   const corte = primeiroMinuto(config, agora);
   const dia = diaDe(inicio);
-  if (dia > diaDe(minutoLocal(agora, config.offsetMin)) + HORIZONTE_DIAS) return "invalido";
+  if (dia > primeiroDia(config, agora) + HORIZONTE_DIAS) return "invalido";
   if (!horariosDoDia(config, dia).includes(inicio)) return "invalido";
   return inicio + TOLERANCIA_PASSADO_MIN < corte ? "passou" : "ok";
 }

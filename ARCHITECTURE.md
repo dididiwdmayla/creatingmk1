@@ -3042,7 +3042,7 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 ### O painel do dono e como o negócio trabalha
 
-O painel (`components/simulacao/painel/`) são cinco abas: Hoje, Agenda, Clientes, Caixa e Ajustes. Agenda só existe com o módulo, e Caixa só com pagamento. Clientes não tem cadastro: `clientes.ts` tira tudo do que já aconteceu na sessão. O dono também marca (`agendamento.marcar`, com nome obrigatório) e dá baixa no balcão (`pagamento.receber`, do que falta).
+O painel (`components/simulacao/painel/`) são seis abas: Hoje, Agenda, Clientes, Caixa, Site e Ajustes. Agenda só existe com o módulo, e Caixa só com pagamento. Clientes não tem cadastro: `clientes.ts` tira tudo do que já aconteceu na sessão. O dono também marca (`agendamento.marcar`, com nome obrigatório) e dá baixa no balcão (`pagamento.receber`, do que falta).
 
 `ajustes.ts` guarda as escolhas de como o negócio trabalha, com os mesmos valores no editor (como começa) e na aba Ajustes (muda ao vivo, no módulo `site`, aplicado por `comSite`):
 
@@ -3054,15 +3054,30 @@ O painel (`components/simulacao/painel/`) são cinco abas: Hoje, Agenda, Cliente
 
 "Confirma quando pagar" num serviço sem preço confirma na hora: não há o que esperar. A antecedência vale para o cliente, nunca para o dono. Em carro e imóvel o preço é o da compra, então a visita não tem conta a receber.
 
-### "Meu site": mudar ao vivo
+### A aba Site: a área do dono
 
-`modulos/site.ts` está em toda sessão e não aparece no editor. Guarda **só a diferença** para o original; `comSite(estado)` a aplica por cima da config antes de qualquer regra, então folha, cobrança, atendente e agenda usam o mesmo valor. Desfazer é apagar a diferença. **A demo nunca é escrita**, e o link comum continua no original (com teste nas duas rotas).
+`components/simulacao/site/` + `modulos/site.ts`. O módulo está em toda sessão e não aparece no editor. De cima para baixo: miniatura e "Ver como o cliente vê", **Agora**, **Novo**, **Fotos**, **Itens**, **O que você mudou**, **Desfazer tudo**. O estado guarda **só a diferença** para o original; `comSite(estado)` a aplica por cima da config antes de qualquer regra, então folha, cobrança, atendente e agenda usam o mesmo valor. **A demo nunca é escrita**, e o link comum continua no original (com teste nas duas rotas).
 
-Na página, `abrirComoApresentacao` monta os dados com `dadosComEdicoes` (`site.ts`) e diz à camada o que já está pintado (`sitePintado`). Quando a sessão muda, `site/NaPagina.tsx` pede a mesma página com `router.refresh()`: o React troca só o texto, com a rolagem no lugar. Para isso valer, **listas de serviços numa skin usam a posição como `key`, não o nome**. O pedido só sai com a rede comprovada, porque sem ela o Next recarregaria a página inteira. Com um celular só, a diferença vai num cookie da própria página. "Vendido" é um carimbo de CSS posto pela camada sobre o cartão.
+Dois registros dizem o que cada demo oferece, e o resultado é congelado em `config.site` ao abrir a sessão:
+
+- **`trabalhos.ts`, por skin**: quais slots de foto são trabalho do dono, com que lista de texto cada grupo anda, e onde entra o item novo. `__tests__/trabalhos.test.tsx` monta cada skin e reprova a que não declara, o slot que não existe e o par de foto e texto que não divide o cartão. Skin nova: declare e rode `node scripts/medir-proporcoes.mjs`, que grava em `proporcoes.json` a proporção de cada espaço em 390 px.
+- **`ramos.ts`, por nicho**: o que "Novo…" cria, as marcas, a oferta, os três avisos prontos e as funções próprias. O texto mora em `falas/gestor.ts`, nas sete línguas. Ramo fora da lista usa `RAMO_PADRAO`. Ramo por assunto não tem preço, oferta nem marca (com teste).
+
+**Na página.** `abrirComoApresentacao` monta os dados com `dadosComEdicoes` (`site.ts`) e diz à camada o que já está pintado (`sitePintado`). Quando a sessão muda, `site/NaPagina.tsx` pede a mesma página com `router.refresh()`: o React troca só o texto, com a rolagem no lugar. Para isso valer, **listas de serviços numa skin usam a posição como `key`, não o nome**. O pedido só sai com a rede comprovada, porque sem ela o Next recarregaria a página inteira. Com um celular só, a diferença vai num cookie da própria página.
+
+**Foto.** O aparelho enquadra na proporção do espaço e reduz (`site/recorte.ts`), sobe por `ArquivosDoCanal` com `para: "site"` (conta própria de 12, separada das 20 da conversa) e só então manda `foto {slot, arquivo}`. `<img>` não leva o segredo no cabeçalho, então quem troca é a camada (`site/fotosDaPagina.ts`): baixa, decodifica, troca `src`, `srcset` e `sizes` de todo `[data-demo-slot="imagens.<slot>"]` e guarda o original para o "Desfazer". Se a skin refaz o cartão, um `MutationObserver` põe de novo. Ao recarregar, uma cortina de CSS esconde só essas fotos até a do dono chegar. Com um celular só, a foto não sai do aparelho.
+
+**Item novo.** Entra no FIM da lista da sessão, porque agenda e pedido guardam o índice, e é MOSTRADO primeiro (`itensNaOrdem`). Removido, vira lápide: some das listas e o nome continua valendo para quem já marcou. Lista com foto por item não cresce: texto e foto andam uma casa juntos, e o último sai de vista.
+
+**Marcas e ofertas.** "Indisponível hoje", "Acabou hoje" e "Alugado" são o `vendido` de sempre com uma `marca`: nenhuma regra precisou saber a diferença. Promoção, condição da semana e "baixou o preço" são o preço novo mais `antesCent`, que só aceita valor menor. Carimbo, selo e preço riscado são CSS da camada sobre o cartão (`useEtiquetas`): a skin não sabe de nada.
+
+**O que você mudou** (`mudancas.ts`) é lido do estado, e cada linha traz o evento que a desfaz.
+
+Conferência: `node scripts/qa-apresentacao.mjs --so=abaSite,site,siteUm,fotos,fotosDificeis,gestor` (`--filtro=<skin>` para uma só).
 
 ### Resumo e histórico
 
-`uso.ts` conta toques: evento aceito, de qualquer lado, menos o que a tela faz sozinha. `resumo.ts` tira do estado o que "Ver o que aconteceu" mostra. O rótulo de cada recurso vem de `/config` ("Recursos da apresentação"); sem definição, "A combinar". A mesma conta vira a seção "Apresentações" da ficha do lead, sem tocar em status, contato ou métrica.
+`uso.ts` conta toques: evento aceito, de qualquer lado, menos o que a tela faz sozinha. O que o dono fez no próprio site é contado à parte (`uso.dono`, uma vez por coisa, e desfazer não apaga): é a linha "Você trocou 2 fotos e 1 preço". `resumo.ts` tira do estado o que "Ver o que aconteceu" mostra. O rótulo de cada recurso vem de `/config` ("Recursos da apresentação"); sem definição, "A combinar". A mesma conta vira a seção "Apresentações" da ficha do lead, sem tocar em status, contato ou métrica.
 
 ### WhatsApp de verdade
 

@@ -22,11 +22,15 @@ export interface DadosDaCamada {
   rotulos?: RotulosRecursos;
   /** Falta o id da cobrança no fim. Ausente no modo de um celular. */
   paginaPagar?: string;
+  /** O site como o cliente vê, para o dono abrir de dentro do painel. */
+  paginaVer?: string;
 }
 
 export interface DadosDaApresentacao extends DadosDaCamada {
   /** Um celular só: nada sai deste aparelho. */
   um: boolean;
+  /** O dono olhando o site pelo painel: a camada mostra as mudanças e nada abre. */
+  ver?: true;
   /** As mudanças de "Meu site" que esta página já traz escritas. */
   sitePintado: string;
 }

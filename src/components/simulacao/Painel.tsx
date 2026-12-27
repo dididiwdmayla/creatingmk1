@@ -17,14 +17,16 @@ import { FichaDoHorario } from "./painel/Ficha";
 import { esperandoDono } from "./painel/Hoje";
 import { useRecados } from "./recados";
 import { TelaResumo } from "./resumo/Tela";
+import { TelaSite } from "./site/Tela";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
 
 /**
  * O PAINEL DO DONO: a moldura (nome, conexão, falta de sinal) e as abas, como
- * o dono usaria no dia a dia: Hoje, Agenda, Clientes, Caixa e Ajustes. É o mesmo na página própria, no segundo celular, e
- * dentro do site no modo de um celular só — onde `aoVoltar` existe e não há
- * outro aparelho para dizer se está conectado.
+ * o dono usaria no dia a dia: Hoje, Agenda, Clientes, Caixa, Site e Ajustes. É
+ * o mesmo na página própria, no segundo celular, e dentro do site no modo de
+ * um celular só — onde `aoVoltar` existe e não há outro aparelho para dizer se
+ * está conectado.
  */
 export function Painel({
   canal,
@@ -42,13 +44,11 @@ export function Painel({
   const { painel } = textos;
   const embutido = aoVoltar !== undefined;
   const falas = falasDe(idioma);
-  const [tela, setTela] = useState<"site" | "resumo">();
+  const [resumo, setResumo] = useState(false);
   const [abaPedida, setAba] = useState<Aba>("hoje");
   const [horario, setHorario] = useState<string>();
   const [conversando, setConversando] = useState(false);
   const topo = useRef<HTMLDivElement>(null);
-
-  const tituloDaTela = tela === "site" ? falas.site.titulo : falas.res.titulo;
 
   useRecados(canal, "chegou", ambientacao, (recado) => {
     if (recado.mensagem && recado.discreto) tocarMensagem();
@@ -74,11 +74,16 @@ export function Painel({
   const temAgenda = !!estado.modulos.agendamento;
   const offset = estado.config.agendamento?.offsetMin ?? -new Date(agora).getTimezoneOffset();
   const hoje = diaDe(minutoLocal(agora, offset));
-  const abas = ABAS.filter((a) => (a !== "agenda" || temAgenda) && (a !== "caixa" || !!estado.modulos.pagamento));
+  const abas = ABAS.filter(
+    (a) =>
+      (a !== "agenda" || temAgenda) &&
+      (a !== "caixa" || !!estado.modulos.pagamento) &&
+      (a !== "site" || (!!estado.config.site && !!estado.modulos.site)),
+  );
   const aba = abas.includes(abaPedida) ? abaPedida : "hoje";
   const comum = { canal, ambientacao, agora };
   const aoConversar = estado.modulos.conversa ? () => setConversando(true) : undefined;
-  // O que o negócio faz vem primeiro; "Meu site" e o caixa têm lugar próprio,
+  // O que o negócio faz vem primeiro; o site e o caixa têm aba própria,
   // e o que o sistema faz sozinho fecha o dia.
   const secoes = [
     ...modulos.filter((m) => !["site", "pagamento", "tempo", "conversa", "agendamento"].includes(m)),
@@ -144,7 +149,8 @@ export function Painel({
         {aba === "agenda" && <AbaAgenda {...comum} aoAbrir={setHorario} />}
         {aba === "clientes" && <AbaClientes {...comum} aoAbrir={setHorario} aoConversar={aoConversar} />}
         {aba === "caixa" && <TELAS.pagamento.Painel {...comum} />}
-        {aba === "ajustes" && <AbaAjustes canal={canal} ambientacao={ambientacao} aoAbrirTela={setTela} />}
+        {aba === "site" && <TelaSite {...comum} aoVerSite={aoVoltar} />}
+        {aba === "ajustes" && <AbaAjustes canal={canal} ambientacao={ambientacao} aoVerResumo={() => setResumo(true)} />}
       </main>
       <Abas
         abas={abas}
@@ -179,17 +185,13 @@ export function Painel({
         </Janela>
       )}
       {conversando && <JanelaDaConversa {...comum} aoFechar={() => setConversando(false)} />}
-      {tela && (
-        <Janela rotulo={tituloDaTela} aoFechar={() => setTela(undefined)}>
+      {resumo && (
+        <Janela rotulo={falas.res.titulo} aoFechar={() => setResumo(false)}>
           {(fechar) => (
             <div className="apx-tela apx-tela-sobe">
-              <TopoDaFolha titulo={tituloDaTela} ambientacao={ambientacao} aoFechar={fechar} />
+              <TopoDaFolha titulo={falas.res.titulo} ambientacao={ambientacao} aoFechar={fechar} />
               <div className="apx-miolo">
-                {tela === "site" ? (
-                  <TELAS.site.Painel canal={canal} ambientacao={ambientacao} agora={agora} />
-                ) : (
-                  <TelaResumo canal={canal} ambientacao={ambientacao} />
-                )}
+                <TelaResumo canal={canal} ambientacao={ambientacao} />
               </div>
             </div>
           )}

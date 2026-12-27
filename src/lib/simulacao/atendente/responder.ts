@@ -18,6 +18,7 @@ import {
 import type { Pedido } from "../modulos/pedido";
 import { preencher } from "../texto";
 import type { MotivoRecusa } from "../tipos";
+import { itensNaOrdem, itemUnico } from "../itens";
 import { atalhoPedido, textosDoAtalho, type ModuloDeAtalho } from "./atalhos";
 import { entender, itensCitadosNoTexto, numeroDaOpcao, type Entendido, type Intencao } from "./entender";
 import { janelasDoDia, semanaPorExtenso, situacaoAgora, textoDasJanelas } from "./funcionamento";
@@ -165,7 +166,7 @@ class Atendente {
 
   /** Os itens que ainda se pode pedir: vendido sai das listas. */
   private get aVenda(): number[] {
-    return this.itens.flatMap(({ vendido }, i) => (vendido ? [] : [i]));
+    return itensNaOrdem(this.itens).flatMap(({ item, i }) => (item.vendido ? [] : [i]));
   }
 
   private get itens() {
@@ -242,7 +243,8 @@ class Atendente {
     if (citados.length === 1) {
       const [item] = citados;
       if (this.itens[item].vendido) {
-        const texto = `${this.itens[item].nome}: ${this.f.prop.vendido.toLowerCase()}.`;
+        const { nome, marca = "vendido" as const } = this.itens[item];
+        const texto = `${nome}: ${this.f.gestor.marcas[marca].toLowerCase()}.`;
         return { falas: [{ texto, opcoes: this.seguir() }], resolveu: true };
       }
       return {
@@ -395,7 +397,7 @@ class Atendente {
         resolveu: true,
       };
     }
-    const unico = item ?? (this.itens.length === 1 ? 0 : undefined);
+    const unico = item ?? itemUnico(this.itens);
     if (unico !== undefined) return this.marcar(unico, inicio);
     const quais = itens ?? this.aVenda;
     return {

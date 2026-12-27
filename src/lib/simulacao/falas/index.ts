@@ -6,6 +6,7 @@ import { EN } from "./en";
 import { ES } from "./es";
 import { FR } from "./fr";
 import { GESTAO, NOMES_DE_EXEMPLO } from "./gestao";
+import { GESTOR, type FalasGestor } from "./gestor";
 import { IT } from "./it";
 import { NL } from "./nl";
 import { ORCAMENTO } from "./orcamento";
@@ -26,6 +27,8 @@ export interface Falas extends FalasBase {
   site: (typeof SITE)[RaizFalas];
   res: (typeof RESUMO)[RaizFalas];
   ges: (typeof GESTAO)[RaizFalas];
+  /** A aba "Site": a área do dono. */
+  gestor: FalasGestor;
   /** Uma por recurso, em "O que você viu". */
   frases: (typeof FRASES_RESUMO)[RaizFalas];
 }
@@ -42,6 +45,7 @@ const juntar = (raiz: RaizFalas): Falas => ({
   site: SITE[raiz],
   res: RESUMO[raiz],
   ges: GESTAO[raiz],
+  gestor: GESTOR[raiz],
   frases: FRASES_RESUMO[raiz],
 });
 

@@ -2,28 +2,46 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
+import { diaPorExtenso } from "@/lib/simulacao/formato";
+import { faixaDoHorario } from "@/lib/simulacao/mudancas";
 import type { EstadoApresentacao } from "@/lib/simulacao/tipos";
 
 import { ATRIBUTO_CAMADA } from "./interceptacao";
 
 /** O que o site avisa no alto da página agora, do mais urgente ao menos. */
-export function avisosDoSite({ config, modulos }: Pick<EstadoApresentacao, "config" | "modulos">): string[] {
+export function avisosDoSite(
+  { config, modulos }: Pick<EstadoApresentacao, "config" | "modulos">,
+  /** Relógio da sessão: o que vale só hoje some quando o dia vira. */
+  agora: number,
+): string[] {
   const avisos: string[] = [];
   if (config.pedido && modulos.pedido?.pausado) {
     const f = falasDe(config.pedido.idioma).ped;
     avisos.push(`${f.pausadoTitulo}. ${f.pausadoTexto}`);
   }
   if (config.site && modulos.site) {
-    const { aviso, aberto } = modulos.site;
-    const f = falasDe(config.site.idioma);
+    const { idioma } = config.site;
+    const { aviso, aberto, horario, agendaDesde, espera, folga } = modulos.site;
+    const f = falasDe(idioma);
     if (aviso) avisos.push(aviso);
+    const hoje = diaDe(minutoLocal(agora, config.agendamento?.offsetMin ?? 0));
+    if (horario?.dia === hoje) avisos.push(faixaDoHorario(horario, idioma));
+    if (agendaDesde) avisos.push(f.gestor.mesFaixa.replace("{dia}", diaPorExtenso(agendaDesde, idioma)));
+    for (const quem of folga?.dia === hoje ? folga.quem : []) {
+      avisos.push(f.gestor.folgaDe.replace("{nome}", () => config.agendamento?.profissionais[quem] ?? ""));
+    }
+    if (espera && !modulos.pedido?.pausado && aberto !== false) avisos.push(f.gestor.esperaFaixa.replace("{n}", String(espera)));
     if (aberto === true) avisos.push(f.site.abertoAgora);
     // Pausado já diz que não dá para pedir.
     if (aberto === false && avisos.length < 2) avisos.push(config.pedido ? f.ped.fechadoTexto : f.site.fechadoAgora);
   }
-  return avisos;
+  // Mais que isto cobriria o começo do site.
+  return avisos.slice(0, MAX_LINHAS);
 }
+
+const MAX_LINHAS = 3;
 
 /**
  * A faixa no alto do site. É fixa, e a página ganha a altura dela no topo,

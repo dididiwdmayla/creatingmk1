@@ -5,6 +5,7 @@ import { useState } from "react";
 import { semAntecedencia } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { nomeDigitado } from "@/lib/simulacao/nome";
+import { itensNaOrdem } from "@/lib/simulacao/itens";
 
 import { SeletorHorario } from "../agendamento/SeletorHorario";
 import { CampoTexto } from "../CampoNome";
@@ -53,7 +54,7 @@ export function NovoHorario({
         <section className="apx-secao" role="group" aria-label={textos.vocabulario[config.vocabulario].item}>
           <h3 className="apx-rotulo">{textos.vocabulario[config.vocabulario].item}</h3>
           <div className="apx-trilho">
-            {config.itens.map((opcao, i) => (
+            {itensNaOrdem(config.itens).map(({ item: opcao, i }) => (
               <button key={i} type="button" className="apx-opcao" aria-pressed={i === item} disabled={opcao.vendido} onClick={() => setItem(i)}>
                 {opcao.nome}
               </button>

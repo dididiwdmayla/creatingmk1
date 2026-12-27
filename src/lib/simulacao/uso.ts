@@ -29,6 +29,7 @@ export function contarToque(
   if (modulo === "pagamento" && tipo === "concluir") return uso;
   const recurso = via === "zap" || tipo === "zapAberto" ? "zap" : (modulo as RecursoId);
   return {
+    ...uso,
     de: uso?.de ?? em,
     ate: Math.max(uso?.ate ?? em, em),
     toques: { ...uso?.toques, [recurso]: (uso?.toques[recurso] ?? 0) + 1 },

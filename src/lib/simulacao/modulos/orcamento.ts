@@ -65,7 +65,7 @@ function pedir({ orcamentos }: EstadoOrcamento, { id, em, dados }: EventoSimulac
   const cliente = nomeDigitado(dados.nome);
   if (cliente === null || !soTemChaves(dados, ["servicos", "porte", "foto", "nome"]) || !Array.isArray(servicos)) return recusa("invalido");
   const unicos = new Set(servicos).size === servicos.length && inteiro(servicos.length, 1, MAX_SERVICOS);
-  if (!unicos || !servicos.every((s) => indiceDe(s, itens.length)) || !indiceDe(porte, PORTES.length)) {
+  if (!unicos || !servicos.every((s) => indiceDe(s, itens.length) && !itens[s].vendido) || !indiceDe(porte, PORTES.length)) {
     return recusa("invalido");
   }
   if (foto !== undefined && (typeof foto !== "string" || !ARQUIVO.test(foto))) return recusa("invalido");

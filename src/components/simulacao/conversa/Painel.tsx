@@ -12,6 +12,7 @@ import { formatarHora } from "@/lib/simulacao/formato";
 import { resolvidoSemNinguem, type Mensagem } from "@/lib/simulacao/modulos/conversa";
 import { etiquetaDoCliente } from "@/lib/simulacao/modulos/etiquetas";
 import type { EstadoApresentacao } from "@/lib/simulacao/tipos";
+import { itensNaOrdem } from "@/lib/simulacao/itens";
 
 import { Janela, useCanal, type PropsPainelModulo } from "../comum";
 import { Conversa, FolhaDeLista, previaDe } from "./Conversa";
@@ -344,11 +345,11 @@ function ConversaDoCliente({
         <FolhaDeLista
           titulo={equipe.mandarServico}
           fechar={app.fechar}
-          opcoes={agenda.itens.map((i) => ({ rotulo: i.nome, ...(i.preco && { detalhe: i.preco }) }))}
+          opcoes={itensNaOrdem(agenda.itens).map(({ item }) => ({ rotulo: item.nome, ...(item.preco && { detalhe: item.preco }) }))}
           aoFechar={() => setServicos(false)}
-          aoEscolher={(item) => {
+          aoEscolher={(n) => {
             setServicos(false);
-            mandar("cartao", { item });
+            mandar("cartao", { item: itensNaOrdem(agenda.itens)[n].i });
           }}
         />
       )}

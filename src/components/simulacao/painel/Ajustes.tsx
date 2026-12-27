@@ -53,8 +53,8 @@ const emTempo = (min: number, f: Falas["ges"]) => (min === 0 ? f.semAntecedencia
 export function AbaAjustes({
   canal,
   ambientacao,
-  aoAbrirTela,
-}: Omit<PropsPainelModulo, "agora"> & { aoAbrirTela(tela: "site" | "resumo"): void }) {
+  aoVerResumo,
+}: Omit<PropsPainelModulo, "agora"> & { aoVerResumo(): void }) {
   const { estado } = useCanal(canal);
   const { textos, idioma } = ambientacao;
   const falas = falasDe(idioma);
@@ -170,12 +170,7 @@ export function AbaAjustes({
         </section>
       )}
       <section className="apx-pilha" aria-label={f.mais}>
-        {estado.config.modulos.includes("site") && (
-          <button type="button" className="apx-botao" data-leve="" onClick={() => aoAbrirTela("site")}>
-            {falas.site.titulo}
-          </button>
-        )}
-        <button type="button" className="apx-botao" data-leve="" onClick={() => aoAbrirTela("resumo")}>
+        <button type="button" className="apx-botao" data-leve="" onClick={aoVerResumo}>
           {falas.res.botao}
         </button>
       </section>

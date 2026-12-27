@@ -3,13 +3,14 @@
 import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
-import { itemDoToque } from "@/lib/simulacao/itens";
+import { itemDoToque, itensNaOrdem } from "@/lib/simulacao/itens";
 import { limitesDaProposta, naMesa, negociavel, vezDe, type Negociacao } from "@/lib/simulacao/modulos/proposta";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type PropsFolha } from "../comum";
 import { diferencaEmTexto, emDinheiroRedondo, EscolherValor } from "../EscolherValor";
+import { PrecoDoItem } from "../PrecoDoItem";
 import { Lances, Responder } from "./Mesa";
 
 /**
@@ -84,7 +85,7 @@ export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbr
         <section className="apx-secao" role="group" aria-label={f.qual}>
           <h3 className="apx-rotulo">{f.qual}</h3>
           <ul className="apx-lista">
-            {itens.map((opcao, i) =>
+            {itensNaOrdem(itens).map(({ item: opcao, i }) =>
               item === undefined || item === i ? (
                 <li key={i}>
                   <button
@@ -99,7 +100,7 @@ export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbr
                     }}
                   >
                     <b>{opcao.nome}</b>
-                    {(opcao.vendido || opcao.preco) && <span>{opcao.vendido ? f.vendido : opcao.preco}</span>}
+                    <PrecoDoItem item={opcao} idioma={config.idioma} />
                   </button>
                 </li>
               ) : null,
