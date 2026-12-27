@@ -159,3 +159,61 @@ describe("trocar de variante no editor", () => {
     expect(salvo(api.putLeadDemo).dados).toEqual({ slogan: "Slogan da IA." });
   });
 });
+
+/** O patch que o editor antigo gravava ao trocar DE por PARA sem escrever nada. */
+const misturada: DemoDataPatch = {
+  ...nascida,
+  slogan: variante(DE).exemplo.slogan,
+  ordemSecoes: variante(DE).exemplo.ordemSecoes,
+};
+const AVISO = "Parte dos textos desta demo é de outra personalidade.";
+const BOTAO = `Usar os textos de ${variante(PARA).theme.nome}`;
+
+describe("aviso de demo misturada", () => {
+  it("aparece, resolve no toque e só publica ao salvar", async () => {
+    api.getDemoAvulsa.mockResolvedValue({ avulsa: avulsa(PARA, misturada) });
+    await abrir("avulsa");
+    await tocar("Tema");
+    expect(container.textContent).toContain(AVISO);
+    expect(container.textContent).not.toContain("Alterações não salvas");
+
+    await tocar(BOTAO);
+    expect(container.textContent).not.toContain(AVISO);
+    expect(container.textContent).toContain("Alterações não salvas");
+    expect(api.putDemoAvulsa).not.toHaveBeenCalled();
+
+    await tocar("Salvar");
+    expect(salvo(api.putDemoAvulsa)).toMatchObject({ themeId: PARA });
+    expect(salvo(api.putDemoAvulsa).dados).toEqual(nascida);
+    expect(container.textContent).not.toContain(AVISO);
+  });
+
+  it("trocar de variante também resolve", async () => {
+    api.getDemoAvulsa.mockResolvedValue({ avulsa: avulsa(PARA, misturada) });
+    await abrir("avulsa");
+    await tocar("Tema");
+    await tocar(variante("decalque").theme.nome);
+    expect(container.textContent).not.toContain(AVISO);
+  });
+
+  it("não existe em demo recém-criada, em lead sem demo, nem com edição só do operador", async () => {
+    const casos: Array<() => void> = [
+      () => api.getDemoAvulsa.mockResolvedValue({ avulsa: avulsa(PARA, nascida) }),
+      () =>
+        api.getDemoAvulsa.mockResolvedValue({
+          avulsa: avulsa(PARA, { ...nascida, slogan: "Meu slogan." }),
+        }),
+    ];
+    for (const preparar of casos) {
+      preparar();
+      await abrir("avulsa");
+      await tocar("Tema");
+      expect(container.textContent).not.toContain(AVISO);
+      act(() => root.unmount());
+    }
+    api.getLead.mockResolvedValue({ lead: lead() });
+    await abrir("lead");
+    await tocar("Tema");
+    expect(container.textContent).not.toContain(AVISO);
+  });
+});

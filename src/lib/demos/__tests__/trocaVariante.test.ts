@@ -7,7 +7,7 @@ import { patchIdentidadeAvulsa } from "../avulsas/identidade";
 import { montarPatch } from "../patch";
 import { SKINS } from "../registry";
 import { aplicarSugestaoTexto } from "../sugestaoTexto";
-import { semTextoDeTemplate, trocarVariante } from "../trocaVariante";
+import { semTextoDeTemplate, temTextoDeOutraVariante, trocarVariante } from "../trocaVariante";
 import type { DemoData, DemoDataPatch, SkinDefinition } from "../types";
 
 /**
@@ -138,10 +138,28 @@ describe.each(CASOS)("$rotulo", ({ tipo, registro, nascida, skin, pares }) => {
     });
   });
 
-  it.each(pares)("%s salva em %s: a limpeza reconhece o texto relido do banco", (a, b) => {
-    const misturado = doBanco(salvarEm(b, nascerEm(a)));
-    expect(nascerEm(b, misturado)).not.toEqual(nascerEm(b));
-    expect(nascerEm(b, semTextoDeTemplate(skin, misturado))).toEqual(nascerEm(b));
+  const temAviso = (id: string, dados: DemoData) =>
+    temTextoDeOutraVariante({ montagem: cliente, registro, skin, dados, themeId: id });
+
+  it.each(pares)("textos de %s salvos em %s: avisa, e o botão conserta", (a, b) => {
+    const aberta = nascerEm(b, doBanco(salvarEm(b, nascerEm(a))));
+    expect(aberta).not.toEqual(nascerEm(b));
+    expect(temAviso(b, aberta)).toBe(true);
+
+    const consertada = trocar(aberta, b, b);
+    expect(consertada).toEqual(nascerEm(b));
+    expect(temAviso(b, consertada)).toBe(false);
+  });
+
+  it.each(skin.variantes!.map((v) => v.id))("%s sem mistura não avisa", (id) => {
+    expect(temAviso(id, nascerEm(id))).toBe(false);
+    const editada = nascerEm(id, doBanco(salvarEm(id, editar(nascerEm(id), skin))));
+    expect(temAviso(id, editada)).toBe(false);
+    // Ocultar uma seção é arranjo, não texto: sozinho não acusa mistura.
+    for (const { id: secao } of skin.secoes.filter((s) => !s.fixa)) {
+      const oculta = { ...editada.secoes, [secao]: { ...editada.secoes[secao], oculta: true } };
+      expect(temAviso(id, { ...editada, secoes: oculta }), secao).toBe(false);
+    }
   });
 });
 

@@ -1366,6 +1366,7 @@ export function PainelTema({
   skin,
   themeId,
   setThemeId,
+  onUsarTextosDaVariante,
   tema,
   setTema,
   idioma,
@@ -1381,6 +1382,8 @@ export function PainelTema({
   skin: SkinDefinition;
   themeId: string;
   setThemeId: (themeId: string) => void;
+  /** Presente só quando a demo salva tem textos de outra variante: mostra o aviso. */
+  onUsarTextosDaVariante?: () => void;
   tema: TemaPatch;
   setTema: (tema: TemaPatch) => void;
   idioma: string;
@@ -1522,6 +1525,23 @@ export function PainelTema({
             Troca cores, desenho, textos de exemplo e a ordem das seções. O que você escreveu, as
             fotos e os dados do negócio ficam.
           </p>
+        )}
+        {varianteAtiva && onUsarTextosDaVariante && (
+          <div
+            role="status"
+            className="mt-2 flex flex-col items-start gap-2 rounded border border-warning/40 bg-warning/10 px-3 py-2.5"
+          >
+            <p className="text-xs text-foreground">
+              Parte dos textos desta demo é de outra personalidade.
+            </p>
+            <button
+              type="button"
+              onClick={onUsarTextosDaVariante}
+              className="min-h-11 rounded border border-warning/60 px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-warning/15 md:min-h-0"
+            >
+              Usar os textos de {varianteAtiva.theme.nome}
+            </button>
+          </div>
         )}
       </div>
 

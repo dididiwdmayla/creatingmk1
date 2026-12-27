@@ -100,3 +100,33 @@ export function trocarVariante<R>({
   const patch = montarPatch(montagem.base(registro, skin, de), dados, skin);
   return montagem.montar(registro, skin, semTextoDeTemplate(skin, patch), para);
 }
+
+/** O patch sem as ocultações, que são arranjo e não texto. */
+function semOcultas(patch: DemoDataPatch): DemoDataPatch {
+  const secoes = Object.entries(patch.secoes ?? {})
+    .map(([id, secao]) => [id, { ...secao, oculta: undefined }] as const)
+    .filter(([, secao]) => Object.values(secao).some((valor) => valor !== undefined));
+  return { ...patch, secoes: secoes.length > 0 ? Object.fromEntries(secoes) : undefined };
+}
+
+/**
+ * A demo tem texto que é de OUTRA variante? Acontece em demo salva antes de
+ * `trocarVariante` existir. Quem escreveu tudo à mão não é acusado; ocultar
+ * uma seção que outra variante também oculta, sozinho, também não.
+ */
+export function temTextoDeOutraVariante<R>({
+  montagem,
+  registro,
+  skin,
+  dados,
+  themeId,
+}: {
+  montagem: MontagemDemo<R>;
+  registro: R;
+  skin: SkinDefinition;
+  dados: DemoData;
+  themeId: string;
+}): boolean {
+  const patch = montarPatch(montagem.base(registro, skin, themeId), dados, skin);
+  return !igualJson(semOcultas(patch), semOcultas(semTextoDeTemplate(skin, patch)));
+}

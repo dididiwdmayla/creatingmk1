@@ -22,7 +22,7 @@ import { exemploDaSkin, temaCalibrado } from "@/lib/demos/variantes";
 import { aplicarSugestaoTexto } from "@/lib/demos/sugestaoTexto";
 import { aplicarTema, migrarTemaPatch } from "@/lib/demos/tema";
 import { aplicarTraducaoDemo } from "@/lib/demos/traducaoTexto";
-import { trocarVariante } from "@/lib/demos/trocaVariante";
+import { temTextoDeOutraVariante, trocarVariante } from "@/lib/demos/trocaVariante";
 import type { DemoData, ImagensModo, TemaPatch } from "@/lib/demos/types";
 import { formatBRL } from "@/lib/format";
 import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
@@ -117,6 +117,10 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // trocar de skin não a desfaz.
   const [simulacao, setSimulacao] = useState<SimulacaoDemo>({});
   const [sujo, setSujo] = useState(false);
+  // A demo SALVA chegou com textos de outra variante (ver
+  // `temTextoDeOutraVariante`). Só o que veio do banco conta: o aviso nunca
+  // nasce do que o operador faz com o editor aberto.
+  const [abriuMisturada, setAbriuMisturada] = useState(false);
 
   const [aba, setAba] = useState<Aba>("conteudo");
   const [painelAberto, setPainelAberto] = useState(false);
@@ -199,6 +203,16 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         setDados(inicial.dados);
         setIdioma(inicial.idioma);
         setSimulacao(carregado.demo?.simulacao ?? {});
+        setAbriuMisturada(
+          Boolean(carregado.demo) &&
+            temTextoDeOutraVariante({
+              montagem: cliente,
+              registro: carregado,
+              skin: getSkin(inicial.skinId) ?? DEFAULT_SKIN,
+              dados: inicial.dados,
+              themeId: inicial.themeId,
+            }),
+        );
         // Só demo NOVA começa com sugestões de IA — nunca por cima de algo salvo.
         if (!carregado.demo && searchParams.get("ia") === "1") setIaAuto(true);
       })
@@ -260,6 +274,16 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     // variante nova entraria no patch como se fosse edição do operador.
     () => (registro ? cliente.base(registro, skin, themeId) : exemploDaSkin(skin, themeId)),
     [cliente, skin, registro, themeId],
+  );
+  // Some assim que os textos deixam de estar misturados, por qualquer caminho
+  // (o botão do aviso, trocar de variante, reescrever tudo).
+  const misturada = useMemo(
+    () =>
+      abriuMisturada &&
+      registro !== null &&
+      dados !== null &&
+      temTextoDeOutraVariante({ montagem: cliente, registro, skin, dados, themeId }),
+    [abriuMisturada, cliente, registro, skin, dados, themeId],
   );
   // Moeda deriva do país (do endereço do lead ou do que foi digitado na
   // avulsa), como o idioma — mas sem sobrescrita manual: ao contrário do
@@ -884,6 +908,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 skin={skin}
                 themeId={themeId}
                 setThemeId={handleVarianteChange}
+                onUsarTextosDaVariante={
+                  misturada ? () => atualizar((d) => dadosNaVariante(d, themeId)) : undefined
+                }
                 tema={tema}
                 setTema={(patch) => {
                   setTema(patch);
