@@ -148,13 +148,16 @@ function nomeDaAbertura(nome: string, abertura: string): string {
   return `${palavras.slice(0, corte).join(" ")}\n${palavras.slice(corte).join(" ")}`;
 }
 
+/** Contraste pedido à tinta contra os planos lisos: sobra para o cartão com 16% de mancha por cima. */
+const TINTA_SOBRE_MANCHA = 6.2;
+
 export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) {
   const { paleta, fontes } = theme;
   const m = microcopiaDemo(idioma);
   // Tons legíveis (tinta) — texto, número, estrela e ícone. Nunca fundo de
   // mancha ou campo de cor (ver PigmentoTokens em lib/demos/types.ts).
   const pigmentos: [string, string, string] = [
-    destaqueDeTexto(theme) ?? paleta.destaque,
+    destaqueDeTexto(theme, TINTA_SOBRE_MANCHA) ?? paleta.destaque,
     paleta.acentoSecundario,
     paleta.acentoTerciario,
   ];

@@ -365,7 +365,9 @@ export const MULTIMARCAS_COMPOSICAO_CSS = `
 .mm[data-mm-avaliacao="tarja"] .mm-marcas { padding-top: 1.25rem; padding-bottom: 2.25rem; opacity: 1; }
 .mm[data-mm-avaliacao="tarja"] .mm-marcas li + li::before { color: inherit; }
 
+/* Aqui a seção não é da cor de destaque: o botão fica como é, sem trocar com a tinta. */
 .mm[data-mm-avaliacao="linha"] .mm-avaliacao {
+  --d-bloco-botao: initial; --d-bloco-botao-ink: initial;
   background: var(--d-bg); color: var(--d-text); padding-top: calc(var(--d-sec-y) * .6);
   border-top: 1px solid var(--d-border);
 }

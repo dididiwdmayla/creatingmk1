@@ -94,6 +94,7 @@ export const PAREDE_CSS = `
 .bs .bs-dados { display: grid; gap: 1.1rem; margin-top: 1.4rem; }
 .bs .bs-dados dd { font-size: 1.3rem; }
 .bs .bs-contato .bs-acoes { margin-top: 1.8rem; }
+.bs .bs-contato .bs-botao { background: var(--d-bloco-botao, var(--d-accent)); color: var(--d-bloco-botao-ink, var(--d-accent-ink)); }
 .bs .bs-contato .bs-link { text-decoration: underline; }
 .bs .bs-rodape { width: 100%; padding: var(--peca) 5rem 1.6rem var(--peca); }
 

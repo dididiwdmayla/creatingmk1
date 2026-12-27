@@ -31,6 +31,7 @@
  *   node scripts/qa-visual.mjs --so=fps --skin=lancheria-2       # portão por célula (variante × modo)
  *   node scripts/qa-visual.mjs --so=colapso    # PORTÃO: nenhuma foto com w/h zero (todas as skins)
  *   node scripts/qa-visual.mjs --so=desenho    # PORTÃO: nenhum objeto desenhado em tamanho grande (todas as skins)
+ *   node scripts/qa-visual.mjs --so=cor        # PORTÃO: "Cor do site" em toda personalidade (ver qa-cor.mjs)
  *   node scripts/qa-visual.mjs --so=avulsa     # demo sem lead: identidade em branco × preenchida
  *   node scripts/qa-visual.mjs --so=pigmento --skin=tatuagem-pigmento-vivo --secao=hero
  *                                                # seção nas 4 variantes, 390×844 + 1100×700
@@ -58,6 +59,7 @@ import { desenhoGrandeReprova, LADO_MAXIMO_DO_DESENHO } from "../src/lib/demos/c
 import { ALVOS_QA } from "../src/lib/demos/capturas/temas.mjs";
 import { IMAGENS_OCULTAS_POR_VARIANTE, VARIANTES_POR_SKIN } from "../src/lib/demos/capturas/variantes.mjs";
 import { lerPng } from "./png.mjs";
+import { verificarCor } from "./qa-cor.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SAIDA = path.join(RAIZ, "qa-shots");
@@ -1453,7 +1455,8 @@ async function capturaPaginaInteiraPorLadrilhos(page, larguraCss) {
     const yReal = await page.evaluate(() => window.scrollY);
     const buf = await page.screenshot();
     ladrilhos.push({ y: yReal, base64: buf.toString("base64") });
-    if (yReal + alturaViewport >= alturaTotal) break;
+    // `yReal < y`: a página encolheu enquanto rolava, e o fim já chegou.
+    if (yReal + alturaViewport >= alturaTotal || yReal < y - 2) break;
     y += alturaViewport;
   }
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -2095,6 +2098,21 @@ async function main() {
 
     /* ── Portão: nenhum objeto desenhado em tamanho grande ────────── */
     if (querido("desenho")) gerados.push(...(await medirDesenhoGrande(browser, page, secret)));
+
+    /* ── Portão: "Cor do site" em toda personalidade ──────────────── */
+    if (querido("cor")) {
+      gerados.push(
+        ...(await verificarCor({
+          browser,
+          base: BASE,
+          cookie: { name: "radar_session", value: criarSessaoToken({ userId: "qa", papel: "admin", versao: 1 }, secret), url: BASE },
+          saida: SAIDA,
+          marca,
+          alvos: ALVOS_DE_LACO,
+          capturarPagina: capturaPaginaInteiraPorLadrilhos,
+        })),
+      );
+    }
 
     await browser.close();
   } finally {

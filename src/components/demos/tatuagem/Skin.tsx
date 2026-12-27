@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
-import { folhaNaCor } from "@/lib/demos/corSite";
+import { botaoNoBloco, folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Densidade, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
@@ -92,6 +92,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
+    ...botaoNoBloco(theme),
     "--d-accent-ink": paleta.destaqueInk,
     "--d-accent-2": paleta.acentoSecundario,
     "--d-accent-3": paleta.acentoTerciario,

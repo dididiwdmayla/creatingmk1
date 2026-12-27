@@ -80,6 +80,11 @@ const COLORIDO = 0.035;
 /** Fundo com croma e claridade acima disto é VIVO (lona mostarda, verde-limão). */
 const VIVO = { croma: 0.09, claridade: 0.5 };
 
+/** Quanto do croma perde a cor que caiu no lado oposto da escolhida. */
+const AMANSA = 0.6;
+/** Distância entre dois matizes pelo lado mais curto, de 0 a π. */
+const voltaCurta = (arco: number) => Math.abs(Math.atan2(Math.sin(arco), Math.cos(arco)));
+
 const AA = 4.5;
 /** Mínimo para o botão se destacar do fundo. */
 const CONTORNO = 3;
@@ -101,18 +106,25 @@ function criarPintor(p: ThemePaleta, cor: string): Pintor {
   const giro = dona && !cinza ? alvo[2] - dona[2] : 0;
   // Branco, cinza e preto dão site neutro: força zero, nenhum matiz sobra.
   const forca = !dona || cinza ? 0 : Math.min(1.7, Math.max(0.35, alvo[1] / Math.max(0.05, dona[1])));
+  // Fundo neutro: os outros planos da página acompanham ele, mesmo o cartão que
+  // tem um resto de cor. Girado sozinho, viraria um verde-oliva na página vermelha.
+  const planosNeutros = new Set(mandaOFundo ? [] : planosDe(p).map(cheia));
   const vivo = mandaOFundo && fundo[1] > VIVO.croma && fundo[0] > VIVO.claridade;
 
   const comClaridade = (passo: number): Pintor => (hex) => {
     const [L, C, H] = paraLch(hex);
     if (L > 0.998) return hex;
     // Branco, preto e cinza do desenho ganham só um sopro da cor escolhida.
-    if (C < NEUTRO)
+    if (C < NEUTRO || (C < 2 * NEUTRO && planosNeutros.has(cheia(hex))))
       return naLuminancia(luminancia(hex), cinza ? 0 : Math.min(0.022, alvo[1] * (L > 0.93 ? 0.12 : 0.16)), alvo[2]);
-    const croma = C * (mandaOFundo && !vivo ? Math.min(forca, 1.25) : forca);
+    const longe = dona ? voltaCurta(H - dona[2]) : 0;
+    // A segunda cor da personalidade gira junto e pode cair no lado oposto da
+    // roda: roxo com amarelo, em vermelho, dava um ciano de neon. Quanto mais
+    // longe da escolhida, mais calma ela fica.
+    const calma = 1 - AMANSA * (longe / Math.PI) * Math.min(1, voltaCurta(giro));
+    const croma = C * calma * (mandaOFundo && !vivo ? Math.min(forca, 1.25) : forca);
     const matiz = H + giro;
     if (passo && dona) {
-      const longe = Math.abs(Math.atan2(Math.sin(H - dona[2]), Math.cos(H - dona[2])));
       if (longe < 0.6 && Math.abs(L - fundo[0]) < 0.22) return paraHex([L + passo, croma, matiz]);
     }
     return naLuminancia(luminancia(hex), croma, matiz);
@@ -190,8 +202,8 @@ function legivel(cor: string, exigencias: readonly Exigencia[], perdaDeCroma = 0
 }
 
 /** O que a tinta já conseguia naqueles planos, até o teto de AA. */
-function exigenciasDe(tinta: string, antes: readonly string[], depois: readonly string[]): Exigencia[] {
-  return antes.map((plano, i) => [depois[i], Math.min(AA, contraste(tinta, plano))] as const);
+function exigenciasDe(tinta: string, antes: readonly string[], depois: readonly string[], teto = AA): Exigencia[] {
+  return antes.map((plano, i) => [depois[i], Math.min(teto, contraste(tinta, plano))] as const);
 }
 
 /** A tinta da personalidade enquanto ela serve; senão preto ou branco. */
@@ -214,8 +226,10 @@ function destaqueNaCor(p: ThemePaleta, n: ThemePaleta, cor: string): string {
   const antes = planosDe(p);
   const planos = planosDe(n);
   const escuro = paraLch(p.fundo)[0] < VIVO.claridade;
+  // Na lancheria calibrada o destaque também é a LETRA do preço.
+  const minimo = p.quente ? AA : CONTORNO;
   const exigencias = escuro
-    ? antes.map((plano, i) => [planos[i], Math.min(CONTORNO, contraste(p.destaque, plano))] as const)
+    ? antes.map((plano, i) => [planos[i], Math.min(minimo, contraste(p.destaque, plano))] as const)
     : exigenciasDe(p.destaque, antes.slice(0, 1), planos);
   const girado = legivel(n.destaque, exigencias);
   // Preto, branco e cinza: a exata só quando ela já serve; clareá-la daria outro cinza.
@@ -237,9 +251,9 @@ export function pintarPaleta(p: ThemePaleta, cor: string): ThemePaleta {
   n.destaque = destaqueNaCor(p, n, cor);
   n.destaqueInk = tintaPara(n.destaque, n.destaqueInk);
 
-  // Papéis da lancheria calibrada: `frio` é o texto suave dela, `quente` o destaque.
+  // Papéis da lancheria calibrada: `frio` é o texto suave e o segundo acento dela, `quente` o destaque.
   if (p.quente) n.quente = n.destaque;
-  if (p.frio) n.frio = n.textoSuave;
+  if (p.frio) n.frio = n.acentoSecundario = n.textoSuave;
   return n;
 }
 
@@ -260,11 +274,25 @@ export function ajusteDaCor(p: ThemePaleta, cor: string): "clara" | "fechada" | 
  * O destaque quando ele é LETRA pequena. O botão só precisa de contorno (3:1),
  * mas algumas skins escrevem com a mesma cor: ali ela anda até 4,5:1, ou até o
  * que a personalidade já tinha. Sem cor do site, `undefined`: a folha usa o destaque.
+ * `teto` maior é para a letra que fica sobre um plano ainda tingido por cima.
  */
-export function destaqueDeTexto({ corSite, paleta }: Theme): string | undefined {
+export function destaqueDeTexto({ corSite, paleta }: Theme, teto = AA): string | undefined {
   if (!corSite) return undefined;
   const { origem } = corSite;
-  return legivel(paleta.destaque, exigenciasDe(origem.destaque, planosDe(origem), planosDe(paleta)));
+  return legivel(paleta.destaque, exigenciasDe(origem.destaque, planosDe(origem), planosDe(paleta), teto));
+}
+
+/** Abaixo disto o botão e o bloco em que ele está são lidos como uma cor só. */
+const SEPARADOS = 1.5;
+
+/**
+ * Botão dentro de um bloco pintado com a cor do TEXTO (ou o contrário). Letreiro
+ * preto ou azul-marinho deixa os dois quase iguais: aí o botão troca de lugar com
+ * a tinta dele. Vai espalhado nas variáveis da skin; sem o caso, não emite nada.
+ */
+export function botaoNoBloco({ corSite, paleta }: Theme): Record<string, string> {
+  if (!corSite || contrasteWcag(paleta.destaque, paleta.texto) >= SEPARADOS) return {};
+  return { "--d-bloco-botao": paleta.destaqueInk, "--d-bloco-botao-ink": paleta.destaque };
 }
 
 const SEM_FIXAS: readonly string[] = [];

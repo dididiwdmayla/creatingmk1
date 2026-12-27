@@ -68,7 +68,7 @@ export const TOALHA_CSS = `
 .es .es-servico:nth-child(3n) { margin-inline: .2rem .45rem; }
 .es .es-servico:nth-child(4n + 1) { --tecido: var(--d-text); --linha: var(--d-bg); }
 .es .es-servico:nth-child(4n + 2) { --tecido: var(--d-accent-2); --linha: var(--d-bg); }
-.es .es-servico:nth-child(4n + 3) { --tecido: var(--d-accent); --linha: var(--d-bg); }
+.es .es-servico:nth-child(4n + 3) { --tecido: var(--d-accent); --linha: var(--d-accent-ink); }
 .es .es-servico:nth-child(4n) { --tecido: var(--d-accent-3); --linha: var(--d-bg); }
 .es .es-servico-numero { display: none; }
 .es .es-servico-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1.5rem; }

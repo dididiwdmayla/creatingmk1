@@ -179,7 +179,7 @@ export function Simulador({
                     borderColor: ativo
                       ? "color-mix(in srgb, var(--d-accent) 55%, transparent)"
                       : "var(--d-border)",
-                    color: ativo ? "var(--d-accent)" : "var(--d-muted)",
+                    color: ativo ? "var(--d-accent-texto, var(--d-accent))" : "var(--d-muted)",
                   }}
                 >
                   {n}×

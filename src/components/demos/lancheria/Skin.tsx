@@ -239,6 +239,8 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
     "--d-border": paleta.borda,
     "--d-accent-2": paleta.acentoSecundario,
     "--d-accent-3": paleta.acentoTerciario,
+    // O botão do WhatsApp é verde em qualquer cor do site.
+    "--ch-zap": theme.corSite?.origem.acentoTerciario,
     "--d-radius": theme.raio,
     "--d-display": fontes.display,
     "--d-corpo": fontes.corpo,
@@ -615,13 +617,13 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
 
         .d-cta-outline {
           display: inline-flex; align-items: center; gap: 0.5rem;
-          font-family: var(--d-corpo); font-weight: 700; color: var(--d-accent-3);
-          background: color-mix(in srgb, var(--d-accent-3) 10%, transparent);
-          border: 1px solid color-mix(in srgb, var(--d-accent-3) 40%, transparent);
+          font-family: var(--d-corpo); font-weight: 700; color: var(--ch-zap, var(--d-accent-3));
+          background: color-mix(in srgb, var(--ch-zap, var(--d-accent-3)) 10%, transparent);
+          border: 1px solid color-mix(in srgb, var(--ch-zap, var(--d-accent-3)) 40%, transparent);
           border-radius: 9999px; padding: 0.6rem 1.25rem;
           transition: transform var(--d-anim-duration) var(--d-anim-ease), background var(--d-anim-duration) var(--d-anim-ease);
         }
-        .d-cta-outline:hover { transform: translateY(var(--d-hover-lift)); background: color-mix(in srgb, var(--d-accent-3) 18%, transparent); }
+        .d-cta-outline:hover { transform: translateY(var(--d-hover-lift)); background: color-mix(in srgb, var(--ch-zap, var(--d-accent-3)) 18%, transparent); }
         @media (prefers-reduced-motion: reduce) { .d-cta-outline:hover { transform: none; } }
 
         .d-cta-round {

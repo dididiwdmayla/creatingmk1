@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
-import { destaqueDeTexto } from "@/lib/demos/corSite";
+import { botaoNoBloco, destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
@@ -190,7 +190,11 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
     "--d-bg-alt": paleta.fundoAlt,
     "--d-bg-elev": paleta.fundoElevado,
     "--d-accent": paleta.destaque,
-    "--d-accent-texto": destaqueDeTexto(theme),
+    // 5 e não 4,5: a parcela marcada fica sobre 8% de destaque.
+    "--d-accent-texto": destaqueDeTexto(theme, 5),
+    ...botaoNoBloco(theme),
+    // No hover o botão mostra a metade cor de texto do degradê.
+    "--mm-tinta-virada": theme.corSite && paleta.fundo,
     "--d-accent-ink": paleta.destaqueInk,
     "--d-text": paleta.texto,
     "--d-muted": paleta.textoSuave,
@@ -502,7 +506,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
               rel="noopener noreferrer"
               data-demo-slot="secoes.avaliacao.cta"
               className="mm-aval-acao d-press rounded-full px-10 py-5 font-[family-name:var(--d-corpo)] text-[15px] font-bold tracking-[1.5px] transition-transform"
-              style={{ background: "var(--d-text)", color: "var(--d-bg)" }}
+              style={{ background: "var(--d-bloco-botao, var(--d-text))", color: "var(--d-bloco-botao-ink, var(--d-bg))" }}
             >
               {s.avaliacao.cta.toUpperCase()}
             </a>
@@ -709,7 +713,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
           transition: background-position 450ms cubic-bezier(.6,0,.2,1);
           box-shadow: 0 10px 26px color-mix(in srgb, var(--d-accent) 25%, transparent);
         }
-        .d-cta-gradiente:hover { background-position: 0 0; color: var(--d-accent-ink); }
+        .d-cta-gradiente:hover { background-position: 0 0; color: var(--mm-tinta-virada, var(--d-accent-ink)); }
 
         [data-d-hover="zoom"] .d-card-hover:hover { transform: scale(var(--d-hover-scale)); }
         [data-d-hover="brilho"] .d-card-hover:hover { transform: none; box-shadow: 0 0 28px color-mix(in srgb, var(--d-accent) 40%, transparent); }
