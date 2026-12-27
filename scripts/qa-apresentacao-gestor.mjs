@@ -422,7 +422,7 @@ export function criarPassosDoGestor(f) {
     if (!alvo) return;
     const slot = PRIMEIRO_SLOT[alvo.skin];
     await dupla(browser, alvo, async ({ a, b, nome, ctxB, foto }) => {
-      const pesada = await fazerFoto(b, { l: 4000, a: 3000, texto: "12 MB", ruido: true });
+      const pesada = await fazerFoto(b, { l: 4800, a: 3600, texto: "12 MB", ruido: true });
       const mb = pesada.buffer.length / 1_048_576;
       let t = Date.now();
       await escolher(b, 0, pesada, 0);
