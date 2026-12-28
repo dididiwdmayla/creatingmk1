@@ -183,19 +183,20 @@ function medirPagina({ celular }) {
       if (h < 43.5 || w < 43.5) problemas.push({ tipo: "toque pequeno", secao: nomeDe(el), detalhe: `${(el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 24)} ${Math.round(w)}×${Math.round(h)}` });
     }
   const textos = new Set();
+  // Texto que a skin escondia de propósito (display: none): se a composição o mostra, não é texto novo.
+  const guardados = new Set();
   const anda = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let no = anda.nextNode(); no; no = anda.nextNode()) {
     const el = no.parentElement;
     const t = no.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase();
     if (!t || el.closest("style, script, noscript, [aria-hidden=true], .d-zap, nextjs-portal, nav, header")) continue;
-    if (!el.closest("details:not([open])") && !mostrado(el)) continue;
-    textos.add(t);
+    (el.closest("details:not([open])") || mostrado(el) ? textos : guardados).add(t);
   }
   const secoes = [...document.querySelectorAll("[data-d-secao]")].map((e) => {
     const r = e.getBoundingClientRect();
     return { id: e.dataset.dSecao, y: r.top + scrollY, h: r.height };
   });
-  return { problemas, textos: [...textos], secoes, altura: raiz.scrollHeight };
+  return { problemas, textos: [...textos], guardados: [...guardados], secoes, altura: raiz.scrollHeight };
 }
 
 /** 360×740, no alto: o botão principal cabe e o WhatsApp não cai em cima dele. */
@@ -277,11 +278,11 @@ async function medir(page, largura, original) {
   const geral = await page.evaluate(medirPagina, { celular: largura < 900 });
   achados.push(...geral.problemas);
   if (original) {
-    const agora = new Set(geral.textos), antes = new Set(original);
+    const agora = new Set(geral.textos), antes = new Set(original.textos), nosDados = new Set([...original.textos, ...original.guardados]);
     // Resumo montado de textos da página ("Direito Civil, Direito Trabalhista") não é texto à parte: vale o que ele cita.
     const cita = (t, onde) => onde.has(t) || t.split(", ").every((p) => onde.has(p));
     for (const t of antes) if (!cita(t, agora)) achados.push({ tipo: "texto sumiu", secao: "página", detalhe: t.slice(0, 50) });
-    for (const t of agora) if (!cita(t, antes)) achados.push({ tipo: "texto a mais", secao: "página", detalhe: t.slice(0, 50) });
+    for (const t of agora) if (!cita(t, nosDados)) achados.push({ tipo: "texto a mais", secao: "página", detalhe: t.slice(0, 50) });
   }
   await page.evaluate(prepararPagina);
   const tela = ALTURA_DA_TELA[largura] ?? 844;
@@ -338,19 +339,36 @@ const navegador = await chromium.launch({ executablePath: CHROMIUM });
 const endereco = (q) =>
   `${base}/interno/demo-qa?${new URLSearchParams({ intro: "0", efeito: "nenhum", led: "desligado", avulsa: "1", ...q })}`;
 
+/** Uma página que não responde em 90 s é aberta de novo uma vez; na segunda, a rodada para com o endereço dela. */
+const LIMITE_DA_PAGINA = 90000;
 async function comPagina(q, fn, opcoes = {}) {
+  try {
+    return await abrirPagina(q, fn, opcoes);
+  } catch (e) {
+    if (!String(e).includes("sem resposta")) throw e;
+    console.log(`  página sem resposta, tentando de novo: ${endereco(q)}`);
+    return abrirPagina(q, fn, opcoes);
+  }
+}
+
+async function abrirPagina(q, fn, opcoes) {
   const contexto = await navegador.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", ...opcoes });
   await contexto.addCookies([cookie]);
   const page = await contexto.newPage();
   page.setDefaultTimeout(45000);
   const erros = [];
+  let relogio;
   page.on("pageerror", (e) => erros.push(String(e).slice(0, 160)));
   try {
     const r = await page.goto(endereco(q), { waitUntil: "load" });
     if (!r.ok()) throw new Error(`HTTP ${r.status()} em ${endereco(q)}`);
     if (page.url().includes("/login")) throw new Error("sessão recusada pelo servidor");
-    return await fn(page, erros);
+    return await Promise.race([
+      fn(page, erros),
+      new Promise((_, nao) => { relogio = setTimeout(() => nao(new Error(`sem resposta em ${endereco(q)}`)), LIMITE_DA_PAGINA); }),
+    ]);
   } finally {
+    clearTimeout(relogio);
     await contexto.close();
   }
 }
@@ -389,7 +407,7 @@ const textosDoOriginal = (q, largura) => {
   if (!guardados.has(chave))
     guardados.set(chave, comPagina(q, async (page) => {
       await page.setViewportSize({ width: largura, height: 844 });
-      return (await page.evaluate(medirPagina, { celular: false })).textos;
+      return page.evaluate(medirPagina, { celular: false });
     }));
   return guardados.get(chave);
 };

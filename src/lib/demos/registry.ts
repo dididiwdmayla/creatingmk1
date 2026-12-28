@@ -37,6 +37,7 @@ import { fontesTatuagem } from "@/components/demos/tatuagem/fontes";
 import { TATUAGEM_SECOES } from "@/components/demos/tatuagem/secoes";
 import { TATUAGEM_VARIANTES } from "@/components/demos/tatuagem/variantes";
 import { fontesTatuagemPigmentoVivo } from "@/components/demos/tatuagem2/fontes";
+import { PIGMENTO_FORMATOS, comporPigmento } from "@/components/demos/tatuagem2/formatos";
 import { TATUAGEM2_SECOES } from "@/components/demos/tatuagem2/secoes";
 import { TATUAGEM2_VARIANTES } from "@/components/demos/tatuagem2/variantes";
 import type { SkinDefinition, Theme } from "./types";
@@ -233,6 +234,8 @@ export const SKINS: SkinDefinition[] = [
     // uma vem de um pacote @fontsource local próprio — ver
     // components/demos/tatuagem2/fontes.ts.
     fontesVariante: fontesTatuagemPigmentoVivo,
+    composicao: PIGMENTO_FORMATOS,
+    comporTema: comporPigmento,
     // Serif dramática + sans editorial — o par tipográfico do material bruto
     // (Aquarela); continua como sugestão da lista curada para quem quiser
     // trocar a fonte no editor por cima da fonte default da variante.

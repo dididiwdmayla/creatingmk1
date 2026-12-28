@@ -21,6 +21,8 @@ export function oQueFalta(
     return `pede ao menos ${pede.itens.min} itens`;
   if (pede.itens?.max !== undefined && itens > pede.itens.max)
     return `aceita até ${pede.itens.max} itens`;
+  if (pede.precos !== undefined && (secao?.comPreco ?? 0) < pede.precos)
+    return `pede preço em ao menos ${pede.precos} itens`;
   const letras = secaoId === "hero" ? fatos.nome.length : (secao?.nomeMax ?? 0);
   if (pede.nomeMax !== undefined && letras > pede.nomeMax)
     return `aceita nomes de até ${pede.nomeMax} letras`;

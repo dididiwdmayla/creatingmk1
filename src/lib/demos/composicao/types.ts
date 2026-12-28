@@ -74,6 +74,8 @@ export type Sinal =
 export interface PedeFormato {
   /** Itens da lista que a seção mostra. */
   itens?: { min?: number; max?: number };
+  /** Quantos itens precisam ter preço (a régua não existe sem ele). */
+  precos?: number;
   /** Tamanho máximo, em letras, do maior nome (na abertura, o do negócio). */
   nomeMax?: number;
   /**

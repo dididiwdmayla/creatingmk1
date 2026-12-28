@@ -1,0 +1,274 @@
+{
+ "aquarela": {
+  "hero": {
+   "mancha": [844, 0],
+   "sobreposicao": [743, 0],
+   "cartela": [844, 0],
+   "medalhao": [844, 0]
+  },
+  "manifesto": {
+   "circulo": [912, 0],
+   "grifo": [694, 0],
+   "pilha": [678, 0],
+   "carta": [757, 0]
+  },
+  "estilos": {
+   "mostruario": [2044, 0],
+   "bento": [1235, 0],
+   "paleta": [1253, 0],
+   "baralho": [1712, 0]
+  },
+  "investimento": {
+   "gotas": [458, 256],
+   "regua": [481, 154],
+   "etiquetas": [458, 272],
+   "selos": [463, 147]
+  },
+  "portfolio": {
+   "trilha": [3580, 0],
+   "vitrine": [1834, 0],
+   "manchas": [1583, 0],
+   "mesa": [1706, 0]
+  },
+  "artistas": {
+   "assinaturas": [1496, 0],
+   "monogramas": [1420, 0],
+   "bandeiras": [1412, 0],
+   "livro": [1071, 0]
+  },
+  "depoimentos": {
+   "bilhetes": [1240, 0],
+   "conversa": [1156, 0],
+   "coro": [1194, 0],
+   "caderno": [1250, 0]
+  },
+  "processo": {
+   "onda": [1107, 0],
+   "camadas": [1352, 0],
+   "quadrinhos": [1370, 0],
+   "ciclo": [1557, 0]
+  },
+  "faq": {
+   "acordeao": [910, 0],
+   "fichas": [1147, 0],
+   "manchete": [1599, 0],
+   "respostas": [1109, 0]
+  },
+  "agendar": {
+   "gota": [776, 0],
+   "talao": [776, 0],
+   "diagonal": [776, 0],
+   "postal": [821, 0]
+  },
+  "contato": {
+   "assinatura": [415, 0],
+   "recibo": [348, 0],
+   "letreiro": [474, 0],
+   "colofao": [506, 0]
+  }
+ },
+ "boreal": {
+  "hero": {
+   "mancha": [844, 0],
+   "sobreposicao": [743, 0],
+   "cartela": [844, 0],
+   "medalhao": [844, 0]
+  },
+  "manifesto": {
+   "circulo": [835, 0],
+   "grifo": [617, 0],
+   "pilha": [601, 0],
+   "carta": [717, 0]
+  },
+  "estilos": {
+   "mostruario": [1980, 0],
+   "bento": [1172, 0],
+   "paleta": [1212, 0],
+   "baralho": [1648, 0]
+  },
+  "investimento": {
+   "gotas": [394, 256],
+   "regua": [410, 171],
+   "etiquetas": [396, 273],
+   "selos": [376, 153]
+  },
+  "portfolio": {
+   "trilha": [3594, 0],
+   "vitrine": [1784, 0],
+   "manchas": [1542, 0],
+   "mesa": [1642, 0]
+  },
+  "artistas": {
+   "assinaturas": [1468, 0],
+   "monogramas": [1392, 0],
+   "bandeiras": [1384, 0],
+   "livro": [1039, 0]
+  },
+  "depoimentos": {
+   "bilhetes": [1259, 0],
+   "conversa": [1151, 0],
+   "coro": [1158, 0],
+   "caderno": [1240, 0]
+  },
+  "processo": {
+   "onda": [1043, 0],
+   "camadas": [1288, 0],
+   "quadrinhos": [1306, 0],
+   "ciclo": [1493, 0]
+  },
+  "faq": {
+   "acordeao": [826, 0],
+   "fichas": [1112, 0],
+   "manchete": [1453, 0],
+   "respostas": [1081, 0]
+  },
+  "agendar": {
+   "gota": [776, 0],
+   "talao": [776, 0],
+   "diagonal": [776, 0],
+   "postal": [821, 0]
+  },
+  "contato": {
+   "assinatura": [415, 0],
+   "recibo": [348, 0],
+   "letreiro": [474, 0],
+   "colofao": [506, 0]
+  }
+ },
+ "meia-noite": {
+  "hero": {
+   "mancha": [844, 0],
+   "sobreposicao": [743, 0],
+   "cartela": [844, 0],
+   "medalhao": [844, 0]
+  },
+  "manifesto": {
+   "circulo": [720, 0],
+   "grifo": [568, 0],
+   "pilha": [705, 0],
+   "carta": [602, 0]
+  },
+  "estilos": {
+   "mostruario": [1884, 0],
+   "bento": [1062, 0],
+   "paleta": [1070, 0],
+   "baralho": [1552, 0]
+  },
+  "investimento": {
+   "gotas": [295, 257],
+   "regua": [295, 175],
+   "etiquetas": [265, 280],
+   "selos": [286, 151]
+  },
+  "portfolio": {
+   "trilha": [3417, 0],
+   "vitrine": [1696, 0],
+   "manchas": [1459, 0],
+   "mesa": [1523, 0]
+  },
+  "artistas": {
+   "assinaturas": [1372, 0],
+   "monogramas": [1296, 0],
+   "bandeiras": [1288, 0],
+   "livro": [947, 0]
+  },
+  "depoimentos": {
+   "bilhetes": [1221, 0],
+   "conversa": [1055, 0],
+   "coro": [1117, 0],
+   "caderno": [1117, 0]
+  },
+  "processo": {
+   "onda": [925, 0],
+   "camadas": [1192, 0],
+   "quadrinhos": [1210, 0],
+   "ciclo": [1397, 0]
+  },
+  "faq": {
+   "acordeao": [762, 0],
+   "fichas": [1073, 0],
+   "manchete": [1536, 0],
+   "respostas": [1070, 0]
+  },
+  "agendar": {
+   "gota": [776, 0],
+   "talao": [776, 0],
+   "diagonal": [776, 0],
+   "postal": [821, 0]
+  },
+  "contato": {
+   "assinatura": [457, 0],
+   "recibo": [382, 0],
+   "letreiro": [474, 0],
+   "colofao": [506, 0]
+  }
+ },
+ "terra": {
+  "hero": {
+   "mancha": [844, 0],
+   "sobreposicao": [743, 0],
+   "cartela": [844, 0],
+   "medalhao": [844, 0]
+  },
+  "manifesto": {
+   "circulo": [912, 0],
+   "grifo": [727, 0],
+   "pilha": [777, 0],
+   "carta": [798, 0]
+  },
+  "estilos": {
+   "mostruario": [2044, 0],
+   "bento": [1286, 0],
+   "paleta": [1298, 0],
+   "baralho": [1712, 0]
+  },
+  "investimento": {
+   "gotas": [460, 257],
+   "regua": [405, 178],
+   "etiquetas": [420, 286],
+   "selos": [469, 154]
+  },
+  "portfolio": {
+   "trilha": [3635, 0],
+   "vitrine": [1856, 0],
+   "manchas": [1619, 0],
+   "mesa": [1703, 0]
+  },
+  "artistas": {
+   "assinaturas": [1532, 0],
+   "monogramas": [1456, 0],
+   "bandeiras": [1448, 0],
+   "livro": [1083, 0]
+  },
+  "depoimentos": {
+   "bilhetes": [1323, 0],
+   "conversa": [1215, 0],
+   "coro": [1277, 0],
+   "caderno": [1308, 0]
+  },
+  "processo": {
+   "onda": [1107, 0],
+   "camadas": [1352, 0],
+   "quadrinhos": [1370, 0],
+   "ciclo": [1557, 0]
+  },
+  "faq": {
+   "acordeao": [922, 0],
+   "fichas": [1249, 0],
+   "manchete": [1649, 0],
+   "respostas": [1181, 0]
+  },
+  "agendar": {
+   "gota": [776, 0],
+   "talao": [776, 0],
+   "diagonal": [776, 0],
+   "postal": [782, 0]
+  },
+  "contato": {
+   "assinatura": [457, 0],
+   "recibo": [348, 0],
+   "letreiro": [474, 0],
+   "colofao": [506, 0]
+  }
+ }
+}

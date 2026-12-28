@@ -23,7 +23,13 @@ const CARREGADORES: Record<string, () => Promise<string>> = {
 /** Id da variante default — mesma tolerância de `varianteEfetiva` (id ausente/desconhecido cai nela). */
 const VARIANTE_PADRAO = "aquarela";
 
-export async function fontesTatuagemPigmentoVivo(themeId: string | undefined): Promise<string> {
-  const carregar = (themeId && CARREGADORES[themeId]) || CARREGADORES[VARIANTE_PADRAO];
-  return carregar();
+/** `extras`: a manuscrita, quando a composição pede e a variante não a traz. */
+export async function fontesTatuagemPigmentoVivo(
+  themeId: string | undefined,
+  extras: readonly string[] = [],
+): Promise<string> {
+  const daVariante = await ((themeId && CARREGADORES[themeId]) || CARREGADORES[VARIANTE_PADRAO])();
+  if (themeId === "terra" || !extras.includes("manuscrita")) return daVariante;
+  const { pigmentoManuscritaClassName } = await import("@/app/demo/fonts/local/pigmento/manuscrita");
+  return `${daVariante} ${pigmentoManuscritaClassName}`;
 }
