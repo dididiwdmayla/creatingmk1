@@ -533,7 +533,7 @@ export interface MultimarcasComposicao {
  * docs/plano-tatuagem-pigmento-vivo.md §4.
  */
 export interface PigmentoComposicao {
-  abertura: "mancha" | "sobreposicao" | "cartela" | "medalhao";
+  abertura: "mancha" | "sobreposicao" | "cartela" | "medalhao" | "banho" | "discos";
   portfolio: "trilha" | "vitrine" | "manchas" | "mesa";
   investimento: "gotas" | "regua" | "etiquetas" | "selos";
   processo: "onda" | "camadas" | "quadrinhos" | "ciclo";
@@ -571,7 +571,7 @@ export interface PigmentoTokens extends PigmentoComposicao {
  */
 export interface AdvocaciaComposicao {
   tom: "escura" | "clara";
-  abertura: "gravura" | "eixo" | "assinatura" | "ficha";
+  abertura: "gravura" | "eixo" | "assinatura" | "ficha" | "placa" | "ponta";
   areas: "grade" | "indice" | "titulos" | "tabela";
   escritorio: "lado" | "moldura" | "carta" | "quadro";
   metodo: "linha" | "alternada" | "numerais" | "colunas";
@@ -596,7 +596,7 @@ export interface EsteticaComposicao {
  */
 export interface AutomotivaComposicao {
   arte: "farol" | "prancha" | "faixa" | "gota";
-  abertura: "palco" | "prancheta" | "pista" | "lente";
+  abertura: "palco" | "prancheta" | "pista" | "lente" | "bloco" | "vertical";
   servicos: "lista" | "tabela" | "placas" | "carta";
   resultado: "cena" | "pranchas" | "triptico" | "gotas";
   processo: "luz" | "quadro" | "numeros" | "camadas";

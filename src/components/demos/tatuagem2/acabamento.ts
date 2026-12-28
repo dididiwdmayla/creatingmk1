@@ -1,3 +1,5 @@
+import { PIGMENTO_ABERTURAS_CSS } from "./aberturas";
+
 /**
  * O acabamento da `tatuagem-pigmento-vivo`: cinco decisões que valem da
  * abertura ao rodapé (ver ./formatos.ts). A matéria é tinta e papel de
@@ -9,7 +11,7 @@
 const ONDA =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='12' viewBox='0 0 56 12'%3E%3Cpath d='M0 6C7 1 21 1 28 6S49 11 56 6' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E\")";
 
-export const PIGMENTO_ACABAMENTO_CSS = `
+export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 /* ── Consertos que só valem com composição ─────────────────────────── */
 .pv[data-cp] { --cp-toques: linear-gradient(90deg, var(--pv-mancha-1) 0 33.3%, var(--pv-mancha-2) 33.3% 66.6%, var(--pv-mancha-3) 66.6%); background: var(--d-bg); }
 .pv[data-cp] :is(header a, .pv-contato a) { min-width: 44px; min-height: 44px; align-items: center; }

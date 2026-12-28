@@ -40,15 +40,20 @@ export const LARGURAS: Record<Arte, Record<SlotAutomotiva, string>> = {
   gota: { hero: "(min-width: 900px) 60vw, 100vw", pintura: "(min-width: 900px) 40vw, 82vw", roda: "(min-width: 900px) 27vw, 50vw", interior: "(min-width: 900px) 23vw, 50vw" },
 };
 
-/** Que personalidade desenhou cada formato com foto: a largura declarada é a dele. */
+/** Que personalidade desenhou cada formato com foto: a largura declarada é a dele. Nas `SEM_DONA`, a da caixa mais parecida. */
 export const DONA: Record<AutomotivaComposicao["abertura"] | AutomotivaComposicao["resultado"], Arte> = {
   palco: "farol", prancheta: "prancha", pista: "faixa", lente: "gota",
+  bloco: "gota", vertical: "gota",
   cena: "farol", pranchas: "prancha", triptico: "faixa", gotas: "gota",
 };
+
+/** Aberturas só da composição: a foto de nenhuma personalidade foi fundida nelas. */
+export const SEM_DONA: ReadonlySet<string> = new Set(["bloco", "vertical"]);
 
 /** Proporção (largura / altura) da caixa de cada formato, no celular e no computador. */
 const CAIXAS: Record<keyof typeof DONA, readonly [celular: number, computador: number]> = {
   palco: [4 / 3, 2.4], prancheta: [4 / 3, 21 / 9], pista: [4 / 3, 4 / 5], lente: [1.2, 0.8],
+  bloco: [1.4, 0.8], vertical: [0.8, 1.6],
   cena: [4 / 3, 4 / 3], pranchas: [4 / 3, 4 / 3], triptico: [3 / 4, 3 / 4], gotas: [1, 1],
 };
 
@@ -58,7 +63,7 @@ const CAIXAS: Record<keyof typeof DONA, readonly [celular: number, computador: n
  */
 export function larguraDaFoto(arte: Arte, formato: keyof typeof DONA, slot: SlotAutomotiva, medidas: readonly [number, number]) {
   const declarada = LARGURAS[DONA[formato]][slot];
-  if (DONA[formato] === arte) return declarada;
+  if (DONA[formato] === arte && !SEM_DONA.has(formato)) return declarada;
   const [computador, celular] = declarada.replace("(min-width: 900px) ", "").split(", ");
   const estica = (largura: string, caixa: number) => {
     const fator = Math.round((medidas[0] / medidas[1] / caixa) * 100) / 100;

@@ -1153,7 +1153,7 @@ Duas demos da mesma personalidade não saem iguais. Uma **composição** tem tr�
 
 **O motor** (`motor.ts`, puro: sem relógio, sorteio do sistema ou banco) monta cerca de 200 candidatas da semente e dos fatos do comércio, descarta as que ferem uma regra (`regras.ts`, uma função por regra), dá nota (50% encaixe, 25% ritmo, 25% novidade) e devolve a melhor com as frases de "Por que ficou assim". Se nada passa, sai a que fere menos; o que o formato pede e o que a medição reprovou nunca cedem.
 
-**Novidade**: `/composicoesDemos/{skinId}` guarda a impressão digital das últimas 40 demos (`composicaoServidor.ts`, em transação). A abertura não repete a das duas últimas.
+**Novidade**: `/composicoesDemos/{skinId}` guarda a impressão digital das últimas 40 demos (`composicaoServidor.ts`, em transação). A abertura não repete a das duas últimas e, dentro da mesma personalidade, dá a volta em dois terços das que existem antes de voltar (`repeteAbertura`). Metade da nota de novidade é a distância e metade é o **frescor do rosto** (`frescor`): há quantas demos a abertura e as duas seções seguintes não aparecem, porque é o começo que se vê lado a lado na mesa.
 
 **Código** (`AD-3K9F2`, `codigo.ts`): reconstrói sozinho formatos e acabamento. As listas da declaração só crescem no fim; cresceu, entra uma linha nova em `codigo.versoes` e os códigos antigos continuam valendo.
 
@@ -5953,6 +5953,7 @@ não por assunto.
 | `scripts/qa-cls.mjs` | **deslocamento de layout**, nas três | `--so=skins` (rota pública), `--so=editor` (o preview do editor) e `--so=app` (as 7 abas da plataforma). Portão 0.1, o mesmo piso "bom" do Core Web Vital real |
 | `scripts/qa-apresentacao.mjs` | **modo Apresentação**, com dois e três navegadores ao mesmo tempo (os passos da parte 2 ficam em `qa-apresentacao-modulos.mjs`) | `--so=fluxo` (ida e volta, portão de 2 s), `disputa` (mesmo horário no mesmo instante), `sinal` (painel sem rede), `um` (um celular, rede cortada), `inicio` (aba "Simulação" e botão "Apresentar", lead e avulsa), `skins` (folha e painel nas 12 skins, clara e escura, em 390 px), `cls` (portão 0,1), `fps` (portão 45, CPU 4×; rode sozinho), `mensagens` (os dois lados, claro e escuro, 360/390/430, com teclado), `tres` (cliente, painel e quem paga; sequência em até 90 s), `zap` (aparelho simulado na rota real; `responder` em até 1 s), `telas` (Apresentar, /config, plano B), `pagamento` (toda skin) e `pesada` (100 mensagens, CPU 4×; rode sozinho) |
 | `scripts/qa-composicao.mjs` | **composição das DEMOS**, em toda skin que a declara | seção × formato × personalidade, acabamentos, páginas sorteadas com dados difíceis: texto cortado, coberto ou sumido, contraste lido do pixel, toque, primeira tela, botão sob o WhatsApp, fps e CLS |
+| `scripts/aceite-composicao.mjs` | **doze comércios da mesma personalidade**, criados pelo caminho real de salvar | nada reprova sozinho: monta a folha com a abertura e as duas seções seguintes de cada um, para olhar se dois parecem irmãos |
 | `scripts/qa-identica.mjs` | **demo sem composição**, contra outra árvore com build | HTML igual fora do `<style>` e página inteira igual pixel a pixel, nas 13 skins |
 
 Os outros são de recorte estreito e o nome já diz: `qa-aura.mjs`,

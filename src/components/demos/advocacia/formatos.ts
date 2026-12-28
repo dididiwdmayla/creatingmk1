@@ -23,6 +23,8 @@ export const ADVOCACIA_FORMATOS: ComposicaoDaSkin = {
         { id: "eixo", nome: "Tudo no eixo", como: "no eixo, com o nome entre filetes", tipo: "foto", peso: 2, fundo: "pagina", eixo: "centro", combina: ["nomes-curtos"], pede: { fotos: { hero: { moldura: "pe" } } } },
         { id: "assinatura", nome: "Nome gigante", como: "com o nome em letra gigante", tipo: "texto", peso: 3, fundo: "pagina", eixo: "esquerda", combina: ["sem-foto", "nomes-curtos"] },
         { id: "ficha", nome: "Ficha", como: "em ficha, com os dados à vista", tipo: "tabela", peso: 1, fundo: "pagina", eixo: "esquerda", densa: true, combina: ["nomes-longos"] },
+        { id: "placa", nome: "Placa de cor", como: "com o nome numa placa de cor", tipo: "citacao", peso: 3, fundo: "cor", eixo: "centro" },
+        { id: "ponta", nome: "Imagem de ponta a ponta", como: "com a imagem de ponta a ponta no alto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", pede: { fotos: { hero: { moldura: "deitada" } } } },
       ],
     },
     areas: {
@@ -141,7 +143,7 @@ export const ADVOCACIA_FORMATOS: ComposicaoDaSkin = {
     prefixo: "AD",
     versoes: [
       {
-        formatos: { hero: 4, areas: 4, escritorio: 4, metodo: 4, artigos: 4, duvidas: 4, contato: 4 },
+        formatos: { hero: 6, areas: 4, escritorio: 4, metodo: 4, artigos: 4, duvidas: 4, contato: 4 },
         acabamento: { canto: 3, divisoria: 4, rotulo: 4, botao: 3, moldura: 3 },
         ordens: 9,
       },

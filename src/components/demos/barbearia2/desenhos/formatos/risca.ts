@@ -42,6 +42,54 @@ export const RISCA_FORMATOS_CSS = [
   & > .bs-acoes { grid-area: 4 / 2; align-self: end; }
 }`),
 
+  formato("hero", "noite", `
+& { padding-bottom: 0; background: var(--d-accent-2); color: var(--d-accent-3); }
+& .bs-topo { color: inherit; }
+& .bs-foto-hero { flex: 1 1 14rem; }
+& .bs-linha::after { background: var(--d-accent-2); }
+.bs[data-cp]:not([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bs-hero[data-bs-f="noite"] .bs-botao { background: var(--d-bg); color: var(--d-text); }
+@media (min-width: 1000px) {
+  & .bs-foto-hero { margin: 0 -4rem calc(var(--d) * -.6) 0; grid-area: 1 / 1 / 6 / 2; clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
+  & { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  & .bs-topo { grid-area: 1 / 2; }
+  & > .bs-nome-caixa { grid-area: 2 / 2; }
+  & > .bs-hero-texto { grid-area: 3 / 2; }
+  & > .bs-acoes { grid-area: 4 / 2; }
+}`),
+  /* Com o traço na divisória, a abertura encosta à direita. */
+  `
+.bs[data-cp][data-bs-alinha="direita"] .bs-hero-texto { text-align: right; }
+.bs[data-cp][data-bs-alinha="direita"] .bs-hero-p { margin-left: auto; max-width: 24rem; }
+.bs[data-cp][data-bs-alinha="direita"] .bs-hero .bs-acoes { flex-direction: row-reverse; }
+@media (max-width: 999px) {
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero:is([data-bs-f="faixa"], [data-bs-f="foto-inteira"]) { padding-bottom: calc(var(--d) + 4.5rem); }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] { grid-template-columns: 41vw minmax(0, 1fr); }
+  .bs[data-cp-botao="sublinhado"][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] .bs-botao { font-size: .98rem; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] > .bs-hero-texto { grid-column: 2; margin: .9rem var(--goteira) 0 0; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] > .bs-acoes { grid-column: 2; flex-direction: column; align-items: flex-end; margin: 1.1rem var(--goteira) 0 0; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { grid-column: 1; clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%); }
+}
+`,
+  formato("hero", "tira", `
+@media (max-width: 999px) {
+  & { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr) 46vw; padding-bottom: calc(var(--d) + 1rem); }
+  & .bs-topo { grid-area: 1 / 1 / 2 / -1; }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / -1; }
+  & > .bs-hero-texto { grid-area: 3 / 1; margin-right: 0; align-self: start; }
+  & > .bs-acoes { grid-area: 4 / 1; margin-right: 0; flex-direction: column; align-items: flex-start; align-self: start; }
+  & .bs-foto-hero { grid-area: 3 / 2 / 5 / 3; min-height: 42svh; margin: .8rem 0 0; clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
+  .bs[data-cp]:not([data-cp-botao="sublinhado"]) .bs-hero[data-bs-f="tira"] .bs-botao { padding-inline: 1.3rem; }
+  .bs[data-cp-botao="sublinhado"] .bs-hero[data-bs-f="tira"] .bs-botao { font-size: 1.02rem; white-space: nowrap; }
+  & .bs-foto-hero[data-bs-padrao] img { object-position: 62% 40%; }
+}
+@media (min-width: 1000px) {
+  & { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .62fr); }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; }
+  & > .bs-hero-texto { grid-area: 3 / 1 / 4 / 3; }
+  & > .bs-acoes { grid-area: 4 / 1 / 5 / 3; }
+  & .bs-foto-hero { grid-area: 1 / 3 / 6 / 4; margin-left: -9rem; clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%); }
+}`),
+
   formato("manifesto", "escuro", `
 & { --fundo-s: var(--d-accent-2); --tinta-s: var(--d-accent-3); text-align: right; }
 & .bs-lide { max-width: 26rem; margin-left: auto; }`),

@@ -75,6 +75,7 @@ const LARGURA_NO_FORMATO: Record<string, string> = {
   "parede bs-foto-hero coluna": "(max-width: 900px) 45vw, 45vw",
   "parede bs-foto-hero foto-inteira": "100vw",
   "risca bs-foto-hero faixa": "100vw",
+  "risca bs-foto-hero tira": "(max-width: 999px) 75vw, 60vw",
   "lateral bs-foto-hero faixa": "(max-width: 900px) 60vw, 45vw",
   "lateral bs-foto-hero uma-coluna": "(max-width: 900px) 150vw, 105vh",
   "pedido bs-foto-hero espelho": "(max-width: 900px) 60vw, 50vw",

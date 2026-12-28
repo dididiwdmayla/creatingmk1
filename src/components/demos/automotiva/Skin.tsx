@@ -11,7 +11,7 @@ import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 
 import { AUTOMOTIVA_ACABAMENTO_CSS } from "./acabamento";
-import { ARTES, caminhoArte, DONA, FOTOS, larguraDaFoto, origemDaImagem, type SlotAutomotiva } from "./artes";
+import { ARTES, caminhoArte, DONA, FOTOS, larguraDaFoto, origemDaImagem, SEM_DONA, type SlotAutomotiva } from "./artes";
 import { atributosDaComposicao, AUTOMOTIVA_COMPOSICAO_CSS } from "./composicao";
 import { AUTOMOTIVA_FORMATOS } from "./formatos";
 import { LedEdges } from "./interactive/LedEdges";
@@ -127,7 +127,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
    * A foto da abertura só se funde à página na abertura para a qual foi feita.
    * Em outra, ou com moldura de fio, entra emoldurada, como a do cliente.
    */
-  const fundida = DONA[composicao.abertura] === arte && theme.composicao?.acabamento.moldura !== "fio";
+  const fundida = !SEM_DONA.has(composicao.abertura) && DONA[composicao.abertura] === arte && theme.composicao?.acabamento.moldura !== "fio";
   const abertura = fundida ? origemDaImagem(data.imagens.hero ?? "") : "cliente";
 
   /**

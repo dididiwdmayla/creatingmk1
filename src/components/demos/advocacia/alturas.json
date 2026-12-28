@@ -4,7 +4,9 @@
    "gravura": [936, 0],
    "eixo": [650, 0],
    "assinatura": [760, 0],
-   "ficha": [738, 0]
+   "ficha": [738, 0],
+   "placa": [958, 0],
+   "ponta": [653, 0]
   },
   "areas": {
    "grade": [479, 257],
@@ -14,31 +16,31 @@
   },
   "escritorio": {
    "lado": [1387, 0],
-   "moldura": [1613, 0],
+   "moldura": [1540, 0],
    "carta": [1425, 0],
    "quadro": [1086, 0]
   },
   "metodo": {
    "linha": [1802, 0],
-   "alternada": [2336, 0],
+   "alternada": [2273, 0],
    "numerais": [2163, 0],
    "colunas": [1457, 0]
   },
   "artigos": {
    "faixa": [1284, 0],
-   "estante": [1297, 0],
+   "estante": [1251, 0],
    "destaque": [1039, 0],
    "protocolo": [690, 0]
   },
   "duvidas": {
    "lateral": [910, 0],
-   "central": [1169, 0],
+   "central": [1073, 0],
    "aberta": [1804, 0],
    "colunas": [1163, 0]
   },
   "contato": {
    "dupla": [906, 0],
-   "cartao": [972, 0],
+   "cartao": [924, 0],
    "frase": [849, 0],
    "tarja": [643, 0]
   }
@@ -48,7 +50,9 @@
    "gravura": [936, 0],
    "eixo": [650, 0],
    "assinatura": [760, 0],
-   "ficha": [701, 0]
+   "ficha": [701, 0],
+   "placa": [958, 0],
+   "ponta": [653, 0]
   },
   "areas": {
    "grade": [507, 257],
@@ -58,31 +62,31 @@
   },
   "escritorio": {
    "lado": [1324, 0],
-   "moldura": [1499, 0],
+   "moldura": [1444, 0],
    "carta": [1354, 0],
    "quadro": [1044, 0]
   },
   "metodo": {
    "linha": [1858, 0],
-   "alternada": [2392, 0],
+   "alternada": [2295, 0],
    "numerais": [2164, 0],
    "colunas": [1488, 0]
   },
   "artigos": {
    "faixa": [1276, 0],
-   "estante": [1283, 0],
+   "estante": [1242, 0],
    "destaque": [1029, 0],
    "protocolo": [722, 0]
   },
   "duvidas": {
    "lateral": [903, 0],
-   "central": [1092, 0],
+   "central": [1008, 0],
    "aberta": [1767, 0],
    "colunas": [1161, 0]
   },
   "contato": {
    "dupla": [995, 0],
-   "cartao": [954, 0],
+   "cartao": [940, 0],
    "frase": [905, 0],
    "tarja": [643, 0]
   }
@@ -92,7 +96,9 @@
    "gravura": [909, 0],
    "eixo": [624, 0],
    "assinatura": [760, 0],
-   "ficha": [711, 0]
+   "ficha": [711, 0],
+   "placa": [958, 0],
+   "ponta": [627, 0]
   },
   "areas": {
    "grade": [507, 257],
@@ -102,31 +108,31 @@
   },
   "escritorio": {
    "lado": [1267, 0],
-   "moldura": [1471, 0],
+   "moldura": [1419, 0],
    "carta": [1328, 0],
    "quadro": [1017, 0]
   },
   "metodo": {
    "linha": [1825, 0],
-   "alternada": [2354, 0],
+   "alternada": [2295, 0],
    "numerais": [2181, 0],
    "colunas": [1513, 0]
   },
   "artigos": {
    "faixa": [1307, 0],
-   "estante": [1315, 0],
+   "estante": [1274, 0],
    "destaque": [1062, 0],
    "protocolo": [717, 0]
   },
   "duvidas": {
    "lateral": [935, 0],
-   "central": [1149, 0],
+   "central": [1097, 0],
    "aberta": [1829, 0],
    "colunas": [1190, 0]
   },
   "contato": {
    "dupla": [962, 0],
-   "cartao": [954, 0],
+   "cartao": [907, 0],
    "frase": [905, 0],
    "tarja": [643, 0]
   }
@@ -136,7 +142,9 @@
    "gravura": [909, 0],
    "eixo": [624, 0],
    "assinatura": [760, 0],
-   "ficha": [676, 0]
+   "ficha": [676, 0],
+   "placa": [958, 0],
+   "ponta": [627, 0]
   },
   "areas": {
    "grade": [403, 257],
@@ -146,31 +154,31 @@
   },
   "escritorio": {
    "lado": [1084, 0],
-   "moldura": [1284, 0],
+   "moldura": [1236, 0],
    "carta": [1128, 0],
    "quadro": [843, 0]
   },
   "metodo": {
    "linha": [1252, 0],
-   "alternada": [1859, 0],
+   "alternada": [1822, 0],
    "numerais": [1505, 0],
    "colunas": [1039, 0]
   },
   "artigos": {
    "faixa": [1139, 0],
-   "estante": [1179, 0],
+   "estante": [1104, 0],
    "destaque": [924, 0],
    "protocolo": [613, 0]
   },
   "duvidas": {
    "lateral": [799, 0],
-   "central": [978, 0],
+   "central": [933, 0],
    "aberta": [1693, 0],
    "colunas": [1057, 0]
   },
   "contato": {
    "dupla": [830, 0],
-   "cartao": [857, 0],
+   "cartao": [849, 0],
    "frase": [729, 0],
    "tarja": [595, 0]
   }

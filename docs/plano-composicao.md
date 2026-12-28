@@ -70,6 +70,11 @@ As oito do pedido, em `regras.ts`, uma função por regra. Nota: 50% encaixe com
 o comércio, 25% ritmo, 25% novidade. Distância: abertura 3, ponto alto 2,
 acabamento 2 (repartido entre os cinco eixos), cada outra seção 1.
 
+Somado no aceite (ver "Registro das rodadas"): metade da novidade é a
+distância e metade o **frescor do rosto**, que mede há quantas demos a abertura
+e as duas seções seguintes não aparecem. E a abertura não só foge das duas
+últimas: dá a volta em dois terços das que a personalidade tem antes de repetir.
+
 ## Riscos
 
 - `aplicarTema` tem dois `return` cedo: a composição entra depois, em função
@@ -89,7 +94,29 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
 
 ## Registro das rodadas
 
-(preenchido ao longo do trabalho)
+Doze comércios inventados por skin, na mesma personalidade, criados um atrás
+do outro pelo POST da avulsa (`scripts/aceite-composicao.mjs`). Personalidades:
+Acervo, Aquarela, Faixa e Risca.
+
+**Rodada 1. Não passou em nenhuma das quatro.** Com quatro aberturas por skin,
+de três a quatro das doze abriam igual, e a abertura é o que se vê lado a lado.
+Na barbearia, a galeria em tira saiu em 9 de 12: a nota premiava o encaixe e o
+resto não pesava.
+
+**Rodada 2. O que mudou:** oito aberturas novas, duas por skin, desenhadas para
+não se confundirem com as que havia (placa de cor e imagem de ponta a ponta na
+advocacia; tela inteira de cor e discos de tinta na tatuagem; bloco de cor e
+nome de pé na automotiva; nome no escuro e foto em tira na barbearia). A
+novidade passou a olhar também há quantas demos aquele começo não aparece. No
+caminho caíram defeitos: contraste entre 4,0 e 4,4 na automotiva com cor de
+letreiro, botão de contorno que saía cheio sobre bloco de cor.
+Resultado: automotiva e barbearia quase lá; advocacia abria com `gravura`,
+`eixo` e `assinatura` três vezes cada, e nunca com a imagem de ponta a ponta.
+
+**Rodada 3. O que mudou:** a abertura dá a volta em dois terços das que a
+personalidade tem antes de repetir. As duas aberturas novas da advocacia
+deixaram de depender de o comércio ter ou não foto. O nome de uma palavra na
+tela de cor da tatuagem encostava na borda e ganhou folga.
 
 ## Encaixe (item 2)
 

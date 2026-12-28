@@ -156,9 +156,13 @@ const RABISCOS_ARTISTA = [
 ];
 
 /** A Aquarela sempre usa duas linhas — composição, não conteúdo novo. */
-function nomeDaAbertura(nome: string, abertura: string): string {
-  if (abertura !== "mancha") return quebrarTitulo(nome);
+function nomeDaAbertura(nome: string, abertura: string, composta: boolean): string {
   const palavras = nome.trim().split(/\s+/);
+  // Na tela inteira de cor, uma palavra por linha: é ela que dá o tamanho.
+  if (abertura === "banho" && palavras.length <= 3) return palavras.join("\n");
+  // Nome com hífen, idem: "Beija-Flor" não pode partir no meio.
+  if (composta && nome.includes("-") && palavras.length === 2) return palavras.join("\n");
+  if (abertura !== "mancha") return quebrarTitulo(nome);
   if (palavras.length < 2) return palavras[0] ?? "";
   const corte = Math.ceil(palavras.length / 2);
   return `${palavras.slice(0, corte).join(" ")}\n${palavras.slice(corte).join(" ")}`;
@@ -374,7 +378,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
               <span className="pv-hero-arco pv-hero-arco-b" aria-hidden="true" />
               <span className="pv-hero-arco pv-hero-arco-c" aria-hidden="true" />
               <SplashTitle
-                texto={nomeDaAbertura(data.nome, composicao.abertura)}
+                texto={nomeDaAbertura(data.nome, composicao.abertura, Boolean(theme.composicao))}
                 slot="nome"
                 as="h1"
                 accentCycle={pigmentos}

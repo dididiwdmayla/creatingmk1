@@ -19,6 +19,8 @@ export const PIGMENTO_FORMATOS: ComposicaoDaSkin = {
         { id: "sobreposicao", nome: "Nome com decalque", como: "com o nome e o decalque dele atrás", tipo: "texto", peso: 2, fundo: "pagina", eixo: "esquerda" },
         { id: "cartela", nome: "Três faixas de cor", como: "com três faixas de cor em cima do nome", tipo: "grade", peso: 3, fundo: "pagina", eixo: "esquerda", combina: ["nomes-longos"] },
         { id: "medalhao", nome: "Nome em medalhão", como: "com o nome dentro de um medalhão", tipo: "citacao", peso: 3, fundo: "pagina", eixo: "centro", pede: { nomeMax: 24 }, combina: ["nomes-curtos"] },
+        { id: "banho", nome: "Tela inteira de cor", como: "com a tela inteira na cor do estúdio", tipo: "texto", peso: 3, fundo: "cor", eixo: "esquerda", combina: ["nomes-curtos"] },
+        { id: "discos", nome: "Três formas de tinta", como: "com três formas de tinta embaixo do nome", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda" },
       ],
     },
     manifesto: {
@@ -35,7 +37,7 @@ export const PIGMENTO_FORMATOS: ComposicaoDaSkin = {
       formatos: [
         { id: "mostruario", nome: "Cartões iguais", como: "em cartões iguais", tipo: "grade", peso: 1, fundo: "pagina", eixo: "esquerda", densa: true },
         { id: "bento", nome: "Um grande e os outros em volta", como: "com um grande e os outros em volta", tipo: "grade", peso: 3, fundo: "pagina", eixo: "esquerda" },
-        { id: "paleta", nome: "Discos de tinta", como: "em discos de tinta", tipo: "grade", peso: 2, fundo: "pagina", eixo: "centro" },
+        { id: "paleta", nome: "Três formas de tinta", como: "em discos de tinta", tipo: "grade", peso: 2, fundo: "pagina", eixo: "centro" },
         { id: "baralho", nome: "Cartas sobrepostas", como: "em cartas sobrepostas", tipo: "texto", peso: 2, fundo: "pagina", eixo: "esquerda", fonte: "manuscrita" },
       ],
     },
@@ -176,7 +178,7 @@ export const PIGMENTO_FORMATOS: ComposicaoDaSkin = {
     prefixo: "PV",
     versoes: [
       {
-        formatos: { hero: 4, manifesto: 4, estilos: 4, investimento: 4, portfolio: 4, artistas: 4, depoimentos: 4, processo: 4, faq: 4, agendar: 4, contato: 4 },
+        formatos: { hero: 6, manifesto: 4, estilos: 4, investimento: 4, portfolio: 4, artistas: 4, depoimentos: 4, processo: 4, faq: 4, agendar: 4, contato: 4 },
         acabamento: { canto: 3, divisoria: 4, rotulo: 4, botao: 3, moldura: 3 },
         ordens: 11,
       },

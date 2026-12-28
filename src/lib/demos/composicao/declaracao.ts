@@ -65,6 +65,22 @@ export function valoresAprovados(
   );
 }
 
+/** O lado do título na abertura: é do formato, salvo quando o acabamento o vira. */
+export function ladoDaAbertura(
+  decl: ComposicaoDaSkin,
+  personalidade: string,
+  composicao: Pick<Composicao, "formatos" | "acabamento">,
+): FormatoSecao["eixo"] | undefined {
+  const eixo = formatoDe(decl, ABERTURA, composicao.formatos[ABERTURA])?.eixo;
+  if (eixo !== "esquerda") return eixo;
+  for (const chave of EIXOS_ACABAMENTO) {
+    const valor = decl.acabamento[chave]?.find((v) => v.id === composicao.acabamento[chave]);
+    const lado = valor?.ladoDaAbertura?.[personalidade];
+    if (lado) return lado;
+  }
+  return eixo;
+}
+
 /** A direção pedida, ou a mais próxima que a skin aceita. */
 export function direcaoAceita(decl: ComposicaoDaSkin, direcao: Direcao | undefined): Direcao {
   const pedida = direcao ?? DIRECAO_PADRAO;

@@ -1,3 +1,5 @@
+import { AUTOMOTIVA_ABERTURAS_CSS } from "./aberturas";
+
 /**
  * O acabamento da `automotiva-reflexo` (ver ./formatos.ts) e o que um formato
  * precisa para sair da personalidade que o desenhou. A matéria é lataria:
@@ -28,7 +30,10 @@ ${secao === "contato" ? "" : `${raiz}:is([data-cp-canto="suave"], [data-cp-canto
   })
   .join("");
 
-export const AUTOMOTIVA_ACABAMENTO_CSS = `
+export const AUTOMOTIVA_ACABAMENTO_CSS = `${AUTOMOTIVA_ABERTURAS_CSS}
+/* Texto suave sobre bloco de cor: mais perto da cor do texto, ou some com certas cores de site. */
+.ea[data-cp] { --cp-suave: color-mix(in srgb, var(--d-muted) 40%, var(--d-text)); }
+.ea[data-cp] :is(.ea-processo, .ea-contato) { --d-muted: var(--cp-suave); }
 .ea[data-cp]:not([data-ea-arte="prancha"]) { --ea-fio: 1px solid color-mix(in srgb, var(--d-text) 34%, var(--d-bg)); }
 .ea[data-cp] { --cp-raio: 0px; --cp-raio-botao: var(--d-radius); --ea-col-preco: 130px; }
 .ea[data-cp][data-ea-arte="farol"] { --ea-col-preco: 178px; }
@@ -65,6 +70,7 @@ export const AUTOMOTIVA_ACABAMENTO_CSS = `
   .ea[data-cp-moldura="fio"][data-ea-abertura] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { height: clamp(150px, 22svh, 260px); }
   .ea[data-cp-moldura="fio"][data-ea-abertura="prancheta"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { height: clamp(140px, 19svh, 240px); }
   .ea[data-cp]:not([data-ea-arte="faixa"])[data-ea-abertura="pista"] .ea-hero { padding-bottom: 28px; }
+  .ea[data-cp]:is([data-ea-abertura="lente"], [data-ea-abertura="vertical"], [data-ea-abertura="bloco"]) .ea-hero { padding-bottom: 30px; }
   .ea[data-cp][data-ea-abertura="pista"] .ea-hero[data-ea-foto] .ea-partes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding-right: var(--ea-margem); }
   .ea[data-cp][data-ea-abertura="lente"] .ea-moldura[data-ea-slot="hero"] { height: min(84vw, 36svh); }
   .ea[data-cp][data-ea-abertura="lente"] h1 { padding-block: 22px 12px; }
@@ -160,7 +166,7 @@ ${emQuadro}
 .ea[data-cp-botao][data-ea-contato="carimbo"] .ea-contato { --cp-tinta: var(--d-bg); }
 .ea[data-cp-botao="contorno"] :is(.ea-hero, .ea-contato) .ea-botao { border: 3px solid var(--cp-tinta); background: transparent; color: var(--cp-tinta); }
 .ea[data-cp-botao="contorno"] :is(.ea-hero, .ea-contato) .ea-botao:hover { background: var(--cp-tinta); color: var(--d-bg); }
-.ea[data-cp-botao="sublinhado"] :is(.ea-hero, .ea-contato) .ea-botao { justify-content: flex-start; padding: 12px 2px 9px; border: 0; border-bottom: 5px solid var(--cp-tinta); border-radius: 0; background: transparent; color: var(--cp-tinta); font-size: 20px; }
+.ea[data-cp-botao="sublinhado"] :is(.ea-hero, .ea-contato) .ea-botao { justify-content: flex-start; text-align: left; padding: 12px 2px 9px; border: 0; border-bottom: 5px solid var(--cp-tinta); border-radius: 0; background: transparent; color: var(--cp-tinta); font-size: 20px; }
 .ea[data-cp-botao="sublinhado"] :is(.ea-hero, .ea-contato) .ea-botao::after { content: "→" / ""; margin-left: auto; padding-left: .6em; }
 .ea[data-cp-botao="sublinhado"][data-ea-abertura] .ea-hero-fala .ea-botao { width: auto; }
 .ea[data-cp-botao="sublinhado"][data-ea-contato="carimbo"] .ea-contato .ea-botao { margin-inline: 20px; }

@@ -35,8 +35,9 @@ const RAMOS = {
     nomes: ["Prado Advocacia", "Lima & Sartori", "Helena Vidal", "Escritório Fontes Machado", "Barreto", "Nogueira e Paz Advogados", "Teles Cardoso", "Marta Ferraz Direito de Família", "Quintana", "Souza Brandão Advocacia", "Ivo Rezende", "Castro Leal"],
     // O template é por assunto: áreas, sem preço.
     servicos: [],
-    abertura: { hero: f("advocacia", "hero") },
-    resto: { escritorio: f("advocacia", "escritorio") },
+    // Fachada e sala: o que um escritório manda quando manda alguma foto.
+    abertura: { hero: f("imobiliaria", "imovel-2", "imovel-5", "imovel-4") },
+    resto: { escritorio: f("imobiliaria", "imovel-3", "imovel-4") },
   },
   "tatuagem-pigmento-vivo": {
     preset: "aquarela",
@@ -58,7 +59,7 @@ const RAMOS = {
     nomes: ["Barbearia do Zeca", "Navalha 12", "Seu Antônio", "Corte Certo Barbearia", "Moura", "Barba & Prosa", "Studio Nogueira", "Ponta Grossa Barber", "Oito", "Barbearia Santa Rita", "Vila Rica", "Tesoura de Ouro"],
     servicos: ["Corte", "Barba", "Corte e barba", "Degradê", "Pezinho", "Sobrancelha", "Platinado", "Corte infantil", "Hidratação", "Selagem", "Barba com toalha quente", "Coloração", "Relaxamento", "Dia do noivo"],
     precos: [45, 35, 70, 50, 15, 20, 120, 40, 60, 90, 45, 80, 100, 250],
-    abertura: { hero: [...f("barbearia", "hero"), ...f("barbearia3", "hero")] },
+    abertura: { hero: [...f("barbearia", "hero"), ...f("barbearia3", "hero", "servicos", "casa"), ...f("barbearia", "servicos")] },
     resto: {
       "galeria-1": f("barbearia", "servicos", "agendamento-rapido"), "galeria-2": f("barbearia3", "servicos"), "galeria-3": f("barbearia3", "agendamento-rapido"),
       "equipe-1": f("barbearia", "equipe-1", "equipe-3"), "equipe-2": f("barbearia3", "equipe-2", "equipe-1"), casa: f("barbearia3", "casa"),
@@ -137,10 +138,15 @@ try {
         const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
         const page = await ctx.newPage();
         await page.goto(`${base}/demo/avulsa/${d.id}`, { waitUntil: "load" });
-        await page.addStyleTag({ content: "a[href*='wa.me'][class*=fixed],[data-selo-visita]{display:none!important}" });
+        await page.addStyleTag({ content: ".d-zap,[data-selo-visita]{display:none!important}" });
         const h = await page.evaluate(() => document.documentElement.scrollHeight);
         for (let y = 0; y < h; y += 700) { await page.evaluate((t) => scrollTo(0, t), y); await page.waitForTimeout(30); }
-        await page.evaluate(() => scrollTo(0, 0));
+        await page.evaluate(() => {
+          scrollTo(0, 0);
+          for (const foto of document.images) foto.loading = "eager";
+        });
+        await page.waitForFunction(() => [...document.images].every((f) => f.complete && f.naturalWidth > 0), null, { timeout: 15000 }).catch(() => console.log(`   ${ramo.nomes[i]}: foto que não carregou`));
+        await page.evaluate(() => Promise.all([...document.images].map((f) => f.decode().catch(() => {}))));
         await page.waitForTimeout(250);
         const fim = await page.evaluate((quantas) => {
           const secoes = [...document.querySelectorAll("[data-d-secao]")];

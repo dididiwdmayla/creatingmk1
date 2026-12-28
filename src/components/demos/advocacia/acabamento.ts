@@ -1,10 +1,12 @@
+import { ADVOCACIA_ABERTURAS_CSS } from "./aberturas";
+
 /**
  * O acabamento da `advocacia-acervo`: cinco decisões que valem da abertura ao
  * rodapé (ver ./formatos.ts). A matéria é papel: filete, etiqueta de arquivo,
  * passe-partout. Só entra na página com composição; sem ela, nenhum destes
  * seletores casa.
  */
-export const ADVOCACIA_ACABAMENTO_CSS = `
+export const ADVOCACIA_ACABAMENTO_CSS = `${ADVOCACIA_ABERTURAS_CSS}
 /* Consertos que só valem com composição: a demo que já existe não muda. */
 .ad[data-cp] .ad-nav-marca { min-width: 44px; min-height: 44px; margin-block: -10px; }
 /* Nome comprido no alto: duas linhas em corpo menor, nunca reticências. */
@@ -118,6 +120,7 @@ export const ADVOCACIA_ACABAMENTO_CSS = `
 .ad[data-cp-moldura="fio"] .ad-slot-hero:not([data-ad-foto]) { margin: 0 14px 14px 0; padding: 26px 26px 0; }
 .ad[data-cp-moldura="fio"] .ad-slot-hero[data-ad-foto] { margin: 0 14px 14px 0; }
 .ad[data-cp-moldura="fio"] .ad-slot-hero .ad-gravura { opacity: 1; }
+@media (max-width: 899px) { .ad[data-cp-moldura="fio"][data-ad-abertura="gravura"] .ad-slot-hero .ad-gravura { height: min(380px, 92vw); } }
 .ad[data-cp-moldura="fio"] .ad-slot-escritorio { width: fit-content; margin: 0 14px 14px 0; }
 .ad[data-cp-moldura="fio"] .ad-slot-escritorio[data-ad-foto] { width: calc(100% - 14px); }
 .ad[data-cp-moldura="fio"] .ad-slot-escritorio:not([data-ad-foto]) { padding: 22px 34px; }
@@ -126,7 +129,7 @@ export const ADVOCACIA_ACABAMENTO_CSS = `
 .ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio { width: auto; margin: 0; padding: 14px; }
 .ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio::before { inset: 16px 4px 4px 16px; }
 .ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio .ad-foto { inset: 8px 12px 12px 8px; width: calc(100% - 20px); height: calc(100% - 20px); }
-.ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio::after { display: none; }
+.ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio::after, .ad[data-cp-moldura="fio"][data-ad-escritorio="quadro"] .ad-slot-escritorio:not([data-ad-foto])::before { display: none; }
 .ad[data-cp-moldura="fio"][data-ad-abertura="eixo"] .ad-slot-hero[data-ad-foto] { border: 0; padding: 0; }
 .ad[data-cp-moldura="fio"][data-ad-abertura="assinatura"] .ad-slot-hero { overflow: visible; padding: 0; border: 0; margin: 14px 0 9px; }
 .ad[data-cp-moldura="fio"][data-ad-abertura="assinatura"] .ad-slot-hero::before { inset: 9px -9px -9px 9px; }

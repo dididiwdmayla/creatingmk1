@@ -21,6 +21,8 @@ export const AUTOMOTIVA_FORMATOS: ComposicaoDaSkin = {
         { id: "prancheta", nome: "Quadro", como: "em quadro, com nome, foto e dados em campos", tipo: "tabela", peso: 2, fundo: "pagina", eixo: "esquerda", densa: true, combina: ["nomes-curtos"], pede: { fotos: { hero: { moldura: "deitada" } } } },
         { id: "pista", nome: "Nome gigante e foto do lado", como: "com o nome em letra gigante e a foto do lado", tipo: "texto", peso: 3, fundo: "pagina", eixo: "esquerda", combina: ["nomes-curtos", "sem-foto"] },
         { id: "lente", nome: "Foto primeiro", como: "com a foto antes do nome", tipo: "foto", peso: 2, fundo: "pagina", eixo: "esquerda", combina: ["foto-propria", "nomes-longos"] },
+        { id: "bloco", nome: "Nome num bloco de cor", como: "com o nome num bloco de cor e a foto embaixo", tipo: "citacao", peso: 3, fundo: "cor", eixo: "esquerda", pede: { fotos: { hero: { moldura: "deitada" } } } },
+        { id: "vertical", nome: "Nome de pé, ao lado da foto", como: "com o nome de pé, ao lado da foto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", combina: ["foto-propria", "nomes-curtos"], pede: { nomeMax: 14, fotos: { hero: { moldura: "pe" } } } },
       ],
     },
     servicos: {
@@ -128,7 +130,7 @@ export const AUTOMOTIVA_FORMATOS: ComposicaoDaSkin = {
     prefixo: "AU",
     versoes: [
       {
-        formatos: { hero: 4, servicos: 4, resultado: 4, processo: 4, duvidas: 4, contato: 4 },
+        formatos: { hero: 6, servicos: 4, resultado: 4, processo: 4, duvidas: 4, contato: 4 },
         acabamento: { canto: 3, divisoria: 4, rotulo: 4, botao: 3, moldura: 3 },
         ordens: 9,
       },

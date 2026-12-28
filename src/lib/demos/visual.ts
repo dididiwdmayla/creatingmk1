@@ -1,7 +1,7 @@
 import {
   composicaoNoTema,
   fontesDaComposicao,
-  formatoDe,
+  ladoDaAbertura,
   normalizarComposicao,
   type Composicao,
 } from "./composicao";
@@ -52,8 +52,8 @@ export function resolverVisual(skin: SkinDefinition, escolhas: EscolhasVisuais):
   if (escolhas.tema?.raio) noTema.acabamento = { ...noTema.acabamento, canto: undefined };
   // O alinhamento do título é do FORMATO da abertura; o que a pessoa escolheu
   // na aba Tema vence.
-  const abertura = formatoDe(decl, "hero", composicao.formatos.hero);
-  const alinhamento = escolhas.tema?.heroTitulo?.alinhamento ?? abertura?.eixo;
+  const alinhamento =
+    escolhas.tema?.heroTitulo?.alinhamento ?? ladoDaAbertura(decl, base.id, composicao);
   const comComposicao: Theme = {
     ...base,
     composicao: noTema,

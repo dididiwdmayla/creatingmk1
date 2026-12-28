@@ -48,5 +48,7 @@ export function larguraDaPalavra(
     return letras.reduce((soma, c) => soma + (AVANCOS[arte][c.charCodeAt(0) - 32] ?? 100) / 100 + entre, 0);
   };
 
+  // De pé, o nome é uma linha só: vale ele inteiro ("n" é mais largo que o espaço).
+  if (abertura === "vertical") return Math.max(1.2, largura(nome.trim().replace(/\s+/g, "n"))) * FOLGA;
   return Math.max(0.5, ...texto.split(/\s+/).filter(Boolean).map(largura)) * FOLGA;
 }

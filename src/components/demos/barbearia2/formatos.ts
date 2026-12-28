@@ -34,6 +34,8 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
         { id: "faixa", nome: "Foto em faixa", como: "com a foto em faixa", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["risca", "lateral"], combina: ["nomes-curtos", "foto-propria"] },
         { id: "espelho", nome: "Foto à esquerda", como: "com a foto à esquerda", tipo: "foto", peso: 2, fundo: "pagina", eixo: "esquerda", de: ["lateral", "pedido"], pede: { nomeMax: 26, fotos: { hero: FOTO_EM_PE } } },
         { id: "uma-coluna", nome: "Uma foto só na coluna", como: "com uma foto só, de cima a baixo", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["lateral"], combina: ["foto-propria"], pede: { nomeMax: 26, fotos: { hero: FOTO_EM_PE } } },
+        { id: "noite", nome: "Nome no escuro", como: "com o nome no escuro", tipo: "citacao", peso: 3, fundo: "cor", eixo: "esquerda", de: ["risca"], combina: ["nomes-curtos"] },
+        { id: "tira", nome: "Foto numa tira ao lado", como: "com a foto numa tira ao lado do texto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["risca"], combina: ["foto-propria"], pede: { fotos: { hero: FOTO_EM_PE } } },
       ],
     },
     manifesto: {
@@ -140,7 +142,7 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
     ],
     divisoria: [
       { id: "fio", descricao: "Fio fino entre as seções (na Parede, a junta fica fina e preta)" },
-      { id: "traco", descricao: "Traço curto e grosso na cor do site", reprovado: { parede: "a parede não tem espaço entre peças para um traço" } },
+      { id: "traco", descricao: "Traço curto e grosso na cor do site", ladoDaAbertura: { risca: "direita" }, reprovado: { parede: "a parede não tem espaço entre peças para um traço" } },
       { id: "faixa", descricao: "Uma seção sim, uma não, em outro tom", reprovado: { parede: "o fundo da parede é só a junta" } },
       { id: "nenhuma", descricao: "Sem nada entre as seções (na Parede, peças coladas)", reprovado: { risca: "já é assim: o corte divide", pedido: "já é assim" } },
     ],
@@ -180,7 +182,7 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
     prefixo: "BS",
     versoes: [
       {
-        formatos: { hero: 9, manifesto: 7, servicos: 9, ritual: 7, galeria: 6, barbeiros: 5, agendamento: 6, contato: 6 },
+        formatos: { hero: 11, manifesto: 7, servicos: 9, ritual: 7, galeria: 6, barbeiros: 5, agendamento: 6, contato: 6 },
         acabamento: { canto: 3, divisoria: 4, rotulo: 3, botao: 3, moldura: 2 },
         ordens: 9,
       },

@@ -12,7 +12,14 @@ import {
   valoresAprovados,
 } from "./declaracao";
 import { nota } from "./nota";
-import { distanciaMinima, ehNova, impressaoDe, repeteAbertura } from "./novidade";
+import {
+  distanciaMinima,
+  ehNova,
+  frescor,
+  impressaoDe,
+  mesmaCara,
+  repeteAbertura,
+} from "./novidade";
 import {
   ALTURA_MAX,
   ALTURA_MIN,
@@ -248,17 +255,23 @@ export function compor(pedido: PedidoComposicao): ResultadoComposicao {
       candidata,
       dist,
       nova: ehNova(decl, impressao, historico),
-      repete: repeteAbertura(impressao, historico),
-      nota: nota(decl, candidata, fatos, direcao, dist),
+      repete: repeteAbertura(decl, impressao, historico),
+      cara: mesmaCara(decl, impressao, historico),
+      nota: nota(decl, candidata, fatos, direcao, (dist + frescor(decl, impressao, historico)) / 2),
     };
   });
-  const novas = avaliadas.filter((a) => a.nova);
-  const semRepetir = avaliadas.filter((a) => !a.repete);
+  const todasNovas = avaliadas.filter((a) => a.nova);
+  const menorCara = Math.min(...todasNovas.map((a) => a.cara));
+  const novas = todasNovas.filter((a) => a.cara === menorCara);
+  // Sem nenhuma nova, ainda vale a que repete menos: primeiro a abertura,
+  // depois a cara, e entre as que sobram a mais distante.
+  const pior = (a: (typeof avaliadas)[number]) => a.repete * 3 + a.cara;
   const melhor = novas.length
     ? novas.reduce((m, a) => (a.nota > m.nota ? a : m))
-    : (semRepetir.length ? semRepetir : avaliadas).reduce((m, a) =>
-        a.dist > m.dist || (a.dist === m.dist && a.nota > m.nota) ? a : m,
-      );
+    : avaliadas.reduce((m, a) => {
+        if (pior(a) !== pior(m)) return pior(a) < pior(m) ? a : m;
+        return a.dist > m.dist || (a.dist === m.dist && a.nota > m.nota) ? a : m;
+      });
 
   const { candidata } = melhor;
   return {

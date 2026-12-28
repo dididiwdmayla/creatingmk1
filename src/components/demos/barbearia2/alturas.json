@@ -3,7 +3,7 @@
   "hero": {
    "mosaico": [844, 0],
    "coluna": [844, 0],
-   "nome-antes": [844, 0],
+   "nome-antes": [898, 0],
    "foto-inteira": [844, 0]
   },
   "manifesto": {
@@ -48,7 +48,9 @@
   "hero": {
    "corte": [844, 0],
    "foto-inteira": [844, 0],
-   "faixa": [844, 0]
+   "faixa": [844, 0],
+   "noite": [844, 0],
+   "tira": [844, 0]
   },
   "manifesto": {
    "frase": [475, 0],

@@ -122,6 +122,8 @@ export interface ValorAcabamento {
   fonte?: string;
   reprovado?: Record<string, string>;
   direcoes?: readonly Direcao[];
+  /** Personalidade → lado do título na abertura que não é centralizada, neste valor. */
+  ladoDaAbertura?: Record<string, "direita">;
 }
 
 export interface SecaoComposicao {
@@ -222,4 +224,6 @@ export interface Impressao {
   acabamento: Acabamento;
   /** "seção:formato" do ponto alto, ou vazio. */
   alto: string;
+  /** As duas seções depois da abertura: com ela, o que se vê primeiro. */
+  rosto?: string[];
 }

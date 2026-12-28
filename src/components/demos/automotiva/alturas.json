@@ -4,7 +4,9 @@
    "palco": [822, 0],
    "prancheta": [785, 0],
    "pista": [739, 0],
-   "lente": [802, 0]
+   "lente": [802, 0],
+   "bloco": [825, 0],
+   "vertical": [784, 0]
   },
   "servicos": {
    "lista": [206, 150],
@@ -42,7 +44,9 @@
    "palco": [766, 0],
    "prancheta": [700, 0],
    "pista": [708, 0],
-   "lente": [797, 0]
+   "lente": [797, 0],
+   "bloco": [798, 0],
+   "vertical": [809, 0]
   },
   "servicos": {
    "lista": [230, 120],
@@ -80,7 +84,9 @@
    "palco": [780, 0],
    "prancheta": [758, 0],
    "pista": [730, 0],
-   "lente": [813, 0]
+   "lente": [813, 0],
+   "bloco": [812, 0],
+   "vertical": [784, 0]
   },
   "servicos": {
    "lista": [188, 162],
@@ -118,7 +124,9 @@
    "palco": [787, 0],
    "prancheta": [754, 0],
    "pista": [705, 0],
-   "lente": [768, 0]
+   "lente": [768, 0],
+   "bloco": [773, 0],
+   "vertical": [784, 0]
   },
   "servicos": {
    "lista": [308, 124],
