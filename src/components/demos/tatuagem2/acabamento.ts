@@ -29,9 +29,10 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 .pv[data-cp][data-pv-contato="colofao"] .pv-contato-nome { --cp-assina: clamp(3rem, 7vw, 6rem); }
 .pv[data-cp] header a[href="#topo"] { min-width: 0; line-height: 1.12; font-size: clamp(.95rem, calc(26rem / var(--cp-letras)), 1.5rem); }
 /* No tablet em pé, nome comprido e menu disputam a mesma linha: o menu cede. */
+.pv[data-cp] header .pv-nav-ponto { flex: none; }
+@media (min-width: 768px) { .pv[data-cp] header a[href="#topo"] { flex: 0 1 auto; min-width: min-content; margin-right: 16px; } }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .pv[data-cp] header a[href="#topo"] { flex: 0 1 auto; min-width: min-content; margin-right: 16px; font-size: clamp(.95rem, calc(22rem / var(--cp-letras)), 1.5rem); }
-  .pv[data-cp] header .pv-nav-ponto { flex: none; }
+  .pv[data-cp] header a[href="#topo"] { font-size: clamp(.95rem, calc(22rem / var(--cp-letras)), 1.5rem); }
   .pv[data-cp] header nav { gap: 12px; font-size: .75rem; line-height: 1.3; }
   .pv[data-cp] header nav > :is(a, .d-nav-cta) { min-width: min-content; overflow-wrap: normal; hyphens: none; }
   .pv[data-cp] header nav .d-nav-cta { padding-inline: 12px; }

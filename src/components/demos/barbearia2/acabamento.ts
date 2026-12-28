@@ -123,7 +123,8 @@ ${valor("rotulo", "traco", `
 ${valor("botao", "contorno", `& .bs-botao { border: 3px solid currentColor; background: none; color: inherit; }`)}
 ${valor("botao", "sublinhado", `
 & .bs-botao { justify-content: flex-start; padding-inline: 0; border-bottom: 6px solid var(--d-accent-2); border-radius: 0; background: none; color: inherit; font-family: var(--d-display); font-size: 1.5rem; font-weight: 400; text-align: left; }
-& .bs-agendamento[data-bs-f="cor"] .bs-botao { border-color: currentColor; }`)}
+& .bs-agendamento[data-bs-f="cor"] .bs-botao { border-color: currentColor; }
+@media (max-width: 420px) { & .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"], [data-bs-f="uma-coluna"]) .bs-botao { padding-inline: 0; font-size: 1.22rem; white-space: nowrap; } }`)}
 ${valor("moldura", "fio", `
 & .bs-quadro::after { content: ""; position: absolute; inset: 10px; border: 3px solid var(--d-accent-2); pointer-events: none; }
 & .bs-contato .bs-lado::after { height: auto; }`)}

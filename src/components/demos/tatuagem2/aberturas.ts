@@ -52,6 +52,11 @@ ${discos}[data-cp-canto="suave"] :is(.pv-hero-mancha, .pv-hero-mancha .d-blob) {
 
 @media (min-width: 48rem) {
   ${banho} .pv-hero { padding-block: 8rem 5rem; }
+  /* Nome comprido cede no corpo da letra, e não na altura da tela. */
+  ${banho}[data-cp-nome="longo"] .pv-hero .pv-hero-nome-caixa { --cp-hero: calc(min(8vw, 13svh, var(--cp-coluna) / (var(--cp-palavra) * var(--pv-letra) * 1.14)) * var(--d-hero-escala)); }
+  .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero { padding-top: 34svh; }
+  .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero-mancha { height: 34svh; }
+  .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero-nome-caixa { --cp-hero: calc(min(7vw, 11svh, var(--cp-coluna) / (var(--cp-palavra) * var(--pv-letra))) * var(--d-hero-escala)); }
   /* Medida em vw empurra o nome para fora da tela larga: aqui quem manda é a altura. */
   ${solta}[data-cp-canto="reto"] .pv-hero { padding-block: 8.5rem 5rem; }
   ${solta}[data-cp-canto="suave"] .pv-hero { padding-block: 7rem 5.5rem; }
