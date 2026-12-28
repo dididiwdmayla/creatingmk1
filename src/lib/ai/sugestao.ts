@@ -2,7 +2,8 @@ import { reserveQuota, type UsageCounts } from "@/lib/costs";
 import { fontesPorPapel } from "@/lib/demos/fontes";
 import { idiomaEfetivoDemo } from "@/lib/demos/idioma";
 import { HEX_RE } from "@/lib/demos/tema";
-import { temaCalibrado } from "@/lib/demos/variantes";
+import { agendaPeloSite, type ModoAgenda } from "@/lib/demos/agendaPor";
+import { comTextosDoSite, temaCalibrado } from "@/lib/demos/variantes";
 import {
   ANIMACOES,
   type Animacao,
@@ -15,7 +16,7 @@ import { IDIOMA_PADRAO, idiomaLabel } from "@/lib/idioma";
 import type { Lead } from "@/lib/leads/types";
 import { type CtxIA, reserveQuotaOptsIA } from "./ctx";
 import { AiError, gerarJson } from "./gemini";
-import { linhasRegrasSugestao } from "./regrasTexto";
+import { linhasAgendaNoSite, linhasRegrasSugestao } from "./regrasTexto";
 import { NIVEL_IA_PADRAO, type NivelIA } from "./nivel";
 
 /**
@@ -687,12 +688,17 @@ function montarPromptSugestaoLancheria(
  * Skins de tema calibrado vão pro ramo próprio, `montarPromptSugestaoLancheria`.
  */
 export function montarPromptSugestao(
-  skin: SkinDefinition,
+  daSkin: SkinDefinition,
   lead: Lead,
   nivel: NivelIA = NIVEL_IA_PADRAO,
   idioma: string = IDIOMA_PADRAO,
+  agendaPor?: ModoAgenda,
 ): string {
-  if (temaCalibrado(skin)) return montarPromptSugestaoLancheria(skin, lead, nivel, idioma);
+  if (temaCalibrado(daSkin)) return montarPromptSugestaoLancheria(daSkin, lead, nivel, idioma);
+  // Os exemplos que o modelo reescreve são os da versão em uso.
+  const skin = agendaPeloSite(agendaPor)
+    ? { ...daSkin, demoDataExemplo: comTextosDoSite(daSkin.demoDataExemplo, daSkin.agenda?.[daSkin.themeDefault.id]) }
+    : daSkin;
 
   const nicho = lead.busca?.nicho?.trim() || skin.nicho;
   const rating = lead.detalhes?.rating;
@@ -796,6 +802,7 @@ export function montarPromptSugestao(
       .join(", ")}`,
     `- animacao: ${ANIMACOES.map((valor) => `"${valor}"`).join(", ")} (quanto o site se move).`,
     ...linhasTextos,
+    ...(nivel === "toque-leve" ? [] : linhasAgendaNoSite(agendaPor)),
     ...linhasRegrasSugestao(skin),
   ].join("\n");
 }
@@ -1216,9 +1223,11 @@ export async function gerarSugestaoDemo(
    * "Idioma da IA na demo". Default pt-BR.
    */
   idiomaEscolhido?: string,
+  /** Como o cliente agenda, escolhido agora no editor. Ausente: o que a demo tem gravado. */
+  agendaPor: ModoAgenda | undefined = lead.demo?.agendaPor,
 ): Promise<SugestaoDemo> {
   const idioma = idiomaEscolhido ?? idiomaEfetivoDemo(lead);
-  const prompt = montarPromptSugestao(skin, lead, nivel, idioma);
+  const prompt = montarPromptSugestao(skin, lead, nivel, idioma, agendaPor);
   const schema = schemaSugestao(skin, nivel, idioma);
 
   await reserveQuota(db, "aiGeneration", caps, undefined, reserveQuotaOptsIA(ctx));

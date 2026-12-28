@@ -4,6 +4,7 @@ import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { agendaPeloSite } from "@/lib/demos/agendaPor";
 import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
@@ -577,7 +578,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: Skin
               )}
             </div>
             <div className="pf-envio">
-              <p className="pf-envio-rotulo">{f.suaMensagem}</p>
+              <p className="pf-envio-rotulo">{agendaPeloSite(agenda?.modo) ? f.seuPedido : f.suaMensagem}</p>
               <MensagemDoPedido />
               {botao("pedido")}
             </div>

@@ -6,7 +6,7 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 
 - [x] 1. A escolha (campo, editor, Config, Apresentar)
 - [x] 2. Cada botão faz o que diz (classe na origem)
-- [ ] 3. Os textos acompanham
+- [x] 3. Os textos acompanham
 - [ ] 4. Na página pública
 - [ ] 5. A agenda à vista
 - [ ] 6. Na apresentação
@@ -46,6 +46,8 @@ Demo sem o módulo de conversa: o botão de WhatsApp cai na ferramenta do site, 
 **Horário que se mostra ao público.** Só o real do lead ou o digitado na aba Simulação. O padrão do ramo é suposição: serve à apresentação, nunca a um cliente de verdade. Sem horário conhecido não há agenda à vista, e a folha pergunta o dia e o período sem dizer que há vaga.
 
 **Ao vivo.** A troca no painel do dono é um ajuste da sessão (`site/ajustar`), entra na assinatura da página, e a página se refaz pelo caminho que "Meu site" já usa. Trocar na janela Apresentar grava na demo e ajusta a sessão aberta.
+
+**Textos.** A versão "site" de cada personalidade mora em `src/components/demos/<skin>/agenda.ts`, ao lado de `botoesZap`: só o que muda, por seção e por posição do item. É camada de exemplo, então vale para quem não editou. Em outro idioma, a demo traduzida guarda a tradução como texto escrito: a troca de modo não mexe nela, e o editor avisa ao lado do campo que ainda diz WhatsApp. A IA (sugestão e tradução) parte da versão em uso e recebe a instrução de não mandar escrever. O que não tem campo no editor (rótulos do petshop) acompanha o modo nos sete idiomas.
 
 ## Classe de cada botão
 

@@ -78,7 +78,8 @@ describe.each(TEMAS)("estetica-estudio-nove / %s", (id, theme) => {
   });
 
   it("a cópia não promete resultado e serve para quem atende só ou com equipe", () => {
-    const texto = JSON.stringify(exemploDaSkin(skin, id));
+    // Nas duas versões: a de sempre e a de quem agenda pelo site.
+    const texto = JSON.stringify([exemploDaSkin(skin, id), exemploDaSkin(skin, id, undefined, "ambos")]);
     expect(texto).not.toMatch(/garant|milagr|rejuvenesc|\b[oa]s? melhor(es)?\b|resultado (certo|imediato)|gratuit|desconto/i);
     expect(texto).not.toMatch(/nossa equipe|nossos profissionais|\beu\b|\bminhas? /i);
   });

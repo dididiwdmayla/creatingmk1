@@ -20,6 +20,7 @@ export const ADVOCACIA_AGENDA: Record<string, AgendaDaVariante> = {
   beca: {
     abre: { "hero.cta": "triagem", "contato.cta": "triagem" },
     secoes: {
+      hero: { cta: "Contar sobre o caso" },
       contato: {
         texto: "Indique o assunto e o melhor horário para o retorno. O que for relatado é tratado com sigilo profissional.",
         cta: "Contar o assunto",

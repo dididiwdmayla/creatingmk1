@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { AiIndisponivelError, aiDisponivel, gerarSugestaoDemo } from "@/lib/ai";
 import { NIVEIS_IA, NIVEL_IA_PADRAO, nivelIaValido } from "@/lib/ai/nivel";
 import { loadConfig } from "@/lib/config";
+import { MODOS_AGENDA, modoAgendaValido } from "@/lib/demos/agendaPor";
 import { getSkin } from "@/lib/demos/registry";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
@@ -45,6 +46,10 @@ export async function POST(req: Request, { params }: Params) {
     // persistido/derivado do endereço do lead.
     const idioma = typeof body.idioma === "string" ? body.idioma : undefined;
 
+    if (body.agendaPor !== undefined && !modoAgendaValido(body.agendaPor)) {
+      throw new ValidationError([`agendaPor deve ser um de: ${MODOS_AGENDA.join(", ")}`]);
+    }
+
     const lead = await getLead(db, id);
     if (!lead) {
       throw new NotFoundError(`Lead "${id}" não encontrado.`);
@@ -64,6 +69,7 @@ export async function POST(req: Request, { params }: Params) {
         limites: usuario?.limites,
       },
       idioma,
+      modoAgendaValido(body.agendaPor) ? body.agendaPor : undefined,
     );
     return NextResponse.json({ sugestao });
   } catch (error) {

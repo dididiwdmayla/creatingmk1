@@ -128,6 +128,7 @@ export interface ClienteDemo {
     skinId: string,
     nivel: NivelIA,
     idioma?: string,
+    agendaPor?: ModoAgenda,
   ): Promise<{ sugestao: SugestaoDemo }>;
   traduzir(
     id: string,
@@ -199,7 +200,8 @@ const CLIENTE_LEAD: ClienteDemo = {
   montar: (registro, skin, patch, themeId, composicao, agendaPor) =>
     montarDemoData(exemploDaSkin(skin, themeId, composicao, agendaPor), leadDe(registro), patch, skin.id),
 
-  gerarSugestao: (id, skinId, nivel, idioma) => api.gerarSugestaoDemo(id, skinId, nivel, idioma),
+  gerarSugestao: (id, skinId, nivel, idioma, agendaPor) =>
+    api.gerarSugestaoDemo(id, skinId, nivel, idioma, agendaPor),
   traduzir: (id, skinId, idioma, dados) => api.traduzirDemo(id, skinId, idioma, dados),
 
   tokenLink: (registro) => envioVigente(registro.demo, "link")?.token,

@@ -31,7 +31,7 @@ function html(temaId: string, lead?: Lead, patch?: DemoDataPatch) {
 }
 
 /** Só o conteúdo de exemplo, em texto corrido. */
-const copia = (temaId: string) => JSON.stringify(exemploDaSkin(skin, temaId));
+const copia = (temaId: string) => JSON.stringify([exemploDaSkin(skin, temaId), exemploDaSkin(skin, temaId, undefined, "ambos")]);
 
 describe.each(TEMAS)("advocacia-acervo / %s", (id, theme) => {
   it("lead sem identidade: nenhum literal fictício do material bruto", () => {

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
+import { agendaPeloSite } from "@/lib/demos/agendaPor";
 import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 import { frasesDoPet, type Bicho, type EscolhaDoPet, type Porte } from "../frases";
@@ -23,6 +24,8 @@ interface Estado {
   /** Link com o que já foi escolhido; `servico` acrescenta o da linha tocada. */
   href: (servico?: number) => string;
   mensagem: string;
+  /** O que foi tocado, para mostrar a quem agenda pelo site. */
+  resumo: string;
   para: string;
   agenda?: AgendaNaSkin;
 }
@@ -67,6 +70,7 @@ export function ProvedorDoPedido({
       alternar: (i) => setMarcados((antes) => (antes.includes(i) ? antes.filter((x) => x !== i) : [...antes, i])),
       href: (servico) => telefone ?? linkDoWhatsapp(digitos, frases.mensagem(escolha(servico))),
       mensagem: frases.mensagem(escolha()),
+      resumo: frases.resumo(escolha()),
       para: frases.para({ bicho, porte }),
       agenda,
     };
@@ -141,7 +145,7 @@ export function MensagemDoPedido() {
   const pedido = useContext(Contexto);
   return (
     <p className="pf-mensagem" aria-live="polite">
-      {pedido?.mensagem}
+      {agendaPeloSite(pedido?.agenda?.modo) ? pedido?.resumo || "…" : pedido?.mensagem}
     </p>
   );
 }

@@ -66,12 +66,15 @@ function Campo({
   valor,
   onChange,
   area,
+  aviso,
 }: {
   slot: string;
   rotulo: string;
   valor: string;
   onChange: (valor: string) => void;
   area?: boolean;
+  /** Dito embaixo do campo. Nunca mexe no texto. */
+  aviso?: string;
 }) {
   return (
     <label className={LABEL_CLS}>
@@ -91,6 +94,11 @@ function Campo({
           onChange={(e) => onChange(e.target.value)}
           className={INPUT_CLS}
         />
+      )}
+      {aviso && (
+        <span role="note" className="text-[11px] text-warning">
+          {aviso}
+        </span>
       )}
     </label>
   );
@@ -194,6 +202,7 @@ export function PainelConteudo({
   atualizar,
   idioma,
   moeda,
+  avisoDoTexto,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
@@ -202,6 +211,8 @@ export function PainelConteudo({
   atualizar: Atualizar;
   idioma?: string;
   moeda?: string;
+  /** O que dizer ao lado de um texto (ver `avisoDeWhatsapp`, em lib/demos/agendaNaPagina.ts). */
+  avisoDoTexto?: (slot: string, valor: string | undefined) => string | undefined;
 }) {
   if (dados.lancheria) return <PainelLancheria dados={dados} atualizar={atualizar} />;
   const setSecaoCampo = (id: string, campo: string, valor: string) =>
@@ -238,6 +249,7 @@ export function PainelConteudo({
             slot={chave}
             rotulo={rotulo}
             valor={dados[chave] ?? ""}
+            aviso={chave === "slogan" ? avisoDoTexto?.(chave, dados.slogan) : undefined}
             onChange={(valor) => atualizar((d) => ({ ...d, [chave]: valor }))}
           />
         ))}
@@ -448,6 +460,7 @@ export function PainelConteudo({
                   slot={`secoes.${def.id}.${chave}`}
                   rotulo={rotulo}
                   valor={secao?.[chave] ?? ""}
+                  aviso={avisoDoTexto?.(`secoes.${def.id}.${chave}`, secao?.[chave] ?? "")}
                   // Título principal (hero): aceita quebra de linha — as
                   // skins renderizam com white-space respeitado (ver
                   // Skin.tsx de cada nicho).
@@ -474,6 +487,7 @@ export function PainelConteudo({
                       slot={`secoes.${def.id}.itens.${i}.${chave}`}
                       rotulo={rotulo}
                       valor={item[chave] ?? ""}
+                      aviso={avisoDoTexto?.(`secoes.${def.id}.itens.${i}.${chave}`, item[chave] ?? "")}
                       area={"area" in extra}
                       onChange={(valor) => setItem(def.id, i, chave, valor)}
                     />

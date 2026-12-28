@@ -31,6 +31,8 @@ export const MULTIMARCAS_AGENDA: Record<string, AgendaDaVariante> = {
   campo: {
     botoesZap: ["hero.ctaSecundaria", "avaliacao.cta", "contato.cta"],
     abre: { "simulador.cta": "proposta" },
-    secoes: { avaliacao: { cta: AVALIAR } },
+    secoes: {
+      avaliacao: { texto: "Traga a sua e saia sabendo o valor da troca, sem compromisso.", cta: AVALIAR },
+    },
   },
 };

@@ -4,7 +4,7 @@ const CONTATO = ["contato.cta"];
 /** A dúvida de saúde continua sendo assunto de conversa, antes do atendimento. */
 const DUVIDAS = {
   itens: {
-    0: { texto: "A avaliação acontece no início do primeiro horário. Casos específicos podem ser conversados com a equipe antes do agendamento." },
+    0: { texto: "A avaliação acontece no início do primeiro horário. Casos específicos podem ser conversados antes do agendamento." },
   },
 };
 

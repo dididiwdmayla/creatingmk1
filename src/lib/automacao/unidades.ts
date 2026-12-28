@@ -114,7 +114,7 @@ async function textoPorIA(
       contarChamada: () => {
         chamadas += 1;
       },
-    });
+    }, undefined, demo.agendaPor);
     const exemplo = exemploDaSkin(skin, demo.themeId, demo.composicao, demo.agendaPor);
     const base = montarDemoData(exemplo, lead, undefined, skin.id);
     const efetivo = montarDemoData(exemplo, lead, demo.dados, skin.id);

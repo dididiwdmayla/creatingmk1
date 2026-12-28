@@ -14,6 +14,7 @@ import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
 import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
 import { EscolhaAgenda } from "@/components/demos/EscolhaAgenda";
+import { avisoDeWhatsapp } from "@/lib/demos/agendaNaPagina";
 import { MODO_AGENDA_PADRAO, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao } from "@/lib/demos/composicao";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
@@ -517,7 +518,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     iaAutoDisparadaRef.current = true;
     setMostrarIA(true);
     setGerandoIA(true);
-    gerar(registro.id, skinId, nivelIA, idioma)
+    gerar(registro.id, skinId, nivelIA, idioma, agendaPor)
       .then(({ sugestao: nova }) => setSugestao(nova))
       .catch((error) =>
         setIaErro(error instanceof ApiError ? error.message : "Falha ao gerar sugestões."),
@@ -816,7 +817,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       /* preferência não salvou — não impede a geração desta vez. */
     });
     cliente
-      .gerarSugestao?.(id, skin.id, nivelIA, idioma)
+      .gerarSugestao?.(id, skin.id, nivelIA, idioma, agendaPor)
       .then(({ sugestao: nova }) => setSugestao(nova))
       .catch((error) =>
         setIaErro(error instanceof ApiError ? error.message : "Falha ao gerar sugestões."),
@@ -1094,6 +1095,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 atualizar={atualizar}
                 idioma={idioma}
                 moeda={moeda}
+                avisoDoTexto={(slot, valor) => avisoDeWhatsapp(skin, themeId, agendaPor, slot, valor)}
               />
             )}
             {aba === "imagens" && skin.themeDefault.lancheria && (

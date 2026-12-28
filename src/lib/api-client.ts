@@ -1094,10 +1094,10 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ nivel }),
     }),
-  gerarSugestaoDemo: (id: string, skinId: string, nivel: NivelIA, idioma?: string) =>
+  gerarSugestaoDemo: (id: string, skinId: string, nivel: NivelIA, idioma?: string, agendaPor?: ModoAgenda) =>
     request<{ sugestao: SugestaoDemo }>(`/api/leads/${id}/demo/sugestao`, {
       method: "POST",
-      body: JSON.stringify({ skinId, nivel, ...(idioma && { idioma }) }),
+      body: JSON.stringify({ skinId, nivel, ...(idioma && { idioma }), ...(agendaPor && { agendaPor }) }),
     }),
   /**
    * 4ª ação do botão de IA do editor: traduz o texto ATUAL do editor (não
