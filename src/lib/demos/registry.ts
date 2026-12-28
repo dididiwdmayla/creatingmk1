@@ -1,8 +1,11 @@
 import { idThemeAtual } from "./variantes";
 import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
+import { fontesAdvocacia } from "@/components/demos/advocacia/fontes";
+import { ADVOCACIA_FORMATOS, comporAdvocacia } from "@/components/demos/advocacia/formatos";
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
 import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { fontesAutomotivaReflexo } from "@/components/demos/automotiva/fontes";
+import { AUTOMOTIVA_FORMATOS, comporAutomotiva } from "@/components/demos/automotiva/formatos";
 import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
 import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
@@ -344,6 +347,9 @@ export const SKINS: SkinDefinition[] = [
     themePresets: ADVOCACIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: ADVOCACIA_VARIANTES[0].exemplo,
     camposIdentidade: ["registroProfissional"],
+    composicao: ADVOCACIA_FORMATOS,
+    comporTema: comporAdvocacia,
+    fontesVariante: fontesAdvocacia,
     regrasTexto: ADVOCACIA_REGRAS_TEXTO,
     semPreco: true,
     secoes: ADVOCACIA_SECOES,
@@ -384,6 +390,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: AUTOMOTIVA_VARIANTES[0].theme,
     themePresets: AUTOMOTIVA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: AUTOMOTIVA_VARIANTES[0].exemplo,
+    composicao: AUTOMOTIVA_FORMATOS,
+    comporTema: comporAutomotiva,
     secoes: AUTOMOTIVA_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.2 },
     thumbnail: "/demos/automotiva/thumb.svg",

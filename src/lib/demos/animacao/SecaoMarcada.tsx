@@ -24,14 +24,17 @@ import type { ReactNode } from "react";
 export function SecaoMarcada({
   id,
   animada,
+  marcas,
   children,
 }: {
   id: string;
   animada: boolean;
+  /** Eixo e faixa da composição (ver `marcasDasSecoes`, em ../composicao). Sem ela, nada. */
+  marcas?: Record<`data-cp-${string}`, string>;
   children: ReactNode;
 }) {
   return (
-    <div data-d-secao={id} data-d-secao-anim={animada ? "1" : "0"}>
+    <div data-d-secao={id} data-d-secao-anim={animada ? "1" : "0"} {...marcas}>
       {children}
     </div>
   );

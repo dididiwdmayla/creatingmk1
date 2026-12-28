@@ -40,6 +40,33 @@ export const LARGURAS: Record<Arte, Record<SlotAutomotiva, string>> = {
   gota: { hero: "(min-width: 900px) 60vw, 100vw", pintura: "(min-width: 900px) 40vw, 82vw", roda: "(min-width: 900px) 27vw, 50vw", interior: "(min-width: 900px) 23vw, 50vw" },
 };
 
+/** Que personalidade desenhou cada formato com foto: a largura declarada é a dele. */
+export const DONA: Record<AutomotivaComposicao["abertura"] | AutomotivaComposicao["resultado"], Arte> = {
+  palco: "farol", prancheta: "prancha", pista: "faixa", lente: "gota",
+  cena: "farol", pranchas: "prancha", triptico: "faixa", gotas: "gota",
+};
+
+/** Proporção (largura / altura) da caixa de cada formato, no celular e no computador. */
+const CAIXAS: Record<keyof typeof DONA, readonly [celular: number, computador: number]> = {
+  palco: [4 / 3, 2.4], prancheta: [4 / 3, 21 / 9], pista: [4 / 3, 4 / 5], lente: [1.2, 0.8],
+  cena: [4 / 3, 4 / 3], pranchas: [4 / 3, 4 / 3], triptico: [3 / 4, 3 / 4], gotas: [1, 1],
+};
+
+/**
+ * `sizes` do formato em uso. Foto mais larga que a caixa é cortada dos lados e
+ * precisa de mais pixels do que a caixa tem de largura.
+ */
+export function larguraDaFoto(arte: Arte, formato: keyof typeof DONA, slot: SlotAutomotiva, medidas: readonly [number, number]) {
+  const declarada = LARGURAS[DONA[formato]][slot];
+  if (DONA[formato] === arte) return declarada;
+  const [computador, celular] = declarada.replace("(min-width: 900px) ", "").split(", ");
+  const estica = (largura: string, caixa: number) => {
+    const fator = Math.round((medidas[0] / medidas[1] / caixa) * 100) / 100;
+    return fator > 1.05 ? `calc(${largura} * ${fator})` : largura;
+  };
+  return `(min-width: 900px) ${estica(computador, CAIXAS[formato][1])}, ${estica(celular, CAIXAS[formato][0])}`;
+}
+
 const PASTA = "/demos/automotiva/";
 
 /** De onde veio a imagem: a nossa foto, a nossa arte ou o arquivo do cliente. */

@@ -67,14 +67,18 @@ export function sinalVale(
   }
 }
 
-/** De 0 a 1. Sem sinal declarado, o formato é neutro. */
+/**
+ * De 0 a 1, com 0,5 de ponto neutro. Um sinal sozinho puxa pouco e vários
+ * puxam mais: senão "sem foto própria", que vale para quase toda demo, daria
+ * nota cheia ao mesmo desenho e a seção sairia sempre igual.
+ */
 export function encaixeDoFormato(
   secaoId: string,
   secao: SecaoComposicao | undefined,
   formato: FormatoSecao,
   fatos: Fatos,
 ): number {
-  if (!formato.combina?.length) return 0.5;
-  const valem = formato.combina.filter((s) => sinalVale(s, secaoId, secao, fatos)).length;
-  return valem / formato.combina.length;
+  const sinais = formato.combina ?? [];
+  const valem = sinais.filter((s) => sinalVale(s, secaoId, secao, fatos)).length;
+  return (valem + 0.5) / (sinais.length + 1);
 }

@@ -57,14 +57,41 @@ export function composicaoNoTema(composicao: Composicao): ComposicaoNoTema {
 }
 
 /** Fontes extras que os formatos em uso pedem (só elas são carregadas). */
-export function fontesDosFormatos(
+export function fontesDaComposicao(
   decl: ComposicaoDaSkin,
-  formatos: Record<string, string>,
+  { formatos, acabamento }: ComposicaoNoTema,
 ): string[] {
-  const fontes = Object.keys(decl.secoes).flatMap(
-    (secao) => formatoDe(decl, secao, formatos[secao])?.fonte ?? [],
+  const dosFormatos = Object.keys(decl.secoes).map(
+    (secao) => formatoDe(decl, secao, formatos[secao])?.fonte,
   );
-  return [...new Set(fontes)];
+  const doAcabamento = EIXOS_ACABAMENTO.map(
+    (eixo) => decl.acabamento[eixo]?.find((v) => v.id === acabamento[eixo])?.fonte,
+  );
+  return [...new Set([...dosFormatos, ...doAcabamento].filter((f) => f !== undefined))];
+}
+
+/**
+ * O que cada seção à vista leva no marcador (`SecaoMarcada`): eixo e fundo do
+ * formato, para a divisória cair no eixo do texto e não riscar bloco de cor, e
+ * a faixa de fundo alternado.
+ */
+export function marcasDasSecoes(
+  decl: ComposicaoDaSkin,
+  noTema: ComposicaoNoTema | undefined,
+  visiveis: readonly string[],
+): Record<string, Record<`data-cp-${string}`, string>> {
+  if (!noTema) return {};
+  const faixas = secoesComFaixa(decl, noTema, visiveis);
+  return Object.fromEntries(
+    visiveis.map((id) => [
+      id,
+      {
+        "data-cp-eixo": formatoDe(decl, id, noTema.formatos[id])?.eixo ?? "esquerda",
+        "data-cp-fundo": formatoDe(decl, id, noTema.formatos[id])?.fundo ?? "pagina",
+        ...(faixas.includes(id) && { "data-cp-faixa": "" }),
+      },
+    ]),
+  );
 }
 
 /** Espaços de imagem que os formatos em uso não mostram, e a seção de cada um. */
@@ -102,15 +129,22 @@ export function secoesComFaixa(
   return saida;
 }
 
-/** Atributos do acabamento na raiz da skin: `data-cp-canto="reto"`… Sem composição, nenhum. */
+/**
+ * Atributos na raiz da skin: `data-cp` (há composição) e o acabamento
+ * (`data-cp-canto="reto"`…). Sem composição, nenhum: é por eles que a folha
+ * conserta um formato sem tocar na demo que já existe.
+ */
 export function atributosDoAcabamento(
   noTema: ComposicaoNoTema | undefined,
-): Partial<Record<`data-cp-${EixoAcabamento}`, string>> {
+): Partial<Record<"data-cp" | `data-cp-${EixoAcabamento}`, string>> {
   if (!noTema) return {};
-  return Object.fromEntries(
-    EIXOS_ACABAMENTO.flatMap((eixo) => {
-      const valor = noTema.acabamento[eixo];
-      return valor ? [[`data-cp-${eixo}`, valor]] : [];
-    }),
-  );
+  return {
+    "data-cp": "",
+    ...Object.fromEntries(
+      EIXOS_ACABAMENTO.flatMap((eixo) => {
+        const valor = noTema.acabamento[eixo];
+        return valor ? [[`data-cp-${eixo}`, valor]] : [];
+      }),
+    ),
+  };
 }

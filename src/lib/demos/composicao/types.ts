@@ -116,6 +116,8 @@ export interface ValorAcabamento {
   id: string;
   /** O que ele é na matéria desta skin ("cartão de papel com canto de 3 px"). */
   descricao: string;
+  /** Fonte extra de que o valor precisa (o itálico verdadeiro da família, por exemplo). */
+  fonte?: string;
   reprovado?: Record<string, string>;
   direcoes?: readonly Direcao[];
 }

@@ -1,6 +1,8 @@
 import { larguraEm } from "@/components/demos/tatuagem/medidas";
 import type { AutomotivaComposicao, Theme } from "@/lib/demos/types";
 
+import { DONA } from "./artes";
+
 /**
  * Largura real das letras do nome no topo, em centésimos de `em`, para os
  * caracteres ASCII 32–126 (tabela `hmtx` do WOFF2 da variante, instanciado no
@@ -29,11 +31,16 @@ const FOLGA = 1.02;
  * título. Com a fonte trocada no editor, vale o pior caso das fontes curadas
  * (a tabela "editor" de ../tatuagem/medidas.ts).
  */
-export function larguraDaPalavra(nome: string, arte: Arte, theme: Theme): number {
+export function larguraDaPalavra(
+  nome: string,
+  arte: Arte,
+  theme: Theme,
+  abertura: AutomotivaComposicao["abertura"],
+): number {
   const trocada = theme.heroTitulo.fonte !== "" || !theme.fontes.display.includes("--font-ea-display");
-  const entre = ENTRELETRA[arte] + theme.heroTitulo.espacamento;
-  // O farol escreve o nome em caixa alta (text-transform).
-  const texto = arte === "farol" ? nome.toLocaleUpperCase("pt-BR") : nome;
+  const entre = ENTRELETRA[DONA[abertura]] + theme.heroTitulo.espacamento;
+  // O palco escreve o nome em caixa alta (text-transform).
+  const texto = abertura === "palco" ? nome.toLocaleUpperCase("pt-BR") : nome;
 
   const largura = (palavra: string) => {
     if (trocada) return larguraEm(palavra, "editor", entre);

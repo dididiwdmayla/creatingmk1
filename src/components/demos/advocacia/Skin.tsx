@@ -1,6 +1,8 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { atributosDoAcabamento, marcasDasSecoes } from "@/lib/demos/composicao";
+import { contrasteWcag } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
@@ -8,7 +10,9 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import type { Densidade, DemoItem, SkinProps } from "@/lib/demos/types";
 
+import { ADVOCACIA_ACABAMENTO_CSS } from "./acabamento";
 import { ADVOCACIA_COMPOSICAO_CSS, atributosDaComposicao } from "./composicao";
+import { ADVOCACIA_FORMATOS } from "./formatos";
 import { GRAVURAS, type Gravura } from "./gravuras";
 import { LedEdges } from "./interactive/LedEdges";
 import { LinhaDoTempo } from "./interactive/LinhaDoTempo";
@@ -35,6 +39,13 @@ const SECTION_PAD: Record<Densidade, string> = {
   compacta: "3.75rem",
   confortavel: "5.25rem",
   arejada: "7rem",
+};
+
+/** O itálico verdadeiro da família de título de cada personalidade (rótulo em itálico). */
+const ITALICOS: Record<string, string> = {
+  acervo: "var(--font-ad-bodoni-italico), var(--font-demo-bodoni-livro), Georgia, serif",
+  beca: "var(--font-ad-bodoni-italico), var(--font-demo-bodoni-livro), Georgia, serif",
+  cartorio: "var(--font-ad-source-italico), var(--font-demo-source-sans), system-ui, sans-serif",
 };
 
 const ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
@@ -167,10 +178,19 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--ad-palavra": maiorPalavra,
+    ...(theme.composicao && {
+      // O acento secundário foi calibrado para a faixa da Acervo; nas outras
+      // paletas ele some no fundo invertido.
+      ...(contrasteWcag(paleta.acentoSecundario, paleta.texto) < 4.5 && {
+        "--ad-faixa-rotulo": "color-mix(in srgb, var(--d-bg) 74%, var(--d-text))",
+      }),
+      "--ad-italico": ITALICOS[theme.id],
+    }),
   } as CSSProperties;
 
   const agendar = canalDeAgendamento(data, m.consultaMensagem(data.nome));
   const visiveis = secoesVisiveis(ADVOCACIA_SECOES, data);
+  const marcas = marcasDasSecoes(ADVOCACIA_FORMATOS, theme.composicao, visiveis);
   const numeroDe = new Map(visiveis.filter((id) => id !== "hero").map((id, i) => [id, doisDigitos(i + 1)]));
 
   const animado = (id: string) => theme.animacao !== "nenhuma" && secaoAnimada(data, id);
@@ -225,7 +245,13 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
     <div className="ad-cabeca">
       {s[id]?.rotulo && (
         <p className="ad-rotulo">
-          <span aria-hidden="true">{numeroDe.get(id)} — </span>
+          {theme.composicao?.acabamento.rotulo ? (
+            <span aria-hidden="true" className="ad-rotulo-n">
+              {numeroDe.get(id)}
+            </span>
+          ) : (
+            <span aria-hidden="true">{numeroDe.get(id)} — </span>
+          )}
           <span data-demo-slot={`secoes.${id}.rotulo`}>{s[id].rotulo}</span>
         </p>
       )}
@@ -407,10 +433,11 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
                 )}
               </div>
               {(composicao.artigos === "faixa" || composicao.artigos === "estante") && (
-                // A faixa inverte o fundo da seção, então a gravura inverte junto.
+                // A faixa inverte o fundo da seção, então a gravura inverte junto:
+                // sobre papel claro a faixa é escura, sobre paleta escura é clara.
                 <Acervo
                   nome="codigos"
-                  tom={composicao.artigos === "faixa" ? "clara" : tom}
+                  tom={composicao.artigos === "faixa" ? (tom === "escura" ? "clara" : "escura") : tom}
                   className="ad-codigos"
                 />
               )}
@@ -499,20 +526,21 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
+      {...atributosDoAcabamento(theme.composicao)}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
       data-ad-alinha={heroTitulo.alinhamento}
       className="ad"
     >
-      <style>{ADVOCACIA_COMPOSICAO_CSS}</style>
+      <style>{ADVOCACIA_COMPOSICAO_CSS + (theme.composicao ? ADVOCACIA_ACABAMENTO_CSS : "")}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <Nav nome={data.nome} rotulo={rotuloHero} links={links} menuTexto={m.menu} />
       <main>
         {visiveis.map((id) => {
           const tipo = revealDe(id);
           return (
-            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)} marcas={marcas[id]}>
               {tipo === null ? (
                 secoes[id]?.()
               ) : (

@@ -135,7 +135,7 @@ const BASE = `
 .ad .ad-metodo-progresso { display: block; width: 100%; height: 100%; background: var(--d-accent); transform-origin: top; }
 .ad .ad-etapas { position: relative; display: grid; gap: clamp(38px, 6vw, 58px); }
 .ad .ad-etapa { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 22px; align-items: start; }
-.ad .ad-lacre { width: 54px; border-radius: 50%; background: var(--d-bg); }
+.ad .ad-lacre { width: 54px; border-radius: 50%; background: var(--cp-fundo, var(--d-bg)); }
 .ad .ad-etapa-numero { font-family: var(--d-mono); font-size: 12px; letter-spacing: .18em; color: var(--d-accent-texto, var(--d-accent)); }
 .ad .ad-etapa h3 { margin-top: 4px; font-size: clamp(23px, 3vw, 28px); line-height: 1.2; }
 .ad .ad-etapa-texto > p { margin-top: 10px; max-width: 60ch; color: var(--d-muted); }
@@ -152,7 +152,7 @@ const BASE = `
 .ad .ad-artigos h3 { margin-top: 14px; font-size: 24px; line-height: 1.28; }
 .ad .ad-artigos-lista p { margin-top: 12px; font-size: 16px; color: var(--d-muted); }
 .ad[data-ad-artigos="faixa"] .ad-artigos { --faixa-suave: color-mix(in srgb, var(--d-bg) 74%, var(--d-text)); background: var(--d-text); color: var(--d-bg); border-color: var(--d-text); }
-.ad[data-ad-artigos="faixa"] .ad-artigos :is(.ad-rotulo, .ad-artigo-numero) { color: var(--d-accent-2); }
+.ad[data-ad-artigos="faixa"] .ad-artigos :is(.ad-rotulo, .ad-artigo-numero) { color: var(--ad-faixa-rotulo, var(--d-accent-2)); }
 .ad[data-ad-artigos="faixa"] .ad-artigos :is(.ad-lide, .ad-artigos-lista p) { color: var(--faixa-suave); }
 .ad[data-ad-artigos="faixa"] .ad-artigos-lista { --faixa-fio: 1px solid color-mix(in srgb, var(--d-bg) 26%, var(--d-text)); gap: 0; border-top: var(--faixa-fio); border-left: var(--faixa-fio); }
 .ad[data-ad-artigos="faixa"] .ad-artigos-lista li { padding: 26px 24px 30px; border-right: var(--faixa-fio); border-bottom: var(--faixa-fio); }
@@ -269,7 +269,7 @@ const GABINETE = `
 .ad[data-ad-metodo="alternada"] .ad-metodo .ad-lide { margin-inline: auto; text-align: center; }
 .ad[data-ad-metodo="alternada"] .ad-metodo-fio { left: 50%; }
 .ad[data-ad-metodo="alternada"] .ad-etapa { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
-.ad[data-ad-metodo="alternada"] .ad-etapa-texto { padding-block: 6px; background: var(--d-bg); }
+.ad[data-ad-metodo="alternada"] .ad-etapa-texto { padding-block: 6px; background: var(--cp-fundo, var(--d-bg)); }
 .ad[data-ad-metodo="alternada"] .ad-etapas { gap: 24px; }
 .ad[data-ad-metodo="alternada"] .ad-lacre { width: 72px; }
 .ad[data-ad-metodo="alternada"] .ad-etapa h3 { font-size: 30px; font-weight: 600; }
@@ -329,12 +329,19 @@ const BECA = `
 .ad[data-ad-abertura="assinatura"] .ad-hero-rotulo { grid-area: rotulo; margin-top: 36px; }
 .ad[data-ad-abertura="assinatura"] .ad-hero-p { grid-area: texto; margin: 26px 0 0; font-family: var(--d-display); font-size: clamp(22px, 2.5vw, 30px); line-height: 1.3; color: var(--d-text); }
 .ad[data-ad-abertura="assinatura"] .ad-hero-acao { grid-area: acao; margin-top: 30px; }
+/* No centro, o medalhão desce para o eixo junto do texto. */
+.ad[data-ad-abertura="assinatura"][data-ad-alinha="centro"] .ad-hero-grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cidade" "nome" "apoio" "figura" "rotulo" "texto" "acao"; justify-items: center; text-align: center; }
+.ad[data-ad-abertura="assinatura"][data-ad-alinha="centro"] .ad-slot-hero { justify-self: center; }
+.ad[data-ad-abertura="assinatura"][data-ad-alinha="centro"] .ad-hero-rotulo { margin-top: 20px; }
+.ad[data-ad-abertura="assinatura"][data-ad-alinha="direita"] :is(.ad-hero-cidade, .ad-hero-nome, .ad-hero-apoio) { text-align: right; }
 @media (min-width: 900px) {
   .ad[data-ad-abertura="assinatura"] .ad-hero-grade { grid-template-columns: 168px minmax(0, 1fr) auto; grid-template-areas: "cidade cidade cidade" "nome nome nome" "apoio apoio apoio" "figura rotulo acao" "figura texto acao"; column-gap: 36px; }
   .ad[data-ad-abertura="assinatura"] .ad-slot-hero { width: 168px; height: 168px; margin-top: 52px; }
   .ad[data-ad-abertura="assinatura"] .ad-hero-rotulo { align-self: end; margin-top: 52px; }
   .ad[data-ad-abertura="assinatura"] .ad-hero-p { align-self: start; margin-top: 12px; max-width: 34ch; }
   .ad[data-ad-abertura="assinatura"] .ad-hero-acao { margin-top: 52px; flex-direction: column; align-items: flex-start; }
+  .ad[data-ad-abertura="assinatura"][data-ad-alinha="centro"] .ad-hero-grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cidade" "nome" "apoio" "figura" "rotulo" "texto" "acao"; }
+  .ad[data-ad-abertura="assinatura"][data-ad-alinha="centro"] .ad-hero-acao { margin-top: 30px; align-items: center; }
 }
 
 .ad[data-ad-areas="titulos"] .ad-areas .ad-cabeca { display: block; margin-bottom: 30px; }

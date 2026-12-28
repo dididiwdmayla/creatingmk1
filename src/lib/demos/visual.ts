@@ -1,6 +1,6 @@
 import {
   composicaoNoTema,
-  fontesDosFormatos,
+  fontesDaComposicao,
   formatoDe,
   normalizarComposicao,
   type Composicao,
@@ -47,20 +47,23 @@ export function resolverVisual(skin: SkinDefinition, escolhas: EscolhasVisuais):
     return { theme: base, exemplo: exemploDaSkin(skin, escolhas.themeId), fontesExtras: [] };
 
   const composicao = normalizarComposicao(decl, base.id, escolhas.composicao);
+  const noTema = composicaoNoTema(composicao);
+  // Raio escolhido na aba Tema é da pessoa: o canto do acabamento sai da frente.
+  if (escolhas.tema?.raio) noTema.acabamento = { ...noTema.acabamento, canto: undefined };
   // O alinhamento do título é do FORMATO da abertura; o que a pessoa escolheu
   // na aba Tema vence.
   const abertura = formatoDe(decl, "hero", composicao.formatos.hero);
   const alinhamento = escolhas.tema?.heroTitulo?.alinhamento ?? abertura?.eixo;
   const comComposicao: Theme = {
     ...base,
-    composicao: composicaoNoTema(composicao),
+    composicao: noTema,
     ...(alinhamento && { heroTitulo: { ...base.heroTitulo, alinhamento } }),
   };
   return {
     theme: skin.comporTema?.(comComposicao) ?? comComposicao,
     exemplo: exemploDaSkin(skin, escolhas.themeId, composicao),
     composicao,
-    fontesExtras: fontesDosFormatos(decl, composicao.formatos),
+    fontesExtras: fontesDaComposicao(decl, composicao),
   };
 }
 

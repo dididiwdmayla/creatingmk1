@@ -1,4 +1,5 @@
 import type { Viewport } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
@@ -10,16 +11,18 @@ import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
 import { montarDemoDataAvulsa, patchIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
 import { montarDemoData } from "@/lib/demos/montar";
-import { composicaoOriginal, lerCodigo, type Composicao } from "@/lib/demos/composicao";
+import { codigoDaComposicao } from "@/lib/demos/composicao";
 import { getSkin } from "@/lib/demos/registry";
-import { varianteEfetiva } from "@/lib/demos/variantes";
+import { exemploDaSkin, varianteEfetiva } from "@/lib/demos/variantes";
 import { fontesDaDemo, resolverVisual } from "@/lib/demos/visual";
 import type { EfeitoIntensidade } from "@/lib/demos/efeitos/types";
 import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
-import type { Alinhamento, CoresModoValor, ImagensModo, LedPreset, SkinDefinition, TemaPatch } from "@/lib/demos/types";
+import type { Alinhamento, CoresModoValor, DemoData, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
+
+import { composicaoDoHarness, dadosDificeis } from "./composicao";
 
 /**
  * Harness interno de AVALIAÇÃO VISUAL da camada decorativa (efeitos de
@@ -46,7 +49,20 @@ import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
  *   intensidade=0..3     default: o default do nicho
  *   led=desligado|sutil|marcante
  *   ledEstilo=barra|dissipado|cantos|moldura
- *   corModo=<modo>       modo de cor do EFEITO (tema/fixa/transicao/iridescente/arco-iris)
+ *   corModo=<modo>       modo de cor do   const efeitoFundo = resolverEfeitoFundo(
+    theme.fundoEfeito,
+    patch.fundoEfeitoIntensidade,
+    skin.nicho,
+  );
+  const camada = resolverCamadaEfeito({
+    paleta: theme.paleta,
+    efeitoId: efeitoFundo?.efeito.id,
+    efeitoCores: theme.efeitoCores,
+    auraCores: undefined,
+    modosReprovados: varianteEfetiva(skin, texto(query.preset))?.modosDeCorReprovados,
+  });
+
+ (tema/fixa/transicao/iridescente/arco-iris)
  *   cores=#aabbcc,#...   cores do modo do efeito (1 em "fixa", 2-3 em "transicao")
  *   ledCorModo=<modo>    idem para o LED
  *   ledCores=#aabbcc,#...
@@ -65,8 +81,8 @@ import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
  *   heroEspacamento=<num> `heroTitulo.espacamento` (entre-letras em em, somado ao da skin)
  *   heroAlinhamento=esquerda|centro|direita
  *   site=<hex>           cor do site (`TemaPatch.corSite`), com ou sem "#"
- *   comp=<codigo>        composição (o código da aba Estrutura). `comp=original` liga
- *                        a composição com os formatos de hoje, sem acabamento
+ *   comp=…               composição: código, trocas ou sorteio (ver ./composicao.ts)
+ *   servicos, semPreco, fotos   dados difíceis (idem)
  *   video=<url>          `videos.titulo` — vídeo-no-título sem precisar de upload/lead
  */
 
@@ -113,31 +129,8 @@ export async function generateViewport({ searchParams }: Props): Promise<Viewpor
   const { theme } = resolverVisual(skin, {
     themeId: texto(query.preset),
     tema: patch,
-    composicao: composicaoDaQuery(skin, query),
   });
   return { themeColor: corDaBarra(theme) };
-}
-
-/** `comp=<codigo>`: a mesma combinação que o editor mostra. Código ruim derruba com o motivo. */
-function composicaoDaQuery(
-  skin: SkinDefinition,
-  query: { [key: string]: string | string[] | undefined },
-): Composicao | undefined {
-  const codigo = texto(query.comp);
-  const decl = skin.composicao;
-  if (!codigo || !decl) return undefined;
-  const personalidade = varianteEfetiva(skin, texto(query.preset))?.id ?? skin.themeDefault.id;
-  const original = composicaoOriginal(decl, personalidade);
-  if (codigo === "original") return original;
-  const lido = lerCodigo(decl, codigo);
-  if (!lido.ok) throw new Error(`comp=${codigo}: ${lido.erro}`);
-  return {
-    ...original,
-    semente: codigo,
-    formatos: lido.formatos,
-    acabamento: lido.acabamento,
-    ordem: lido.ordem,
-  };
 }
 
 /** Só o pedaço de `TemaPatch` que a barra usa (a query inteira vira patch abaixo). */
@@ -229,26 +222,6 @@ export default async function DemoQaPage({ searchParams }: Props) {
     ...barraDaQuery(query),
     ...corSiteDaQuery(query),
   };
-  const { theme, exemplo, fontesExtras } = resolverVisual(skin, {
-    // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
-    themeId: texto(query.preset),
-    tema: patch,
-    composicao: composicaoDaQuery(skin, query),
-  });
-
-  const efeitoFundo = resolverEfeitoFundo(
-    theme.fundoEfeito,
-    patch.fundoEfeitoIntensidade,
-    skin.nicho,
-  );
-  const camada = resolverCamadaEfeito({
-    paleta: theme.paleta,
-    efeitoId: efeitoFundo?.efeito.id,
-    efeitoCores: theme.efeitoCores,
-    auraCores: undefined,
-    modosReprovados: varianteEfetiva(skin, texto(query.preset))?.modosDeCorReprovados,
-  });
-
   // Seções com animação desligada (item "Animação por seção"): mesmo
   // caminho do editor — um patch em `dados.secoes.{id}.animacao`.
   const semAnim = (texto(query.semAnim) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -293,6 +266,11 @@ export default async function DemoQaPage({ searchParams }: Props) {
         },
       }),
       ...identidadeAvulsa,
+      ...dadosDificeis(
+        exemploDaSkin(skin, texto(query.preset)),
+        { servicos: texto(query.servicos), semPreco: texto(query.semPreco), fotos: texto(query.fotos) },
+        `http://${(await headers()).get("host")}`,
+      ),
       // O título hero da query (se houver) vence a quebra automática do
       // nome — é o parâmetro que existe pra exercitar nome curto × longo.
       ...(tituloHero !== undefined && {
@@ -305,9 +283,36 @@ export default async function DemoQaPage({ searchParams }: Props) {
         },
       }),
   };
-  const dados = comoAvulsa
-    ? montarDemoDataAvulsa(exemplo, patchDados, skin.id)
-    : montarDemoData(exemplo, undefined, patchDados, skin.id);
+  const montarCom = (base: DemoData) =>
+    comoAvulsa
+      ? montarDemoDataAvulsa(base, patchDados, skin.id)
+      : montarDemoData(base, undefined, patchDados, skin.id);
+  const { theme, exemplo, composicao, fontesExtras } = resolverVisual(skin, {
+    // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
+    themeId: texto(query.preset),
+    tema: patch,
+    composicao: composicaoDoHarness(
+      skin,
+      texto(query.preset),
+      texto(query.comp),
+      texto(query.direcao),
+      () => montarCom(exemploDaSkin(skin, texto(query.preset))),
+    ),
+  });
+  const dados = montarCom(exemplo);
+
+  const efeitoFundo = resolverEfeitoFundo(
+    theme.fundoEfeito,
+    patch.fundoEfeitoIntensidade,
+    skin.nicho,
+  );
+  const camada = resolverCamadaEfeito({
+    paleta: theme.paleta,
+    efeitoId: efeitoFundo?.efeito.id,
+    efeitoCores: theme.efeitoCores,
+    auraCores: undefined,
+    modosReprovados: varianteEfetiva(skin, texto(query.preset))?.modosDeCorReprovados,
+  });
 
   // Mesma cadeia da rota pública (fontesEscolhidas): sem isso, uma fonte
   // curada que não é default de preset nenhum (carregada sob demanda — ver
@@ -324,7 +329,10 @@ export default async function DemoQaPage({ searchParams }: Props) {
   // app/demo/comum.tsx (ver o comentário de SkinDefinition.componente).
   const Skin = await skin.componente();
   return (
-    <div className={`${demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
+    <div
+      className={`${demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}
+      data-qa-comp={composicao && skin.composicao && codigoDaComposicao(skin.composicao, composicao)}
+    >
       {/* Mesma cadeia da rota pública — ver lib/demos/barra/plano.ts. */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <Skin data={dados} theme={theme} />
