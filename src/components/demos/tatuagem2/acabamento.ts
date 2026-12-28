@@ -113,8 +113,8 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
   .pv[data-cp][data-pv-abertura="cartela"] .pv-hero-mancha { height: 32svh; }
   .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero { padding-top: 21svh; }
   .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero-mancha { height: 21svh; }
-  /* No alto do celular, nome que não é curto fica com a linha toda: o convite é o mesmo da abertura. */
-  .pv[data-cp]:not([data-cp-nome="curto"]) header > div > .d-nav-cta { display: none; }
+  /* No alto do celular, o nome fica com a linha toda: o convite é o mesmo da abertura. */
+  .pv[data-cp] header > div > .d-nav-cta { display: none; }
   /* O botão principal fica acima do WhatsApp em tela baixa. */
   .pv[data-cp][data-pv-abertura="medalhao"] .pv-hero { padding-block: 5.5rem 6.5rem; }
   .pv[data-cp][data-pv-abertura="medalhao"] .pv-hero-nome-caixa { min-height: min(80vw, 29rem, 42svh); padding: 2.75rem 1.5rem; }
