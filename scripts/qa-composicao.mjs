@@ -12,12 +12,14 @@
  *
  * Partes (`--so=a,b`):
  *   celulas      todo formato em toda personalidade, em 360, 390, 768 e 1280 px
- *   acabamento   todo valor de acabamento em cima de todo formato
+ *   acabamento   todo valor que a personalidade aceita, em cima de todo formato;
+ *                os pares entre dois eixos mudam de página em página
  *   sorteio      60 páginas do motor por personalidade (`--quantas=`), com nome
  *                de 40 e de 4 letras, identidade mínima, 3 e 14 serviços, sem
  *                preço, foto deitada em espaço em pé, site amarelo/vermelho/preto
- *   aberturas    a primeira tela em 360×740: toda abertura × moldura, com nome de
- *                40, 21 e 4 letras e foto própria em pé (grava a folha)
+ *   aberturas    a primeira tela em 360×740: toda abertura em toda silhueta (canto,
+ *                divisória, moldura), com nome de 40, 21 e 4 letras e foto própria
+ *                em pé (grava a folha); e em 1280×800, o nome inteiro à vista
  *   movimento    fps e CLS da composição mais pesada de cada skin
  *   folhas       por seção: personalidades nas linhas, formatos nas colunas
  *                (`--cinza`: 120 px de largura e sem cor. Não dá para distinguir
@@ -520,18 +522,22 @@ async function sorteio(skin) {
 /** Só a primeira tela, que é onde nome comprido empurra o botão para fora ou para baixo do WhatsApp. */
 async function aberturas(skin) {
   const NOMES = ["Oficina e Escritório Bartolomeu Vasconce", "Ateliê Constantinopla", "Lume", "Nove e Meia"];
-  const rotulos = skin.composicao.acabamento.rotulo ?? [{ id: undefined }];
-  const molduras = skin.composicao.acabamento.moldura ?? [{ id: undefined }];
   const foto = skin.composicao.secoes.hero.fotos?.[0];
-  const itens = personalidades(skin).flatMap((p) =>
-    molduras.flatMap(({ id: moldura }, m) => NOMES.flatMap((nome, n) => skin.composicao.secoes.hero.formatos.filter((f) => existe(f, p)).map((f, i) => {
-      const rotulo = rotulos[(i + n + m) % rotulos.length].id;
+  const itens = personalidades(skin).flatMap((p) => {
+    const aceitos = Object.entries(skin.composicao.acabamento)
+      .map(([e, v]) => [e, v.filter((x) => !x.reprovado?.[p])])
+      .filter(([, v]) => v.length);
+    const voltas = Math.max(4, ...aceitos.map(([, v]) => v.length));
+    return Array.from({ length: voltas }, (_, m) => NOMES.flatMap((nome, n) => skin.composicao.secoes.hero.formatos.filter((f) => existe(f, p)).map((f, i) => {
+      // Canto e divisória mudam a silhueta da abertura: cada nome passa por todos os valores deles.
+      const passo = { canto: m + n, divisoria: m + n, moldura: m, rotulo: i + n + m, botao: i + m };
+      const valores = Object.fromEntries(aceitos.map(([e, v]) => [e, v[passo[e] % v.length].id]));
       return {
         p, f: f.id, n,
-        q: { skin: skin.id, preset: p, comp: emComp({ hero: f.id, ...(rotulo && { rotulo }), ...(moldura && { moldura }) }), ...DADOS, nome, ...(foto && n === 3 && { fotos: `${foto}:${FOTO_EM_PE}` }) },
+        q: { skin: skin.id, preset: p, comp: emComp({ hero: f.id, ...valores }), ...DADOS, nome, ...(foto && n === 3 && { fotos: `${foto}:${FOTO_EM_PE}` }) },
       };
-    }))),
-  );
+    }))).flat();
+  });
   const fotos = await fila(itens, ({ q }) =>
     comPagina(q, async (page) => {
       await page.evaluate(() => document.fonts.ready);
@@ -545,6 +551,18 @@ async function aberturas(skin) {
   );
   itens.forEach(({ p, f, n }, i) => {
     if (!reprovado(skin, p, "hero", f)) registrar("aberturas", skin, `${p} ${itens[i].q.comp} [${NOMES[n]}]`, 360, fotos[i].achados);
+  });
+  // No computador, o nome inteiro cabe na primeira tela em toda silhueta.
+  const largos = itens.filter(({ n }) => n === 0 || n === 3);
+  const nomes = await fila(largos, ({ q }) =>
+    comPagina(q, (page) => page.evaluate(async () => {
+      await document.fonts.ready;
+      const nome = document.querySelector("[data-d-secao] h1, .d-hero h1, h1").getBoundingClientRect();
+      return nome.bottom > innerHeight + 1 ? [{ tipo: "nome fora da primeira tela", secao: "hero", detalhe: `${Math.round(nome.bottom)} de ${innerHeight}` }] : [];
+    }), { viewport: { width: 1280, height: 800 } }),
+  );
+  largos.forEach(({ p, f, n, q }, i) => {
+    if (!reprovado(skin, p, "hero", f)) registrar("aberturas", skin, `${p} ${q.comp} [${NOMES[n]}]`, 1280, nomes[i]);
   });
   const cols = skin.composicao.secoes.hero.formatos.length * NOMES.length;
   const page = await navegador.newPage({ viewport: { width: cols * 190 + 10, height: 600 } });

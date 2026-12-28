@@ -201,7 +201,8 @@ na mesma cidade deve variar também a personalidade.
 - `node scripts/qa-composicao.mjs` mede toda skin que declara composição, lida
   do registro. Partes em `--so=`: `celulas` (todo formato, 360/390/768/1280),
   `acabamento`, `sorteio` (60 páginas por personalidade com dados difíceis),
-  `aberturas` (primeira tela em 360×740, nome de 40 letras), `movimento`,
+  `aberturas` (primeira tela em 360×740, nome de 40 letras, em toda silhueta;
+  e o nome inteiro à vista em 1280×800), `movimento`,
   `folhas`, `alturas`.
 - O fundo do texto é lido do pixel, com a letra apagada: foto, degradê e
   textura entram na conta do contraste.
@@ -209,6 +210,15 @@ na mesma cidade deve variar também a personalidade.
   moldura em arco com foto enviada larga empurrava o texto para fora da tela;
   tatuagem, a pastilha do número sobre a faixa de fundo caía a 4,2; automotiva,
   nome de 40 letras empurrava o botão para baixo do WhatsApp.
+- **Furo do portão, achado no fechamento.** `acabamento` descartava a página
+  inteira quando um dos valores era reprovado na personalidade: Parede, Risca e
+  Lateral passavam sem ser medidas. Agora só entram valores aceitos, e os pares
+  entre dois eixos mudam de página em página. O que apareceu e foi consertado:
+  título sem contraste na tabela em cartaz da Parede; botão atrás da foto na
+  foto inteira da Parede; nome em cima da foto ou colado na borda na Risca com
+  o texto à direita, no computador; nome fora da primeira tela na tatuagem com
+  canto suave, no computador; palavra vermelha apagada na Meia-noite com site
+  vermelho; menu encostando em nome comprido no tablet.
 - O nome do comércio entra na folha por medida (`--cp-palavra`, `--cp-letras`,
   `data-cp-nome="curto|medio|longo"`): a abertura encolhe a foto antes de
   encolher o botão.

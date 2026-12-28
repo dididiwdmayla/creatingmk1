@@ -52,6 +52,11 @@ ${discos}[data-cp-canto="suave"] :is(.pv-hero-mancha, .pv-hero-mancha .d-blob) {
 
 @media (min-width: 48rem) {
   ${banho} .pv-hero { padding-block: 8rem 5rem; }
+  /* Medida em vw empurra o nome para fora da tela larga: aqui quem manda é a altura. */
+  ${solta}[data-cp-canto="reto"] .pv-hero { padding-block: 8.5rem 5rem; }
+  ${solta}[data-cp-canto="suave"] .pv-hero { padding-block: 7rem 5.5rem; }
+  ${solta}[data-cp-canto="suave"] .pv-hero-mancha-a { top: 6rem; left: 40vw; }
+  ${solta}[data-cp-canto="suave"] .pv-hero-mancha-b { top: 22vw; }
   ${discos} .pv-hero { justify-content: center; padding-block: 8rem 5rem; }
   ${discos} .pv-hero-conteudo { max-width: none; padding-right: 48%; }
   ${discos} .pv-hero-nome-caixa { --cp-coluna: 46vw; }

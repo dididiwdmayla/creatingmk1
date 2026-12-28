@@ -66,6 +66,14 @@ barato e varia mais.
 - **Lado do botão do WhatsApp.** Na `lateral`, espelhar a tira de fotos põe o
   botão em cima de texto. Os formatos espelhados reservam o canto de baixo à
   direita.
+- **Acabamento também se olha no computador.** O portão passava e, em 1280 px, a
+  `risca` com o texto à direita encostava o nome na borda ou o punha em cima da
+  foto, e a tatuagem com canto suave jogava o nome para fora da primeira tela.
+  Medida em `vw` que funciona em 390 px vira meia página em 1280: abra toda
+  abertura em toda silhueta nos dois tamanhos.
+- **Desconfie do portão que passa de primeira.** O de acabamento descartava a
+  página inteira quando um valor era reprovado na personalidade, e três das
+  quatro da barbearia passavam sem ser medidas.
 - **Quatro aberturas são poucas.** Com doze demos lado a lado, a mesma abertura
   volta três ou quatro vezes, e é ela que se vê na mesa. Conte de seis a oito
   por personalidade e faça o canto (ou a divisória) mudar a SILHUETA delas:
