@@ -28,6 +28,14 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 .pv[data-cp][data-pv-contato="letreiro"] .pv-contato-nome { --cp-assina: clamp(3.5rem, 8vw, 8rem); font-size: min(var(--cp-assina), calc((100vw - 64px) / (var(--cp-palavra) * var(--pv-letra) * 1.2 + .3))); }
 .pv[data-cp][data-pv-contato="colofao"] .pv-contato-nome { --cp-assina: clamp(3rem, 7vw, 6rem); }
 .pv[data-cp] header a[href="#topo"] { min-width: 0; line-height: 1.12; font-size: clamp(.95rem, calc(26rem / var(--cp-letras)), 1.5rem); }
+/* No tablet em pé, nome comprido e menu disputam a mesma linha: o menu cede. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pv[data-cp] header a[href="#topo"] { flex: 0 1 auto; min-width: min-content; margin-right: 16px; font-size: clamp(.95rem, calc(22rem / var(--cp-letras)), 1.5rem); }
+  .pv[data-cp] header .pv-nav-ponto { flex: none; }
+  .pv[data-cp] header nav { gap: 12px; font-size: .75rem; line-height: 1.3; }
+  .pv[data-cp] header nav > :is(a, .d-nav-cta) { min-width: min-content; overflow-wrap: normal; hyphens: none; }
+  .pv[data-cp] header nav .d-nav-cta { padding-inline: 12px; }
+}
 .pv[data-cp] .d-cta-pill { display: inline-flex; align-items: center; min-height: 52px; }
 .pv[data-cp] [data-cp-eixo="centro"] [class*="-cabeca"] { text-align: center; }
 .pv[data-cp][data-pv-agendar="postal"] .pv-agendar { background: var(--d-bg-alt); }
@@ -40,6 +48,9 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 /* O título do cartão cabe na maior palavra do comércio, em qualquer letra. */
 .pv[data-cp] .pv-estilo-cartao { container-type: inline-size; }
 .pv[data-cp] .pv-estilo-titulo { font-size: min(var(--cp-titulo, 2rem), calc(100cqi / (var(--pv-palavra) * var(--pv-letra)))); }
+.pv[data-cp][data-pv-estilos="bento"] .pv-estilo-item .pv-estilo-texto { color: var(--d-text); }
+/* No escuro, a cor do site vermelha apaga a palavra colorida do nome em cima da mancha. */
+.pv[data-cp][data-pv-variante="meia-noite"][data-pv-abertura="mancha"] .pv-hero-nome em { color: color-mix(in srgb, var(--d-accent) 78%, var(--d-text)) !important; }
 .pv[data-cp][data-pv-estilos="bento"] .pv-estilo-item:first-child .pv-estilo-titulo { --cp-titulo: clamp(2.6rem, 6vw, 5rem); max-width: none; }
 @media (min-width: 48rem) {
   .pv[data-cp][data-pv-estilos="bento"] .pv-estilo-item:last-child:nth-child(3n + 2) { grid-column: span 8; }

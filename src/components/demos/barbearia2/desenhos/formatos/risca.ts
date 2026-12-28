@@ -70,6 +70,15 @@ export const RISCA_FORMATOS_CSS = [
   .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] > .bs-acoes { grid-column: 2; flex-direction: column; align-items: flex-end; margin: 1.1rem var(--goteira) 0 0; }
   .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { grid-column: 1; clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%); }
 }
+/* No computador o nome, o texto e os botões fecham na mesma margem; na tira, a foto passa para a esquerda, como no celular. */
+@media (min-width: 1000px) {
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero > :is(.bs-hero-texto, .bs-acoes) { justify-self: end; margin-right: 0; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero:is([data-bs-f="noite"], [data-bs-f="foto-inteira"], [data-bs-f="faixa"], [data-bs-f="tira"]) > :is(.bs-nome-caixa, .bs-hero-texto, .bs-acoes) { margin-right: var(--goteira); }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] .bs-topo { grid-area: 1 / 2 / 2 / 4; padding-left: 10.5rem; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] > :is(.bs-nome-caixa, .bs-hero-texto, .bs-acoes) { grid-column: 2 / 4; }
+  .bs[data-cp][data-bs-alinha="direita"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { grid-area: 1 / 1 / 6 / 2; margin-left: 0; margin-right: -9rem; clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%); }
+}
 `,
   formato("hero", "tira", `
 @media (max-width: 999px) {
