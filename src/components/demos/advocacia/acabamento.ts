@@ -29,6 +29,8 @@ export const ADVOCACIA_ACABAMENTO_CSS = `${ADVOCACIA_ABERTURAS_CSS}
   .ad[data-cp][data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(130px, 46svh - 180px, 300px); }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-slot-hero[data-ad-foto] { width: auto; height: clamp(150px, 46svh - 160px, 300px); aspect-ratio: 4 / 5; }
   .ad:is([data-cp-moldura="fio"], [data-cp-nome="longo"])[data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(110px, 46svh - 210px, 280px); }
+  .ad[data-cp-moldura="arco"][data-ad-abertura="eixo"] .ad-slot-hero:not([data-ad-foto]) { padding-top: 30px; }
+  .ad[data-cp-moldura="arco"][data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(110px, 46svh - 210px, 280px); }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-cidade { margin-top: 14px; }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-nome { margin-top: 12px; padding-top: 16px; }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-rotulo { margin-top: 10px; padding-bottom: 16px; }
