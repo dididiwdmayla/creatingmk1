@@ -10,7 +10,7 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 |---|---|
 | 1. Contrato, motor e testes | feito |
 | 2. Encaixe em todos os caminhos | feito |
-| 3. Advocacia, tatuagem, automotiva | a fazer |
+| 3. Advocacia, tatuagem, automotiva | feito |
 | 4. Portão `qa-composicao.mjs` | a fazer |
 | 5. Editor | a fazer |
 | 6. Ponto principal da foto | a fazer |
@@ -57,7 +57,7 @@ seção**, **acabamento do site** e **ordem**. Partiu de
    da skin e sorteia no aparelho, sem esperar rede. Ficha sem demo, lote,
    avulsa e automação compõem no servidor, em transação com o histórico.
 5. **Altura** é estimada: `base + porItem × itens`, medida em 390 px por
-   `scripts/medir-composicao.mjs` e gravada em `alturas.json`.
+   `qa-composicao.mjs --so=alturas` e gravada em `alturas.json`.
 6. **Quando nenhuma candidata passa** (seções travadas que brigam entre si, ou
    dados extremos), sai a que fere menos. O que o formato pede e o que a
    medição reprovou nunca cedem, salvo se a pessoa travou.
@@ -108,3 +108,22 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
   capturas idênticas, HTML idêntico. Cinco skins têm ruído de quadro de
   animação de uma captura para outra do mesmo site; o script repete até 4 vezes
   e só acusa a diferença que se repete.
+
+## Três skins (item 3)
+
+- Cada uma tem `formatos.ts` (declaração e `compor<Skin>`), `acabamento.ts`
+  (CSS que só entra com composição) e `alturas.json` (regravar com
+  `--so=alturas` quando um formato mudar de tamanho).
+- Conserto que não é da tabela fica sob `[data-cp]`: só vale em página com
+  composição.
+- **O que muda na demo que já existe** (defeito da tabela na personalidade
+  dona do desenho): Aquarela e Boreal, 390: o traço da abertura desce para o
+  rodapé dela em vez de riscar o texto. Boreal, 390: nome comprido no bento
+  cabe. Boreal, 1280: na vitrine, legenda dentro da célula e última peça
+  fechando a fileira. Terra, `mesa`: legenda deixa de ficar atrás da foto
+  vizinha.
+- `sizes` por formato: automotiva e tatuagem. Na advocacia não há o que
+  acompanhar: a imagem padrão é gravura e a foto do lead não tem versão menor,
+  então nenhuma sai com `srcSet`.
+- `next dev` pode deixar uma página esperando fonte para sempre: o portão
+  desiste em 90 s e abre de novo uma vez.
