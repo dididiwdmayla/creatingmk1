@@ -141,14 +141,18 @@ function comNovos(data: DemoData, config: ConfigSite, mudancas: Mudancas): DemoD
     if (fotos) {
       const imagens = { ...nova.imagens };
       const alts = { ...nova.imagensAlt };
+      const focos = { ...nova.imagensFoco };
       fotos.forEach((slot, i) => {
         const de = fotos[i - entram.length];
         imagens[slot] = de ? nova.imagens[de] : espacoVazio(novo.razao ?? 1);
+        const foco = de ? nova.imagensFoco?.[de] : undefined;
+        if (foco) focos[slot] = foco;
+        else delete focos[slot];
         const alt = de ? nova.imagensAlt?.[de] : entram[i].novo.nome;
         if (alt === undefined) delete alts[slot];
         else alts[slot] = alt;
       });
-      nova = { ...nova, imagens, ...(nova.imagensAlt && { imagensAlt: alts }) };
+      nova = { ...nova, imagens, ...(nova.imagensAlt && { imagensAlt: alts }), ...(nova.imagensFoco && { imagensFoco: focos }) };
     }
   }
   return nova;
@@ -209,8 +213,8 @@ export function origemNaPagina(config: ConfigSite, pintado: Pick<EstadoSite, "no
   return [`${origem.slice(0, corte)}.${Number(origem.slice(corte + 1)) + (lista ? entramEm(lista, pintado).length : 0)}`];
 }
 
-/** O que aparece escrito na página, em texto: mudou isto, a página se refaz. */
-export function assinaturaDaPagina(estado: Mudancas | undefined): string {
+/** O que o servidor põe na página, em texto: mudou isto, a página se refaz. */
+export function assinaturaDaPagina(estado: (Mudancas & Pick<EstadoSite, "cara">) | undefined): string {
   const partes = Object.entries(estado?.itens ?? {})
     .filter(([, e]) => e.nome || e.valorCent)
     .sort(([a], [b]) => Number(a) - Number(b))
@@ -222,11 +226,15 @@ export function assinaturaDaPagina(estado: Mudancas | undefined): string {
     valorCent ?? 0,
     ...(texto ? [texto] : []),
   ]);
-  const tudo = [...partes, ...novos];
+  const tudo = [...partes, ...novos, ...(estado?.cara ? [[CARA, estado.cara]] : [])];
   return tudo.length > 0 ? JSON.stringify(tudo) : "";
 }
 
 const NOVO = "+";
+const CARA = "=";
+
+/** Só a versão de "A cara do seu site", de dentro de uma assinatura. */
+export const caraDe = (assinatura: string): string => /\["=",(\d+)\]/.exec(assinatura)?.[1] ?? "0";
 
 /**
  * O caminho de volta, para o modo de um celular: ali o servidor não conhece
@@ -236,6 +244,7 @@ const NOVO = "+";
 export function lerAssinatura(texto: string | undefined, config: ConfigSite | undefined): EstadoSite {
   const itens: Record<string, EdicaoDeItem> = {};
   const novos: ItemNovo[] = [];
+  let cara = 0;
   if (!texto || !config) return { itens };
   let lido: unknown;
   try {
@@ -245,6 +254,10 @@ export function lerAssinatura(texto: string | undefined, config: ConfigSite | un
   }
   const limpo = (cru: unknown, max: number) => (typeof cru === "string" ? textoSeguro(cru, max) : "");
   for (const parte of Array.isArray(lido) ? lido : []) {
+    if (Array.isArray(parte) && parte[0] === CARA) {
+      if (indiceDe(parte[1], config.cara?.versoes.length ?? 0)) cara = parte[1];
+      continue;
+    }
     if (Array.isArray(parte) && parte[0] === NOVO) {
       const [, k, cru, valorCent, escrito] = parte;
       const nome = limpo(cru, MAX_NOME_ITEM);
@@ -265,7 +278,11 @@ export function lerAssinatura(texto: string | undefined, config: ConfigSite | un
     if (nome || valor) itens[i] = { ...(nome && { nome }), ...(valor && { valorCent: valor }) };
   }
   // Onde havia um que saiu fica o lugar vazio: a posição é o nome de cada um.
-  return { itens, ...(novos.length > 0 && { novos: Array.from(novos, (x) => x ?? { nome: "", fora: true }) }) };
+  return {
+    itens,
+    ...(novos.length > 0 && { novos: Array.from(novos, (x) => x ?? { nome: "", fora: true }) }),
+    ...(cara > 0 && { cara }),
+  };
 }
 
 /** Um por sessão: o fim do segredo separa, sem o cookie guardar o segredo. */

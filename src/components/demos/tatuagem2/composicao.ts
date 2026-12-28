@@ -248,6 +248,11 @@ export const PIGMENTO_COMPOSICAO_CSS = `
 
 @media (max-width: 47.999rem) {
   .pv .pv-hero-mancha { filter: blur(2rem); }
+  /* No celular o texto ocupa a tela toda: o traço desce para o respiro de
+     baixo da abertura, em vez de riscar o que se lê. */
+  .pv .pv-hero-traco { inset: auto 0 0; height: 4rem; overflow: visible; }
+  .pv[data-pv-abertura="sobreposicao"] .pv-hero-traco { display: none; }
+  .pv[data-pv-abertura="sobreposicao"] .pv-hero-mancha .d-blob { border-color: transparent; }
   .pv[data-pv-abertura="mancha"] .pv-hero-mancha-a { width: 78vw; height: 78vw; }
   .pv[data-pv-abertura="mancha"] .pv-hero-mancha-b { width: 72vw; height: 72vw; }
   .pv[data-pv-abertura="sobreposicao"] .pv-hero-mancha { filter: none; opacity: .7; }
@@ -282,27 +287,27 @@ export const PIGMENTO_COMPOSICAO_CSS = `
   overflow: visible;
 }
 
+/* A legenda mora dentro da célula, e a última peça fecha a fileira. */
 .pv[data-pv-portfolio="vitrine"] .pv-portfolio-lista {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: minmax(8rem, 13vw);
-  align-items: stretch;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(14rem, 23vw, 19rem);
   gap: .8rem;
 }
-.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item { min-width: 0; }
+.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:first-child {
   grid-column: span 2;
   grid-row: span 2;
 }
+.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:last-child:nth-child(4n) { grid-column: span 2; }
+.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:last-child:nth-child(4n + 3) { grid-column: span 3; }
+.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:last-child:nth-child(4n + 2) { grid-column: 1 / -1; }
 .pv[data-pv-portfolio="vitrine"] .pv-portfolio-foto {
+  flex: 1;
   width: 100%;
-  height: 100%;
+  height: auto;
   min-height: 4rem;
-  aspect-ratio: 1;
   border-radius: 0;
-}
-.pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:first-child .pv-portfolio-foto {
-  aspect-ratio: 4 / 5;
 }
 .pv[data-pv-portfolio="vitrine"] .pv-portfolio-legenda {
   margin-top: .45rem;
@@ -337,11 +342,12 @@ export const PIGMENTO_COMPOSICAO_CSS = `
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(1rem, 2vw, 2rem) 0;
+  gap: clamp(1.5rem, 2.5vw, 2.5rem) clamp(.9rem, 1.4vw, 1.25rem);
   padding-block: 2.5rem;
 }
+/* As pontas se encostam em cima; embaixo, onde fica a legenda, sobra ar. */
 .pv[data-pv-portfolio="mesa"] .pv-portfolio-item {
-  width: 112%;
+  width: 100%;
   padding: .7rem .7rem 1rem;
   background: var(--d-bg-elev);
   box-shadow: 0 .8rem 2.2rem color-mix(in srgb, var(--d-text) 15%, transparent);
@@ -350,7 +356,6 @@ export const PIGMENTO_COMPOSICAO_CSS = `
 }
 .pv[data-pv-portfolio="mesa"] .pv-portfolio-item:nth-child(even) { transform: rotate(4deg); }
 .pv[data-pv-portfolio="mesa"] .pv-portfolio-item:nth-child(3n) { transform: rotate(-1.5deg); }
-.pv[data-pv-portfolio="mesa"] .pv-portfolio-item:not(:first-child) { margin-inline-start: -12%; }
 .pv[data-pv-portfolio="mesa"] .pv-portfolio-foto {
   width: 100%;
   height: auto;
@@ -379,7 +384,8 @@ export const PIGMENTO_COMPOSICAO_CSS = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: auto;
   }
-  .pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:first-child {
+  .pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:nth-child(n) { display: block; grid-column: auto; }
+  .pv[data-pv-portfolio="vitrine"] .pv-portfolio-item:nth-child(1) {
     grid-column: 1 / -1;
     grid-row: auto;
   }
@@ -391,7 +397,6 @@ export const PIGMENTO_COMPOSICAO_CSS = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding-inline: 1.5rem;
   }
-  .pv[data-pv-portfolio="mesa"] .pv-portfolio-item { width: 110%; }
 }
 
 /* ── INVESTIMENTO ────────────────────────────────────────────────────
@@ -869,6 +874,8 @@ export const PIGMENTO_COMPOSICAO_CSS = `
   .pv[data-pv-estilos="bento"] .pv-estilo-item,
   .pv[data-pv-estilos="bento"] .pv-estilo-item:first-child { grid-column: span 1; grid-row: auto; }
   .pv[data-pv-estilos="bento"] .pv-estilo-item:first-child { grid-column: 1 / -1; min-height: 22rem; }
+  .pv[data-pv-estilos="bento"] .pv-estilo-item:not(:first-child) .pv-estilo-cartao { container-type: inline-size; padding: 1rem; }
+  .pv:not([data-cp])[data-pv-estilos="bento"] .pv-estilo-item:not(:first-child) .pv-estilo-titulo { font-size: min(2rem, 11cqi); }
   .pv[data-pv-estilos="paleta"] .pv-estilos-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pv[data-pv-estilos="paleta"] .pv-estilo-item:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
   .pv[data-pv-estilos="baralho"] .pv-estilos-lista { display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: 1.5rem; }

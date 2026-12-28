@@ -99,6 +99,7 @@ export function NovaDemoAvulsaDialog({
   onCriada: (avulsa: DemoAvulsa) => void;
 }) {
   const [config, setConfig] = useState<ConfigDemo>(configDemoInicial);
+  const [original, setOriginal] = useState(false);
   const [nome, setNome] = useState("");
   const [pais, setPais] = useState("");
   const [identidade, setIdentidade] = useState<Identidade>(IDENTIDADE_VAZIA);
@@ -119,6 +120,7 @@ export function NovaDemoAvulsaDialog({
   const campos = CAMPOS.filter(
     ({ chave }) => chave !== "registroProfissional" || opcionais.includes(chave),
   );
+  const temComposicao = Boolean(getSkin(config.skinId)?.composicao);
   const nomeValido = nome.trim().length > 0;
 
   useEffect(() => {
@@ -181,6 +183,7 @@ export function NovaDemoAvulsaDialog({
         themeId: config.themeId,
         dados,
         ...(tema && { tema }),
+        ...(temComposicao && original && { composicao: null }),
       });
       onCriada(avulsa);
     } catch (error) {
@@ -223,6 +226,23 @@ export function NovaDemoAvulsaDialog({
 
         <div className="mt-3">
           <ConfigDemoCampos config={config} onChange={setConfig} desabilitado={criando} comCorDoSite />
+          {temComposicao && (
+            <label className="mt-3 block text-xs text-ink-secondary">
+              Combinação
+              <select
+                value={original ? "original" : "propria"}
+                onChange={(event) => setOriginal(event.target.value === "original")}
+                disabled={criando}
+                className={`mt-1 ${INPUT_CLASS}`}
+              >
+                <option value="propria">Própria (recomendado)</option>
+                <option value="original">Original do template</option>
+              </select>
+              <span className="mt-0.5 block text-[11px] text-ink-muted">
+                A própria é montada para este comércio. Dá para trocar depois, na aba Estrutura.
+              </span>
+            </label>
+          )}
         </div>
 
         <section className="mt-4 rounded-md border border-line bg-surface-2 p-3">

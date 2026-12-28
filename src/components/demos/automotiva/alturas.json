@@ -1,0 +1,162 @@
+{
+ "farol": {
+  "hero": {
+   "palco": [822, 0],
+   "prancheta": [785, 0],
+   "pista": [739, 0],
+   "lente": [802, 0],
+   "bloco": [825, 0],
+   "vertical": [784, 0]
+  },
+  "servicos": {
+   "lista": [206, 150],
+   "tabela": [216, 148],
+   "placas": [215, 183],
+   "carta": [212, 179]
+  },
+  "resultado": {
+   "cena": [865, 0],
+   "pranchas": [879, 0],
+   "triptico": [1217, 0],
+   "gotas": [957, 0]
+  },
+  "processo": {
+   "luz": [603, 0],
+   "quadro": [708, 0],
+   "numeros": [582, 0],
+   "camadas": [765, 0]
+  },
+  "duvidas": {
+   "lateral": [570, 0],
+   "aberta": [1023, 0],
+   "blocos": [638, 0],
+   "central": [626, 0]
+  },
+  "contato": {
+   "letreiro": [669, 0],
+   "carimbo": [735, 0],
+   "campo": [656, 0],
+   "convite": [678, 0]
+  }
+ },
+ "prancha": {
+  "hero": {
+   "palco": [766, 0],
+   "prancheta": [700, 0],
+   "pista": [708, 0],
+   "lente": [797, 0],
+   "bloco": [798, 0],
+   "vertical": [809, 0]
+  },
+  "servicos": {
+   "lista": [230, 120],
+   "tabela": [168, 124],
+   "placas": [220, 159],
+   "carta": [201, 157]
+  },
+  "resultado": {
+   "cena": [817, 0],
+   "pranchas": [894, 0],
+   "triptico": [1166, 0],
+   "gotas": [918, 0]
+  },
+  "processo": {
+   "luz": [558, 0],
+   "quadro": [634, 0],
+   "numeros": [539, 0],
+   "camadas": [718, 0]
+  },
+  "duvidas": {
+   "lateral": [497, 0],
+   "aberta": [925, 0],
+   "blocos": [566, 0],
+   "central": [579, 0]
+  },
+  "contato": {
+   "letreiro": [587, 0],
+   "carimbo": [653, 0],
+   "campo": [567, 0],
+   "convite": [575, 0]
+  }
+ },
+ "faixa": {
+  "hero": {
+   "palco": [780, 0],
+   "prancheta": [758, 0],
+   "pista": [730, 0],
+   "lente": [813, 0],
+   "bloco": [812, 0],
+   "vertical": [784, 0]
+  },
+  "servicos": {
+   "lista": [188, 162],
+   "tabela": [240, 158],
+   "placas": [221, 183],
+   "carta": [179, 169]
+  },
+  "resultado": {
+   "cena": [825, 0],
+   "pranchas": [834, 0],
+   "triptico": [1182, 0],
+   "gotas": [908, 0]
+  },
+  "processo": {
+   "luz": [625, 0],
+   "quadro": [733, 0],
+   "numeros": [661, 0],
+   "camadas": [853, 0]
+  },
+  "duvidas": {
+   "lateral": [540, 0],
+   "aberta": [945, 0],
+   "blocos": [601, 0],
+   "central": [603, 0]
+  },
+  "contato": {
+   "letreiro": [632, 0],
+   "carimbo": [768, 0],
+   "campo": [633, 0],
+   "convite": [610, 0]
+  }
+ },
+ "gota": {
+  "hero": {
+   "palco": [787, 0],
+   "prancheta": [754, 0],
+   "pista": [705, 0],
+   "lente": [768, 0],
+   "bloco": [773, 0],
+   "vertical": [784, 0]
+  },
+  "servicos": {
+   "lista": [308, 124],
+   "tabela": [284, 140],
+   "placas": [294, 178],
+   "carta": [297, 172]
+  },
+  "resultado": {
+   "cena": [858, 0],
+   "pranchas": [873, 0],
+   "triptico": [1210, 0],
+   "gotas": [950, 0]
+  },
+  "processo": {
+   "luz": [626, 0],
+   "quadro": [794, 0],
+   "numeros": [638, 0],
+   "camadas": [824, 0]
+  },
+  "duvidas": {
+   "lateral": [567, 0],
+   "aberta": [977, 0],
+   "blocos": [627, 0],
+   "central": [623, 0]
+  },
+  "contato": {
+   "letreiro": [653, 0],
+   "carimbo": [769, 0],
+   "campo": [637, 0],
+   "convite": [643, 0]
+  }
+ }
+}

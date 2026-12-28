@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { atributosDoAcabamento, comLigacao, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { botaoNoBloco, destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
@@ -9,8 +10,10 @@ import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 
-import { ARTES, caminhoArte, FOTOS, LARGURAS, origemDaImagem, type SlotAutomotiva } from "./artes";
+import { AUTOMOTIVA_ACABAMENTO_CSS } from "./acabamento";
+import { ARTES, caminhoArte, DONA, FOTOS, larguraDaFoto, origemDaImagem, SEM_DONA, type SlotAutomotiva } from "./artes";
 import { atributosDaComposicao, AUTOMOTIVA_COMPOSICAO_CSS } from "./composicao";
+import { AUTOMOTIVA_FORMATOS } from "./formatos";
 import { LedEdges } from "./interactive/LedEdges";
 import { larguraDaPalavra } from "./medidas";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
@@ -95,12 +98,14 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--ea-porte": porte,
-    "--ea-palavra": larguraDaPalavra(data.nome, arte, theme).toFixed(3),
+    "--ea-palavra": larguraDaPalavra(theme.composicao ? comLigacao(data.nome) : data.nome, arte, theme, composicao.abertura).toFixed(3),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const href = canal(data, m.maisInformacoesDe(data.nome));
   const whats = href?.startsWith("https:") ?? false;
   const visiveis = secoesVisiveis(AUTOMOTIVA_SECOES, data);
+  const marcas = marcasDasSecoes(AUTOMOTIVA_FORMATOS, theme.composicao, visiveis);
 
   // Sem override no editor, a seção simplesmente está lá: nada de entrada
   // por rolagem como padrão desta skin.
@@ -119,6 +124,13 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
   const apoio = linhaDeApoio(s.hero?.titulo, data.nome);
 
   /**
+   * A foto da abertura só se funde à página na abertura para a qual foi feita.
+   * Em outra, ou com moldura de fio, entra emoldurada, como a do cliente.
+   */
+  const fundida = !SEM_DONA.has(composicao.abertura) && DONA[composicao.abertura] === arte && theme.composicao?.acabamento.moldura !== "fio";
+  const abertura = fundida ? origemDaImagem(data.imagens.hero ?? "") : "cliente";
+
+  /**
    * Slot de imagem. A foto padrão de cada variante foi feita para se fundir à
    * página dela; a do cliente entra em moldura comum (`data-ea-foto`), na
    * mesma célula. A folha trata os três casos (ver ./composicao.ts).
@@ -127,19 +139,25 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     const src = data.imagens[slot];
     if (!src) return null;
     const origem = origemDaImagem(src);
-    const [largura, altura] = (origem === "arte" ? ARTES : FOTOS)[arte][slot];
+    const medidas = (origem === "arte" ? ARTES : FOTOS)[arte][slot];
+    const [largura, altura] = medidas;
     return (
-      <span className="ea-moldura" data-ea-slot={slot} {...marca(origem)}>
+      <span
+        className="ea-moldura"
+        data-ea-slot={slot}
+        {...marca(slot === "hero" ? abertura : origem)}
+        {...(theme.composicao && origem === "cliente" && { "data-ea-cliente": "" })}
+      >
         <ImagemDemo
           src={src}
           alt={data.imagensAlt?.[slot] ?? ""}
           width={largura}
           height={altura}
           eager={eager}
-          sizes={LARGURAS[arte][slot]}
+          sizes={larguraDaFoto(arte, slot === "hero" ? composicao.abertura : composicao.resultado, slot, medidas)}
           data-demo-slot={`imagens.${slot}`}
         />
-        {origem === "arte" && slot === "hero" && arte === "farol" && (
+        {origem === "arte" && slot === "hero" && arte === "farol" && abertura === "arte" && (
           <ImagemDemo
             src={caminhoArte(arte, "hero-luz")}
             alt=""
@@ -152,7 +170,6 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
       </span>
     );
   };
-  const abertura = origemDaImagem(data.imagens.hero ?? "");
 
   const preco = (servico: DemoServico, i: number) => {
     const completo = formatarPrecoServico(servico, idioma, moeda);
@@ -394,6 +411,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
@@ -402,14 +420,14 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
       data-ea-cor={theme.corSite ? "" : undefined}
       className="ea"
     >
-      <style>{AUTOMOTIVA_COMPOSICAO_CSS}</style>
+      <style>{AUTOMOTIVA_COMPOSICAO_CSS + (theme.composicao ? AUTOMOTIVA_ACABAMENTO_CSS : "")}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {composicao.abertura === "pista" && <span className="ea-rastro" aria-hidden="true" />}
         {visiveis.map((id) => {
           const tipo = revealDe(id);
           return (
-            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)} marcas={marcas[id]}>
               {tipo === null ? (
                 secoes[id]?.()
               ) : (

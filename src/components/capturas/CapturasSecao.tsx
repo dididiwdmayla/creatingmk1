@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/Button";
 import { api } from "@/lib/api-client";
 import { formatAlvo } from "@/lib/demos/capturas/alvo.mjs";
-import { estadoVisivel, type LeadCapturas } from "@/lib/demos/capturas/estado";
+import { estadoVisivel, printsDeAntesDaMudanca, type LeadCapturas } from "@/lib/demos/capturas/estado";
 
 import { CapturaBadge } from "./CapturaBadge";
 import { GaleriaCapturas } from "./GaleriaCapturas";
@@ -30,6 +30,7 @@ export function CapturasSecao({
   nome,
   temDemo,
   capturasIniciais,
+  composicaoEm,
   avulsa = false,
 }: {
   /** Place ID do lead, ou UUID da demo avulsa. */
@@ -40,6 +41,8 @@ export function CapturasSecao({
   temDemo: boolean;
   /** O `capturas` que veio junto do registro, pra tela não piscar "sem capturas". */
   capturasIniciais?: LeadCapturas;
+  /** Quando a combinação da demo mudou pela última vez (ver LeadDemo.composicaoEm). */
+  composicaoEm?: string;
   avulsa?: boolean;
 }) {
   const alvo = formatAlvo(id, avulsa);
@@ -110,6 +113,13 @@ export function CapturasSecao({
                   </a>
                 </>
               )}
+            </p>
+          )}
+
+          {printsDeAntesDaMudanca(capturas, composicaoEm) && (
+            <p className="rounded border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+              Prints de antes da mudança: a combinação do site mudou depois deles. Refaça para mandar
+              os atuais.
             </p>
           )}
 

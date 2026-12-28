@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { luminancia } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
@@ -8,12 +9,14 @@ import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
-import type { Alinhamento, Animacao, Densidade, SkinProps } from "@/lib/demos/types";
+import type { Alinhamento, Animacao, Densidade, PigmentoComposicao, SkinProps } from "@/lib/demos/types";
+import { PIGMENTO_ACABAMENTO_CSS } from "./acabamento";
 import {
   atributosDaComposicao,
   PIGMENTO_COMPOSICAO_CSS,
   PIGMENTO_COMPOSICAO_PADRAO,
 } from "./composicao";
+import { PIGMENTO_FORMATOS } from "./formatos";
 import { FadeUp } from "./interactive/FadeUp";
 import { FaqAccordion } from "./interactive/FaqAccordion";
 import { IntroExperience } from "./interactive/IntroExperience";
@@ -95,14 +98,27 @@ function canalDeAgendamento(data: SkinProps["data"]): string | undefined {
   return undefined;
 }
 
-function Etiqueta({ texto, slot }: { texto?: string; slot?: string }) {
+const ETIQUETA =
+  "mb-4 block font-[family-name:var(--d-mono)] text-xs font-semibold uppercase tracking-[0.24em] text-[var(--d-text)]";
+
+/** `numero` só vem com composição (acabamento de rótulo); sem ele, a etiqueta de sempre. */
+function Etiqueta({ texto, slot, numero }: { texto?: string; slot?: string; numero?: string }) {
   if (!texto) return null;
+  if (numero === undefined) {
+    return (
+      <span data-demo-slot={slot} className={ETIQUETA}>
+        {texto}
+      </span>
+    );
+  }
   return (
-    <span
-      data-demo-slot={slot}
-      className="mb-4 block font-[family-name:var(--d-mono)] text-xs font-semibold uppercase tracking-[0.24em] text-[var(--d-text)]"
-    >
-      {texto}
+    <span className={`${ETIQUETA} pv-etiqueta`}>
+      {numero && (
+        <span aria-hidden="true" className="pv-etiqueta-n">
+          {numero}
+        </span>
+      )}
+      <span data-demo-slot={slot}>{texto}</span>
     </span>
   );
 }
@@ -140,12 +156,30 @@ const RABISCOS_ARTISTA = [
 ];
 
 /** A Aquarela sempre usa duas linhas — composição, não conteúdo novo. */
-function nomeDaAbertura(nome: string, abertura: string): string {
-  if (abertura !== "mancha") return quebrarTitulo(nome);
+function nomeDaAbertura(nome: string, abertura: string, composta: boolean): string {
   const palavras = nome.trim().split(/\s+/);
+  // Na tela inteira de cor, uma palavra por linha: é ela que dá o tamanho. "e", "do" e "&" descem com a seguinte.
+  if (abertura === "banho" && palavras.length <= 3) return palavras.join("\n").replace(/(^|\n)(\p{Ll}{1,3}|&)\n/gu, "$1$2 ");
+  // Nome com hífen, idem: "Beija-Flor" não pode partir no meio.
+  if (composta && nome.includes("-") && palavras.length === 2) return palavras.join("\n");
+  if (abertura !== "mancha") return quebrarTitulo(nome);
   if (palavras.length < 2) return palavras[0] ?? "";
   const corte = Math.ceil(palavras.length / 2);
   return `${palavras.slice(0, corte).join(" ")}\n${palavras.slice(corte).join(" ")}`;
+}
+
+/** Largura média de uma letra do título de cada personalidade, em `em`. */
+const LARGURA_DA_LETRA: Record<string, number> = { aquarela: 0.54, boreal: 0.6, "meia-noite": 0.82, terra: 0.6 };
+
+/** O canto do acabamento, para tudo que já lia `--d-radius`. */
+const RAIO_DO_CANTO: Record<string, string> = { reto: "0px", suave: "16px", redondo: "34px" };
+
+/** Quanto da tela a foto ocupa em cada formato (`sizes`). A primeira da vitrine é a grande. */
+function larguraDaFoto(portfolio: PigmentoComposicao["portfolio"], i: number): string {
+  if (portfolio === "vitrine") return i === 0 ? "(max-width: 768px) 90vw, 560px" : "(max-width: 768px) 45vw, 280px";
+  if (portfolio === "manchas") return "(max-width: 768px) 45vw, 540px";
+  if (portfolio === "mesa") return "(max-width: 768px) 45vw, 280px";
+  return "(max-width: 768px) 90vw, 520px";
 }
 
 /** Contraste pedido à tinta contra os planos lisos: sobra para o cartão com 16% de mancha por cima. */
@@ -179,6 +213,12 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
   const mistura = escuro ? "screen" : "multiply";
   const campoCores = escuro ? manchas : pigmentos;
   const campoTexto = escuro ? paleta.fundo : "#FFFFFF";
+
+  const acabamento = theme.composicao?.acabamento;
+  const maiorPalavra = Math.max(
+    ...(data.secoes.estilos?.itens ?? []).flatMap((item) => item.titulo.split(/\s+/).map((p) => p.length)),
+    6,
+  );
 
   const vars = {
     "--d-bg": paleta.fundo,
@@ -216,6 +256,12 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
     "--pv-campo-2": campoCores[1],
     "--pv-campo-3": campoCores[2],
     "--pv-campo-texto": campoTexto,
+    ...(acabamento && {
+      "--d-radius": RAIO_DO_CANTO[acabamento.canto ?? ""] ?? theme.raio,
+      "--pv-palavra": maiorPalavra,
+      "--pv-letra": LARGURA_DA_LETRA[theme.id] ?? 0.6,
+    }),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const s = data.secoes;
@@ -227,6 +273,11 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
   };
 
   const visiveis = secoesVisiveis(TATUAGEM2_SECOES, data);
+  const marcas = marcasDasSecoes(PIGMENTO_FORMATOS, theme.composicao, visiveis);
+  // Só as seções com rótulo entram na conta. Sem composição, `undefined`.
+  const comRotulo = visiveis.filter((id) => id !== "hero" && id !== "manifesto" && s[id]?.rotulo);
+  const numeroDe = (id: string): string | undefined =>
+    acabamento?.rotulo ? (id === "hero" ? "" : String(comRotulo.indexOf(id) + 1).padStart(2, "0")) : undefined;
   const ALINHAMENTO_PADRAO: Record<string, Alinhamento> = {
     depoimentos: "esquerda",
     processo: "esquerda",
@@ -311,7 +362,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
 
         <div className="pv-hero-conteudo relative z-10 mx-auto flex w-full max-w-7xl flex-col">
           <FadeUp animacao={theme.animacao} delay={0.1} className="pv-hero-etiqueta">
-            <Etiqueta texto={s.hero?.rotulo} slot="secoes.hero.rotulo" />
+            <Etiqueta texto={s.hero?.rotulo} slot="secoes.hero.rotulo" numero={numeroDe("hero")} />
           </FadeUp>
 
           <div className={`pv-hero-nome-bloco flex w-full flex-col ${HERO_ALINHAMENTO_TEXT[theme.heroTitulo.alinhamento]}`}>
@@ -327,7 +378,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
               <span className="pv-hero-arco pv-hero-arco-b" aria-hidden="true" />
               <span className="pv-hero-arco pv-hero-arco-c" aria-hidden="true" />
               <SplashTitle
-                texto={nomeDaAbertura(data.nome, composicao.abertura)}
+                texto={nomeDaAbertura(data.nome, composicao.abertura, Boolean(theme.composicao))}
                 slot="nome"
                 as="h1"
                 accentCycle={pigmentos}
@@ -394,7 +445,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       s.estilos && (
         <section id="estilos" className="pv-estilos px-6 py-[var(--d-sec-y)] md:px-[clamp(20px,5vw,72px)]">
           <div className="pv-estilos-cabeca mb-14">
-            <Etiqueta texto={s.estilos.rotulo} slot="secoes.estilos.rotulo" />
+            <Etiqueta texto={s.estilos.rotulo} slot="secoes.estilos.rotulo" numero={numeroDe("estilos")} />
             <SplashTitle
               texto={s.estilos.titulo}
               slot="secoes.estilos.titulo"
@@ -461,7 +512,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       >
         <div className="pv-investimento-caixa mx-auto max-w-5xl">
           <div className="pv-investimento-cabeca mb-14">
-            <Etiqueta texto={s.investimento?.rotulo} slot="secoes.investimento.rotulo" />
+            <Etiqueta texto={s.investimento?.rotulo} slot="secoes.investimento.rotulo" numero={numeroDe("investimento")} />
             <SplashTitle
               texto={s.investimento?.titulo}
               slot="secoes.investimento.titulo"
@@ -520,7 +571,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       s.portfolio && (
         <section id="portfolio" data-pigment={manchas[0]} className="pv-portfolio py-[var(--d-sec-y)]">
           <div className="pv-portfolio-cabeca mb-10 px-6 md:px-[clamp(20px,5vw,72px)]">
-            <Etiqueta texto={s.portfolio.rotulo} slot="secoes.portfolio.rotulo" />
+            <Etiqueta texto={s.portfolio.rotulo} slot="secoes.portfolio.rotulo" numero={numeroDe("portfolio")} />
             <SplashTitle
               texto={s.portfolio.titulo}
               slot="secoes.portfolio.titulo"
@@ -560,7 +611,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
                       <Placeholder
                         src={data.imagens[slot]}
                         alt={data.imagensAlt?.[slot] ?? ""}
-                        sizes="(max-width: 768px) 90vw, 520px"
+                        sizes={theme.composicao ? larguraDaFoto(composicao.portfolio, i) : "(max-width: 768px) 90vw, 520px"}
                         slot={`imagens.${slot}`}
                       />
                     </div>
@@ -583,7 +634,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       s.artistas && (
         <section id="artistas" data-pigment={manchas[1]} className="pv-artistas px-6 py-[var(--d-sec-y)] md:px-[clamp(20px,5vw,72px)]">
           <div className="pv-artistas-cabeca mb-16">
-            <Etiqueta texto={s.artistas.rotulo} slot="secoes.artistas.rotulo" />
+            <Etiqueta texto={s.artistas.rotulo} slot="secoes.artistas.rotulo" numero={numeroDe("artistas")} />
             <SplashTitle
               texto={s.artistas.titulo}
               slot="secoes.artistas.titulo"
@@ -652,7 +703,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
         <section className="pv-depoimentos px-6 py-[var(--d-sec-y)] md:px-[clamp(20px,5vw,72px)]">
           <div className={`pv-depoimentos-caixa mx-auto max-w-7xl ${centro("depoimentos") ? "text-center" : ""}`}>
             <div className="pv-depoimentos-cabeca mb-14">
-              <Etiqueta texto={s.depoimentos?.rotulo} slot="secoes.depoimentos.rotulo" />
+              <Etiqueta texto={s.depoimentos?.rotulo} slot="secoes.depoimentos.rotulo" numero={numeroDe("depoimentos")} />
               <SplashTitle
                 texto={s.depoimentos?.titulo}
                 slot="secoes.depoimentos.titulo"
@@ -702,7 +753,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
         <section id="processo" data-pigment={manchas[0]} className="pv-processo px-6 py-[var(--d-sec-y)] md:px-[clamp(20px,5vw,72px)]">
           <div className={`pv-processo-caixa mx-auto max-w-4xl ${centro("processo") ? "text-center" : ""}`}>
             <div className="pv-processo-cabeca mb-20">
-              <Etiqueta texto={s.processo.rotulo} slot="secoes.processo.rotulo" />
+              <Etiqueta texto={s.processo.rotulo} slot="secoes.processo.rotulo" numero={numeroDe("processo")} />
               <SplashTitle
                 texto={s.processo.titulo}
                 slot="secoes.processo.titulo"
@@ -770,7 +821,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       s.faq && (
         <section id="faq" className="pv-faq mx-auto max-w-[920px] px-6 py-[var(--d-sec-y)] md:px-[clamp(20px,5vw,72px)]">
           <div className="pv-faq-cabeca mb-14">
-            <Etiqueta texto={s.faq.rotulo} slot="secoes.faq.rotulo" />
+            <Etiqueta texto={s.faq.rotulo} slot="secoes.faq.rotulo" numero={numeroDe("faq")} />
             <SplashTitle
               texto={s.faq.titulo}
               slot="secoes.faq.titulo"
@@ -891,6 +942,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-pv-variante={theme.id}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
@@ -1011,6 +1063,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
         @media (prefers-reduced-motion: reduce) { .d-cta-blob { animation: none; } }
 
       `}</style>
+      {theme.composicao && <style>{PIGMENTO_ACABAMENTO_CSS}</style>}
 
       <LedEdges
         preset={theme.led}
@@ -1030,7 +1083,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
               // entrada nenhum — o mesmo que o nível global "nenhuma" faz.
               const tipo = animada ? wrapperTipo(id) : null;
               return (
-                <SecaoMarcada key={id} id={id} animada={animada}>
+                <SecaoMarcada key={id} id={id} animada={animada} marcas={marcas[id]}>
                   {tipo === null ? (
                     secoes[id]?.()
                   ) : (

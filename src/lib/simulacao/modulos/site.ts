@@ -1,3 +1,4 @@
+import type { Composicao } from "@/lib/demos/composicao/types";
 import { formatarPrecoServico, trocarValorNoTexto } from "@/lib/demos/precos";
 
 import { diaDe, MIN_DIA, minutoLocal } from "../agenda";
@@ -30,6 +31,14 @@ export interface RamoDaSessao {
   funcoes: FuncaoDoRamo[];
 }
 
+/** As versões de "A cara do seu site". A primeira é a demo como está. */
+export interface CaraDoSite {
+  skinId: string;
+  themeId: string;
+  /** `semFoto`: espaços de imagem que os formatos dela não mostram. */
+  versoes: { composicao?: Composicao; semFoto?: string[] }[];
+}
+
 export interface ConfigSite {
   idioma: string;
   moeda: string;
@@ -41,6 +50,8 @@ export interface ConfigSite {
   ramo?: RamoDaSessao;
   fotos?: FotoDoSite[];
   novo?: EntradaDoNovo;
+  /** Só em skin com composição (ver ../versoes.ts). */
+  cara?: CaraDoSite;
 }
 
 /** Só o que mudou em relação à demo. */
@@ -95,6 +106,8 @@ export interface EstadoSite {
   horario?: HorarioDeHoje;
   /** Como o negócio trabalha, mudado ao vivo (ver ../ajustes.ts). */
   ajustes?: Ajustes;
+  /** Qual versão de "A cara do seu site" está no ar; ausente, a da demo. */
+  cara?: number;
 }
 
 export const MAX_NOME_ITEM = 80;
@@ -296,6 +309,11 @@ function aplicar(
     if (!soTemChaves(dados, ["valor"]) || (valor !== undefined && typeof valor !== "boolean")) return recusa("invalido");
     return { ok: true, estado: { ...sem(estado, "aberto"), ...(typeof valor === "boolean" && { aberto: valor }) } };
   }
+  if (tipo === "cara") {
+    const { versao } = dados;
+    if (!soTemChaves(dados, ["versao"]) || !indiceDe(versao, config.cara?.versoes.length ?? 0)) return recusa("invalido");
+    return { ok: true, estado: { ...sem(estado, "cara"), ...(versao > 0 && { cara: versao }) } };
+  }
   if (tipo === "novo") return criar(config, estado, dados);
   if (tipo === "foto") return trocarFoto(config, estado, dados);
   if (["folga", "agendaDoMes", "espera", "horario"].includes(tipo)) return doDia(config, estado, evento, sessao);
@@ -367,6 +385,7 @@ export const site: ModuloSimulacao<ConfigSite, EstadoSite> = {
     horario: ["painel"],
     aviso: ["painel"],
     aberto: ["painel"],
+    cara: ["painel"],
     desfazer: ["painel"],
     ajustar: ["painel"],
   },
@@ -375,11 +394,11 @@ export const site: ModuloSimulacao<ConfigSite, EstadoSite> = {
 };
 
 export function mudouAlgo(estado: EstadoSite): boolean {
-  const { itens, fotos, aviso, aberto, folga, agendaDesde, espera, horario } = estado;
+  const { itens, fotos, aviso, aberto, folga, agendaDesde, espera, horario, cara } = estado;
   return (
     Object.keys(itens).length > 0 ||
     novosNoSite(estado).length > 0 ||
-    [fotos, aviso, aberto, folga, agendaDesde, espera, horario].some((x) => x !== undefined)
+    [fotos, aviso, aberto, folga, agendaDesde, espera, horario, cara].some((x) => x !== undefined)
   );
 }
 

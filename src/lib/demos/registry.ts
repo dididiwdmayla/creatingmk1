@@ -1,8 +1,11 @@
 import { idThemeAtual } from "./variantes";
 import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
+import { fontesAdvocacia } from "@/components/demos/advocacia/fontes";
+import { ADVOCACIA_FORMATOS, comporAdvocacia } from "@/components/demos/advocacia/formatos";
 import { ADVOCACIA_SECOES } from "@/components/demos/advocacia/secoes";
 import { ADVOCACIA_VARIANTES } from "@/components/demos/advocacia/variantes";
 import { fontesAutomotivaReflexo } from "@/components/demos/automotiva/fontes";
+import { AUTOMOTIVA_FORMATOS, comporAutomotiva } from "@/components/demos/automotiva/formatos";
 import { AUTOMOTIVA_SECOES } from "@/components/demos/automotiva/secoes";
 import { AUTOMOTIVA_VARIANTES } from "@/components/demos/automotiva/variantes";
 import { BARBEARIA_VARIANTES } from "@/components/demos/barbearia/variantes";
@@ -17,6 +20,7 @@ import { fontesBarbearia3 } from "@/components/demos/barbearia3/fontes";
 import { BARBEARIA3_SECOES } from "@/components/demos/barbearia3/secoes";
 import { BARBEARIA3_VARIANTES } from "@/components/demos/barbearia3/variantes";
 import { fontesBarbearia2 } from "@/components/demos/barbearia2/fontes";
+import { BARBEARIA2_FORMATOS } from "@/components/demos/barbearia2/formatos";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
 import { BARBEARIA2_VARIANTES } from "@/components/demos/barbearia2/variantes";
 import { fontesImobiliaria } from "@/components/demos/imobiliaria/fontes";
@@ -34,6 +38,7 @@ import { fontesTatuagem } from "@/components/demos/tatuagem/fontes";
 import { TATUAGEM_SECOES } from "@/components/demos/tatuagem/secoes";
 import { TATUAGEM_VARIANTES } from "@/components/demos/tatuagem/variantes";
 import { fontesTatuagemPigmentoVivo } from "@/components/demos/tatuagem2/fontes";
+import { PIGMENTO_FORMATOS, comporPigmento } from "@/components/demos/tatuagem2/formatos";
 import { TATUAGEM2_SECOES } from "@/components/demos/tatuagem2/secoes";
 import { TATUAGEM2_VARIANTES } from "@/components/demos/tatuagem2/variantes";
 import type { SkinDefinition, Theme } from "./types";
@@ -159,6 +164,7 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: BARBEARIA2_VARIANTES[0].theme,
     themePresets: BARBEARIA2_VARIANTES.map((v) => v.theme),
     demoDataExemplo: BARBEARIA2_VARIANTES[0].exemplo,
+    composicao: BARBEARIA2_FORMATOS,
     secoes: BARBEARIA2_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/barbearia2/thumb.svg",
@@ -230,6 +236,8 @@ export const SKINS: SkinDefinition[] = [
     // uma vem de um pacote @fontsource local próprio — ver
     // components/demos/tatuagem2/fontes.ts.
     fontesVariante: fontesTatuagemPigmentoVivo,
+    composicao: PIGMENTO_FORMATOS,
+    comporTema: comporPigmento,
     // Serif dramática + sans editorial — o par tipográfico do material bruto
     // (Aquarela); continua como sugestão da lista curada para quem quiser
     // trocar a fonte no editor por cima da fonte default da variante.
@@ -344,6 +352,9 @@ export const SKINS: SkinDefinition[] = [
     themePresets: ADVOCACIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: ADVOCACIA_VARIANTES[0].exemplo,
     camposIdentidade: ["registroProfissional"],
+    composicao: ADVOCACIA_FORMATOS,
+    comporTema: comporAdvocacia,
+    fontesVariante: fontesAdvocacia,
     regrasTexto: ADVOCACIA_REGRAS_TEXTO,
     semPreco: true,
     secoes: ADVOCACIA_SECOES,
@@ -384,6 +395,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: AUTOMOTIVA_VARIANTES[0].theme,
     themePresets: AUTOMOTIVA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: AUTOMOTIVA_VARIANTES[0].exemplo,
+    composicao: AUTOMOTIVA_FORMATOS,
+    comporTema: comporAutomotiva,
     secoes: AUTOMOTIVA_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.2 },
     thumbnail: "/demos/automotiva/thumb.svg",

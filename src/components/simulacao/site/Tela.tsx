@@ -8,6 +8,7 @@ import { mudouAlgo } from "@/lib/simulacao/modulos/site";
 
 import { textoDaRecusa, useCanal, type PropsPainelModulo } from "../comum";
 import { Agora } from "./Agora";
+import { Cara } from "./Cara";
 import { useArquivo } from "./envios";
 import { Fotos } from "./Fotos";
 import { Itens } from "./Itens";
@@ -18,8 +19,8 @@ export type Mandar = (tipo: string, dados?: Record<string, unknown>) => Promise<
 
 /**
  * A ABA "SITE", a área do dono: ele cuida do site dele daqui, e o celular do
- * cliente muda junto. De cima para baixo: como está, o que vale agora, o que
- * há de novo, as fotos, o que ele vende, e o que mudou nesta visita.
+ * cliente muda junto. De cima para baixo: como está, que cara ele tem, o que
+ * vale agora, o que há de novo, as fotos, o que ele vende, e o que mudou nesta visita.
  */
 export function TelaSite({ canal, ambientacao, agora, aoVerSite }: PropsPainelModulo & { aoVerSite?(): void }) {
   const { estado } = useCanal(canal);
@@ -50,6 +51,7 @@ export function TelaSite({ canal, ambientacao, agora, aoVerSite }: PropsPainelMo
           {recusa}
         </p>
       )}
+      <Cara {...comum} />
       <Agora agenda={estado.config.agendamento} config={config} site={site} agora={agora} mandar={mandar} />
       <Novo {...comum} />
       <Fotos {...comum} />

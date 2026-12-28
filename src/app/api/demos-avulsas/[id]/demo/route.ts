@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { saveDemoAvulsa } from "@/lib/demos/avulsas/repo";
+import { loadConfig } from "@/lib/config";
+import { getDemoAvulsa, saveDemoAvulsa } from "@/lib/demos/avulsas/repo";
+import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
+import { getSkin } from "@/lib/demos/registry";
 import { validateLeadDemoInput } from "@/lib/demos/validate";
 import { UnauthorizedError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
@@ -25,7 +28,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
     const { id } = await params;
     const demo = validateLeadDemoInput(await readJsonBody(req));
-    return NextResponse.json({ avulsa: await saveDemoAvulsa(db, id, demo) });
+    const anterior = await getDemoAvulsa(db, id);
+    const composicao = anterior && (await composicaoAoSalvar(db, {
+      id,
+      skin: getSkin(demo.skinId)!,
+      entrada: demo,
+      anterior: anterior.demo,
+      config: (await loadConfig(db)).composicao,
+    }));
+    return NextResponse.json({ avulsa: await saveDemoAvulsa(db, id, { ...demo, composicao }) });
   } catch (error) {
     return handleRouteError(error);
   }

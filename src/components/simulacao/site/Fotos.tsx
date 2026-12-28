@@ -36,7 +36,9 @@ export function Fotos({
   const [todas, setTodas] = useState(false);
   const [aberta, setAberta] = useState<FotoDoSite>();
   const { lista, envios } = useEnvios(canal);
-  const { fotos = [] } = config;
+  // A versão escolhida em "A cara do seu site" pode não mostrar todos os espaços.
+  const semFoto = config.cara?.versoes[site.cara ?? 0]?.semFoto ?? [];
+  const fotos = (config.fotos ?? []).filter(({ slot }) => !semFoto.includes(slot));
   if (fotos.length === 0) return null;
   const chaveDe = (slot: string) => `foto:${slot}`;
 

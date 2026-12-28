@@ -1,11 +1,17 @@
+import { randomUUID } from "node:crypto";
+
 import { NextResponse } from "next/server";
 
+import { loadConfig } from "@/lib/config";
 import {
   criarDemoAvulsa,
   garantirEnvioTokenAvulsa,
   listDemosAvulsas,
 } from "@/lib/demos/avulsas/repo";
+import { patchIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
 import { configDoCorpo, validarIdentidadeAvulsa } from "@/lib/demos/avulsas/validate";
+import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
+import { getSkin } from "@/lib/demos/registry";
 import { validateLeadDemoInput } from "@/lib/demos/validate";
 import { UnauthorizedError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
@@ -50,14 +56,24 @@ export async function POST(req: Request) {
 
     const body = await readJsonBody(req);
     const identidade = validarIdentidadeAvulsa(body);
-    const { skinId, themeId, dados, tema } = validateLeadDemoInput(configDoCorpo(body));
+    const config = validateLeadDemoInput(configDoCorpo(body));
+    // O id nasce aqui porque é a semente da composição.
+    const id = randomUUID();
+    const composicao = await composicaoAoSalvar(db, {
+      id,
+      skin: getSkin(config.skinId)!,
+      // A identidade digitada pesa no arranjo (o tamanho do nome, por exemplo).
+      entrada: { ...config, dados: { ...config.dados, ...patchIdentidadeAvulsa(identidade) } },
+      config: (await loadConfig(db)).composicao,
+    });
 
     const avulsa = await criarDemoAvulsa(
       db,
       identidade,
-      { skinId, themeId, dados, tema },
+      { ...config, composicao },
       undefined,
       usuario.id,
+      () => id,
     );
     return NextResponse.json({ avulsa }, { status: 201 });
   } catch (error) {

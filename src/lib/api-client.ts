@@ -16,6 +16,7 @@ import type { ContextoComercial } from "@/lib/contextoComercial";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
+import type { EscolhaDoDono } from "@/lib/simulacao/servidor/historico";
 import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
 import type {
@@ -41,6 +42,7 @@ import type {
   RelatorioMigracao,
 } from "@/lib/frases/types";
 import type { UsageCounts, UsoUsuario } from "@/lib/costs";
+import type { Composicao, Direcao, Impressao } from "@/lib/demos/composicao/types";
 import type { DemoData, DemoDataPatch, TemaPatch } from "@/lib/demos/types";
 import type { Lead, LeadStatus } from "@/lib/leads/types";
 import type { OpcaoLead } from "@/lib/leads/selecao";
@@ -999,6 +1001,12 @@ export const api = {
     request<{ lead: Lead }>(`/api/leads/${id}/enrich`, { method: "POST" }),
   buscarHorarios: (id: string) =>
     request<{ lead: Lead }>(`/api/leads/${id}/horarios`, { method: "POST" }),
+  /** O que o editor precisa para compor no aparelho: a regra da casa e as últimas demos da skin. */
+  contextoComposicao: (skinId: string, demoId: string, avulsa: boolean) =>
+    request<{ ligada: boolean; direcao: Direcao; historico: Impressao[]; doDono?: EscolhaDoDono }>(
+      `/api/demos/composicao?skin=${encodeURIComponent(skinId)}&demo=${encodeURIComponent(demoId)}${avulsa ? "&avulsa=1" : ""}`,
+    ),
+
   putLeadDemo: (
     id: string,
     demo: {
@@ -1008,6 +1016,7 @@ export const api = {
       tema?: TemaPatch;
       idioma?: string;
       simulacao?: SimulacaoDemo;
+      composicao?: Composicao | null;
     },
   ) =>
     request<{ lead: Lead }>(`/api/leads/${id}/demo`, {
@@ -1134,6 +1143,8 @@ export const api = {
     themeId: string;
     dados?: DemoDataPatch;
     tema?: TemaPatch;
+    /** `null` = original do template; ausente = arranjo próprio, gerado no servidor. */
+    composicao?: null;
   }) =>
     request<{ avulsa: DemoAvulsa }>("/api/demos-avulsas", {
       method: "POST",
@@ -1155,6 +1166,7 @@ export const api = {
       tema?: TemaPatch;
       idioma?: string;
       simulacao?: SimulacaoDemo;
+      composicao?: Composicao | null;
     },
   ) =>
     request<{ avulsa: DemoAvulsa }>(`/api/demos-avulsas/${id}/demo`, {

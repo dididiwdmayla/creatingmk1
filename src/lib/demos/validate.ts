@@ -6,6 +6,7 @@ import { IDIOMAS_SUPORTADOS } from "@/lib/idioma";
 import { validaSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { barraModoValido } from "./barra/modos";
+import { validarComposicao, type Composicao } from "./composicao";
 import { modoValido } from "./cores/modos";
 import { fundoEfeitoAceito } from "./efeitos/registry";
 import type { EfeitoIntensidade } from "./efeitos/types";
@@ -116,7 +117,7 @@ function validaDados(
   for (const chave of Object.keys(value)) {
     const conhecida =
       (CAMPOS_TEXTO as readonly string[]).includes(chave) ||
-      ["lancheria", "servicos", "depoimentos", "secoes", "imagens", "imagensAlt", "imagensModo", "videos", "ordemSecoes"].includes(
+      ["lancheria", "servicos", "depoimentos", "secoes", "imagens", "imagensAlt", "imagensFoco", "imagensModo", "videos", "ordemSecoes"].includes(
         chave,
       );
     if (!conhecida) problemas.push(`dados.${chave}: chave desconhecida`);
@@ -270,6 +271,20 @@ function validaDados(
       validaTexto(alt, `dados.imagensAlt.${slot}`, problemas);
       if (!Object.hasOwn(skin?.demoDataExemplo.imagensAlt ?? {}, slot))
         problemas.push(`dados.imagensAlt.${slot}: slot não declarado pela skin`);
+    }
+  }
+
+  if (value.imagensFoco !== undefined) {
+    if (!isRecord(value.imagensFoco)) problemas.push("dados.imagensFoco deve ser um objeto");
+    else for (const [slot, foco] of Object.entries(value.imagensFoco)) {
+      const caminho = `dados.imagensFoco.${slot}`;
+      const entre = (v: unknown, min: number, max: number) => typeof v === "number" && v >= min && v <= max;
+      if (!isRecord(foco) || !entre(foco.largura, 1, 20000) || !entre(foco.altura, 1, 20000))
+        problemas.push(`${caminho} precisa de largura e altura em pixels`);
+      else if ((foco.x === undefined) !== (foco.y === undefined) || (foco.x !== undefined && !(entre(foco.x, 0, 100) && entre(foco.y, 0, 100))))
+        problemas.push(`${caminho}: x e y vão juntos, de 0 a 100`);
+      else if (Object.keys(foco).some((k) => !["largura", "altura", "x", "y"].includes(k)))
+        problemas.push(`${caminho}: chave desconhecida`);
     }
   }
 
@@ -571,13 +586,15 @@ export interface LeadDemoInput {
   idioma?: string;
   /** Aba "Simulação" do editor — ver LeadDemo.simulacao. */
   simulacao?: SimulacaoDemo;
+  /** Ausente = quem salva não falou do assunto; `null` = original do template. */
+  composicao?: Composicao | null;
 }
 
 export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoInput {
   const problemas: string[] = [];
 
   for (const chave of Object.keys(body)) {
-    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao"].includes(chave)) {
+    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao", "composicao"].includes(chave)) {
       problemas.push(`chave desconhecida: ${chave}`);
     }
   }
@@ -614,6 +631,8 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
   const simulacao =
     body.simulacao === undefined ? undefined : validaSimulacao(body.simulacao, problemas);
 
+  const composicao = skin && validarComposicao(body.composicao, skin.composicao, problemas);
+
   // Skin com tema CALIBRADO (ver temaCalibrado): tipografia, raio,
   // densidade, animação e título hero vêm do pacote dela, e `aplicarTema`
   // ignora esses campos de propósito — persistir seria dado morto. Tudo o
@@ -641,5 +660,6 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
     ...(typeof body.idioma === "string" && { idioma: body.idioma }),
     // Objeto vazio é o mesmo que não ter: a demo segue o padrão do nicho.
     ...(simulacao && Object.keys(simulacao).length > 0 && { simulacao }),
+    ...(composicao !== undefined && { composicao }),
   };
 }

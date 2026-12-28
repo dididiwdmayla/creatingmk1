@@ -193,6 +193,8 @@ export const AP_QUERY_PARAM = "ap";
 export const UM_CELULAR_QUERY_PARAM = "um";
 /** Query param do dono olhando o próprio site, com o segredo do PAINEL (`?ap=…&ver=1`). */
 export const VER_QUERY_PARAM = "ver";
+/** Query param da miniatura de "A cara do seu site": qual das versões, parada e sem camada. */
+export const CARA_QUERY_PARAM = "cara";
 
 /** Funcionamento digitado no editor — só vale quando o lead não tem faixas reais. */
 export interface FuncionamentoSimulacao {

@@ -88,6 +88,17 @@ describe("nada do que existe na tela fica sem verbete", () => {
     for (const secao of skin.secoes) expect(texto).toContain(secao.nome);
   });
 
+  it("todo formato de seção aparece no capítulo Combinações, com o nome da tela", () => {
+    const com = SKINS.filter((s) => s.composicao);
+    expect(com.length).toBeGreaterThan(3);
+    for (const skin of com) {
+      expect(texto).toContain(`## ${skin.nome}: os formatos`);
+      for (const { formatos } of Object.values(skin.composicao!.secoes)) {
+        for (const f of formatos) expect(texto).toContain(f.nome);
+      }
+    }
+  });
+
   it("todo tipo de consulta paga aparece com o teto do código", () => {
     for (const sku of SKUS) expect(texto).toContain(`${SKU_LABELS[sku]}: ${DEFAULT_CAPS[sku]}.`);
   });

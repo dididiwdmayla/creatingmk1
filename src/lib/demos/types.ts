@@ -2,6 +2,7 @@ import type { Tema as TemaLancheria, DadosLancheria, Casa } from "@radar/lancher
 import type { ComponentType } from "react";
 
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import type { Composicao, ComposicaoDaSkin, ComposicaoNoTema } from "./composicao/types";
 
 /**
  * Contratos centrais da Forja de Demos.
@@ -210,6 +211,12 @@ export interface DemoData {
    */
   imagensPadrao?: ImagensPadrao;
   /**
+   * Medida da foto ENVIADA em cada espaço e o ponto principal dela (aba
+   * Imagens). Só existe para foto própria: a do template já vem enquadrada
+   * pela skin. Ver ./foto/foco.ts.
+   */
+  imagensFoco?: Record<string, FocoImagem>;
+  /**
    * Vídeo por slot de vídeo-no-texto (chaves = SkinDefinition.videoSlots —
    * opt-in por skin, ver ./registry.ts). Slot ausente = sem vídeo: a skin
    * cai no fallback (imagem do slot correspondente, se houver, senão cor
@@ -218,6 +225,14 @@ export interface DemoData {
    * URL sempre do Storage (upload em /api/leads/[id]/demo/videos).
    */
   videos?: Record<string, string>;
+}
+
+/** Medida de uma foto enviada, em px, e o ponto que nenhum recorte pode perder, em %. */
+export interface FocoImagem {
+  largura: number;
+  altura: number;
+  x?: number;
+  y?: number;
 }
 
 /** Densidade de espaçamento vertical das seções. */
@@ -518,7 +533,7 @@ export interface MultimarcasComposicao {
  * docs/plano-tatuagem-pigmento-vivo.md §4.
  */
 export interface PigmentoComposicao {
-  abertura: "mancha" | "sobreposicao" | "cartela" | "medalhao";
+  abertura: "mancha" | "sobreposicao" | "cartela" | "medalhao" | "banho" | "discos";
   portfolio: "trilha" | "vitrine" | "manchas" | "mesa";
   investimento: "gotas" | "regua" | "etiquetas" | "selos";
   processo: "onda" | "camadas" | "quadrinhos" | "ciclo";
@@ -556,7 +571,7 @@ export interface PigmentoTokens extends PigmentoComposicao {
  */
 export interface AdvocaciaComposicao {
   tom: "escura" | "clara";
-  abertura: "gravura" | "eixo" | "assinatura" | "ficha";
+  abertura: "gravura" | "eixo" | "assinatura" | "ficha" | "placa" | "ponta";
   areas: "grade" | "indice" | "titulos" | "tabela";
   escritorio: "lado" | "moldura" | "carta" | "quadro";
   metodo: "linha" | "alternada" | "numerais" | "colunas";
@@ -581,7 +596,7 @@ export interface EsteticaComposicao {
  */
 export interface AutomotivaComposicao {
   arte: "farol" | "prancha" | "faixa" | "gota";
-  abertura: "palco" | "prancheta" | "pista" | "lente";
+  abertura: "palco" | "prancheta" | "pista" | "lente" | "bloco" | "vertical";
   servicos: "lista" | "tabela" | "placas" | "carta";
   resultado: "cena" | "pranchas" | "triptico" | "gotas";
   processo: "luz" | "quadro" | "numeros" | "camadas";
@@ -605,6 +620,11 @@ export interface Theme {
   advocacia?: AdvocaciaComposicao;
   estetica?: EsteticaComposicao;
   automotiva?: AutomotivaComposicao;
+  /**
+   * Formatos e acabamento desta demo (ver ./composicao). Só existe quando ela
+   * tem composição: sem o campo, a skin desenha exatamente como antes.
+   */
+  composicao?: ComposicaoNoTema;
   id: string;
   nome: string;
   paleta: ThemePaleta;
@@ -1047,8 +1067,19 @@ export interface SkinDefinition {
    * pré-carregadas. Devolve as classes CSS var (`.variable` de cada
    * `next/font/local`) já prontas para aplicar num ANCESTRAL do componente
    * da skin (nunca dentro dele — o componente continua síncrono).
+   *
+   * `extras` são as fontes que só algum FORMATO da composição pede (ver
+   * `FormatoSecao.fonte`): carregadas quando o formato está em uso.
    */
-  fontesVariante?: (themeId: string | undefined) => Promise<string>;
+  fontesVariante?: (themeId: string | undefined, extras?: readonly string[]) => Promise<string>;
+  /**
+   * COMPOSIÇÃO: os formatos de cada seção, o acabamento e as ordens que esta
+   * skin aceita (ver ./composicao). Opt-in: skin sem declaração não muda em
+   * nada e a tela não mostra o bloco.
+   */
+  composicao?: ComposicaoDaSkin;
+  /** Leva os formatos aos knobs da skin (`theme.advocacia`…). Vem junto de `composicao`. */
+  comporTema?: (theme: Theme) => Theme;
 }
 
 /**
@@ -1089,6 +1120,17 @@ export interface LeadDemo {
   dados: DemoDataPatch;
   /** Ajustes de tema por cima do preset (fontes, cor primária, raio, densidade). */
   tema?: TemaPatch;
+  /**
+   * O arranjo próprio desta demo, já resolvido (ver ./composicao). Ausente =
+   * demo de antes da composição, igual a sempre; `null` = "Original do
+   * template" por escolha.
+   */
+  composicao?: Composicao | null;
+  /**
+   * Quando o arranjo mudou pela última vez (ISO), escrito pelo servidor. É o
+   * que diz se os prints são de antes da mudança. Ausente = nunca mudou.
+   */
+  composicaoEm?: string;
   /**
    * Idioma-alvo (BCP-47) dos textos gerados pela IA — sobrescrita manual do
    * seletor do editor por cima do default derivado do país do endereço do

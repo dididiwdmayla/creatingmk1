@@ -16,6 +16,38 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "cara-do-site",
+    data: "2026-12-28",
+    titulo: "O dono escolhe a cara do site",
+    texto:
+      "Na apresentação, a aba Site do painel do dono mostra três versões do site dele. Ele toca em uma e o outro celular muda na hora. Depois, no editor, toque em Usar a versão do dono e salve.",
+    capitulo: "janela-apresentar",
+  },
+  {
+    id: "combinacao-barbearia-sul",
+    data: "2026-12-28",
+    titulo: "A Barbearia Sul também tem combinação",
+    texto:
+      "Demo nova desse template já nasce com um arranjo só dela, sem sair da ideia da personalidade. O capítulo Combinações lista os formatos de cada template e diz quando sortear, travar e voltar ao original.",
+    capitulo: "combinacoes",
+  },
+  {
+    id: "ponto-principal",
+    data: "2026-12-28",
+    titulo: "A foto não perde mais o assunto",
+    texto:
+      "Na aba Imagens, embaixo de cada foto enviada, abra Ponto principal e toque no rosto, no farol ou no prato. Todos os recortes passam a dar a volta ali. Vale para todos os templates.",
+    capitulo: "aba-imagens",
+  },
+  {
+    id: "combinacao",
+    data: "2026-12-28",
+    titulo: "Cada demo pode ter uma cara própria",
+    texto:
+      "Nos templates com combinação, demo nova já nasce com um arranjo só dela. Na aba Estrutura, toque em Outra combinação até gostar, e em Travar para segurar uma seção. Demo que já existia não mudou.",
+    capitulo: "aba-estrutura",
+  },
+  {
     id: "versao-no-ar",
     data: "2026-12-28",
     titulo: "Dá para ver qual versão está no ar",

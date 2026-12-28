@@ -6,8 +6,8 @@ import { registrarUsoLocal } from "@/lib/simulacao/servidor/repo";
 /**
  * POST /api/demo-apresentacao/uso: rota PÚBLICA do modo de UM CELULAR, em que
  * a sessão mora no aparelho. Recebe só a contagem (`{ segredo, duracaoMs,
- * toques }`), para a ficha do lead saber que houve apresentação. Nada do que
- * foi marcado ou escrito sai do aparelho. Segredo errado: 404.
+ * toques, cara? }`), para a ficha do lead saber que houve apresentação e o
+ * editor saber que versão do site o dono escolheu. Nada do que foi marcado ou escrito sai do aparelho. Segredo errado: 404.
  */
 const CORPO_MAX_BYTES = 1024;
 

@@ -5,7 +5,7 @@
 import path from "node:path";
 
 export function criarPassosDoGestor(f) {
-  const { celular, abrirSite, abrirSessao, tocarNoSite, agendar, exigir, emParalelo, conferirLayout, PASTA, ALVOS, idCheio } = f;
+  const { celular, abrirSite, abrirSessao, tocarNoSite, agendar, exigir, emParalelo, conferirLayout, PASTA, ALVOS, idCheio, idDe } = f;
   const abrirAba = (page) => page.locator(".apx-abas button", { hasText: "Site" }).tap();
 
   /** A aba em 360 px, a miniatura, e o site aberto de dentro do painel. */
@@ -118,6 +118,108 @@ export function criarPassosDoGestor(f) {
     } finally {
       await Promise.all([a.ctx.close(), b.ctx.close()]);
     }
+  }
+
+  /** O arranjo que está na página: todos os atributos de composição da raiz, e a ordem das seções. */
+  const arranjo = (page) =>
+    page.evaluate(() => {
+      const raiz = document.querySelector("[data-d-secao]").parentElement.closest("[data-cp]") ?? document.querySelector("[data-cp]");
+      const attrs = raiz ? [...raiz.attributes].filter((x) => x.name.startsWith("data-") && x.name !== "data-visivel").map((x) => `${x.name}=${x.value}`).sort() : [];
+      const formatos = [...document.querySelectorAll("[data-d-secao] [data-bs-f], [data-d-secao][data-bs-f]")].map((e) => e.getAttribute("data-bs-f"));
+      return JSON.stringify([attrs, formatos, [...document.querySelectorAll("[data-d-secao]")].map((e) => e.dataset.dSecao)]);
+    });
+  const mudouDe = async (page, antes) => {
+    const t = Date.now();
+    while ((await arranjo(page)) === antes) {
+      if (Date.now() - t > 8_000) throw new Error("o site não mudou em 8 s");
+      await page.waitForTimeout(30);
+    }
+    return Date.now() - t;
+  };
+  const secaoNoMeio = (page) =>
+    page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("[data-d-secao]")?.dataset.dSecao);
+  /** As miniaturas prontas, com a página de verdade dentro e sem programa rodando. */
+  const minasProntas = (page) =>
+    page.waitForFunction(
+      () => {
+        const telas = [...document.querySelectorAll(".apx-cara-tela[data-pronta] iframe")];
+        return telas.length === 3 && telas.every((t) => t.contentDocument?.querySelectorAll("[data-d-secao]").length >= 3);
+      },
+      undefined,
+      { timeout: 15_000 },
+    );
+  const comComposicao = async () => {
+    const r = await fetch(`${f.base()}/interno/demo-qa/registro`, { headers: { cookie: `${f.cookie().name}=${f.cookie().value}` } });
+    const skins = (await r.json()).skins.filter((s) => s.composicao).map((s) => s.id);
+    return [ALVOS.filter((a) => skins.includes(a.skin)), ALVOS.filter((a) => !skins.includes(a.skin))];
+  };
+
+  /** "A cara do seu site": o dono toca numa versão, e o outro celular muda na hora. */
+  async function cara(browser) {
+    console.log("\n── A cara do seu site ──");
+    const [com, sem] = await comComposicao();
+    await emParalelo(com, (alvo) =>
+      dupla(browser, alvo, async ({ a, b, foto, nome }) => {
+        await minasProntas(b);
+        const versoes = b.locator(".apx-caras button");
+        await foto(b, "cara-1-painel");
+        const original = await arranjo(a);
+        await irAte(a, '[data-d-secao="servicos"], [data-d-secao]:nth-of-type(3)');
+        const antes = await secaoNoMeio(a);
+        await versoes.nth(1).tap();
+        const levou = await mudouDe(a, original);
+        await a.waitForTimeout(600);
+        const depois = await secaoNoMeio(a);
+        exigir(levou <= 3_000, `${nome}: a versão 2 chegou ao outro celular em ${levou} ms`);
+        exigir(antes === depois, `${nome}: a seção à vista continua à vista (${antes}, ${depois})`);
+        exigir((await versoes.nth(1).getAttribute("aria-pressed")) === "true", `${nome}: a versão 2 está marcada no painel`);
+        await foto(b, "cara-2-painel");
+        await a.evaluate(() => window.scrollTo(0, 0));
+        await foto(a, "cara-3-site", false);
+        const segunda = await arranjo(a);
+        await versoes.nth(2).tap();
+        await mudouDe(a, segunda);
+        await foto(a, "cara-4-site", false);
+        const terceira = await arranjo(a);
+        await a.reload({ waitUntil: "load" });
+        exigir((await arranjo(a)) === terceira, `${nome}: recarregar mantém a versão 3`);
+        await versoes.nth(0).tap();
+        await mudouDe(a, terceira);
+        exigir((await arranjo(a)) === original, `${nome}: voltar à versão 1 devolve o site como era`);
+      }),
+    );
+    await emParalelo(sem.slice(0, 3), (alvo) =>
+      dupla(browser, alvo, async ({ b, nome }) => {
+        exigir((await b.locator(".apx-caras").count()) === 0, `${nome}: sem composição, sem o bloco`);
+      }),
+    );
+  }
+
+  /** O mesmo com um celular só: o painel está dentro do site. */
+  async function caraUm(browser) {
+    console.log("\n── A cara do seu site com um celular só ──");
+    const [com] = await comComposicao();
+    await emParalelo(com, async (alvo) => {
+      const nome = `${alvo.skin}-${alvo.variante}`;
+      // Só com agenda: o primeiro toque no site já leva ao aviso que abre o painel.
+      const urls = await abrirSessao(idDe(alvo));
+      const { ctx, page } = await celular(browser);
+      try {
+        await abrirSite(page, `${urls.cliente}&um=1`);
+        const original = await arranjo(page);
+        await tocarNoSite(page, ".apx-folha, .msg-tela");
+        await abrirPainelDeUm(page);
+        await abrirAba(page);
+        await minasProntas(page);
+        await page.locator(".apx-caras button").nth(1).tap();
+        exigir((await mudouDe(page, original)) <= 3_000, `${nome}: um celular só, o site mudou atrás do painel`);
+      } catch (e) {
+        await page.screenshot({ path: path.join(PASTA, `gestor-${nome}-ERRO-um.png`) }).catch(() => {});
+        exigir(false, `${nome}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+      } finally {
+        await ctx.close();
+      }
+    });
   }
 
   /** Passa pela página inteira (o que entra ao aparecer já entrou) e volta ao alvo. */
@@ -547,7 +649,7 @@ export function criarPassosDoGestor(f) {
     await page.locator(".apx-aviso").tap();
   }
 
-  return { abaSite, fotos, fotosDificeis, gestor };
+  return { abaSite, fotos, fotosDificeis, gestor, cara, caraUm };
 }
 
 /** A primeira foto da grade em cada skin (ver src/lib/simulacao/trabalhos.ts). */

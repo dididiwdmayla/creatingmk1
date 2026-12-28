@@ -9,6 +9,7 @@ import {
   mensagemDisparoLote,
   nomeDoArquivo,
   porTela,
+  printsDeAntesDaMudanca,
   semNoticia,
   versaoDaImagem,
   type CapturaImagem,
@@ -25,6 +26,19 @@ function capturas(patch: Partial<LeadCapturas> = {}): LeadCapturas {
     ...patch,
   };
 }
+
+describe("printsDeAntesDaMudanca", () => {
+  const prontas = capturas({ estado: "pronto", iniciadoEm: "2026-08-05T12:02:00.000Z", geradoEm: "2026-08-05T12:06:00.000Z" });
+  it("compara com o começo da execução, não com o fim", () => {
+    expect(printsDeAntesDaMudanca(prontas, "2026-08-05T12:01:00.000Z")).toBe(false);
+    expect(printsDeAntesDaMudanca(prontas, "2026-08-05T12:04:00.000Z")).toBe(true);
+  });
+  it("sem mudança registrada, ou sem prints prontos, não avisa", () => {
+    expect(printsDeAntesDaMudanca(prontas, undefined)).toBe(false);
+    expect(printsDeAntesDaMudanca(undefined, "2026-08-05T12:04:00.000Z")).toBe(false);
+    expect(printsDeAntesDaMudanca(capturas({ estado: "rodando" }), "2026-08-06T12:04:00.000Z")).toBe(false);
+  });
+});
 
 describe("semNoticia", () => {
   it("estado terminal nunca fica sem notícia", () => {

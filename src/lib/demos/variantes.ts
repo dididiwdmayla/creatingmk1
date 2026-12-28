@@ -1,3 +1,4 @@
+import type { Composicao } from "./composicao/types";
 import type { DemoData, DemoSecao, SkinDefinition, SkinSecaoDef, SkinVariante } from "./types";
 
 /**
@@ -51,9 +52,19 @@ export function varianteEfetiva(
  * patch do editor, que continuam vencendo campo a campo como em qualquer
  * outra skin. Em particular, o arranjo de seções da variante é um default
  * que o operador sobrescreve na aba Estrutura, não uma trava.
+ *
+ * A ORDEM da composição (ver ./composicao) entra aqui, no lugar da ordem da
+ * variante: é base, não edição. Quem reordena à mão continua vencendo.
  */
-export function exemploDaSkin(skin: SkinDefinition, themeId: string | undefined): DemoData {
-  return varianteEfetiva(skin, themeId)?.exemplo ?? skin.demoDataExemplo;
+export function exemploDaSkin(
+  skin: SkinDefinition,
+  themeId: string | undefined,
+  composicao?: Pick<Composicao, "ordem"> | null,
+): DemoData {
+  const exemplo = varianteEfetiva(skin, themeId)?.exemplo ?? skin.demoDataExemplo;
+  return skin.composicao && composicao
+    ? { ...exemplo, ordemSecoes: ordemSecoesDoArranjo(skin.secoes, composicao.ordem) }
+    : exemplo;
 }
 
 /**

@@ -9,16 +9,18 @@ import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
 import { carregarRotulos } from "@/lib/simulacao/servidor/rotulos";
-import { CAMINHO_PAGAR, caminhoParaVer } from "@/lib/simulacao/enderecos";
+import { CAMINHO_PAGAR, caminhoDaCara, caminhoParaVer } from "@/lib/simulacao/enderecos";
 import { assinaturaDaPagina, cookieDoSite, dadosComEdicoes, lerAssinatura } from "@/lib/simulacao/site";
 import {
   AP_QUERY_PARAM,
+  CARA_QUERY_PARAM,
   UM_CELULAR_QUERY_PARAM,
   VER_QUERY_PARAM,
   type RotulosRecursos,
 } from "@/lib/simulacao/tipos";
+import { composicaoDaCara } from "@/lib/simulacao/versoes";
 
-import { introSuprimidaPelaCaptura, type DemoResolvida } from "./comum";
+import { introSuprimidaPelaCaptura, resolverDemo, type DemoResolvida } from "./comum";
 
 type Parametros = { [key: string]: string | string[] | undefined };
 
@@ -53,7 +55,10 @@ export function dadosDaCamada(
     aparencia: aparenciaDoTema(theme),
     rotulos,
     paginaPagar: `${CAMINHO_PAGAR}${apresentacao.id}`,
-    ...(papel === "painel" && { paginaVer: caminhoParaVer(apresentacao, segredo) }),
+    ...(papel === "painel" && {
+      paginaVer: caminhoParaVer(apresentacao, segredo),
+      paginaCara: caminhoDaCara(apresentacao, segredo, { ver: true }),
+    }),
   };
 }
 
@@ -66,13 +71,16 @@ export function dadosDaCamada(
  * `undefined` = abra a demo comum, sem erro: sem o parâmetro, com segredo
  * vencido, de outra demo ou do papel errado, e SEMPRE que quem pede é o motor
  * de captura. Falha do banco também cai aqui — o site abre de qualquer jeito.
+ *
+ * Com `&cara=<n>` é a miniatura de uma das versões de "A cara do seu site":
+ * a página parada, sem camada nenhuma (`parada`, em vez de `apresentacao`).
  */
 export async function abrirComoApresentacao(
   db: AppDb,
   resolvida: DemoResolvida,
   parametros: Parametros,
   agora: number = Date.now(),
-): Promise<{ resolvida: DemoResolvida; apresentacao: DadosDaApresentacao } | undefined> {
+): Promise<{ resolvida: DemoResolvida; apresentacao?: DadosDaApresentacao; parada?: true } | undefined> {
   const segredo = parametros[AP_QUERY_PARAM];
   if (typeof segredo !== "string") return undefined;
   if (introSuprimidaPelaCaptura((await headers()).get(CAPTURA_HEADER), process.env.CAPTURA_SECRET)) {
@@ -80,7 +88,7 @@ export async function abrirComoApresentacao(
   }
 
   const ver = parametros[VER_QUERY_PARAM] === "1";
-  const { fonte, data, theme } = resolvida;
+  const { fonte } = resolvida;
   const acesso = await acessar(db, segredo).catch((error) => {
     console.error("[radar] falha ao abrir a apresentação:", error);
     return undefined;
@@ -98,14 +106,35 @@ export async function abrirComoApresentacao(
   const um = !ver && parametros[UM_CELULAR_QUERY_PARAM] === "1";
   // Só quem tem o painel dentro do próprio site lê os rótulos por aqui.
   const rotulos = um ? await rotulosSemErro(db) : {};
-  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme, rotulos }, agora);
   // "Meu site": o que o dono mudou entra por cima do que a demo diz, só nesta
   // resposta. Em um celular a sessão mora no aparelho, e quem conta é ele.
-  const { site: configDoSite } = camada.estado.config;
+  const { estado } = acesso.apresentacao;
+  const { site: configDoSite } = estado.config;
   const mudancas = um
     ? lerAssinatura((await cookies()).get(cookieDoSite(segredo))?.value, configDoSite)
-    : camada.estado.modulos.site;
+    : estado.modulos.site;
+
+  // "A cara do seu site": a versão que ele escolheu, ou a da miniatura pedida.
+  const pedida = parametros[CARA_QUERY_PARAM];
+  const miniatura = typeof pedida === "string" && /^\d$/.test(pedida) ? Number(pedida) : undefined;
+  const cara = configDoSite?.cara?.skinId === resolvida.skin.id ? configDoSite.cara : undefined;
+  const composicao = composicaoDaCara(cara, miniatura === undefined ? mudancas : { cara: miniatura });
+  const naVersao =
+    (composicao && (await resolverDemo({ ...fonte, demo: { ...fonte.demo, composicao } }))) || resolvida;
+  const { data, theme } = naVersao;
+
+  const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme, rotulos }, agora);
   const editada = configDoSite && mudancas ? dadosComEdicoes(data, configDoSite, mudancas) : data;
+  // Sem WhatsApp os botões da skin somem ou caem para #contato. A frase tem
+  // um dígito só, o bastante para o link existir (a camada o desvia) e
+  // nenhum número inventado aparecer. Nada disto é gravado.
+  const comWhatsapp = /\d/.test(data.whatsapp ?? "")
+    ? editada
+    : { ...editada, whatsapp: camada.textos.semWhatsapp };
+  const pronta = comWhatsapp === naVersao.data ? naVersao : { ...naVersao, data: comWhatsapp };
+  if (miniatura !== undefined) {
+    return { resolvida: { ...pronta, theme: { ...theme, animacao: "nenhuma", intro: false } }, parada: true };
+  }
   return {
     apresentacao: {
       ...camada,
@@ -116,6 +145,7 @@ export async function abrirComoApresentacao(
       // nele aparece para quem está com o painel de verdade.
       ...(um && {
         paginaPagar: undefined,
+        paginaCara: caminhoDaCara(acesso.apresentacao, segredo, { um: true }),
         estado: iniciarEstado(camada.estado.config, {
           agora,
           expiraEm: camada.estado.expiraEm,
@@ -123,13 +153,6 @@ export async function abrirComoApresentacao(
         }),
       }),
     },
-    // Sem WhatsApp os botões da skin somem ou caem para #contato. A frase tem
-    // um dígito só, o bastante para o link existir (a camada o desvia) e
-    // nenhum número inventado aparecer. Nada disto é gravado.
-    resolvida: /\d/.test(data.whatsapp ?? "")
-      ? editada === data
-        ? resolvida
-        : { ...resolvida, data: editada }
-      : { ...resolvida, data: { ...editada, whatsapp: camada.textos.semWhatsapp } },
+    resolvida: pronta,
   };
 }

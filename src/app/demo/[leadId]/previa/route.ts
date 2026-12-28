@@ -1,7 +1,7 @@
 import { corDaBarra } from "@/lib/demos/barra/modos";
 import { PREVIA_ALTURA, PREVIA_LARGURA } from "@/lib/demos/capturas/previa.mjs";
-import { getSkin, getTheme } from "@/lib/demos/registry";
-import { aplicarTema } from "@/lib/demos/tema";
+import { getSkin } from "@/lib/demos/registry";
+import { resolverVisual } from "@/lib/demos/visual";
 import { getDb } from "@/lib/firebase/admin";
 import { getLead } from "@/lib/leads/repo";
 
@@ -38,11 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ leadId:
 
     const skin = getSkin(lead.demo.skinId);
     if (!skin) return new Response("Sem demo", { status: 404 });
-    const tema = aplicarTema(
-      getTheme(skin, lead.demo.themeId),
-      lead.demo.tema,
-      skin.heroEscalaLimites,
-    );
+    const { theme: tema } = resolverVisual(skin, lead.demo);
 
     return imagemDeReserva({
       nome: lead.nome,

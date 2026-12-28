@@ -147,6 +147,8 @@ export function montarPatch(
     if (src && src !== baseSlot && !ehPadrao(slot, src)) imagens[slot] = src;
   }
   if (Object.keys(imagens).length > 0) patch.imagens = imagens;
+  const focos = Object.entries(atual.imagensFoco ?? {}).filter(([slot]) => imagens[slot]);
+  if (focos.length > 0) patch.imagensFoco = Object.fromEntries(focos);
 
   const imagensAlt: Record<string, string> = {};
   for (const slot of Object.keys(skin.demoDataExemplo.imagensAlt ?? {})) {

@@ -210,8 +210,9 @@ const PRANCHA = `
 .ea[data-ea-arte="prancha"] { --ea-teto: clamp(68px, 11vw, 168px); --ea-fio: 1px solid var(--d-text); --ea-margem: max(16px, calc((100vw - 1400px) / 2)); }
 .ea[data-ea-arte="prancha"] h2 { font-weight: 600; font-size: clamp(34px, 3.8vw, 54px); line-height: 1; letter-spacing: -.01em; }
 .ea[data-ea-arte="prancha"] h3 { font-weight: 600; font-size: 24px; line-height: 1.1; }
-.ea[data-ea-arte="prancha"] .ea-caixa > * { border: var(--ea-fio); }
-.ea[data-ea-arte="prancha"] .ea-secao { padding-block: 0 var(--d-sec-y); }
+/* Com composição, a caixa é do formato, não da personalidade (ver ./acabamento.ts). */
+.ea[data-ea-arte="prancha"]:where(:not([data-cp])) .ea-caixa > * { border: var(--ea-fio); }
+.ea[data-ea-arte="prancha"]:where(:not([data-cp])) .ea-secao { padding-block: 0 var(--d-sec-y); }
 
 .ea[data-ea-abertura="prancheta"] .ea-hero { grid-template: "topo" auto "nome" auto "arte" auto "fala" auto "partes" auto / minmax(0, 1fr); margin: 16px var(--ea-margem) var(--d-sec-y); border: var(--ea-fio); }
 .ea[data-ea-abertura="prancheta"] .ea-topo { padding: 8px 20px; border-bottom: var(--ea-fio); }
@@ -283,14 +284,14 @@ const PRANCHA = `
 }
 
 /* Serviços (tabela) e as demais seções: células de uma folha só, fio colado em fio. */
-.ea[data-ea-arte="prancha"] .ea-cabeca { align-content: start; padding: 24px 20px; }
+.ea[data-ea-arte="prancha"]:where(:not([data-cp])) .ea-cabeca { align-content: start; padding: 24px 20px; }
 .ea[data-ea-servicos="tabela"] .ea-servicos-lista { border-top: 0; background: var(--d-bg-elev); }
 .ea[data-ea-servicos="tabela"] .ea-servicos-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 14px 20px 15px; }
 .ea[data-ea-servicos="tabela"] .ea-servicos-lista li + li { border-top: 1px solid var(--d-border); }
 .ea[data-ea-servicos="tabela"] .ea-descricao { grid-row: 2; grid-column: 1 / -1; color: var(--d-muted); font-size: 16px; line-height: 1.45; }
 .ea[data-ea-servicos="tabela"] .ea-preco { grid-row: 1; grid-column: 2; font-weight: 600; font-size: 24px; line-height: 1.1; }
 @media (min-width: 900px) {
-  .ea[data-ea-arte="prancha"] .ea-cabeca { padding: 28px; }
+  .ea[data-ea-arte="prancha"]:where(:not([data-cp])) .ea-cabeca { padding: 28px; }
   .ea[data-ea-servicos="tabela"] .ea-servicos .ea-caixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); }
   .ea[data-ea-servicos="tabela"] .ea-servicos-lista { border-top: var(--ea-fio); border-left: 0; }
   .ea[data-ea-servicos="tabela"] .ea-servicos-lista li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 130px; gap: 28px; padding: 17px 28px 18px; }
@@ -386,7 +387,7 @@ const FAIXA = `
 }
 @media (min-width: 900px) {
   .ea[data-ea-arte="faixa"] { --ea-pista: min(35vw, 54svh, 520px); }
-  .ea[data-ea-arte="faixa"] .ea-secao > .ea-caixa { padding-right: calc(var(--ea-margem) + var(--ea-pista) * .56); }
+  .ea[data-ea-arte="faixa"]:where([data-ea-abertura="pista"]) .ea-secao > .ea-caixa { padding-right: calc(var(--ea-margem) + var(--ea-pista) * .56); }
   .ea[data-ea-abertura="pista"] .ea-rastro { display: block; position: absolute; right: var(--ea-margem); top: calc(var(--ea-pista) * 1.5); bottom: 0; width: var(--ea-pista); background: linear-gradient(90deg, transparent 51.54%, var(--d-accent-3) 51.54% 55%, transparent 55% 56.92%, var(--d-accent-2) 56.92% 72.31%, transparent 72.31%); }
   .ea[data-ea-abertura="pista"] .ea-hero { grid-template: "topo topo" auto "nome arte" 1fr "fala arte" auto "partes arte" auto / minmax(0, 1fr) var(--ea-pista); padding-right: var(--ea-margem); }
   .ea[data-ea-abertura="pista"] .ea-topo { padding-right: 0; }
@@ -423,7 +424,7 @@ const FAIXA = `
 }
 @media (min-width: 900px) {
   .ea[data-ea-arte="faixa"]:not([data-ea-imagem="arte"]) { --ea-pista: min(43vw, 76svh, 680px); }
-  .ea[data-ea-arte="faixa"]:not([data-ea-imagem="arte"]) .ea-secao:not(.ea-contato) > .ea-caixa { padding-right: calc(var(--ea-pista) * .5704 + 40px); }
+  .ea[data-ea-arte="faixa"]:where([data-ea-abertura="pista"]):not([data-ea-imagem="arte"]) .ea-secao:not(.ea-contato) > .ea-caixa { padding-right: calc(var(--ea-pista) * .5704 + 40px); }
   .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-rastro { right: 0; top: var(--ea-pista); background: var(--ea-faixa); }
   .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-hero { grid-template: "topo arte" auto "nome arte" 1fr "fala arte" auto "partes arte" auto / minmax(0, 1fr) var(--ea-pista); padding-right: 0; }
   .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-topo { padding-right: 40px; }

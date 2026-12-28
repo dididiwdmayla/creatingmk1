@@ -255,7 +255,7 @@ export function GerarDemosLoteDialog({
         // Mesma variante que o PUT abaixo vai gravar em themeId — base do
         // diff e montagem efetiva têm que sair da MESMA camada de exemplo.
         const themeId = lead.demo?.themeId ?? skin.themeDefault.id;
-        const exemplo = exemploDaSkin(skin, themeId);
+        const exemplo = exemploDaSkin(skin, themeId, lead.demo?.composicao);
         const base = montarDemoData(exemplo, lead, undefined, skin.id);
         const efetivo = montarDemoData(exemplo, lead, lead.demo?.dados, skin.id);
         const comTexto = aplicarSugestaoTexto(sugestao, efetivo);
@@ -267,6 +267,7 @@ export function GerarDemosLoteDialog({
           ...(lead.demo?.tema && { tema: lead.demo.tema }),
           ...(lead.demo?.idioma && { idioma: lead.demo.idioma }),
           ...(lead.demo?.simulacao && { simulacao: lead.demo.simulacao }),
+          // Sem `composicao`: ausente, o save mantém a que a demo já tem.
         });
         relatorioAtual.sucessos.push({ placeId: lead.placeId, nome: lead.nome, ok: true });
         registrarLead(atualizado);

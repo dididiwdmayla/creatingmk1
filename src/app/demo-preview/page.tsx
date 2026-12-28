@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 
+import { lerAncora, secaoAVista, voltarAncora, type Ancora } from "@/lib/demos/ancora";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
+import {
+  MSG_PREVIEW,
+  MSG_PRONTO,
+  MSG_RECORTES,
+  MSG_SECAO,
+  MSG_SLOT,
+  SO_TRES,
+  type RecorteDaPrevia,
+  type ModoPrevia,
+} from "@/lib/demos/mensagensPrevia";
 import { getSkin } from "@/lib/demos/registry";
 import type { DemoData, SkinProps, TemaPatch, Theme } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "../demo/fonts";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
+import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
 
 /**
  * Preview AO VIVO do editor de demos — carregada num iframe por
@@ -38,11 +50,34 @@ interface PreviewState {
   tema?: TemaPatch;
   idioma?: string;
   moeda?: string;
+  /** Fontes que só algum formato da composição pede (ver lib/demos/visual.ts). */
+  fontesExtras?: string[];
+  /** Ver `ModoPrevia`. Ausente = edição. */
+  modo?: ModoPrevia;
+  /** Seção com contorno, no modo sorteio. */
+  secaoMarcada?: string;
 }
 
-const MSG_PREVIEW = "radar-demo-preview";
-const MSG_SLOT = "radar-demo-slot";
-const MSG_PRONTO = "radar-demo-preview-pronto";
+/** As caixas em que a foto sai na página, uma por proporção (ver PontoPrincipal no editor). */
+function recortesDaFoto(src: string): RecorteDaPrevia[] {
+  const vistas = new Set<string>();
+  return [...document.querySelectorAll("img")].flatMap((img) => {
+    if (img.getAttribute("src") !== src) return [];
+    const largura = Math.round(img.offsetWidth);
+    const altura = Math.round(img.offsetHeight);
+    if (largura < 24 || altura < 24) return [];
+    // O círculo costuma ser do quadro, não da foto.
+    const quadro = [img, img.parentElement, img.parentElement?.parentElement].find(
+      (el) => el && getComputedStyle(el).borderTopLeftRadius !== "0px" && Math.abs(el.offsetWidth - largura) < 12,
+    );
+    const px = quadro ? parseFloat(getComputedStyle(quadro).borderTopLeftRadius) : 0;
+    const redondo = quadro && (getComputedStyle(quadro).borderTopLeftRadius.includes("%") ? px >= 50 : px >= Math.min(largura, altura) / 2);
+    const chave = `${(largura / altura).toFixed(1)}${redondo ? "o" : ""}`;
+    if (vistas.has(chave)) return [];
+    vistas.add(chave);
+    return [{ largura, altura, raio: redondo ? "50%" : "0", posicao: getComputedStyle(img).objectPosition }];
+  });
+}
 
 export default function DemoPreviewPage() {
   const [estado, setEstado] = useState<PreviewState | null>(null);
@@ -81,11 +116,25 @@ export default function DemoPreviewPage() {
     };
   }, [estado?.skinId]);
 
+  // Trocar a composição muda a altura e a ordem do que está acima: a seção que
+  // estava no meio da tela continua no meio da tela.
+  const ancoraRef = useRef<Ancora | undefined>(undefined);
+  const arranjo = JSON.stringify([estado?.theme.composicao, estado?.data.ordemSecoes]);
+  useLayoutEffect(() => {
+    voltarAncora(ancoraRef.current);
+  }, [arranjo]);
+
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
-      const msg = event.data as { tipo?: string } & Partial<PreviewState>;
+      const msg = event.data as { tipo?: string; src?: string } & Partial<PreviewState>;
+      if (msg?.tipo === MSG_RECORTES && msg.src) {
+        const { src } = msg;
+        window.parent.postMessage({ tipo: MSG_RECORTES, src, recortes: recortesDaFoto(src) }, window.location.origin);
+        return;
+      }
       if (msg?.tipo === MSG_PREVIEW && msg.skinId && msg.data && msg.theme) {
+        ancoraRef.current = lerAncora();
         setEstado({
           skinId: msg.skinId,
           data: msg.data,
@@ -93,6 +142,9 @@ export default function DemoPreviewPage() {
           tema: msg.tema,
           idioma: msg.idioma,
           moeda: msg.moeda,
+          fontesExtras: msg.fontesExtras,
+          modo: msg.modo,
+          secaoMarcada: msg.secaoMarcada,
         });
       }
     }
@@ -113,11 +165,15 @@ export default function DemoPreviewPage() {
   // cadeia da rota pública, resolvida junto com as fontes escolhidas para
   // não haver DOIS reflows separados no primeiro desenho.
   const varianteId = estado?.theme.id;
+  // Em texto, para o efeito depender do VALOR: a lista chega nova a cada tecla.
+  const fontesExtras = (estado?.fontesExtras ?? []).join();
   useEffect(() => {
     let ignore = false;
     Promise.all([
       resolveExtraFontClassNames([fonteDisplay, fonteCorpo, fonteHero]),
-      skin?.fontesVariante ? skin.fontesVariante(varianteId) : Promise.resolve(""),
+      skin?.fontesVariante
+        ? skin.fontesVariante(varianteId, fontesExtras ? fontesExtras.split(",") : [])
+        : Promise.resolve(""),
     ]).then(([classe, varianteClasse]) => {
       if (ignore) return;
       setExtraFontClassName(classe);
@@ -127,12 +183,43 @@ export default function DemoPreviewPage() {
     return () => {
       ignore = true;
     };
-  }, [fonteDisplay, fonteCorpo, fonteHero, skin, varianteId]);
+  }, [fonteDisplay, fonteCorpo, fonteHero, skin, varianteId, fontesExtras]);
+
+  const modo = estado?.modo ?? "edicao";
+  useEffect(() => {
+    if (modo !== "sorteio") return;
+    let ultima: string | undefined;
+    let quadro = 0;
+    const avisar = () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        const secao = secaoAVista()?.dataset.dSecao;
+        if (!secao || secao === ultima) return;
+        ultima = secao;
+        window.parent.postMessage({ tipo: MSG_SECAO, secao }, window.location.origin);
+      });
+    };
+    avisar();
+    window.addEventListener("scroll", avisar, { passive: true });
+    return () => {
+      cancelAnimationFrame(quadro);
+      window.removeEventListener("scroll", avisar);
+    };
+  }, [modo]);
 
   useEffect(() => {
     // Clique em slot → foca o campo no painel do editor. Capture para
     // vencer os links/CTAs da skin (no preview eles não devem navegar).
     function onClick(event: MouseEvent) {
+      if (modo !== "edicao") {
+        event.preventDefault();
+        event.stopPropagation();
+        const secao = (event.target as HTMLElement | null)?.closest?.<HTMLElement>("[data-d-secao]")
+          ?.dataset.dSecao;
+        if (secao || modo === "leve")
+          window.parent.postMessage({ tipo: MSG_SECAO, secao, toque: true }, window.location.origin);
+        return;
+      }
       const alvo = (event.target as HTMLElement | null)?.closest?.("[data-demo-slot]");
       if (!alvo && (event.target as HTMLElement | null)?.closest?.("[data-lancheria-app]")) return;
       event.preventDefault();
@@ -145,7 +232,7 @@ export default function DemoPreviewPage() {
     }
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, []);
+  }, [modo]);
 
   if (
     !estado ||
@@ -178,16 +265,28 @@ export default function DemoPreviewPage() {
   return (
     <div className={`${demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
       {/* Affordance de edição: qualquer slot clicável ganha contorno no hover. */}
-      <style>{`
+      {modo === "edicao" && (
+        <style>{`
         [data-demo-slot] { cursor: pointer; }
         [data-demo-slot]:hover {
           outline: 2px dashed color-mix(in srgb, ${estado.theme.paleta.destaque} 80%, transparent);
           outline-offset: 4px;
         }
       `}</style>
+      )}
+      {modo === "leve" && <style>{SO_TRES}</style>}
+      {estado.secaoMarcada && (
+        <style>{`[data-d-secao="${CSS.escape(estado.secaoMarcada)}"] {
+          outline: 3px dashed ${estado.theme.paleta.destaque};
+          outline-offset: -6px;
+        }`}</style>
+      )}
+      <FocoDasFotos data={estado.data} />
       <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} />
-      <BotaoWhatsapp skinId={skin.id} theme={estado.theme} whatsapp={estado.data.whatsapp} idioma={estado.idioma} />
-      {efeitoFundo && (
+      {modo !== "leve" && (
+        <BotaoWhatsapp skinId={skin.id} theme={estado.theme} whatsapp={estado.data.whatsapp} idioma={estado.idioma} />
+      )}
+      {efeitoFundo && modo !== "leve" && (
         <EfeitoCamada
           id={efeitoFundo.efeito.id}
           intensidade={efeitoFundo.intensidade}

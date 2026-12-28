@@ -13,26 +13,49 @@ import type { ConteudoTraduzivel } from "@/lib/ai/traducaoDemo";
 import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
 import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
+import type { Composicao } from "@/lib/demos/composicao";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
 import { demoUrlComToken } from "@/lib/demos/envio";
 import { getFonte } from "@/lib/demos/fontes";
 import { baseImagemSlot } from "@/lib/demos/imagens-modo";
+import { comFoco } from "@/lib/demos/foto/foco";
+import {
+  MSG_PREVIEW,
+  MSG_PRONTO,
+  MSG_RECORTES,
+  MSG_SECAO,
+  MSG_SLOT,
+  type RecorteDaPrevia,
+} from "@/lib/demos/mensagensPrevia";
 import { montarPatch } from "@/lib/demos/patch";
 import { DEFAULT_SKIN, getSkin, getTheme } from "@/lib/demos/registry";
 import { exemploDaSkin, temaCalibrado } from "@/lib/demos/variantes";
+import { resolverVisual, seguirOrdem } from "@/lib/demos/visual";
 import { aplicarSugestaoTexto } from "@/lib/demos/sugestaoTexto";
-import { aplicarTema, migrarTemaPatch } from "@/lib/demos/tema";
+import { migrarTemaPatch } from "@/lib/demos/tema";
 import { aplicarTraducaoDemo } from "@/lib/demos/traducaoTexto";
-import { temTextoDeOutraVariante, trocarVariante } from "@/lib/demos/trocaVariante";
+import {
+  temTextoDeOutraVariante,
+  trocarVariante,
+  type MontagemDemo,
+} from "@/lib/demos/trocaVariante";
 import type { DemoData, ImagensModo, TemaPatch } from "@/lib/demos/types";
 import { formatBRL } from "@/lib/format";
 import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
 import { MOEDA_PADRAO } from "@/lib/moeda";
 import { limparSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import { CompararTres } from "./CompararTres";
 import { clienteDaDemo, type ClienteDemo, type RegistroDemo, type TipoDemo } from "./cliente";
-import { prepararImagem } from "./comprimir";
+import {
+  buscarContexto,
+  primeiraComposicao,
+  useComposicao,
+  type Escolha,
+} from "./composicaoEditor";
+import { medirImagem, prepararImagem } from "./comprimir";
 import { EstadoSalvar } from "./EstadoSalvar";
+import { BarraSorteio, BlocoComposicao, ComposicaoDaSecao } from "./PainelComposicao";
 import {
   PainelConteudo,
   PainelEstrutura,
@@ -56,9 +79,6 @@ import { PainelSimulacao } from "./PainelSimulacao";
  * em ./cliente.ts.
  */
 
-const MSG_PREVIEW = "radar-demo-preview";
-const MSG_SLOT = "radar-demo-slot";
-const MSG_PRONTO = "radar-demo-preview-pronto";
 
 /** Rótulo + explicação curta de cada nível de intervenção da IA (ver lib/ai/nivel.ts). */
 const NIVEL_INFO: Record<NivelIA, { rotulo: string; descricao: string }> = {
@@ -75,19 +95,36 @@ const NIVEL_INFO: Record<NivelIA, { rotulo: string; descricao: string }> = {
 };
 
 /** Estado inicial do editor a partir do registro (ou ao trocar de skin). */
-function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinPedida?: string) {
+async function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinPedida?: string) {
   const skin = getSkin(skinPedida ?? registro.demo?.skinId) ?? DEFAULT_SKIN;
   const daSkin = registro.demo?.skinId === skin.id;
   const themeSalvo = daSkin ? registro.demo?.themeId : undefined;
   const themeId = getTheme(skin, themeSalvo).id;
+  const contexto = await buscarContexto(skin, registro.id, cliente.tipo === "avulsa");
+  const patch = daSkin ? registro.demo?.dados : undefined;
+  // Demo que nasce (ou troca de template) ganha a composição ANTES de
+  // aparecer: o que se viu é o que o Salvar publica. A que já existe fica
+  // como está, com ou sem composição.
+  const composicao = daSkin
+    ? registro.demo?.composicao
+    : primeiraComposicao(
+        skin,
+        themeId,
+        registro.id,
+        contexto,
+        cliente.montar(registro, skin, patch, themeId),
+        cliente.base(registro, skin, themeId),
+      );
   return {
+    contexto,
+    composicao,
     skinId: skin.id,
     themeId,
     // migrarTemaPatch: uma demo salva com um efeito que saiu do registro
     // abre já apontando pro substituto (ver EFEITOS_MIGRADOS), então o
     // seletor mostra a escolha certa e o próximo Salvar grava o id novo.
     tema: migrarTemaPatch((daSkin ? registro.demo?.tema : undefined) ?? {}),
-    dados: cliente.montar(registro, skin, daSkin ? registro.demo?.dados : undefined, themeId),
+    dados: cliente.montar(registro, skin, patch, themeId, composicao),
     idioma: skin.localeFixo?.idioma ?? registro.demo?.idioma ?? registro.idiomaPadrao,
   };
 }
@@ -130,6 +167,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
 
   const [salvando, setSalvando] = useState(false);
   const [salvouAgora, setSalvouAgora] = useState(false);
+  /** Em que caixas a prévia desenha a foto cujo ponto principal está aberto. */
+  const [recortes, setRecortes] = useState<{ src: string; lista: RecorteDaPrevia[] } | undefined>();
   const [salvarErro, setSalvarErro] = useState<string | null>(null);
   // Erro de excluir, copiar link ou trocar o país: não diz nada sobre a demo
   // estar salva, então fica fora da faixa de estado.
@@ -138,6 +177,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // Conta as edições. O salvamento só limpa `sujo` se nenhuma chegou enquanto
   // ele acontecia: o que se edita durante o "Salvando…" ainda não foi salvo.
   const edicoesRef = useRef(0);
+  const pedidoSkinRef = useRef(0);
   const [confirmaExcluir, setConfirmaExcluir] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [uploadSlot, setUploadSlot] = useState<string | null>(null);
@@ -148,6 +188,12 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // do PUT da demo: não é `LeadDemo`, é identidade do registro — e o PUT
   // recusa chave desconhecida, como deve continuar recusando.
   const [salvandoPais, setSalvandoPais] = useState(false);
+
+  // Modo sorteio (celular): o painel recolhe e fica a barra, com a seção à
+  // vista na prévia ou a que a pessoa tocou.
+  const [sorteando, setSorteando] = useState(false);
+  const [secaoSorteio, setSecaoSorteio] = useState<{ id: string; tocada: boolean } | undefined>();
+  const [comparando, setComparando] = useState<Composicao[] | null>(null);
 
   // IA na Forja: sem GEMINI_API_KEY o botão fica oculto (nada quebra).
   const [iaDisponivel, setIaDisponivel] = useState<boolean | null>(null);
@@ -197,24 +243,20 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     let ignore = false;
     cliente
       .carregar(id)
-      .then((carregado) => {
-        if (ignore) return;
-        setRegistro(carregado);
+      .then(async (carregado) => {
         // ?skin= vem do passo de escolha (/leads/{id}/demo/escolher) — só
         // vale pra demo NOVA; uma já salva mantém o skin dela (a troca
         // continua disponível na aba Tema).
         const skinDaUrl = !carregado.demo ? searchParams.get("skin") : null;
-        const inicial = estadoInicial(cliente, carregado, skinDaUrl ?? undefined);
-        setSkinId(inicial.skinId);
-        setThemeId(inicial.themeId);
-        setTema(inicial.tema);
-        setDados(inicial.dados);
-        setIdioma(inicial.idioma);
+        const inicial = await estadoInicial(cliente, carregado, skinDaUrl ?? undefined);
+        if (ignore) return;
+        setRegistro(carregado);
+        abrir(inicial);
         setSimulacao(carregado.demo?.simulacao ?? {});
         setAbriuMisturada(
           Boolean(carregado.demo) &&
             temTextoDeOutraVariante({
-              montagem: cliente,
+              montagem: montagemCom(() => inicial.composicao),
               registro: carregado,
               skin: getSkin(inicial.skinId) ?? DEFAULT_SKIN,
               dados: inicial.dados,
@@ -270,9 +312,25 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   }, []);
 
   const skin = getSkin(skinId) ?? DEFAULT_SKIN;
-  const themeEfetivo = useMemo(
-    () => aplicarTema(getTheme(skin, themeId), tema, skin.heroEscalaLimites),
-    [skin, themeId, tema],
+  /** A base do diff com uma dada composição: a ordem das seções vem dela. */
+  function baseDe(escolha: Escolha): DemoData {
+    return registro
+      ? cliente.base(registro, skin, themeId, escolha)
+      : exemploDaSkin(skin, themeId, escolha);
+  }
+  const comp = useComposicao({
+    demoId: id,
+    skin,
+    themeId,
+    dados,
+    baseDe,
+    aoTrocar: (antes, depois) =>
+      atualizar((d) => (antes === depois ? d : seguirOrdem(d, baseDe(antes), baseDe(depois)))),
+  });
+  const { escolha } = comp;
+  const { theme: themeEfetivo, fontesExtras } = useMemo(
+    () => resolverVisual(skin, { themeId, tema, composicao: escolha }),
+    [skin, themeId, tema, escolha],
   );
   // BASE do diff mínimo — `exemplo ← dadosDoLead` na demo de lead,
   // `exemplo ← identidade em branco` na avulsa (ver ./cliente.ts).
@@ -280,8 +338,11 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     // A variante escolhida É a camada de exemplo (ver lib/demos/variantes.ts),
     // então trocar de variante troca a base do diff — sem isso o conteúdo da
     // variante nova entraria no patch como se fosse edição do operador.
-    () => (registro ? cliente.base(registro, skin, themeId) : exemploDaSkin(skin, themeId)),
-    [cliente, skin, registro, themeId],
+    () =>
+      registro
+        ? cliente.base(registro, skin, themeId, escolha)
+        : exemploDaSkin(skin, themeId, escolha),
+    [cliente, skin, registro, themeId, escolha],
   );
   // Some assim que os textos deixam de estar misturados, por qualquer caminho
   // (o botão do aviso, trocar de variante, reescrever tudo).
@@ -290,8 +351,17 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       abriuMisturada &&
       registro !== null &&
       dados !== null &&
-      temTextoDeOutraVariante({ montagem: cliente, registro, skin, dados, themeId }),
-    [abriuMisturada, cliente, registro, skin, dados, themeId],
+      temTextoDeOutraVariante({
+        montagem: {
+          base: (r, s, t) => cliente.base(r, s, t, escolha),
+          montar: (r, s, p, t) => cliente.montar(r, s, p, t, escolha),
+        },
+        registro,
+        skin,
+        dados,
+        themeId,
+      }),
+    [abriuMisturada, cliente, registro, skin, dados, themeId, escolha],
   );
   // Moeda deriva do país (do endereço do lead ou do que foi digitado na
   // avulsa), como o idioma — mas sem sobrescrita manual: ao contrário do
@@ -317,10 +387,53 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   const enviarPreview = useCallback(() => {
     if (!dados) return;
     iframeRef.current?.contentWindow?.postMessage(
-      { tipo: MSG_PREVIEW, skinId: skin.id, data: dados, theme: themeEfetivo, tema, idioma, moeda },
+      {
+        tipo: MSG_PREVIEW,
+        skinId: skin.id,
+        data: dados,
+        theme: themeEfetivo,
+        tema,
+        idioma,
+        moeda,
+        fontesExtras,
+        modo: sorteando ? "sorteio" : "edicao",
+        secaoMarcada: sorteando && secaoSorteio?.tocada ? secaoSorteio.id : undefined,
+      },
       window.location.origin,
     );
-  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda]);
+  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, sorteando, secaoSorteio]);
+
+  /** O que a prévia desenha para outra composição, sem trocar a do editor. */
+  const estadoDaPrevia = useCallback(
+    (composicao: Composicao) => {
+      const visual = resolverVisual(skin, { themeId, tema, composicao });
+      return {
+        skinId: skin.id,
+        data: dados && registro
+          ? seguirOrdem(
+              dados,
+              cliente.base(registro, skin, themeId, escolha),
+              cliente.base(registro, skin, themeId, composicao),
+            )
+          : dados,
+        theme: { ...visual.theme, animacao: "nenhuma" as const },
+        tema,
+        idioma,
+        moeda,
+        fontesExtras: visual.fontesExtras,
+      };
+    },
+    [cliente, dados, registro, skin, themeId, tema, escolha, idioma, moeda],
+  );
+
+  /** "Outra combinação": no celular o painel sai da frente e fica a barra. */
+  function handleOutra() {
+    comp.outra();
+    if (window.matchMedia("(max-width: 47.999rem)").matches) {
+      setPainelAberto(false);
+      setSorteando(true);
+    }
+  }
 
   // Preview ao vivo: reposta a cada mudança de conteúdo/tema.
   useEffect(() => {
@@ -331,8 +444,19 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
-      const msg = event.data as { tipo?: string; slot?: string };
+      // A comparação tem prévias próprias: aqui só fala a do editor.
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const msg = event.data as {
+        tipo?: string;
+        slot?: string;
+        secao?: string;
+        toque?: boolean;
+        src?: string;
+        recortes?: RecorteDaPrevia[];
+      };
+      if (msg?.tipo === MSG_RECORTES && msg.src) setRecortes({ src: msg.src, lista: msg.recortes ?? [] });
       if (msg?.tipo === MSG_PRONTO) enviarPreview();
+      if (msg?.tipo === MSG_SECAO && msg.secao) setSecaoSorteio({ id: msg.secao, tocada: msg.toque === true });
       if (msg?.tipo === MSG_SLOT && typeof msg.slot === "string") {
         const slot = msg.slot;
         if (slot.startsWith("imagens.")) {
@@ -389,15 +513,32 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [sujo]);
 
-  function handleSkinChange(novaSkinId: string) {
-    if (!registro) return;
-    const inicial = estadoInicial(cliente, registro, novaSkinId);
+  /** Põe na tela um estado inicial: demo recém-carregada, ou outro template. */
+  function abrir(inicial: Awaited<ReturnType<typeof estadoInicial>>) {
     setSkinId(inicial.skinId);
     setThemeId(inicial.themeId);
     setTema(inicial.tema);
     setIdioma(inicial.idioma);
     setDados(inicial.dados);
+    comp.iniciar(inicial.contexto, inicial.composicao);
+  }
+
+  async function handleSkinChange(novaSkinId: string) {
+    if (!registro) return;
+    const pedido = ++pedidoSkinRef.current;
+    const inicial = await estadoInicial(cliente, registro, novaSkinId);
+    // Dois toques seguidos: só o último vale.
+    if (pedidoSkinRef.current !== pedido) return;
+    abrir(inicial);
     marcarEdicao();
+  }
+
+  /** O cliente com a composição de cada variante já dentro (a ordem vem dela). */
+  function montagemCom(composicaoEm: (themeId?: string) => Escolha): MontagemDemo<RegistroDemo> {
+    return {
+      base: (r, s, t) => cliente.base(r, s, t, composicaoEm(t)),
+      montar: (r, s, p, t) => cliente.montar(r, s, p, t, composicaoEm(t)),
+    };
   }
 
   /**
@@ -405,15 +546,28 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
    * caminho que muda `themeId` com a demo aberta passa por aqui: `themeId`
    * sozinho troca a base do diff e deixa os textos da anterior na tela.
    */
-  function dadosNaVariante(atual: DemoData, para: string): DemoData {
+  function dadosNaVariante(atual: DemoData, para: string, destino: Escolha = escolha): DemoData {
     if (!registro) return atual;
-    return trocarVariante({ montagem: cliente, registro, skin, dados: atual, de: themeId, para });
+    return trocarVariante({
+      montagem: montagemCom((t) => (t === para ? destino : escolha)),
+      registro,
+      skin,
+      dados: atual,
+      de: themeId,
+      para,
+    });
+  }
+
+  /** Troca a personalidade levando a composição: fica o que serve, avisa o que mudou. */
+  function trocarPersonalidade(para: string, depois: (d: DemoData) => DemoData = (d) => d) {
+    if (para === themeId) return atualizar(depois);
+    const destino = comp.naPersonalidade(para);
+    atualizar((d) => depois(dadosNaVariante(d, para, destino)));
+    setThemeId(para);
   }
 
   function handleVarianteChange(para: string) {
-    if (para === themeId) return;
-    atualizar((d) => dadosNaVariante(d, para));
-    setThemeId(para);
+    if (para !== themeId) trocarPersonalidade(para);
   }
 
   const idiomaPadrao = registro?.idiomaPadrao ?? IDIOMA_PADRAO;
@@ -435,6 +589,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         ...(Object.keys(temaLimpo).length > 0 && { tema: temaLimpo }),
         ...(idioma !== idiomaPadrao && { idioma }),
         ...(simulacaoLimpa && { simulacao: simulacaoLimpa }),
+        ...(comp.paraSalvar !== undefined && { composicao: comp.paraSalvar }),
       });
       setRegistro(atualizado);
       setSalvouAgora(true);
@@ -469,8 +624,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     setUploadSlot(slot);
     try {
       const preparado = await prepararImagem(file);
+      const medida = await medirImagem(preparado).catch(() => undefined);
       const { url } = await cliente.uploadImagem(id, slot, preparado, skin.id);
-      atualizar((d) => ({ ...d, imagens: { ...d.imagens, [slot]: url } }));
+      atualizar((d) => ({
+        ...d,
+        imagens: { ...d.imagens, [slot]: url },
+        // Foto nova, ponto novo: o de antes era da outra.
+        imagensFoco: comFoco(d.imagensFoco, slot, medida),
+      }));
     } catch (error) {
       setImgErro(
         error instanceof ApiError || error instanceof Error
@@ -496,7 +657,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         } else {
           delete imagens[slot];
         }
-        return { ...d, imagens };
+        return { ...d, imagens, imagensFoco: comFoco(d.imagensFoco, slot, undefined) };
       });
     } catch (error) {
       setImgErro(error instanceof ApiError ? error.message : "Falha ao remover a imagem.");
@@ -625,7 +786,6 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   function handleAplicarSugestao() {
     if (!sugestao) return;
     const aplicada = sugestao;
-    setThemeId(aplicada.themeId);
     // Skins de tema CALIBRADO leem exclusivamente quente/frio — destaque/
     // fonteDisplay/animacao não têm efeito nelas (ver aplicarTema, ramo
     // preset.lancheria, em lib/demos/tema.ts).
@@ -643,12 +803,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     );
 
     // Primeiro a variante sugerida, depois os textos da IA por cima dela.
-    atualizar((d) =>
-      aplicarSugestaoTexto(
-        aplicada,
-        aplicada.themeId === themeId ? d : dadosNaVariante(d, aplicada.themeId),
-      ),
-    );
+    trocarPersonalidade(aplicada.themeId, (d) => aplicarSugestaoTexto(aplicada, d));
 
     setMostrarIA(false);
     setSugestao(null);
@@ -898,10 +1053,22 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 dados={dados}
                 skin={skin}
                 themeId={themeId}
+                ocultas={comp.ocultas}
+                onMostrar={comp.mostrarImagem}
                 uploadSlot={uploadSlot}
                 erro={imgErro}
                 onUpload={handleUpload}
                 onRemover={handleRemoverImagem}
+                recortes={recortes}
+                onAbrirPonto={(src) =>
+                  iframeRef.current?.contentWindow?.postMessage(
+                    { tipo: MSG_RECORTES, src },
+                    window.location.origin,
+                  )
+                }
+                onFocoChange={(slot, foco) =>
+                  atualizar((d) => ({ ...d, imagensFoco: comFoco(d.imagensFoco, slot, foco) }))
+                }
                 onAltChange={(slot, texto) =>
                   atualizar((d) => ({ ...d, imagensAlt: { ...d.imagensAlt, [slot]: texto } }))
                 }
@@ -944,6 +1111,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
               <PainelEstrutura
                 dados={dados}
                 skin={skin}
+                composicao={
+                  <BlocoComposicao
+                    comp={comp}
+                    onOutra={handleOutra}
+                    onComparar={() => setComparando(comp.tres())}
+                  />
+                }
+                composicaoDaSecao={(secao) => <ComposicaoDaSecao comp={comp} secao={secao} />}
                 atualizar={atualizar}
                 tema={tema}
                 setTema={(patch) => {
@@ -972,6 +1147,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 nome={registro.nome}
                 temDemo={Boolean(registro.demo?.skinId)}
                 capturasIniciais={registro.capturas}
+                composicaoEm={registro.demo?.composicaoEm}
                 avulsa
               />
             )}
@@ -1042,6 +1218,31 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
           </div>
         </aside>
       </div>
+
+      {sorteando && (
+        <BarraSorteio
+          comp={comp}
+          secao={secaoSorteio?.id}
+          tocada={secaoSorteio?.tocada === true}
+          onPronto={() => {
+            setSorteando(false);
+            setSecaoSorteio(undefined);
+          }}
+        />
+      )}
+      {comparando && comp.decl && (
+        <CompararTres
+          decl={comp.decl}
+          tres={comparando}
+          estadoDe={estadoDaPrevia}
+          onEscolher={(c) => {
+            comp.usar(c);
+            setComparando(null);
+          }}
+          onOutras={() => setComparando(comp.tres(comparando))}
+          onFechar={() => setComparando(null)}
+        />
+      )}
 
       {/* Preview das sugestões de IA: aplicar ou descartar — nunca escreve
           por cima sem confirmação, e nada persiste sem o Salvar normal.
@@ -1594,7 +1795,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       )}
 
       {/* Botão flutuante que abre o painel no celular. */}
-      {!painelAberto && (
+      {!painelAberto && !sorteando && (
         <button
           type="button"
           onClick={() => setPainelAberto(true)}

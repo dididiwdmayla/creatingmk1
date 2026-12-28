@@ -30,9 +30,9 @@ export function criarSessaoToken({ userId, papel, versao }, secret) {
   return `${payload}.${sig}`;
 }
 
-function executar(comando, argumentos, env) {
+function executar(comando, argumentos, env, cwd) {
   return new Promise((resolve, reject) => {
-    const p = spawn(comando, argumentos, { cwd: RAIZ, env, stdio: "inherit" });
+    const p = spawn(comando, argumentos, { cwd, env, stdio: "inherit" });
     p.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`${comando} saiu com ${code}`))));
     p.on("error", reject);
   });
@@ -71,9 +71,14 @@ async function esperarServidor(url, timeoutMs = 120000) {
 /**
  * Sobe o servidor e devolve `{ base, secret, cookie, encerrar }`. `encerrar`
  * já está registrado em `process.on("exit")`/SIGINT — chamar de novo no
- * `finally` do laço é idempotente.
+ * `finally` do laço é idempotente. `raiz` serve a comparação com outra cópia
+ * do repo (qa-identica.mjs).
  */
-export async function subirServidor({ porta = Number(process.env.QA_PORTA ?? 3123), build = true } = {}) {
+export async function subirServidor({
+  porta = Number(process.env.QA_PORTA ?? 3123),
+  build = true,
+  raiz = RAIZ,
+} = {}) {
   const base = `http://127.0.0.1:${porta}`;
   const secret = crypto.randomBytes(16).toString("hex");
   const env = {
@@ -89,10 +94,10 @@ export async function subirServidor({ porta = Number(process.env.QA_PORTA ?? 312
   };
 
   await exigirPortaLivre(base, porta);
-  if (build) await executar("npx", ["next", "build"], env);
+  if (build) await executar("npx", ["next", "build"], env, raiz);
 
   const servidor = spawn("npx", ["next", "start", "-H", "127.0.0.1", "-p", String(porta)], {
-    cwd: RAIZ,
+    cwd: raiz,
     env,
     stdio: ["ignore", "inherit", "inherit"],
     detached: true, // grupo próprio, pra `encerrar` levar o filho junto

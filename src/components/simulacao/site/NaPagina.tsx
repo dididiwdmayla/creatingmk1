@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
 
+import { lerAncora, voltarAncora, type Ancora } from "@/lib/demos/ancora";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
 import { falasDe } from "@/lib/simulacao/falas";
@@ -10,6 +11,7 @@ import { itensDoSite, novosNoSite, type ConfigSite, type EstadoSite } from "@/li
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
   assinaturaDaPagina,
+  caraDe,
   cookieDoSite,
   fotosNaPagina,
   lerAssinatura,
@@ -112,7 +114,8 @@ const precoEscrito = ({ idioma, moeda }: ConfigSite, cent: number) =>
 /**
  * A página é montada no servidor. Quando o que o dono escreveu não é o que
  * está nela, pede a mesma página de novo: o React troca só o texto que mudou,
- * no lugar, com a rolagem onde estava.
+ * no lugar, com a rolagem onde estava. Quando é a cara do site que troca, a
+ * altura de tudo muda, e o que fica no lugar é a seção que estava à vista.
  *
  * Só com rede comprovada: sem ela, o Next recarregaria a página inteira e o
  * site sumiria na frente do cliente. Fica para quando a rede voltar.
@@ -120,6 +123,14 @@ const precoEscrito = ({ idioma, moeda }: ConfigSite, cent: number) =>
 function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApresentacao, preparar: () => Promise<void>): void {
   const router = useRouter();
   const aprontar = useEffectEvent(preparar);
+  const ancora = useRef<Ancora | undefined>(undefined);
+  const pararDeOlhar = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => {
+    pararDeOlhar.current?.();
+    pararDeOlhar.current = undefined;
+    voltarAncora(ancora.current);
+    ancora.current = undefined;
+  }, [sitePintado]);
   useEffect(() => {
     if (quer === sitePintado) return;
     let vale = true;
@@ -138,6 +149,15 @@ function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApres
       if (!vale) return;
       // Um celular só: o servidor não guarda a sessão, e a mudança vai junto.
       if (um) gravarCookie(segredo, quer);
+      if (caraDe(quer) !== caraDe(sitePintado)) {
+        // Entre pedir e a página nova chegar, a pessoa ainda pode rolar.
+        const olhar = () => {
+          ancora.current = lerAncora();
+        };
+        olhar();
+        window.addEventListener("scroll", olhar, { passive: true });
+        pararDeOlhar.current = () => window.removeEventListener("scroll", olhar);
+      }
       router.refresh();
     }
     void atualizar();
@@ -148,6 +168,7 @@ function usePaginaEmDia(quer: string, { sitePintado, segredo, um }: DadosDaApres
       window.removeEventListener("online", voltou);
     };
   }, [quer, sitePintado, segredo, um, router]);
+  useEffect(() => () => pararDeOlhar.current?.(), []);
 }
 
 function gravarCookie(segredo: string, assinatura: string): void {

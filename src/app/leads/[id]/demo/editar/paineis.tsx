@@ -10,11 +10,14 @@ import { pintarPaleta } from "@/lib/demos/corSite";
 import { FUMACA_COLORIDA, resolverCoresAura } from "@/lib/demos/efeitos/aura/cores";
 import { EFEITOS, getEfeito, intensidadePadrao } from "@/lib/demos/efeitos/registry";
 import type { EfeitoIntensidade } from "@/lib/demos/efeitos/types";
+import { ehFotoPropria } from "@/lib/demos/composicao/fatos";
 import { ordemEfetiva, secaoAnimada } from "@/lib/demos/estrutura";
 import { fontesPorPapel, type FontePapel } from "@/lib/demos/fontes";
 import { baseImagemSlot } from "@/lib/demos/imagens-modo";
 import { LED_ESTILOS } from "@/lib/demos/led/registry";
+import type { RecorteDaPrevia } from "@/lib/demos/mensagensPrevia";
 import { PainelLancheria } from "./PainelLancheria";
+import { PontoPrincipal } from "./PontoPrincipal";
 import { CAMPOS_IDENTIDADE_DEMO } from "@/lib/demos/patch";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import { SKINS } from "@/lib/demos/registry";
@@ -23,6 +26,7 @@ import { getVariante, temaCalibrado } from "@/lib/demos/variantes";
 import { ESPACAMENTO_HERO_LIMITES, TEMA_RAIOS, inkPara } from "@/lib/demos/tema";
 import { IDIOMAS_SUPORTADOS, PAISES_COM_IDIOMA, idiomaLabel } from "@/lib/idioma";
 import type {
+  FocoImagem,
   Alinhamento,
   Animacao,
   AnimacaoEntrada,
@@ -675,6 +679,11 @@ const IMAGENS_MODO_OPCOES: Array<{ id: ImagensModo; rotulo: string }> = [
  * porque o que a variante declara é o MOTIVO — texto livre por variante
  * divergiria na terceira.
  */
+/** Espaço de foto que não aparece, e a seção cujo formato o esconde (composição). */
+export type ImagensOcultas = Readonly<
+  Record<string, { modo: "nenhum" | "so-titulo"; secao: string }>
+>;
+
 const AVISO_SLOT_OCULTO: Record<"nenhum" | "so-titulo", string> = {
   nenhum: "Não aparece nesta variante. A imagem continua salva e volta a aparecer em outra.",
   "so-titulo":
@@ -685,10 +694,15 @@ export function PainelImagens({
   dados,
   skin,
   themeId,
+  ocultas: ocultasDoFormato,
+  onMostrar,
   uploadSlot,
   erro,
   onUpload,
   onRemover,
+  recortes,
+  onAbrirPonto,
+  onFocoChange,
   imagensModo,
   onImagensModoChange,
   onAltChange,
@@ -701,10 +715,18 @@ export function PainelImagens({
   skin: SkinDefinition;
   /** Variante/preset aberto — decide quais slots levam aviso de não exibido. */
   themeId?: string;
+  /** Skin com composição: quem esconde a foto é o FORMATO em uso, não a personalidade. */
+  ocultas?: ImagensOcultas;
+  /** Troca o formato da seção por um que mostre esta foto. */
+  onMostrar?: (slot: string) => void;
   uploadSlot: string | null;
   erro: string | null;
   onUpload: (slot: string, file: File) => void;
   onRemover: (slot: string) => void;
+  /** Ponto principal (ver ./PontoPrincipal.tsx): os recortes que a prévia respondeu, e de que foto. */
+  recortes?: { src: string; lista: readonly RecorteDaPrevia[] };
+  onAbrirPonto?: (src: string) => void;
+  onFocoChange?: (slot: string, foco: FocoImagem) => void;
   imagensModo: ImagensModo;
   onImagensModoChange: (modo: ImagensModo) => void;
   onAltChange?: (slot: string, texto: string) => void;
@@ -771,7 +793,33 @@ export function PainelImagens({
             onUpload={onUpload}
             onRemover={onRemover}
           />
-          {ocultas[slot] && (
+          {onFocoChange && ehFotoPropria(dados.imagens[slot]) && (
+            <PontoPrincipal
+              key={dados.imagens[slot]}
+              nome={rotuloDoSlot(slot)}
+              src={dados.imagens[slot]}
+              foco={dados.imagensFoco?.[slot]}
+              recortes={recortes?.src === dados.imagens[slot] ? recortes.lista : []}
+              onAbrir={() => onAbrirPonto?.(dados.imagens[slot])}
+              onMudar={(foco) => onFocoChange(slot, foco)}
+            />
+          )}
+          {ocultasDoFormato?.[slot] && (
+            <p
+              data-editor-aviso={`imagens.${slot}`}
+              className="mt-1 border-l-2 border-warning pl-2 text-[11px] text-ink-muted"
+            >
+              O formato em uso não mostra esta foto.{" "}
+              <button
+                type="button"
+                onClick={() => onMostrar?.(slot)}
+                className="min-h-11 text-accent underline"
+              >
+                Trocar para um formato que mostre
+              </button>
+            </p>
+          )}
+          {!ocultasDoFormato && ocultas[slot] && (
             <p
               data-editor-aviso={`imagens.${slot}`}
               className="mt-1 border-l-2 border-warning pl-2 text-[11px] text-ink-muted"
@@ -2006,6 +2054,7 @@ function ItemEstrutura({
   onAlinhar,
   onEntrada,
   onAnimacao,
+  children,
 }: {
   id: string;
   def: {
@@ -2027,6 +2076,8 @@ function ItemEstrutura({
   onAlinhar: (opcao: Alinhamento) => void;
   onEntrada: (opcao: AnimacaoEntrada | undefined) => void;
   onAnimacao: () => void;
+  /** Formato e trava da composição, quando a skin tem. */
+  children?: ReactNode;
 }) {
   const controls = useDragControls();
   const onde = `(posição ${posicao} de ${total})`;
@@ -2069,6 +2120,7 @@ function ItemEstrutura({
           {oculta ? "Exibir" : "Ocultar"}
         </button>
       </div>
+      {children}
       {def.alignOptions && !oculta && (
         <div className="mt-2 flex items-center gap-1.5">
           <span className="text-[10px] uppercase tracking-wide text-ink-muted">Alinhar</span>
@@ -2134,12 +2186,17 @@ function ItemEstrutura({
 export function PainelEstrutura({
   dados,
   skin,
+  composicao,
+  composicaoDaSecao,
   atualizar,
   tema,
   setTema,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
+  /** O bloco do alto e a linha de cada seção (ver ./PainelComposicao.tsx). */
+  composicao?: ReactNode;
+  composicaoDaSecao?(id: string): ReactNode;
   atualizar: Atualizar;
   tema: TemaPatch;
   setTema(patch: TemaPatch): void;
@@ -2181,6 +2238,7 @@ export function PainelEstrutura({
 
   return (
     <div ref={listaRef} className="flex flex-col gap-3">
+      {composicao}
       <p className="text-[11px] text-ink-muted">
         Arraste pela alça ou use as setas para reordenar. Seções ocultas continuam editáveis e podem voltar quando
         quiser.{" "}
@@ -2215,8 +2273,9 @@ export function PainelEstrutura({
         .map((def) => (
           <div
             key={def.id}
-            className="flex items-center gap-2 rounded border border-dashed border-line px-3 py-2.5 text-sm text-ink-muted"
+            className="rounded border border-dashed border-line px-3 py-2.5 text-sm text-ink-muted"
           >
+            <div className="flex items-center gap-2">
             <span aria-hidden>◈</span>
             {def.nome}
             <span className="ml-auto text-[10px] uppercase tracking-wide">fixa</span>
@@ -2229,6 +2288,8 @@ export function PainelEstrutura({
                 }
               />
             )}
+            </div>
+            {composicaoDaSecao?.(def.id)}
           </div>
         ))}
 
@@ -2263,7 +2324,9 @@ export function PainelEstrutura({
               onAnimacao={() =>
                 setSecao(id, { animacao: secaoAnimada(dados, id) ? false : undefined })
               }
-            />
+            >
+              {!oculta && composicaoDaSecao?.(id)}
+            </ItemEstrutura>
           );
         })}
       </Reorder.Group>

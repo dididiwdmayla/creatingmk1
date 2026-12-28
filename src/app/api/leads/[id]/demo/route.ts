@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
+import { loadConfig } from "@/lib/config";
+import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
 import { removerImagensDoLead } from "@/lib/demos/imagens";
+import { getSkin } from "@/lib/demos/registry";
 import { validateLeadDemoInput } from "@/lib/demos/validate";
 import { getDb } from "@/lib/firebase/admin";
 import { getDemoStorage } from "@/lib/firebase/storage";
@@ -34,7 +37,16 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const db = getDb();
     // "Demo criada" registra o usuário do primeiro save (criadoPor).
     const usuario = await usuarioDaRequest(db, req);
-    const lead = await saveDemo(db, id, demo, undefined, usuario?.id);
+    const atual = await getLead(db, id);
+    const composicao = atual && (await composicaoAoSalvar(db, {
+      id,
+      skin: getSkin(demo.skinId)!,
+      entrada: demo,
+      lead: atual,
+      anterior: atual.demo,
+      config: (await loadConfig(db)).composicao,
+    }));
+    const lead = await saveDemo(db, id, { ...demo, composicao }, undefined, usuario?.id);
     return NextResponse.json({ lead });
   } catch (error) {
     return handleRouteError(error);

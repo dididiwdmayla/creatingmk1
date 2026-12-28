@@ -14,11 +14,12 @@ import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { dadosEfetivos } from "@/lib/demos/fonte";
+import { SO_TRES } from "@/lib/demos/mensagensPrevia";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
-import { getSkin, getTheme } from "@/lib/demos/registry";
-import { aplicarTema } from "@/lib/demos/tema";
-import { idThemeAtual, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
+import { getSkin } from "@/lib/demos/registry";
+import { temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
 import type { LeadDemo } from "@/lib/demos/types";
+import { fontesDaDemo, resolverVisual } from "@/lib/demos/visual";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
 import { compararEmTempoConstante } from "@/lib/seguranca";
@@ -29,6 +30,7 @@ import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
 import { SeloVisitaInterna } from "./SeloVisitaInterna";
 import { VisitaTracker } from "./VisitaTracker";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
+import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
 
 /**
  * A PARTE COMUM das duas rotas públicas de demo: `/demo/{leadId}` (a demo
@@ -93,11 +95,7 @@ export async function resolverDemo(fonte: FonteDemo) {
   if (!skin) return undefined;
   if (skin.localeFixo) fonte={...fonte,...skin.localeFixo};
 
-  const temaBase = aplicarTema(
-    getTheme(skin, fonte.demo.themeId),
-    fonte.demo.tema,
-    skin.heroEscalaLimites,
-  );
+  const { theme: temaBase, fontesExtras } = resolverVisual(skin, fonte.demo);
   // Decisão da camada de RESOLUÇÃO, nada gravado no banco — mesma
   // filosofia de SKINS_MIGRADAS/EFEITOS_MIGRADOS: a skin nunca sabe que
   // captura existe, só o `theme.intro` que chega até ela muda.
@@ -118,11 +116,8 @@ export async function resolverDemo(fonte: FonteDemo) {
 
   // Fontes DEFAULT da VARIANTE ativa (opt-in — ver SkinDefinition.fontesVariante):
   // import dinâmico por variante, então só o par de .woff2 da variante deste
-  // lead entra no HTML desta requisição. Id antigo passa pelo apelido antes:
-  // sem isso a demo abre na variante certa com a fonte da default.
-  const varianteFontClassName = skin.fontesVariante
-    ? await skin.fontesVariante(idThemeAtual(skin, fonte.demo.themeId))
-    : "";
+  // lead entra no HTML desta requisição, mais o que os formatos em uso pedem.
+  const varianteFontClassName = await fontesDaDemo(skin, fonte.demo.themeId, fontesExtras);
 
   // Efeito de fundo (registro de efeitos) + intensidade — undefined cobre
   // tanto "nenhum" quanto um id que não existe mais no registro. Nunca deve
@@ -312,17 +307,21 @@ export function classeDeFontes({
  * `apresentacao` só chega com um segredo válido na URL (ver
  * ./apresentacao.ts) e acrescenta a camada DEPOIS da árvore, sem tocar nela:
  * sem segredo, o que sai daqui é o mesmo de sempre, byte a byte.
+ *
+ * `parada` é a miniatura de "A cara do seu site": três seções, sem efeito.
  */
 export function PaginaDemo({
   resolvida,
   visitante,
   visitaId,
   apresentacao,
+  parada,
 }: {
   resolvida: DemoResolvida;
   visitante: VisitanteInterno;
   visitaId?: string;
   apresentacao?: DadosDaApresentacao;
+  parada?: true;
 }) {
   const { theme, data, efeitoFundo, camada, fonte, Componente } = resolvida;
   const pagina = (
@@ -346,9 +345,14 @@ export function PaginaDemo({
         overscroll em qualquer navegador.
       */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
+      <FocoDasFotos data={data} />
       <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} />
-      <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
-      {efeitoFundo && (
+      {parada ? (
+        <style>{SO_TRES}</style>
+      ) : (
+        <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
+      )}
+      {efeitoFundo && !parada && (
         // EfeitoCamada (client component) resolve E renderiza o efeito —
         // nunca chamar getEfeitoComponenteDinamico direto aqui: é uma
         // função comum exportada de um módulo "use client", e invocá-la
@@ -362,7 +366,7 @@ export function PaginaDemo({
           coresAnimacao={camada.coresAnimacao}
         />
       )}
-      {barraModoEfetivo(theme) === "automatico" && (
+      {barraModoEfetivo(theme) === "automatico" && !parada && (
         // Só no modo automático: nos modos fixos a cor já saiu no
         // `generateViewport` e não há nada pra acompanhar.
         <BarraNavegador corInicial={corDaBarra(theme)} />
