@@ -100,7 +100,7 @@ async function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinP
   const daSkin = registro.demo?.skinId === skin.id;
   const themeSalvo = daSkin ? registro.demo?.themeId : undefined;
   const themeId = getTheme(skin, themeSalvo).id;
-  const contexto = await buscarContexto(skin, registro.id);
+  const contexto = await buscarContexto(skin, registro.id, cliente.tipo === "avulsa");
   const patch = daSkin ? registro.demo?.dados : undefined;
   // Demo que nasce (ou troca de template) ganha a composição ANTES de
   // aparecer: o que se viu é o que o Salvar publica. A que já existe fica

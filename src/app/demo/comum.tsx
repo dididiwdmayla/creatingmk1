@@ -14,6 +14,7 @@ import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { dadosEfetivos } from "@/lib/demos/fonte";
+import { SO_TRES } from "@/lib/demos/mensagensPrevia";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
 import { getSkin } from "@/lib/demos/registry";
 import { temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
@@ -306,17 +307,21 @@ export function classeDeFontes({
  * `apresentacao` só chega com um segredo válido na URL (ver
  * ./apresentacao.ts) e acrescenta a camada DEPOIS da árvore, sem tocar nela:
  * sem segredo, o que sai daqui é o mesmo de sempre, byte a byte.
+ *
+ * `parada` é a miniatura de "A cara do seu site": três seções, sem efeito.
  */
 export function PaginaDemo({
   resolvida,
   visitante,
   visitaId,
   apresentacao,
+  parada,
 }: {
   resolvida: DemoResolvida;
   visitante: VisitanteInterno;
   visitaId?: string;
   apresentacao?: DadosDaApresentacao;
+  parada?: true;
 }) {
   const { theme, data, efeitoFundo, camada, fonte, Componente } = resolvida;
   const pagina = (
@@ -342,8 +347,12 @@ export function PaginaDemo({
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <FocoDasFotos data={data} />
       <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} />
-      <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
-      {efeitoFundo && (
+      {parada ? (
+        <style>{SO_TRES}</style>
+      ) : (
+        <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
+      )}
+      {efeitoFundo && !parada && (
         // EfeitoCamada (client component) resolve E renderiza o efeito —
         // nunca chamar getEfeitoComponenteDinamico direto aqui: é uma
         // função comum exportada de um módulo "use client", e invocá-la
@@ -357,7 +366,7 @@ export function PaginaDemo({
           coresAnimacao={camada.coresAnimacao}
         />
       )}
-      {barraModoEfetivo(theme) === "automatico" && (
+      {barraModoEfetivo(theme) === "automatico" && !parada && (
         // Só no modo automático: nos modos fixos a cor já saiu no
         // `generateViewport` e não há nada pra acompanhar.
         <BarraNavegador corInicial={corDaBarra(theme)} />

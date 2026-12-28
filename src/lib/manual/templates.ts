@@ -72,6 +72,7 @@ function blocosDoTemplate(skin: SkinDefinition): Bloco[] {
         ...(skin.semPreco ? ["Este template não mostra preços."] : []),
         ...(skin.animacaoPorSecao === false ? ["A animação não se liga por seção."] : []),
         ...(temaCalibrado(skin) ? ["Tema fechado: as fontes e os cantos não mudam."] : []),
+        ...(skin.composicao ? ["Tem combinação: cada demo sai com um arranjo próprio."] : []),
         ...(skin.localeFixo ? ["Só em português e em reais."] : []),
       ],
     },

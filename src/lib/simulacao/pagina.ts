@@ -24,6 +24,8 @@ export interface DadosDaCamada {
   paginaPagar?: string;
   /** O site como o cliente vê, para o dono abrir de dentro do painel. */
   paginaVer?: string;
+  /** As miniaturas de "A cara do seu site". Falta o número da versão no fim. */
+  paginaCara?: string;
 }
 
 export interface DadosDaApresentacao extends DadosDaCamada {

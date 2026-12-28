@@ -23,6 +23,8 @@ export interface Ambientacao {
   paginaPagar?: string;
   /** O site como o cliente vê. Ausente no modo de um celular: o site está logo atrás. */
   paginaVer?: string;
+  /** Ver `DadosDaCamada`. */
+  paginaCara?: string;
 }
 
 /** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */

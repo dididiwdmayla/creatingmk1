@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 
+import { lerAncora, secaoAVista, voltarAncora, type Ancora } from "@/lib/demos/ancora";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
@@ -12,6 +13,7 @@ import {
   MSG_RECORTES,
   MSG_SECAO,
   MSG_SLOT,
+  SO_TRES,
   type RecorteDaPrevia,
   type ModoPrevia,
 } from "@/lib/demos/mensagensPrevia";
@@ -56,17 +58,6 @@ interface PreviewState {
   secaoMarcada?: string;
 }
 
-const secoesNaPagina = () => [...document.querySelectorAll<HTMLElement>("[data-d-secao]")];
-
-/** A seção no meio da tela: é dela que se guarda o lugar, e é ela que a barra do sorteio nomeia. */
-function secaoAVista(): HTMLElement | undefined {
-  const meio = innerHeight / 2;
-  return secoesNaPagina().find((el) => {
-    const r = el.getBoundingClientRect();
-    return r.height > 0 && r.top <= meio && r.bottom > meio;
-  });
-}
-
 /** As caixas em que a foto sai na página, uma por proporção (ver PontoPrincipal no editor). */
 function recortesDaFoto(src: string): RecorteDaPrevia[] {
   const vistas = new Set<string>();
@@ -87,9 +78,6 @@ function recortesDaFoto(src: string): RecorteDaPrevia[] {
     return [{ largura, altura, raio: redondo ? "50%" : "0", posicao: getComputedStyle(img).objectPosition }];
   });
 }
-
-/** Modo leve: some tudo depois da terceira seção. */
-const SO_TRES = `${Array(3).fill("[data-d-secao]").join(" ~ ")} ~ * { display: none !important; }`;
 
 export default function DemoPreviewPage() {
   const [estado, setEstado] = useState<PreviewState | null>(null);
@@ -130,14 +118,10 @@ export default function DemoPreviewPage() {
 
   // Trocar a composição muda a altura e a ordem do que está acima: a seção que
   // estava no meio da tela continua no meio da tela.
-  const ancoraRef = useRef<{ secao: string; fracao: number } | undefined>(undefined);
+  const ancoraRef = useRef<Ancora | undefined>(undefined);
   const arranjo = JSON.stringify([estado?.theme.composicao, estado?.data.ordemSecoes]);
   useLayoutEffect(() => {
-    const ancora = ancoraRef.current;
-    const el = ancora && secoesNaPagina().find((s) => s.dataset.dSecao === ancora.secao);
-    if (!ancora || !el || scrollY === 0) return;
-    const { top } = el.getBoundingClientRect();
-    scrollBy({ top: top + el.offsetHeight * ancora.fracao - innerHeight / 2, behavior: "instant" });
+    voltarAncora(ancoraRef.current);
   }, [arranjo]);
 
   useEffect(() => {
@@ -150,12 +134,7 @@ export default function DemoPreviewPage() {
         return;
       }
       if (msg?.tipo === MSG_PREVIEW && msg.skinId && msg.data && msg.theme) {
-        const el = secaoAVista();
-        ancoraRef.current = el && {
-          secao: el.dataset.dSecao!,
-          // Em fração da seção: o formato novo tem outra altura.
-          fracao: (innerHeight / 2 - el.getBoundingClientRect().top) / el.offsetHeight,
-        };
+        ancoraRef.current = lerAncora();
         setEstado({
           skinId: msg.skinId,
           data: msg.data,

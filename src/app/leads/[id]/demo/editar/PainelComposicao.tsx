@@ -126,6 +126,21 @@ export function BlocoComposicao({
         cor não mudam.
       </p>
 
+      {comp.doDono && (
+        <div role="note" aria-label="Escolha do dono" className="flex flex-col gap-2 rounded border border-accent p-3">
+          <p className="text-xs text-foreground">
+            <strong className="font-semibold">O dono escolheu esta versão</strong> na apresentação de{" "}
+            {new Date(comp.doDono.em).toLocaleDateString("pt-BR")}.
+            {comp.doDono.emUso && " É a que está na tela."}
+          </p>
+          {!comp.doDono.emUso && (
+            <Button onClick={comp.usarDoDono} className="min-h-11 w-full">
+              Usar a versão do dono
+            </Button>
+          )}
+        </div>
+      )}
+
       <Button onClick={onOutra} className="min-h-11 w-full">
         Outra combinação
       </Button>

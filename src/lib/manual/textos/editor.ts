@@ -144,6 +144,10 @@ export const ABAS: Record<AbaEditor, Verbete> = {
         nome: "Travar",
         faz: "Segura aquela seção como está. A próxima combinação muda só o resto.",
       },
+      {
+        nome: "Usar a versão do dono",
+        faz: "Aparece quando o dono escolheu uma versão na apresentação. Traz aquela combinação para o editor. Confira e salve.",
+      },
       { nome: "Trocar só esta", faz: "Muda o formato de uma seção e deixa as outras como estão." },
       {
         nome: "Comparar três",
@@ -171,7 +175,7 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       },
     ],
     notas: [
-      "A combinação só aparece nos templates que a têm. Nada vai ao ar até você tocar em Salvar.",
+      "A combinação só aparece nos templates que a têm. Nada vai ao ar até você tocar em Salvar. O capítulo Combinações diz quando sortear e quando travar.",
       "Por que ficou assim explica a combinação em poucas frases. Serve para conferir e para contar ao dono.",
       "Se você mudou a ordem das seções à mão, a sua ordem vale mais que a da combinação.",
       "Seção marcada como fixa não muda de lugar nem some.",

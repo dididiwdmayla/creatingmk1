@@ -25,6 +25,7 @@ import {
 import { igualJson } from "@/lib/demos/patch";
 import type { DemoData, SkinDefinition } from "@/lib/demos/types";
 import { varianteEfetiva } from "@/lib/demos/variantes";
+import type { EscolhaDoDono } from "@/lib/simulacao/servidor/historico";
 
 /**
  * A composição dentro do editor: o que já apareceu (para voltar e avançar),
@@ -39,6 +40,8 @@ export interface ContextoComposicao {
   ligada: boolean;
   direcao: Direcao;
   historico: Impressao[];
+  /** A versão que o dono deixou no ar na última apresentação desta demo. */
+  doDono?: EscolhaDoDono;
 }
 
 /** Sem rede, a demo nova nasce única do mesmo jeito: só não sabe das outras. */
@@ -51,9 +54,10 @@ const SEM_CONTEXTO: ContextoComposicao = {
 export async function buscarContexto(
   skin: SkinDefinition,
   demoId: string,
+  avulsa: boolean,
 ): Promise<ContextoComposicao> {
   if (!skin.composicao) return SEM_CONTEXTO;
-  return api.contextoComposicao(skin.id, demoId).catch(() => SEM_CONTEXTO);
+  return api.contextoComposicao(skin.id, demoId, avulsa).catch(() => SEM_CONTEXTO);
 }
 
 export function personalidadeDe(skin: SkinDefinition, themeId: string): string {
@@ -72,6 +76,11 @@ function fatosDe(
     data: dados,
     ordemAMao: !igualJson(dados.ordemSecoes, base.ordemSecoes),
   });
+}
+
+/** O mesmo site na tela: semente, direção e travas não aparecem. */
+function mesmoArranjo(a: Composicao, b: Composicao): boolean {
+  return (["formatos", "acabamento", "ordem"] as const).every((parte) => igualJson(a[parte], b[parte]));
 }
 
 /** A composição de quem ainda não tem demo: gerada ANTES de mostrar, é a que o PUT leva. */
@@ -262,6 +271,14 @@ export function useComposicao({
     return composicao;
   }
 
+  /** A escolha do dono, ajustada à personalidade de agora. */
+  const doDono = useMemo(() => {
+    const { doDono: feita } = contexto;
+    if (!decl || !feita || !fatos || !emUso) return undefined;
+    const { composicao, trocados } = adaptarComposicao(decl, personalidade, feita.composicao, fatos);
+    return { em: feita.em, composicao, trocados, emUso: mesmoArranjo(composicao, emUso) };
+  }, [contexto, decl, fatos, emUso, personalidade]);
+
   function alternarTrava(secao: string) {
     setTravas((t) => (t.includes(secao) ? t.filter((s) => s !== secao) : [...t, secao]));
     aoTrocar(escolha, escolha);
@@ -309,6 +326,8 @@ export function useComposicao({
     escolherDirecao,
     original: () => mostrar(null),
     usar: mostrar,
+    doDono,
+    usarDoDono: () => doDono && mostrar(doDono.composicao, doDono.trocados.map(avisoDaTroca)),
     colarCodigo,
     naPersonalidade,
     mostrarImagem,

@@ -9,6 +9,7 @@ export const PASSOS_LEAD: readonly string[] = [
   "Aba Conteúdo: confira nome, endereço, telefone, WhatsApp e horários. Depois acerte os serviços e os preços.",
   "Aba Imagens: troque as fotos pelas do comércio. Onde não tiver, a foto de exemplo fica.",
   "Aba Estrutura: esconda as seções que ficaram sem informação de verdade.",
+  "Se o template tem combinação, veja a que já veio. Não gostou? Toque em Outra combinação, e em Travar na seção que você quer manter. Original do template desfaz tudo.",
   "Toque em Salvar e espere a faixa dizer Publicado.",
   "Faça a conferência final, logo abaixo.",
   "Volte para a ficha e toque em Gerar capturas. Atenção: lead novo com telefone, demo e capturas prontas pode receber mensagem automática da fila. Só faça isso com a demo conferida.",
@@ -22,7 +23,7 @@ export const PASSOS_AVULSA: readonly string[] = [
   "Se a tela pedir para conferir, compare o endereço com o do comércio certo. Se aparecer Já é lead, toque em Abrir ficha e siga por lá.",
   "Confira os campos. O que ficar em branco some da página.",
   "Toque em Criar e abrir no editor. O link já funciona a partir daqui.",
-  "Siga os passos 7 a 11 do caminho do lead: Conteúdo, Imagens, Estrutura, Salvar e conferência.",
+  "Siga os passos 7 a 12 do caminho do lead: Conteúdo, Imagens, Estrutura, combinação, Salvar e conferência.",
   "Se for mandar fotos da página, abra a aba Capturas e toque em Gerar capturas.",
 ];
 
@@ -41,6 +42,7 @@ export const PERSONALIZAR: readonly string[] = [
   "Textos: todos, na aba Conteúdo.",
   "Fotos: cada campo listado no template, na aba Imagens.",
   "Personalidade e Cor do site, na aba Tema.",
+  "Combinação: o formato das seções e o acabamento, na aba Estrutura. Só nos templates que têm.",
   "Ordem das seções e quais aparecem, na aba Estrutura. As marcadas como fixas não mudam.",
   "Fontes, cantos, animação e efeitos, na aba Tema. Nos templates marcados como tema fechado, fontes e cantos não mudam.",
 ];

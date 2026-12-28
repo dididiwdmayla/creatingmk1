@@ -44,6 +44,9 @@
  *   --so=gestor   um roteiro por ramo na aba Site: item novo com foto, marca,
  *                 oferta, aviso, o que é só do ramo, a folha do cliente, o que
  *                 mudou, o resumo e "Desfazer tudo". As imagens são para OLHAR.
+ *   --so=cara,caraUm  "A cara do seu site": as três miniaturas, a troca no outro
+ *                 celular (e com um só), a volta à versão da demo. PORTÃO: 3 s,
+ *                 e a seção à vista continua à vista.
  *   --so=fotosDificeis  12 MB, HEIC, rede cortada, dois envios, recarregar, um só.
  *   --so=site     "Meu site" em toda skin: muda no lugar, sem piscar nem rolar.
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome

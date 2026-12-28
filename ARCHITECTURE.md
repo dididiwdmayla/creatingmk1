@@ -601,6 +601,11 @@ Observações:
       "auraCores": { "primaria": "#ff3ec8" }     // opcional; só efeito quando fundoEfeito é "aura" — ver "Cor da aura"
     },
     "criadoEm": "<timestamp>",                  // 1º save; preservado nas edições seguintes (ver saveDemo)
+    "composicao": {                             // ✅ opcional: ausente = como sempre foi; null = "original do template"
+      "versao": 1, "semente": "…", "direcao": "equilibrada",
+      "formatos": { "hero": "lateral" }, "acabamento": { "botao": "contorno" }, "ordem": ["servicos"], "travas": ["hero"]
+    },
+    "composicaoEm": "<timestamp>",              // quando o arranjo mudou: capturas mais velhas que isso ganham aviso
     "criadoPor": "<userId>",                    // usuário do 1º save; preservado nas edições (métricas por usuário) — "automacao" na demo automática
     "origem": "automacao",                      // ✅ opcional: ausente = "manual" (toda demo de antes da automação) — ver "Automação do estoque"
     "aprovacao": "pendente",                    // ✅ só na demo automática: "pendente" | "aprovada" | "reprovada" (ausente = pendente)
@@ -721,6 +726,10 @@ Alimenta o widget "Buscas recorrentes" do dashboard via `GET /api/cron/status`. 
 
 Sobre a **cor**: paleta fixa de 10 (validada contra a superfície escura: banda de luminância, croma e contraste ≥3:1). Com 10 hues a separação CVD de todos os pares é matematicamente inviável — por isso a cor é sempre reforço redundante: o nome da busca acompanha o badge em texto. Docs antigos sem `cor` ganham fallback estável na leitura.
 
+### `/composicoesDemos/{skinId}` — as últimas combinações de cada skin
+
+`{ ultimas: [{ demo, impressao: { personalidade, formatos, acabamento, alto } }] }`, da mais antiga à mais nova, até 40. É a memória de novidade do motor, gravada em transação. Salvar de novo a mesma demo troca a entrada dela. Ver "Composição das demos".
+
 ### `/apresentacoes/{hash da demo}` — a apresentação aberta de uma demo
 
 ```jsonc
@@ -756,7 +765,7 @@ Duas coleções acompanham a sessão e somem com ela:
 - `/apresentacoesArquivos/{sessão}-{id}`: um áudio ou foto da conversa (até 200 KB; 20 por sessão).
 - `/apresentacoesZap/{cod-XXXX | rem-<hash>}`: só aponta para a sessão. É como a rota da fila descobre de quem é uma mensagem com código, ou de um remetente que já mandou o código. O hash leva a chave do aparelho; **o número nunca é gravado**.
 
-Uma terceira **fica**: `/apresentacoesHistorico/{mesmo hash}` = `{ demoId, lista: [{ sessao, de, ate, por?, toques }] }`, as 20 últimas, só de lead. É o que a ficha mostra em "Apresentações". Entra ao encerrar, recomeçar ou vencer, e só se alguém tocou em alguma coisa; nada do que foi escrito ou marcado vai para lá, e nada vai para `/leads`. Excluir o lead a apaga.
+Uma terceira **fica**: `/apresentacoesHistorico/{mesmo hash}` = `{ demoId, lista: [{ sessao, de, ate, por?, toques }], escolha?: { skinId, themeId, composicao, em } }`, as 20 últimas, só de lead. A `escolha` é a versão que o dono marcou em "A cara do seu site" e existe também para a avulsa. É o que a ficha mostra em "Apresentações". Entra ao encerrar, recomeçar ou vencer, e só se alguém tocou em alguma coisa; nada do que foi escrito ou marcado vai para lá, e nada vai para `/leads`. Excluir o lead a apaga.
 
 O estado tem teto de 190 KB, conferido dentro das regras a cada evento (`MAX_ESTADO_BYTES`): o documento inteiro não passa de 200 KB, com teste do pior caso.
 
@@ -892,7 +901,7 @@ Formato de erro padrão em todas as rotas:
 | `/api/apresentacoes` | DELETE | `{ demoId, avulsa }` (exige sessão) | `200 { ok: true }` · `400` · `401` | — |
 | `/api/apresentacoes` | GET | query `demoId` (exige sessão) | `200 { apresentacoes: [{ sessao, de, ate, por?, toques }] }`, da mais nova à mais antiga, com a em curso · `400` · `401` | — |
 | `/api/config/apresentacao` | GET / PUT | PUT `{ rotulos: { <recurso>: "incluido" \| "proxima" \| null } }` (admin) | `200 { rotulos }` · `400` · `401` · `403` | — |
-| `/api/demo-apresentacao/uso` | POST | `{ segredo, duracaoMs, toques }`, até 1 KB (fora da sessão — exceção exata no proxy) | `204` · `400` · `404` · `413` | — |
+| `/api/demo-apresentacao/uso` | POST | `{ segredo, duracaoMs, toques, cara? }`, até 1 KB (fora da sessão — exceção exata no proxy) | `204` · `400` · `404` · `413` | — |
 | `/api/demo-apresentacao` | GET | cabeçalho `x-apresentacao: <segredo>`, query `visto`, `outro` (fora da sessão — exceção exata no proxy) | `200 { seq, modulos, outro }` · `204` (sem novidade) · `404` (segredo errado, torto ou inexistente: a mesma resposta) · `410` (encerrada ou vencida) | — |
 | `/api/demo-apresentacao` | POST | `{ segredo, evento: { id, modulo, tipo, dados } }`, até 4 KB (idem) | `200 { ok: true, visao }` (aplicado ou repetido) · `409 { ok: false, motivo, visao }` · `400` · `404` · `410` · `413` | — |
 | `/api/apresentacoes/canal` | POST | `{ demoId, avulsa, canal: "site" \| "zap" }` (exige sessão; o número sai do cadastro de quem está logado) | `200 { canal }` · `400` (sem número, conversa desligada, ou o número é o do próprio lead) · `401` · `404` | — |
@@ -913,7 +922,8 @@ Formato de erro padrão em todas as rotas:
 | `/api/leads/[id]` | PATCH | `{ status?, notas? (≤500), favorito?, descartado? }` (≥1 campo) | `200 { lead }` · `400` · `404` · `409 invalid_transition` | — |
 | `/api/leads/[id]/enrich` | POST | — (exige sessão identificável) | `200 { lead }` · `401` · `404` · `429 quota_exceeded` · `429 user_quota_exceeded` · `502 places_error` | Place Details · **detailsEnterprise** + **detailsProHours** (horário, chamado junto — falha nele não derruba o enriquecimento; nunca conta pra cota individual) |
 | `/api/leads/[id]/horarios` | POST | — (exige sessão identificável) | `200 { lead }` · `401` · `404` · `429 quota_exceeded` · `502 places_error` | Place Details · **detailsProHours** (só o horário — botão "buscar horários" de leads já enriquecidos; nunca conta pra cota individual) |
-| `/api/leads/[id]/demo` | PUT | `{ skinId, themeId, dados?, tema? }` | `200 { lead }` · `400` · `404` | — |
+| `/api/demos/composicao` | GET | query `skin`, `demo?`, `avulsa?` (exige sessão) | `200 { ligada, direcao, historico, doDono? }` (o que o editor precisa para sortear no aparelho; `doDono` = a versão que o dono escolheu na apresentação) · `401` · `404` (skin sem composição) | — |
+| `/api/leads/[id]/demo` | PUT | `{ skinId, themeId, dados?, tema?, composicao? }` | `200 { lead }` · `400` · `404` | — |
 | `/api/leads/[id]/demo` | DELETE | — | `200 { lead }` (idempotente; apaga demo + imagens do Storage) · `404` | — |
 | `/api/buscas/[id]/demos` | DELETE | — (admin) | `200 { apagadas, busca }` (idempotente; apaga demo + imagens de TODO lead do grupo que tem uma) · `401` · `403` · `404` | — |
 | `/api/demos-avulsas` | GET | — (exige sessão) | `200 { avulsas[] }` (self-heal do token de envio na leitura) · `401` | — |
@@ -921,7 +931,7 @@ Formato de erro padrão em todas as rotas:
 | `/api/demos-avulsas/[id]` | GET | — (exige sessão) | `200 { avulsa }` · `401` · `404` | — |
 | `/api/demos-avulsas/[id]` | PATCH | `{ pais }` (vazio apaga) | `200 { avulsa }` · `400` · `401` · `404` | — |
 | `/api/demos-avulsas/[id]` | DELETE | — (exige sessão) | `200 { ok }` (apaga o doc INTEIRO + imagens no Storage) · `401` · `404` | — |
-| `/api/demos-avulsas/[id]/demo` | PUT | `{ skinId, themeId, dados?, tema?, idioma? }` (mesma validação do PUT do lead) | `200 { avulsa }` · `400` · `401` · `404` | — |
+| `/api/demos-avulsas/[id]/demo` | PUT | `{ skinId, themeId, dados?, tema?, idioma?, composicao? }` (mesma validação do PUT do lead) | `200 { avulsa }` · `400` · `401` · `404` | — |
 | `/api/demos-avulsas/[id]/demo/imagens` | POST/DELETE | igual à rota de imagens do lead | `200 { slot, url }` / `200 { avulsa }` · `400` · `401` · `404` | — |
 | `/api/demos-avulsas/[id]/demo/videos` | POST/DELETE | igual à rota de vídeos do lead | `200 { slot, url }` / `200 { avulsa }` · `400` · `401` · `404` | — |
 | `/api/demos-avulsas/[id]/demo/traduzir` | POST | `{ skinId, idioma, dados }` | `200 { traducao, idioma }` · `400` · `401` · `404` · `429` · `502` · `503` | Gemini · **aiGeneration** (1 chamada) |
@@ -1130,6 +1140,35 @@ Regras do sistema:
 - **Na tela** (`components/demos/CorDoSite.tsx`): bloco "Cor do site" na aba Tema do editor e no formulário da avulsa. O lote não oferece: uma cor de letreiro só vale para um comércio. A foto do letreiro é lida no aparelho (`coresDaFoto.ts`) e não é enviada. Com cor do site escolhida, a sugestão da IA não troca as cores.
 - **Medição**: `node scripts/qa-visual.mjs --so=cor [--skin=<id>]` (`scripts/qa-cor.mjs`): cada personalidade em vermelho, amarelo, azul-escuro e preto, 390 e 1280 px, página inteira. Compara elemento por elemento com o original e REPROVA texto abaixo do mínimo; caixa ou borda que enfraqueceu só vai para `qa-shots/cor.md`. A folha de cada uma sai em `qa-shots/_folha-cor-*.png`. No harness, `/interno/demo-qa?site=<hex>`.
 - **Limites conhecidos.** Fundo vivo e claro com letra escura não fica vermelho nem azul-marinho: a letra sumiria, então vira rosa ou azul-claro. Amarelo em página branca dá botão oliva, porque amarelo com letra branca não se lê. As fotos do carro na `automotiva-reflexo` continuam na cor delas.
+
+### Composição das demos (`src/lib/demos/composicao`)
+
+Duas demos da mesma personalidade não saem iguais. Uma **composição** tem três partes: o **formato** de cada seção (desenhos aprovados daquela skin), o **acabamento** do site inteiro (canto, divisória, rótulo, botão, moldura) e a **ordem** das seções. Em volta delas, a **direção**: Sóbria, Equilibrada (padrão) ou Marcante. Fonte, paleta, texto e foto não são da composição.
+
+**A declaração** (`ComposicaoDaSkin`, em `SkinDefinition.composicao`, num `formatos.ts` ao lado da skin) diz, por formato: nome em português de gente, tipo, peso de 1 a 3, fundo, eixo do texto, o que ele pede (`pede`), com que comércio combina (`combina`), espaços de imagem que não mostra (`semImagens`), fonte extra (`fonte`) e onde está reprovado, com motivo. Skin sem declaração não mostra nada de composição na tela e não muda em nada.
+
+**O que se grava** em `LeadDemo.composicao` é o resultado resolvido, nunca só a semente: o motor vai mudar, e site publicado não muda sozinho. Campo ausente = a demo como sempre foi. `null` = "original do template" por escolha. Formato que saiu do registro cai no original daquela seção. O PUT sem a chave mantém a composição gravada (mesma skin): a automação salva duas vezes e remonta o corpo campo a campo.
+
+**Uma função só resolve tema e composição**: `resolverVisual` (`visual.ts`), usada pela rota pública, prévias, editor, harness, capturas e apresentação. A composição entra DEPOIS de `aplicarTema`, que tem dois retornos cedo. A ordem e o alinhamento da composição são base, abaixo do patch: quem mexe à mão vence.
+
+**O motor** (`motor.ts`, puro: sem relógio, sorteio do sistema ou banco) monta cerca de 200 candidatas da semente e dos fatos do comércio, descarta as que ferem uma regra (`regras.ts`, uma função por regra), dá nota (50% encaixe, 25% ritmo, 25% novidade) e devolve a melhor com as frases de "Por que ficou assim". Se nada passa, sai a que fere menos; o que o formato pede e o que a medição reprovou nunca cedem.
+
+**Novidade**: `/composicoesDemos/{skinId}` guarda a impressão digital das últimas 40 demos (`composicaoServidor.ts`, em transação). A abertura não repete a das duas últimas.
+
+**Código** (`AD-3K9F2`, `codigo.ts`): reconstrói sozinho formatos e acabamento. As listas da declaração só crescem no fim; cresceu, entra uma linha nova em `codigo.versoes` e os códigos antigos continuam valendo.
+
+**Na folha da skin.** Formato e acabamento chegam como `data-cp-*` na raiz e nas seções (`marcasDasSecoes`), e só existem com composição. Regra que muda alguma coisa fica presa a eles: é o que garante que a demo publicada não muda. `--cp-palavra`, `--cp-letras` e `data-cp-nome` dizem o tamanho do nome à folha.
+
+**Medição**
+- `scripts/qa-composicao.mjs`: todo formato em toda personalidade, cada acabamento, 60 páginas sorteadas por personalidade com dados difíceis, primeira tela, fps e CLS. `--so=folhas` gera as imagens para olhar (`--cinza`: 120 px, sem cor) e `--so=alturas` regrava `alturas.json`, de onde sai a regra de altura.
+- `scripts/qa-identica.mjs --base=<árvore da branch padrão com build>`: demo sem composição igual pixel a pixel nas 13 skins.
+- Harness: `/interno/demo-qa?skin=<id>&preset=<variante>&comp=<código | original | seção:formato,… | sorteio:semente>`.
+
+Como fazer numa skin, quanto custa e o que recomendo para as sete que faltam: `docs/receita-composicao.md`. Decisões e rodadas: `docs/plano-composicao.md`.
+
+### Ponto principal da foto (`src/lib/demos/foto` + `src/components/demos/FocoDasFotos.tsx`)
+
+`dados.imagensFoco[slot]` guarda `x`, `y` (em %) e a largura e altura do arquivo, medidas no envio. `FocoDasFotos` escreve o `object-position` por fora da skin e vale nas 13, com ou sem composição. Foto padrão mantém o recorte calibrado, e foto do lead sem ponto marcado também não muda. A orientação que o motor usa sai dali. Conferência: `scripts/qa-foco.mjs`.
 
 ### Barbearia Editorial (`barbearia-editorial`) — a barbearia de ofício
 
@@ -2464,6 +2503,7 @@ Feita do zero (não há material bruto). Quatro variantes sobre o mesmo contrato
 6. **Decida cedo: são presets ou VARIANTES?** Se os "temas" da skin mudam só paleta, é preset. Se cada um traz também composição (outro arranjo de seções) e conteúdo de exemplo próprio, são **variantes** — declare `SkinDefinition.variantes` e derive `themePresets`/`themeDefault`/`demoDataExemplo` delas (ver "Variante de skin"). O que NÃO vale nunca é registrar cada mundo como uma skin separada: o contrato de seções e de slots é da skin, e quatro entradas no registro para o mesmo componente foi o erro corrigido em 2026-09 (ver o histórico da `lancheria-2`). A trava (`variantes.test.tsx`) roda sozinha na skin nova.
    Se a skin tem variantes, precisa de **ao menos uma de fundo claro e uma de fundo escuro** — o mesmo espírito da "regra dos 4 mundos" dos presets, e é testado.
    Se cada variante tem foto própria, declare em `imagensPadrao` (ver "Fotos por variante"); nunca escolha o arquivo dentro do `Skin.tsx`.
+   **Toda skin nova nasce com composição** (`formatos.ts` + `acabamento.ts`, ver "Composição das demos" e `docs/receita-composicao.md`). Prefira um HTML só com desenhos que se misturam entre as variantes; se cada variante é uma folha própria, faça os formatos dentro dela.
 7. Acrescente a entrada em `src/lib/demos/registry.ts` (incluindo `heroEscalaLimites`, `thumbnail` e **`sinonimos`, todos obrigatórios**) — rota pública, ficha e editor passam a conhecê-la sem mais mudanças. `sinonimos` é a lista de como o OPERADOR digita esse nicho na busca além do próprio `nicho` (ex.: "hamburgueria" para `lancheria`) — escrita à mão, nunca por IA (ver "Casamento de nicho com skin" abaixo); `[]` quando não há nenhum sinônimo conhecido ainda, nunca campo ausente. Skin de nicho já existente no registro REUSA a mesma lista das irmãs (uma constante por nicho em `registry.ts`) — o teste de contrato reprova sinônimo que colide entre skins de nichos DIFERENTES.
 8. **Entre nas listas que os laços leem.** `ANCORAS_PADRAO` (`capturas/padrao.mjs`) e `SECOES_POR_SKIN` (`capturas/ancoras.ts`) são obrigatórias e têm teste de contrato contra o registro; se a skin tem variantes, `VARIANTES_POR_SKIN` (`capturas/variantes.mjs`) também. Essas cópias em `.mjs` existem porque os laços de verificação não compilam TypeScript, e **é por isso que elas têm teste**: `qa-visual.mjs` tinha uma lista de skins escrita à mão, o registro cresceu para doze e as quatro lancherias ficaram fora de `--so=colapso`, `--so=barra` e `--so=avulsa` por uma rodada inteira, sem nada acusar. Um portão que não visita a skin passa sempre. Hoje `BARRA_SKINS` é derivada de `ANCORAS_PADRAO` e o portão de colapso REPROVA skin com zero slots de imagem.
 9. Rode os testes: o teste de contrato do registro (`registry.test.ts`) valida ids únicos, default entre os presets, exemplo completo, existência física dos placeholders e da miniatura, `heroEscalaLimites` coerentes, `heroTitulo`/`led` resolvidos em todo preset, `videos` ausente no exemplo (vídeo nunca tem placeholder) e o contrato de seções (ids únicos, presentes no exemplo, `alignOptions` válidos, ao menos uma seção reordenável). `nicho.test.ts` valida que nenhum sinônimo normalizado da skin nova colide com o de uma skin de OUTRO nicho. Com variantes, some a trava (`variantes.test.tsx`) e o contrato de identidade por variante (`lead-data-contract.test.tsx` percorre skin × variante).
@@ -3081,7 +3121,7 @@ O painel (`components/simulacao/painel/`) são seis abas: Hoje, Agenda, Clientes
 
 ### A aba Site: a área do dono
 
-`components/simulacao/site/` + `modulos/site.ts`. O módulo está em toda sessão e não aparece no editor. De cima para baixo: miniatura e "Ver como o cliente vê", **Agora**, **Novo**, **Fotos**, **Itens**, **O que você mudou**, **Desfazer tudo**. O estado guarda **só a diferença** para o original; `comSite(estado)` a aplica por cima da config antes de qualquer regra, então folha, cobrança, atendente e agenda usam o mesmo valor. **A demo nunca é escrita**, e o link comum continua no original (com teste nas duas rotas).
+`components/simulacao/site/` + `modulos/site.ts`. O módulo está em toda sessão e não aparece no editor. De cima para baixo: miniatura e "Ver como o cliente vê", **A cara do seu site**, **Agora**, **Novo**, **Fotos**, **Itens**, **O que você mudou**, **Desfazer tudo**. O estado guarda **só a diferença** para o original; `comSite(estado)` a aplica por cima da config antes de qualquer regra, então folha, cobrança, atendente e agenda usam o mesmo valor. **A demo nunca é escrita**, e o link comum continua no original (com teste nas duas rotas).
 
 Dois registros dizem o que cada demo oferece, e o resultado é congelado em `config.site` ao abrir a sessão:
 
@@ -3092,13 +3132,15 @@ Dois registros dizem o que cada demo oferece, e o resultado é congelado em `con
 
 **Foto.** O aparelho enquadra na proporção do espaço e reduz (`site/recorte.ts`), sobe por `ArquivosDoCanal` com `para: "site"` (conta própria de 12, separada das 20 da conversa) e só então manda `foto {slot, arquivo}`. `<img>` não leva o segredo no cabeçalho, então quem troca é a camada (`site/fotosDaPagina.ts`): baixa, decodifica, troca `src`, `srcset` e `sizes` de todo `[data-demo-slot="imagens.<slot>"]` e guarda o original para o "Desfazer". Se a skin refaz o cartão, um `MutationObserver` põe de novo. Ao recarregar, uma cortina de CSS esconde só essas fotos até a do dono chegar. Com um celular só, a foto não sai do aparelho.
 
+**A cara do seu site** (só em skin com composição). `versoes.ts` calcula três versões ao abrir a sessão e as congela na config: a demo como está e duas do motor, longe dela e uma da outra, com as travas de quem montou. As miniaturas são a própria página, com `&cara=<n>`, num `<iframe>` sem scripts. O toque manda `cara {versao}`, só a diferença, e a página do cliente se refaz pelo mesmo `router.refresh()`; `demos/ancora.ts` mantém a seção que estava à vista. Nada é publicado: a escolha fica no histórico, e o editor mostra "O dono escolheu esta versão", com um toque para usar.
+
 **Item novo.** Entra no FIM da lista da sessão, porque agenda e pedido guardam o índice, e é MOSTRADO primeiro (`itensNaOrdem`). Removido, vira lápide: some das listas e o nome continua valendo para quem já marcou. Lista com foto por item não cresce: texto e foto andam uma casa juntos, e o último sai de vista.
 
 **Marcas e ofertas.** "Indisponível hoje", "Acabou hoje" e "Alugado" são o `vendido` de sempre com uma `marca`: nenhuma regra precisou saber a diferença. Promoção, condição da semana e "baixou o preço" são o preço novo mais `antesCent`, que só aceita valor menor. Carimbo, selo e preço riscado são CSS da camada sobre o cartão (`useEtiquetas`): a skin não sabe de nada.
 
 **O que você mudou** (`mudancas.ts`) é lido do estado, e cada linha traz o evento que a desfaz.
 
-Conferência: `node scripts/qa-apresentacao.mjs --so=abaSite,site,siteUm,fotos,fotosDificeis,gestor` (`--filtro=<skin>` para uma só).
+Conferência: `node scripts/qa-apresentacao.mjs --so=abaSite,cara,caraUm,site,siteUm,fotos,fotosDificeis,gestor` (`--filtro=<skin>` para uma só).
 
 ### Resumo e histórico
 
@@ -5910,6 +5952,8 @@ não por assunto.
 | `scripts/qa-plataforma.mjs` | **a PLATAFORMA autenticada** (as 7 abas do Radar) | tema × aba, contraste, legibilidade, custo do cromo, iridescência medida por matiz; em `--so=listas`, o portão de `/leads` e `/buscas` no celular (caixa zerada, colunas da grade, escada de densidade, nada vazando); e os painéis da /config que ficam abaixo da dobra e por isso têm passos próprios — `--so=pendencias` (lista de print), `--so=fila` (a visão: funil, próximos, bloqueados) e `--so=respostas` (respostas pendentes: além do estado vazio, a AÇÃO mudando com o aparelho — intent do Business no Android, copiar no desktop —, a LINHA DE ESTADO com grupo na janela e grupo em erro, e a SIMULAÇÃO com o resultado e o contexto enviado abertos) e `--so=comercial` (o contexto comercial preenchido e vazio) e `--so=vestigio` (leads antigos sem vestígio: lista cheia, o DIÁLOGO da exclusão definitiva e lista vazia) e `--so=seletor` (o seletor de lead fechado/aberto/filtrando, o "lead não encontrado" e o fim da ficha com o id — com o contador de requisições do browser cobrando que digitar não vá à rede), todos cobrando os ESTADOS VAZIOS; e `--so=balao` (o balão da fila, que não é da /config e sim de TODA tela: os estados dele mais a VARREDURA DE COLISÃO em todas as abas — a cobrança que só um elemento fixo global precisa) |
 | `scripts/qa-cls.mjs` | **deslocamento de layout**, nas três | `--so=skins` (rota pública), `--so=editor` (o preview do editor) e `--so=app` (as 7 abas da plataforma). Portão 0.1, o mesmo piso "bom" do Core Web Vital real |
 | `scripts/qa-apresentacao.mjs` | **modo Apresentação**, com dois e três navegadores ao mesmo tempo (os passos da parte 2 ficam em `qa-apresentacao-modulos.mjs`) | `--so=fluxo` (ida e volta, portão de 2 s), `disputa` (mesmo horário no mesmo instante), `sinal` (painel sem rede), `um` (um celular, rede cortada), `inicio` (aba "Simulação" e botão "Apresentar", lead e avulsa), `skins` (folha e painel nas 12 skins, clara e escura, em 390 px), `cls` (portão 0,1), `fps` (portão 45, CPU 4×; rode sozinho), `mensagens` (os dois lados, claro e escuro, 360/390/430, com teclado), `tres` (cliente, painel e quem paga; sequência em até 90 s), `zap` (aparelho simulado na rota real; `responder` em até 1 s), `telas` (Apresentar, /config, plano B), `pagamento` (toda skin) e `pesada` (100 mensagens, CPU 4×; rode sozinho) |
+| `scripts/qa-composicao.mjs` | **composição das DEMOS**, em toda skin que a declara | seção × formato × personalidade, acabamentos, páginas sorteadas com dados difíceis: texto cortado, coberto ou sumido, contraste lido do pixel, toque, primeira tela, botão sob o WhatsApp, fps e CLS |
+| `scripts/qa-identica.mjs` | **demo sem composição**, contra outra árvore com build | HTML igual fora do `<style>` e página inteira igual pixel a pixel, nas 13 skins |
 
 Os outros são de recorte estreito e o nome já diz: `qa-aura.mjs`,
 `qa-editor.mjs`, `qa-titulo.mjs`, `qa-perfil-blur.mjs`, `qa-servidor.mjs`,

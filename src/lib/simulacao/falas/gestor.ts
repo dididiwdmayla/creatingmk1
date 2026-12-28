@@ -22,6 +22,20 @@ const TEXTOS = colunas({
     "Wijzig een naam of prijs en kijk op de telefoon van de klant.",
   ],
 
+  cara: ["A cara do seu site", "The look of your site", "La cara de tu sitio", "Le visage de votre site", "Das Gesicht Ihrer Website", "Il volto del tuo sito", "Het gezicht van je site"],
+  caraDica: [
+    "Três versões com o seu nome e as suas fotos. Toque em uma e o site muda na hora.",
+    "Three versions with your name and your photos. Tap one and the site changes right away.",
+    "Tres versiones con tu nombre y tus fotos. Toca una y el sitio cambia al instante.",
+    "Trois versions avec votre nom et vos photos. Touchez-en une et le site change aussitôt.",
+    "Drei Versionen mit Ihrem Namen und Ihren Fotos. Eine antippen, und die Website ändert sich sofort.",
+    "Tre versioni con il tuo nome e le tue foto. Toccane una e il sito cambia subito.",
+    "Drie versies met jouw naam en jouw foto's. Tik er een aan en de site verandert meteen.",
+  ],
+  versaoN: ["Versão {n}", "Version {n}", "Versión {n}", "Version {n}", "Version {n}", "Versione {n}", "Versie {n}"],
+  noSite: ["No site agora", "On the site now", "En el sitio ahora", "Sur le site", "Jetzt online", "Sul sito ora", "Nu op de site"],
+  usarVersao: ["Usar esta", "Use this one", "Usar esta", "Choisir", "Diese nehmen", "Usa questa", "Deze gebruiken"],
+
   fotos: ["Fotos", "Photos", "Fotos", "Photos", "Fotos", "Foto", "Foto's"],
   fotosTodas: ["Ver todas as fotos", "See all photos", "Ver todas las fotos", "Voir toutes les photos", "Alle Fotos anzeigen", "Vedi tutte le foto", "Alle foto's bekijken"],
   fotoN: ["Foto {n}", "Photo {n}", "Foto {n}", "Photo {n}", "Foto {n}", "Foto {n}", "Foto {n}"],

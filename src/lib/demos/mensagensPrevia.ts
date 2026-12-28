@@ -36,3 +36,6 @@ export interface RecorteDaPrevia {
  *   botão de WhatsApp (quem manda o tema já o manda sem animação).
  */
 export type ModoPrevia = "edicao" | "sorteio" | "leve";
+
+/** Página leve: some tudo depois da terceira seção. Também nas miniaturas de "A cara do seu site". */
+export const SO_TRES = `${Array(3).fill("[data-d-secao]").join(" ~ ")} ~ * { display: none !important; }`;

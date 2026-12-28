@@ -411,6 +411,7 @@ export const JANELAS: readonly (VerbeteTela & { nome: string })[] = [
     ],
     notas: [
       "No painel do dono, a aba Site deixa ele trocar foto, preço e aviso e ver no site na hora. Vale só naquela apresentação.",
+      "Na mesma aba, A cara do seu site mostra três versões com o nome e as fotos dele. Ele toca em uma e o site muda no outro celular. Nada é publicado: depois, no editor, aparece O dono escolheu esta versão. Só nos templates que têm combinação.",
     ],
     fontes: ["src/components/apresentar/JanelaApresentar.tsx"],
   },

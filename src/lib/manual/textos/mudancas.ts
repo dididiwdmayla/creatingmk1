@@ -16,6 +16,22 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "cara-do-site",
+    data: "2026-12-28",
+    titulo: "O dono escolhe a cara do site",
+    texto:
+      "Na apresentação, a aba Site do painel do dono mostra três versões do site dele. Ele toca em uma e o outro celular muda na hora. Depois, no editor, toque em Usar a versão do dono e salve.",
+    capitulo: "janela-apresentar",
+  },
+  {
+    id: "combinacao-barbearia-sul",
+    data: "2026-12-28",
+    titulo: "A Barbearia Sul também tem combinação",
+    texto:
+      "Demo nova desse template já nasce com um arranjo só dela, sem sair da ideia da personalidade. O capítulo Combinações lista os formatos de cada template e diz quando sortear, travar e voltar ao original.",
+    capitulo: "combinacoes",
+  },
+  {
     id: "ponto-principal",
     data: "2026-12-28",
     titulo: "A foto não perde mais o assunto",

@@ -7,6 +7,7 @@ import type { DemoDataPatch, TemaPatch } from "@/lib/demos/types";
 import { aplicarVisita, completarVisita, type CompletarVisita, type EntradaVisita } from "@/lib/demos/visitas";
 import { NotFoundError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
+import { apagarHistorico } from "@/lib/simulacao/servidor/historico";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 import { patchIdentidadeAvulsa } from "./identidade";
@@ -236,6 +237,8 @@ export async function atualizarVisitaAvulsa(
 export async function deleteDemoAvulsa(db: AppDb, id: string): Promise<void> {
   await requireAvulsa(db, id);
   await docRef(db, id).delete();
+  // A versão que o dono escolheu numa apresentação não sobrevive à demo.
+  await apagarHistorico(db, id, true);
 }
 
 /** Remove o override de imagem de um slot (volta ao placeholder do template). */

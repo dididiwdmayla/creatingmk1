@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { AppDb } from "@/lib/firestore-like";
 import { compararEmTempoConstante } from "@/lib/seguranca";
 
+import { indiceDe } from "../modulos/dados";
 import { aplicarEvento, iniciarEstado } from "../nucleo";
 import { totalDeToques } from "../uso";
 import {
@@ -17,7 +18,7 @@ import {
   type SinaisDoOutro,
   type UsoDaSessao,
 } from "../tipos";
-import { guardarNoHistorico, historicoDaDemo, lerUsoLocal } from "./historico";
+import { escolhaDoDono, guardarNoHistorico, historicoDaDemo, lerUsoLocal, type EscolhaDoDono } from "./historico";
 import { apagarArquivos, apagarZap, ARQUIVOS_COLLECTION, idDoArquivo, ZAP_COLLECTION } from "./limpeza";
 import { gerarSegredo, idDaApresentacao, idDoSegredo } from "./segredo";
 
@@ -47,6 +48,8 @@ export interface Apresentacao {
   estado: EstadoApresentacao;
   /** O que o modo de um celular contou de si (ver /api/demo-apresentacao/uso). */
   usoLocal?: UsoDaSessao;
+  /** Idem: a versão de "A cara do seu site" que ficou no ar ali. */
+  caraLocal?: number;
   /**
    * Último sinal de cada celular (epoch ms), em campos de TOPO: a presença é
    * gravada com `merge` fora da transação do evento, e um mapa aninhado
@@ -365,6 +368,15 @@ export async function apresentacoesDoLead(db: AppDb, leadId: string) {
   return historicoDaDemo(db, leadId, atual);
 }
 
+/** A versão do site que o dono escolheu, na sessão em curso ou na última. */
+export async function escolhaDoDonoDaDemo(
+  db: AppDb,
+  alvo: { demoId: string; avulsa: boolean },
+): Promise<EscolhaDoDono | undefined> {
+  const atual = asApresentacao((await docRef(db, idDaApresentacao(alvo.demoId, alvo.avulsa)).get()).data());
+  return escolhaDoDono(db, alvo, atual);
+}
+
 /** Um celular só: guarda a contagem, que nunca anda para trás. */
 export async function registrarUsoLocal(
   db: AppDb,
@@ -376,9 +388,11 @@ export async function registrarUsoLocal(
   if (acesso?.papel !== "cliente" || encerrada(acesso.apresentacao, agora)) return "nao_encontrada";
   const usoLocal = lerUsoLocal(valor, agora);
   if (!usoLocal) return "invalido";
-  const { id, usoLocal: antes } = acesso.apresentacao;
+  const { id, usoLocal: antes, estado } = acesso.apresentacao;
   if (!antes || totalDeToques(usoLocal) > totalDeToques(antes)) {
-    await docRef(db, id).set({ usoLocal }, { merge: true });
+    const { cara } = valor as { cara?: unknown };
+    const caraLocal = indiceDe(cara, estado.config.site?.cara?.versoes.length ?? 0) ? cara : 0;
+    await docRef(db, id).set({ usoLocal, caraLocal }, { merge: true });
   }
   return "ok";
 }

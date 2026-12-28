@@ -1,3 +1,4 @@
+import { loadConfig } from "@/lib/config";
 import { nomeDaAvulsa } from "@/lib/demos/avulsas/identidade";
 import { idiomaEfetivoAvulsa, moedaDaAvulsa } from "@/lib/demos/avulsas/idioma";
 import { getDemoAvulsa } from "@/lib/demos/avulsas/repo";
@@ -16,6 +17,7 @@ import { digitosTelefone } from "@/lib/wa";
 
 import { montarConfigSessao } from "../config";
 import type { ConfigSessao } from "../tipos";
+import { versoesDoSite } from "../versoes";
 
 /** A demo salva por trás de um id, nas duas famílias. Só Firestore. */
 export interface DemoDaApresentacao {
@@ -110,6 +112,7 @@ export async function configDaDemo(
   const { idioma, moeda } = skin.localeFixo ?? registro;
   const textos = microcopiaSimulacao(idioma);
   const data = dadosEfetivos(skin, demo, lead);
+  const { composicao: regra } = await loadConfig(db);
   return montarConfigSessao({
     nicho: skin.nicho,
     skinId: skin.id,
@@ -126,5 +129,7 @@ export async function configDaDemo(
     negocio: data.nome || registro.nome,
     semPreco: skin.semPreco,
     restrito: !!skin.regrasTexto?.length,
+    // Desligada em Config, o dono também não vê versões que a casa não usa.
+    ...(regra.ligada && { cara: versoesDoSite({ id: demoId, skin, demo, data, direcaoPadrao: regra.direcao }) }),
   });
 }

@@ -15,7 +15,7 @@ import { nomesDeExemplo } from "./falas";
 import { itensComOrigem, semOrigem } from "./itens";
 import type { ConfigConversa } from "./modulos/conversa";
 import { SINAL_LIMITES, SINAL_PADRAO_PCT, type Metodo } from "./modulos/pagamento";
-import type { ConfigSite } from "./modulos/site";
+import type { CaraDoSite, ConfigSite } from "./modulos/site";
 import { padraoDoNicho, type PadraoNicho } from "./nichos";
 import { ramoDoNicho, type FuncaoDoRamo } from "./ramos";
 import { textoSeguro } from "./texto";
@@ -86,6 +86,8 @@ export interface FonteSimulacao {
   /** Qual skin e qual variante: é o que diz que fotos são do dono (./trabalhos.ts). */
   skinId?: string;
   variante?: string;
+  /** Ver ./versoes.ts. */
+  cara?: CaraDoSite;
 }
 
 /** Quem depende de quem: um módulo sem a sua base não teria onde aparecer. */
@@ -205,6 +207,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       itens: doSite,
       ...(padrao.catalogo && { catalogo: true as const }),
       ...areaDoDono(fonte, modulos, itens.some((i) => i.valorCent)),
+      ...(fonte.cara && { cara: fonte.cara }),
     },
     agendamento: {
       vocabulario: padrao.vocabulario,

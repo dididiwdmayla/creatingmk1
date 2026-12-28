@@ -14,8 +14,8 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 | 4. Portão `qa-composicao.mjs` | feito |
 | 5. Editor | feito |
 | 6. Ponto principal da foto | feito |
-| 7. Piloto `barbearia2-sul` | a fazer |
-| 8. Na frente do dono | a fazer |
+| 7. Piloto `barbearia2-sul` | feito |
+| 8. Na frente do dono | feito |
 | 9. Regra da casa e manual | a fazer |
 
 ## Contrato
@@ -162,3 +162,32 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
 - A orientação para o motor sai dali (`fotos` em `fatosDoComercio`).
 - Sem ponto marcado e com a foto padrão, nada muda: conferido por
   `scripts/qa-foco.mjs` nas 13 skins (2010 recortes).
+
+## Piloto `barbearia2-sul` (item 7)
+
+- Cada personalidade tem a sua folha de formatos, em
+  `barbearia2/desenhos/formatos/`. 101 células: 32 originais e 69 novas.
+- Nenhum formato passa de uma personalidade para outra: o id é o do gesto
+  (`espelho`, `tira`), a execução é de cada folha.
+- Moldura não existe na `risca`: a foto já é recortada pelo corte.
+- Na `lateral`, os formatos que espelham a tira de fotos reservam o canto do
+  botão do WhatsApp.
+- **O sorteio não testava cor do site**: mandava `cor=` e a página lê `site=`.
+  Corrigido aqui, e as três skins do item 3 foram medidas de novo.
+- Como fazer, quanto custou e a recomendação para as outras sete:
+  `docs/receita-composicao.md`.
+
+## Na frente do dono (item 8)
+
+- `simulacao/versoes.ts` calcula as três versões quando a sessão abre e as
+  congela. A primeira é a demo como está; as outras saem do motor com duas
+  direções diferentes, longe dela e uma da outra.
+- O toque segue o caminho da foto e do preço: evento no módulo `site`, só a
+  diferença, `router.refresh()` do outro lado. Com um celular só, vai no cookie.
+- As miniaturas são a página de verdade num `<iframe>` sem scripts. Foto que o
+  dono trocou na sessão aparece nelas.
+- A escolha fica no histórico da apresentação, por demo, e some com a demo. O
+  editor oferece "Usar a versão do dono"; nada é gravado na demo sem isso.
+- Medido em dois celulares, nas quatro skins, clara e escura
+  (`qa-apresentacao.mjs --so=cara,caraUm`): 0,3 a 1,4 s de um ao outro, com a
+  mesma seção à vista. Voltar à versão 1 devolve o site exatamente como era.

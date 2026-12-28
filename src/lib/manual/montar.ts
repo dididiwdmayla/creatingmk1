@@ -3,6 +3,7 @@ import { ABAS_EDITOR } from "@/lib/demos/abasEditor";
 import { MENU } from "@/lib/menu";
 import { linhaDaVersao } from "@/lib/versao";
 
+import { blocosDasCombinacoes } from "./combinacoes";
 import { blocosDasCotas, type UsoDoManual } from "./cotas";
 import { novidadesDesde } from "./novidades";
 import { blocosDosTemplates } from "./templates";
@@ -116,6 +117,7 @@ export function montarManual({
       ],
     },
     { id: "templates", titulo: "Os templates", blocos: blocosDosTemplates() },
+    { id: "combinacoes", titulo: "Combinações: cada demo com a sua cara", blocos: blocosDasCombinacoes() },
     { id: "cotas", titulo: "O que gasta e quais são os limites", blocos: blocosDasCotas(uso, tetos) },
     {
       id: "erros",

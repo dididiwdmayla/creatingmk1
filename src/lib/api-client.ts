@@ -16,6 +16,7 @@ import type { ContextoComercial } from "@/lib/contextoComercial";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
+import type { EscolhaDoDono } from "@/lib/simulacao/servidor/historico";
 import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
 import type {
@@ -1001,9 +1002,9 @@ export const api = {
   buscarHorarios: (id: string) =>
     request<{ lead: Lead }>(`/api/leads/${id}/horarios`, { method: "POST" }),
   /** O que o editor precisa para compor no aparelho: a regra da casa e as últimas demos da skin. */
-  contextoComposicao: (skinId: string, demoId: string) =>
-    request<{ ligada: boolean; direcao: Direcao; historico: Impressao[] }>(
-      `/api/demos/composicao?skin=${encodeURIComponent(skinId)}&demo=${encodeURIComponent(demoId)}`,
+  contextoComposicao: (skinId: string, demoId: string, avulsa: boolean) =>
+    request<{ ligada: boolean; direcao: Direcao; historico: Impressao[]; doDono?: EscolhaDoDono }>(
+      `/api/demos/composicao?skin=${encodeURIComponent(skinId)}&demo=${encodeURIComponent(demoId)}${avulsa ? "&avulsa=1" : ""}`,
     ),
 
   putLeadDemo: (

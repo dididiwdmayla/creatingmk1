@@ -68,7 +68,8 @@ export function mudancasDoDono({ config: { site: config, agendamento }, modulos 
     }
     marcada(item, nome, edicao);
   }
-  const { aviso, aberto, folga, agendaDesde, espera, horario } = estado;
+  const { aviso, aberto, folga, agendaDesde, espera, horario, cara } = estado;
+  if (cara) por("cara", `${f.cara}: ${trocar(f.versaoN, { n: String(cara + 1) })}`, "cara", { versao: 0 });
   if (aviso) por("aviso", trocar(f.mudouAviso, { texto: aviso }), "aviso", { texto: "" });
   if (aberto !== undefined) por("aberto", `${falas.site.agora}: ${aberto ? falas.site.aberto : falas.site.fechado}`, "aberto");
   for (const quem of folga?.quem ?? []) {
