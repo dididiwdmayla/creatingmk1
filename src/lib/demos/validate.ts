@@ -6,6 +6,7 @@ import { IDIOMAS_SUPORTADOS } from "@/lib/idioma";
 import { validaSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { barraModoValido } from "./barra/modos";
+import { modoAgendaValido, MODOS_AGENDA, type ModoAgenda } from "./agendaPor";
 import { validarComposicao, type Composicao } from "./composicao";
 import { modoValido } from "./cores/modos";
 import { fundoEfeitoAceito } from "./efeitos/registry";
@@ -588,13 +589,15 @@ export interface LeadDemoInput {
   simulacao?: SimulacaoDemo;
   /** Ausente = quem salva não falou do assunto; `null` = original do template. */
   composicao?: Composicao | null;
+  /** Ausente = quem salva não falou do assunto (ver ./agendaPor). */
+  agendaPor?: ModoAgenda;
 }
 
 export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoInput {
   const problemas: string[] = [];
 
   for (const chave of Object.keys(body)) {
-    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao", "composicao"].includes(chave)) {
+    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao", "composicao", "agendaPor"].includes(chave)) {
       problemas.push(`chave desconhecida: ${chave}`);
     }
   }
@@ -631,6 +634,10 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
   const simulacao =
     body.simulacao === undefined ? undefined : validaSimulacao(body.simulacao, problemas);
 
+  if (body.agendaPor !== undefined && !modoAgendaValido(body.agendaPor)) {
+    problemas.push(`agendaPor deve ser um de: ${MODOS_AGENDA.join(", ")}`);
+  }
+
   const composicao = skin && validarComposicao(body.composicao, skin.composicao, problemas);
 
   // Skin com tema CALIBRADO (ver temaCalibrado): tipografia, raio,
@@ -661,5 +668,6 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
     // Objeto vazio é o mesmo que não ter: a demo segue o padrão do nicho.
     ...(simulacao && Object.keys(simulacao).length > 0 && { simulacao }),
     ...(composicao !== undefined && { composicao }),
+    ...(modoAgendaValido(body.agendaPor) && { agendaPor: body.agendaPor }),
   };
 }

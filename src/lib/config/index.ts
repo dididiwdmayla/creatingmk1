@@ -7,6 +7,7 @@ import {
   type Sku,
   type UsageCounts,
 } from "@/lib/costs";
+import { MODO_AGENDA_PADRAO, MODOS_AGENDA, modoAgendaValido, type ModoAgenda } from "@/lib/demos/agendaPor";
 import { ANCORAS_PADRAO, validarAncoras } from "@/lib/demos/capturas/ancoras";
 import { DIRECAO_PADRAO, DIRECOES, type Direcao } from "@/lib/demos/composicao/types";
 import { ValidationError } from "@/lib/errors";
@@ -67,6 +68,8 @@ export interface AppConfig {
   paisesProspeccao: PaisesProspeccaoConfig;
   /** Demo nova nasce com arranjo próprio? Em que direção? (ver lib/demos/composicao) */
   composicao: ComposicaoConfig;
+  /** Como o cliente agenda nas demos novas (ver lib/demos/agendaPor). */
+  agendaPor: ModoAgenda;
 }
 
 export interface ComposicaoConfig {
@@ -147,6 +150,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   janelasContato: structuredClone(DEFAULT_JANELAS_CONTATO),
   paisesProspeccao: structuredClone(DEFAULT_PAISES_PROSPECCAO),
   composicao: { ligada: true, direcao: DIRECAO_PADRAO },
+  agendaPor: MODO_AGENDA_PADRAO,
 };
 
 const FILTRO_VALUES: FiltroPresenca[] = ["qualquer", "com", "sem"];
@@ -165,6 +169,7 @@ const TOP_LEVEL_KEYS = new Set([
   "janelasContato",
   "paisesProspeccao",
   "composicao",
+  "agendaPor",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -330,6 +335,10 @@ export function validateConfigPatch(patch: unknown): asserts patch is Partial<Ap
     }
   }
 
+  if (patch.agendaPor !== undefined && !modoAgendaValido(patch.agendaPor)) {
+    problemas.push(`agendaPor deve ser um de: ${MODOS_AGENDA.join(", ")}`);
+  }
+
   if (problemas.length > 0) {
     throw new ValidationError(problemas);
   }
@@ -475,6 +484,7 @@ export function mergeConfig(base: AppConfig, patch: Partial<AppConfig>): AppConf
     // país — a entrada removida voltaria do default a cada save.
     paisesProspeccao: patch.paisesProspeccao ?? base.paisesProspeccao,
     composicao: { ...base.composicao, ...patch.composicao },
+    agendaPor: patch.agendaPor ?? base.agendaPor,
   };
 }
 

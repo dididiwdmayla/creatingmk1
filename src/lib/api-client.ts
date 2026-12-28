@@ -17,7 +17,7 @@ import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
 import type { EscolhaDoDono } from "@/lib/simulacao/servidor/historico";
-import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
+import type { ModuloId, RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
 import type {
   AgendaFila,
@@ -42,6 +42,7 @@ import type {
   RelatorioMigracao,
 } from "@/lib/frases/types";
 import type { UsageCounts, UsoUsuario } from "@/lib/costs";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao, Direcao, Impressao } from "@/lib/demos/composicao/types";
 import type { DemoData, DemoDataPatch, TemaPatch } from "@/lib/demos/types";
 import type { Lead, LeadStatus } from "@/lib/leads/types";
@@ -125,6 +126,9 @@ export interface ApresentacaoAberta {
   canal: CanalApresentacao;
   /** O número do WhatsApp de verdade, ou por que a opção está desligada. */
   zap: { numero: string } | { motivo: MotivoSemZap };
+  /** Como o cliente agenda nesta apresentação, e o que "Pelo site" abre. */
+  agendaPor: ModoAgenda;
+  modulos: ModuloId[];
 }
 export type CanalApresentacao = "site" | "zap";
 export type MotivoSemZap = "sem_numero" | "sem_conversa" | "numero_do_cliente";
@@ -1017,6 +1021,7 @@ export const api = {
       idioma?: string;
       simulacao?: SimulacaoDemo;
       composicao?: Composicao | null;
+      agendaPor?: ModoAgenda;
     },
   ) =>
     request<{ lead: Lead }>(`/api/leads/${id}/demo`, {
@@ -1167,6 +1172,7 @@ export const api = {
       idioma?: string;
       simulacao?: SimulacaoDemo;
       composicao?: Composicao | null;
+      agendaPor?: ModoAgenda;
     },
   ) =>
     request<{ avulsa: DemoAvulsa }>(`/api/demos-avulsas/${id}/demo`, {
@@ -1193,6 +1199,12 @@ export const api = {
     request<{ canal: CanalApresentacao }>("/api/apresentacoes/canal", {
       method: "POST",
       body: JSON.stringify({ ...alvo, canal }),
+    }),
+  /** Grava na demo e muda a apresentação aberta, sem recomeçá-la. */
+  trocarAgendaApresentacao: (alvo: AlvoApresentacao, agendaPor: ModoAgenda) =>
+    request<{ agendaPor: ModoAgenda }>("/api/apresentacoes/agenda", {
+      method: "POST",
+      body: JSON.stringify({ ...alvo, agendaPor }),
     }),
   testarApresentacao: (alvo: AlvoApresentacao) =>
     request<EnsaioApresentacao>("/api/apresentacoes/testar", {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { enviosIncompletos, garantirEnviosCanais } from "@/lib/demos/envio";
+import { agendaPorNoSave, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao } from "@/lib/demos/composicao/types";
 import { composicaoNoSave } from "@/lib/demos/composicaoServidor";
 import type { DemoDataPatch, TemaPatch } from "@/lib/demos/types";
@@ -65,6 +66,7 @@ export interface ConfigDemoAvulsa {
   tema?: TemaPatch;
   /** `null` = original do template por escolha (ver `LeadDemo.composicao`). */
   composicao?: Composicao | null;
+  agendaPor?: ModoAgenda;
 }
 
 /**
@@ -96,6 +98,7 @@ export async function criarDemoAvulsa(
       dados: { ...config.dados, ...patchIdentidadeAvulsa(identidade) },
       ...(config.tema && { tema: config.tema }),
       ...composicaoNoSave(config),
+      ...agendaPorNoSave(config),
       criadoEm: em,
       ...(userId && { criadoPor: userId }),
       envios: garantirEnviosCanais([], em),
@@ -126,6 +129,7 @@ export async function saveDemoAvulsa(
     idioma?: string;
     simulacao?: SimulacaoDemo;
     composicao?: Composicao | null;
+    agendaPor?: ModoAgenda;
   },
   now: Date = new Date(),
 ): Promise<DemoAvulsa> {
@@ -136,11 +140,31 @@ export async function saveDemoAvulsa(
     demo: semUndefined({
       ...demo,
       ...composicaoNoSave(demo, avulsa.demo, em),
+      ...agendaPorNoSave(demo, avulsa.demo),
       criadoEm: avulsa.demo.criadoEm,
       ...(avulsa.demo.criadoPor && { criadoPor: avulsa.demo.criadoPor }),
       envios: garantirEnviosCanais(avulsa.demo.envios ?? [], em),
       atualizadoEm: em,
     }),
+    atualizadoEm: em,
+  };
+  await docRef(db, id).set(atualizada as unknown as Record<string, unknown>);
+  return atualizada;
+}
+
+/** Troca só como o cliente agenda (janela Apresentar): o resto da demo fica. */
+export async function salvarAgendaPorAvulsa(
+  db: AppDb,
+  id: string,
+  agendaPor: ModoAgenda,
+  now: Date = new Date(),
+): Promise<DemoAvulsa> {
+  const avulsa = await requireAvulsa(db, id);
+  if (avulsa.demo.agendaPor === agendaPor) return avulsa;
+  const em = now.toISOString();
+  const atualizada: DemoAvulsa = {
+    ...avulsa,
+    demo: { ...avulsa.demo, agendaPor, atualizadoEm: em },
     atualizadoEm: em,
   };
   await docRef(db, id).set(atualizada as unknown as Record<string, unknown>);

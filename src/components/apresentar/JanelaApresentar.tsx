@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/Button";
+import { EscolhaAgenda } from "@/components/demos/EscolhaAgenda";
 import {
   ApiError,
   api,
@@ -11,6 +12,7 @@ import {
   type EnsaioApresentacao,
   type MotivoSemZap,
 } from "@/lib/api-client";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import { offsetUsuarioMinutos } from "@/lib/fusoUsuario";
 import { enderecosDaApresentacao } from "@/lib/simulacao/enderecos";
 
@@ -80,6 +82,13 @@ export function JanelaApresentar({
       setSessao((atual) => atual && { ...atual, canal }),
     );
   }
+  function trocarAgenda(agendaPor: ModoAgenda) {
+    setOcupado(true);
+    setErro(null);
+    void concluir(api.trocarAgendaApresentacao(alvo, agendaPor), () =>
+      setSessao((atual) => atual && { ...atual, agendaPor }),
+    );
+  }
   function abrir(nova: boolean) {
     setOcupado(true);
     setErro(null);
@@ -123,6 +132,8 @@ export function JanelaApresentar({
   }
 
   const zap = sessao?.zap;
+  // O canal escolhido fica guardado: voltar de "Pelo site" o traz de volta.
+  const soSite = sessao?.agendaPor === "site";
   return (
     <dialog
       ref={ref}
@@ -167,26 +178,37 @@ export function JanelaApresentar({
 
         {urls ? (
           <>
+            <div className={ocupado ? "pointer-events-none opacity-60" : ""}>
+              <EscolhaAgenda
+                modulos={sessao.modulos}
+                valor={sessao.agendaPor}
+                nota="Troca na hora, nos dois celulares, e fica gravado na demo."
+                onChange={trocarAgenda}
+              />
+            </div>
+
             <fieldset className="flex flex-col gap-1" disabled={ocupado}>
               <legend className="mb-1 text-sm font-semibold">Quem responde ao cliente</legend>
               <Canal
                 titulo="Atendente do site"
                 detalhe="A conversa abre dentro do site."
-                marcado={sessao.canal === "site"}
+                marcado={soSite || sessao.canal === "site"}
                 aoMarcar={() => trocarCanal("site")}
               />
               <Canal
                 titulo="WhatsApp de verdade"
                 detalhe={
-                  zap && "motivo" in zap
-                    ? SEM_ZAP[zap.motivo]
-                    : `O site abre o WhatsApp no número ${zap?.numero}, e ele responde sozinho.`
+                  soSite
+                    ? "Em Pelo site não há botão de WhatsApp. Escolha outro modo para usar."
+                    : zap && "motivo" in zap
+                      ? SEM_ZAP[zap.motivo]
+                      : `O site abre o WhatsApp no número ${zap?.numero}, e ele responde sozinho.`
                 }
-                marcado={sessao.canal === "zap"}
-                desligado={!!zap && "motivo" in zap && sessao.canal !== "zap"}
+                marcado={!soSite && sessao.canal === "zap"}
+                desligado={soSite || (!!zap && "motivo" in zap && sessao.canal !== "zap")}
                 aoMarcar={() => trocarCanal("zap")}
               />
-              {sessao.canal === "zap" && <Ensaio alvo={alvo} />}
+              {!soSite && sessao.canal === "zap" && <Ensaio alvo={alvo} />}
             </fieldset>
 
             <section className="flex flex-col gap-3">

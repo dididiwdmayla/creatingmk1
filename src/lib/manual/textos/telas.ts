@@ -472,6 +472,10 @@ export const PAINEIS_DA_CONFIG: Record<string, { titulo: string; faz: string }> 
     titulo: "Composição das demos",
     faz: "Liga ou desliga o arranjo próprio de toda demo nova, e escolhe a direção de quem nasce sozinha. Demo que já existe não muda.",
   },
+  "como-o-cliente-agenda": {
+    titulo: "Como o cliente agenda",
+    faz: "O jeito com que toda demo nova nasce: Pelo site, Pelo WhatsApp ou Os dois. Em cada demo dá para trocar depois. Demo que já existe não muda.",
+  },
   "tetos-sku": { titulo: "Tetos mensais por SKU", faz: "O máximo da equipe por mês em cada tipo de consulta." },
   "precos-cambio": { titulo: "Preços e câmbio", faz: "Os valores usados para projetar o custo." },
   precificacao: { titulo: "Precificação", faz: "As regras do preço sugerido na ficha." },

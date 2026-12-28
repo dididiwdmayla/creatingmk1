@@ -22,7 +22,7 @@ const MAX_TEXTO = 500;
 const CHAVES_IDENTIDADE = ["nome", "pais", ...CAMPOS_IDENTIDADE_AVULSA] as const;
 
 /** Chaves do corpo que NÃO são identidade — validadas por validateLeadDemoInput. */
-const CHAVES_CONFIG = ["skinId", "themeId", "dados", "tema", "composicao"] as const;
+const CHAVES_CONFIG = ["skinId", "themeId", "dados", "tema", "composicao", "agendaPor"] as const;
 
 const CHAVES_CORPO = [...CHAVES_IDENTIDADE, ...CHAVES_CONFIG] as const;
 

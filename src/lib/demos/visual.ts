@@ -8,6 +8,7 @@ import {
 import { igualJson } from "./patch";
 import { getTheme } from "./registry";
 import { aplicarTema } from "./tema";
+import type { ModoAgenda } from "./agendaPor";
 import type { DemoData, SkinDefinition, TemaPatch, Theme } from "./types";
 import { exemploDaSkin, idThemeAtual } from "./variantes";
 
@@ -16,6 +17,7 @@ export interface EscolhasVisuais {
   themeId: string | undefined;
   tema?: TemaPatch;
   composicao?: Composicao | null;
+  agendaPor?: ModoAgenda;
 }
 
 export interface VisualResolvido {
@@ -44,7 +46,11 @@ export function resolverVisual(skin: SkinDefinition, escolhas: EscolhasVisuais):
   );
   const decl = skin.composicao;
   if (!decl || !escolhas.composicao)
-    return { theme: base, exemplo: exemploDaSkin(skin, escolhas.themeId), fontesExtras: [] };
+    return {
+      theme: base,
+      exemplo: exemploDaSkin(skin, escolhas.themeId, undefined, escolhas.agendaPor),
+      fontesExtras: [],
+    };
 
   const composicao = normalizarComposicao(decl, base.id, escolhas.composicao);
   const noTema = composicaoNoTema(composicao);
@@ -61,7 +67,7 @@ export function resolverVisual(skin: SkinDefinition, escolhas: EscolhasVisuais):
   };
   return {
     theme: skin.comporTema?.(comComposicao) ?? comComposicao,
-    exemplo: exemploDaSkin(skin, escolhas.themeId, composicao),
+    exemplo: exemploDaSkin(skin, escolhas.themeId, composicao, escolhas.agendaPor),
     composicao,
     fontesExtras: fontesDaComposicao(decl, composicao),
   };

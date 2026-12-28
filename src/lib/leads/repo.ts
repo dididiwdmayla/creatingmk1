@@ -2,6 +2,7 @@ import type { FiltroPresenca } from "@/lib/config";
 import { enviosIncompletos, garantirEnviosCanais } from "@/lib/demos/envio";
 import { aplicarVisita, completarVisita } from "@/lib/demos/visitas";
 import type { Composicao } from "@/lib/demos/composicao/types";
+import { agendaPorNoSave, type ModoAgenda } from "@/lib/demos/agendaPor";
 import { composicaoNoSave } from "@/lib/demos/composicaoServidor";
 import type { AprovacaoDemo, DemoDataPatch, LeadDemo, TemaPatch } from "@/lib/demos/types";
 import { InvalidTransitionError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -491,12 +492,13 @@ export async function saveDemo(
     idioma?: string;
     simulacao?: SimulacaoDemo;
     composicao?: Composicao | null;
+    agendaPor?: ModoAgenda;
   },
   now: Date = new Date(),
   userId?: string,
   meta: MetaDemo = {},
 ): Promise<Lead> {
-  const { composicao, ...resto } = demo;
+  const { composicao, agendaPor, ...resto } = demo;
   return modificarLead(db, placeId, (lead) => {
     const em = now.toISOString();
     // criadoEm/criadoPor são do PRIMEIRO save; edições seguintes preservam.
@@ -509,6 +511,7 @@ export async function saveDemo(
       demo: {
         ...resto,
         ...composicaoNoSave({ skinId: demo.skinId, composicao }, lead.demo, em),
+        ...agendaPorNoSave({ agendaPor }, lead.demo),
         criadoEm: lead.demo?.criadoEm ?? em,
         ...(criadoPor && { criadoPor }),
         envios,
@@ -519,6 +522,21 @@ export async function saveDemo(
       atualizadoEm: em,
     };
     return updated;
+  });
+}
+
+/** Troca só como o cliente agenda (janela Apresentar): o resto da demo fica. */
+export async function salvarAgendaPor(
+  db: AppDb,
+  placeId: string,
+  agendaPor: ModoAgenda,
+  now: Date = new Date(),
+): Promise<Lead> {
+  return modificarLead(db, placeId, (lead) => {
+    if (!lead.demo) throw new NotFoundError("Este lead não tem demo.");
+    if (lead.demo.agendaPor === agendaPor) return undefined;
+    const em = now.toISOString();
+    return { ...lead, demo: { ...lead.demo, agendaPor, atualizadoEm: em }, atualizadoEm: em };
   });
 }
 

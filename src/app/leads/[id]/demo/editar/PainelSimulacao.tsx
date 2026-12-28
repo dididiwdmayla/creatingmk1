@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { ANTECEDENCIAS, FOLGAS, type ModoCobranca, type ModoConfirmacao } from "@/lib/simulacao/ajustes";
 import { MAX_NOME_PROFISSIONAL, MAX_PROFISSIONAIS } from "@/lib/simulacao/config";
 import { SINAL_PADRAO_PCT, type Metodo } from "@/lib/simulacao/modulos/pagamento";
-import { padraoDoNicho } from "@/lib/simulacao/nichos";
+import { ferramentasDoSite } from "@/lib/demos/agendaPor";
+import { modulosDaDemo, padraoDoNicho } from "@/lib/simulacao/nichos";
 import { MODULOS_DE_ESCOLHA, type ModuloId, type SimulacaoDemo } from "@/lib/simulacao/tipos";
 
 import { INPUT_CLS, LABEL_CLS } from "./paineis";
@@ -236,16 +237,19 @@ export function PainelSimulacao({
   nicho,
   simulacao,
   horarioReal,
+  escolhaAgenda,
   onChange,
 }: {
   nicho: string;
   simulacao: SimulacaoDemo;
   /** Funcionamento real do lead em texto; presente, é ele que manda. */
   horarioReal?: string;
+  /** O bloco "Como o cliente agenda", o mesmo da aba Estrutura. */
+  escolhaAgenda?: ReactNode;
   onChange(nova: SimulacaoDemo): void;
 }) {
   const padrao = padraoDoNicho(nicho);
-  const modulos = (simulacao.modulos ?? padrao.modulos).filter((m) => !padrao.proibidos.includes(m));
+  const modulos = modulosDaDemo(nicho, simulacao);
   const profissionais = simulacao.profissionais ?? [];
   const funcionamento = simulacao.funcionamento ?? padrao.funcionamento;
   const mudar = (patch: Partial<SimulacaoDemo>) => onChange({ ...simulacao, ...patch });
@@ -272,7 +276,7 @@ export function PainelSimulacao({
       const semPagamento = !novos.includes("pagamento") && simulacao.confirmacao === "pago";
       return gravarModulos(novos, semPagamento ? { confirmacao: "hora" } : {});
     }
-    // Quem entra vai para o fim: o primeiro da lista é o que os botões abrem.
+    // Quem entra vai para o fim: a primeira ferramenta da lista é a que os botões abrem.
     gravarModulos([...new Set([...modulos, ...precisaDe(id, modulos), id])]);
   }
 
@@ -288,8 +292,7 @@ export function PainelSimulacao({
   const cobranca = simulacao.cobranca ?? "escolhe";
   const confirmacao = simulacao.confirmacao ?? "dono";
   const metodos = simulacao.metodos ?? METODOS.map((m) => m.valor);
-  // Lembrete não tem folha: não pode ser o que os botões do site abrem.
-  const queAbrem = modulos.filter((m) => m !== "tempo" && m !== "pagamento");
+  const queAbrem = ferramentasDoSite(modulos);
 
   const opcoesDe: Partial<Record<Escolhivel, ReactNode>> = {
     agendamento: (
@@ -484,7 +487,7 @@ export function PainelSimulacao({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-xs text-ink-muted">
-        Vale só no botão Apresentar. Em branco, a demo usa o padrão do nicho e já funciona. O dono também pode mudar
+        Como o cliente agenda vale na página e na apresentação; o resto, só no botão Apresentar. Em branco, a demo usa o padrão do nicho e já funciona. O dono também pode mudar
         quase tudo ao vivo, na aba Ajustes do painel dele.
       </p>
 
@@ -513,10 +516,11 @@ export function PainelSimulacao({
         </section>
       )}
 
+      {escolhaAgenda}
       {queAbrem.length > 1 && (
         <label className={LABEL_CLS}>
-          <span className="text-sm font-semibold text-foreground">Os botões do site abrem</span>
-          <span>O primeiro que o cliente vê ao tocar em qualquer botão de contato.</span>
+          <span className="text-sm font-semibold text-foreground">No site, abre primeiro</span>
+          <span>Vale nos modos com site. O botão que pede algo com todas as letras abre o que ele pede.</span>
           <select
             value={queAbrem[0]}
             onChange={(e) => {

@@ -1,3 +1,5 @@
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
+
 import type { ModoCobranca, ModoConfirmacao } from "./ajustes";
 import type { ConfigAgendamento, EstadoAgendamento } from "./modulos/agendamento";
 import type { ConfigConversa, EstadoConversa } from "./modulos/conversa";
@@ -131,8 +133,10 @@ export interface EstadoPorModulo {
 
 /** Decidido ao abrir a sessão e nunca mais alterado. */
 export interface ConfigSessao extends Partial<ConfigPorModulo> {
-  /** Ordem = prioridade: o primeiro é o que os botões do site abrem. */
+  /** Ordem = prioridade: a primeira ferramenta é a que os botões do site abrem. */
   modulos: ModuloId[];
+  /** Como o cliente agenda (ver lib/demos/agendaPor). Ausente, "ambos". */
+  agendaPor?: ModoAgenda;
 }
 
 export interface EstadoApresentacao {

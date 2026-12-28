@@ -1,3 +1,4 @@
+import { MODO_AGENDA_PADRAO, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { DemoData } from "@/lib/demos/types";
 import type { FaixaHorario } from "@/lib/places/client";
 
@@ -70,6 +71,8 @@ export interface FonteSimulacao {
   idioma: string;
   moeda: string;
   simulacao?: SimulacaoDemo;
+  /** A escolha da demo; ausente, a apresentação usa os dois. */
+  agendaPor?: ModoAgenda;
   /** Faixas reais do lead; ausente ou vazio cai no digitado, depois no nicho. */
   faixasReais?: readonly FaixaHorario[];
   offsetMin: number;
@@ -173,6 +176,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       : (data.horarios ?? "").split("\n").map((l) => textoSeguro(l, 80)).filter(Boolean).slice(0, 8);
   return {
     modulos,
+    agendaPor: fonte.agendaPor ?? MODO_AGENDA_PADRAO,
     ...(modulos.includes("conversa") && {
       conversa: {
         negocio: textoSeguro(negocio, 60),

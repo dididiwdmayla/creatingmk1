@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   putLeadDemo: vi.fn(),
   iaStatus: vi.fn(),
   iaNivel: vi.fn(),
+  getConfig: vi.fn(async () => ({ config: { agendaPor: "ambos" } })),
 }));
 const ApiError = vi.hoisted(() => class ApiError extends Error {});
 vi.mock("@/lib/api-client", () => ({ api, ApiError }));

@@ -2,6 +2,7 @@ import { aiDisponivel, gerarSugestaoDemo } from "@/lib/ai";
 import { QuotaExceededError, UserQuotaExceededError, type UsageCounts } from "@/lib/costs";
 import { loadConfig } from "@/lib/config";
 import { passaCriterioAprovacaoAutomatica } from "@/lib/demos/aprovacao";
+import { agendaAoSalvar } from "@/lib/demos/agendaPor";
 import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
 import { patchCriacaoLote } from "@/lib/demos/lote";
 import { montarDemoData } from "@/lib/demos/montar";
@@ -114,7 +115,7 @@ async function textoPorIA(
         chamadas += 1;
       },
     });
-    const exemplo = exemploDaSkin(skin, demo.themeId, demo.composicao);
+    const exemplo = exemploDaSkin(skin, demo.themeId, demo.composicao, demo.agendaPor);
     const base = montarDemoData(exemplo, lead, undefined, skin.id);
     const efetivo = montarDemoData(exemplo, lead, demo.dados, skin.id);
     const dados = montarPatch(base, aplicarSugestaoTexto(sugestao, efetivo), skin);
@@ -125,7 +126,7 @@ async function textoPorIA(
       ...(demo.tema && { tema: demo.tema }),
       ...(demo.idioma && { idioma: demo.idioma }),
       ...(demo.simulacao && { simulacao: demo.simulacao }),
-      // Sem `composicao`: ausente, o save mantém a que a demo já tem.
+      // Sem `composicao` nem `agendaPor`: ausentes, o save mantém os que a demo já tem.
     });
     const salvo = await saveDemo(ctx.db, lead.placeId, entrada, ctx.now, AUTOMACAO_USER_ID);
     return { ia: "ok", lead: salvo };
@@ -192,15 +193,16 @@ export async function processarUnidadeDemo(
     dados: patch.dados,
     ...(patch.tema && { tema: patch.tema }),
   });
+  const casa = await loadConfig(ctx.db);
   const composicao = await composicaoAoSalvar(ctx.db, {
     id: lead.placeId,
     skin,
     entrada,
     lead,
-    config: (await loadConfig(ctx.db)).composicao,
+    config: casa.composicao,
     now: ctx.now,
   });
-  const comArranjo = { ...entrada, composicao };
+  const comArranjo = { ...entrada, composicao, agendaPor: agendaAoSalvar(entrada, false, casa.agendaPor) };
   const criado = await saveDemo(ctx.db, lead.placeId, comArranjo, ctx.now, AUTOMACAO_USER_ID, {
     origem: "automacao",
     // Nasce PENDENTE — o portão da fila segura a demo desde a primeira

@@ -5,6 +5,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useRef, type ChangeEvent, type ReactNode } from "react";
 
 import { CorDoSite } from "@/components/demos/CorDoSite";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import { amostraDaBarra, corDaBarraPaleta } from "@/lib/demos/barra/modos";
 import { pintarPaleta } from "@/lib/demos/corSite";
 import { FUMACA_COLORIDA, resolverCoresAura } from "@/lib/demos/efeitos/aura/cores";
@@ -2191,6 +2192,8 @@ export function PainelEstrutura({
   atualizar,
   tema,
   setTema,
+  agendaPor,
+  escolhaAgenda,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
@@ -2200,6 +2203,9 @@ export function PainelEstrutura({
   atualizar: Atualizar;
   tema: TemaPatch;
   setTema(patch: TemaPatch): void;
+  agendaPor?: ModoAgenda;
+  /** O bloco "Como o cliente agenda", o mesmo da aba Simulação. */
+  escolhaAgenda?: ReactNode;
 }) {
   const naoFixas = skin.secoes.filter((def) => !def.fixa);
   // Ordem atual das não-fixas, extraída da ordem efetiva completa.
@@ -2247,10 +2253,17 @@ export function PainelEstrutura({
         O template segue responsivo — sem posicionamento livre.
       </p>
 
-      <label className="flex min-h-11 cursor-pointer gap-2.5 rounded border border-line px-3 py-2.5">
+      {escolhaAgenda}
+
+      <label
+        className={`flex min-h-11 gap-2.5 rounded border border-line px-3 py-2.5 ${
+          agendaPor === "site" ? "" : "cursor-pointer"
+        }`}
+      >
         <input
           type="checkbox"
-          checked={tema.botaoWhatsapp !== false}
+          checked={agendaPor !== "site" && tema.botaoWhatsapp !== false}
+          disabled={agendaPor === "site"}
           onChange={(e) => {
             const novo = { ...tema };
             delete novo.botaoWhatsapp;
@@ -2261,8 +2274,11 @@ export function PainelEstrutura({
         <span>
           <span className="block text-sm text-foreground">Botão de WhatsApp</span>
           <span className="block text-[11px] text-ink-muted">
-            Fica no canto da tela o tempo todo.
-            {!dados.whatsapp &&
+            {agendaPor === "site"
+              ? "Desligado porque esta demo está em Pelo site. Volta sozinho nos outros dois modos."
+              : "Fica no canto da tela o tempo todo."}
+            {agendaPor !== "site" &&
+              !dados.whatsapp &&
               " Esta demo está sem número: o WhatsApp abre com a mensagem pronta, sem destinatário. O número se preenche na aba Conteúdo."}
           </span>
         </span>

@@ -121,6 +121,7 @@ export async function configDaDemo(
     idioma,
     moeda,
     simulacao: demo.simulacao,
+    agendaPor: demo.agendaPor,
     faixasReais: lead?.horarios?.faixas,
     offsetMin: lead?.horarios?.utcOffsetMinutes ?? offsetAparelho,
     generico: textos.atendimento,
