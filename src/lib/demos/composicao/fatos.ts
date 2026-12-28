@@ -1,4 +1,4 @@
-import { secoesVisiveis } from "../estrutura";
+import { ordemEfetiva, secoesVisiveis } from "../estrutura";
 import type { DemoData, SkinSecaoDef } from "../types";
 import { ABERTURA } from "./declaracao";
 import type { ComposicaoDaSkin, Fatos, FatosSecao, OrientacaoFoto } from "./types";
@@ -46,11 +46,11 @@ export interface EntradaFatos {
   secoes: SkinSecaoDef[];
   /** O conteúdo MONTADO (exemplo ← lead ← patch), o mesmo que vai à página. */
   data: DemoData;
-  /** Ordem que a pessoa arrumou à mão, se arrumou. */
-  ordemDaPessoa?: readonly string[];
+  /** A ordem de `data` foi arrumada à mão na aba Estrutura? Então ela vence a do motor. */
+  ordemAMao?: boolean;
 }
 
-export function fatosDoComercio({ decl, secoes, data, ordemDaPessoa }: EntradaFatos): Fatos {
+export function fatosDoComercio({ decl, secoes, data, ordemAMao }: EntradaFatos): Fatos {
   const porSecao: Record<string, FatosSecao> = {};
   for (const id of Object.keys(decl.secoes)) {
     const itens = itensDaSecao(decl, id, data);
@@ -77,6 +77,8 @@ export function fatosDoComercio({ decl, secoes, data, ordemDaPessoa }: EntradaFa
     secoes: porSecao,
     fotos,
     visiveis,
-    ...(ordemDaPessoa && { ordemDaPessoa }),
+    ...(ordemAMao && {
+      ordemDaPessoa: ordemEfetiva(secoes, data.ordemSecoes).filter((id) => id !== ABERTURA),
+    }),
   };
 }

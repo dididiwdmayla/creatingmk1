@@ -17,10 +17,10 @@ import { exemploDaSkin } from "./variantes";
  */
 export function dadosEfetivos(
   skin: SkinDefinition,
-  demo: Pick<LeadDemo, "themeId" | "dados">,
+  demo: Pick<LeadDemo, "themeId" | "dados" | "composicao">,
   lead: Lead | undefined,
 ): DemoData {
-  const exemplo = exemploDaSkin(skin, demo.themeId);
+  const exemplo = exemploDaSkin(skin, demo.themeId, demo.composicao);
   return lead
     ? montarDemoData(exemplo, lead, demo.dados, skin.id)
     : montarDemoDataAvulsa(exemplo, demo.dados, skin.id);

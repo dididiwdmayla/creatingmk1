@@ -15,10 +15,10 @@ import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
 import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { dadosEfetivos } from "@/lib/demos/fonte";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
-import { getSkin, getTheme } from "@/lib/demos/registry";
-import { aplicarTema } from "@/lib/demos/tema";
-import { idThemeAtual, temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
+import { getSkin } from "@/lib/demos/registry";
+import { temaCalibrado, varianteEfetiva } from "@/lib/demos/variantes";
 import type { LeadDemo } from "@/lib/demos/types";
+import { fontesDaDemo, resolverVisual } from "@/lib/demos/visual";
 import type { AppDb } from "@/lib/firestore-like";
 import type { Lead } from "@/lib/leads/types";
 import { compararEmTempoConstante } from "@/lib/seguranca";
@@ -93,11 +93,7 @@ export async function resolverDemo(fonte: FonteDemo) {
   if (!skin) return undefined;
   if (skin.localeFixo) fonte={...fonte,...skin.localeFixo};
 
-  const temaBase = aplicarTema(
-    getTheme(skin, fonte.demo.themeId),
-    fonte.demo.tema,
-    skin.heroEscalaLimites,
-  );
+  const { theme: temaBase, fontesExtras } = resolverVisual(skin, fonte.demo);
   // Decisão da camada de RESOLUÇÃO, nada gravado no banco — mesma
   // filosofia de SKINS_MIGRADAS/EFEITOS_MIGRADOS: a skin nunca sabe que
   // captura existe, só o `theme.intro` que chega até ela muda.
@@ -118,11 +114,8 @@ export async function resolverDemo(fonte: FonteDemo) {
 
   // Fontes DEFAULT da VARIANTE ativa (opt-in — ver SkinDefinition.fontesVariante):
   // import dinâmico por variante, então só o par de .woff2 da variante deste
-  // lead entra no HTML desta requisição. Id antigo passa pelo apelido antes:
-  // sem isso a demo abre na variante certa com a fonte da default.
-  const varianteFontClassName = skin.fontesVariante
-    ? await skin.fontesVariante(idThemeAtual(skin, fonte.demo.themeId))
-    : "";
+  // lead entra no HTML desta requisição, mais o que os formatos em uso pedem.
+  const varianteFontClassName = await fontesDaDemo(skin, fonte.demo.themeId, fontesExtras);
 
   // Efeito de fundo (registro de efeitos) + intensidade — undefined cobre
   // tanto "nenhum" quanto um id que não existe mais no registro. Nunca deve

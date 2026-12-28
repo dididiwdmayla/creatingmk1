@@ -109,7 +109,7 @@ function itemDeAvulsa(avulsa: DemoAvulsa): ItemDemo {
       .at(-1),
     pendencias: skin
       ? pendenciasDaDemo(
-          montarDemoDataAvulsa(exemploDaSkin(skin, avulsa.demo.themeId), avulsa.demo.dados, skin.id),
+          montarDemoDataAvulsa(exemploDaSkin(skin, avulsa.demo.themeId, avulsa.demo.composicao), avulsa.demo.dados, skin.id),
           avulsa.demo.dados,
           idiomaEfetivoAvulsa(avulsa),
           skin,

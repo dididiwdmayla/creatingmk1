@@ -10,13 +10,14 @@ import { resolverEfeitoFundo } from "@/lib/demos/efeitos/registry";
 import { fontesEscolhidas } from "@/lib/demos/fontes";
 import { montarDemoDataAvulsa, patchIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
 import { montarDemoData } from "@/lib/demos/montar";
-import { getSkin, getTheme } from "@/lib/demos/registry";
-import { aplicarTema } from "@/lib/demos/tema";
-import { exemploDaSkin, idThemeAtual, varianteEfetiva } from "@/lib/demos/variantes";
+import { composicaoOriginal, lerCodigo, type Composicao } from "@/lib/demos/composicao";
+import { getSkin } from "@/lib/demos/registry";
+import { varianteEfetiva } from "@/lib/demos/variantes";
+import { fontesDaDemo, resolverVisual } from "@/lib/demos/visual";
 import type { EfeitoIntensidade } from "@/lib/demos/efeitos/types";
 import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
-import type { Alinhamento, CoresModoValor, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
+import type { Alinhamento, CoresModoValor, ImagensModo, LedPreset, SkinDefinition, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
@@ -64,6 +65,8 @@ import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
  *   heroEspacamento=<num> `heroTitulo.espacamento` (entre-letras em em, somado ao da skin)
  *   heroAlinhamento=esquerda|centro|direita
  *   site=<hex>           cor do site (`TemaPatch.corSite`), com ou sem "#"
+ *   comp=<codigo>        composição (o código da aba Estrutura). `comp=original` liga
+ *                        a composição com os formatos de hoje, sem acabamento
  *   video=<url>          `videos.titulo` — vídeo-no-título sem precisar de upload/lead
  */
 
@@ -107,8 +110,34 @@ export async function generateViewport({ searchParams }: Props): Promise<Viewpor
   const skin = getSkin(texto(query.skin) ?? "barbearia-editorial");
   if (!skin) return {};
   const patch = { ...barraDaQuery(query), ...corSiteDaQuery(query) };
-  const theme = aplicarTema(getTheme(skin, texto(query.preset)), patch, skin.heroEscalaLimites);
+  const { theme } = resolverVisual(skin, {
+    themeId: texto(query.preset),
+    tema: patch,
+    composicao: composicaoDaQuery(skin, query),
+  });
   return { themeColor: corDaBarra(theme) };
+}
+
+/** `comp=<codigo>`: a mesma combinação que o editor mostra. Código ruim derruba com o motivo. */
+function composicaoDaQuery(
+  skin: SkinDefinition,
+  query: { [key: string]: string | string[] | undefined },
+): Composicao | undefined {
+  const codigo = texto(query.comp);
+  const decl = skin.composicao;
+  if (!codigo || !decl) return undefined;
+  const personalidade = varianteEfetiva(skin, texto(query.preset))?.id ?? skin.themeDefault.id;
+  const original = composicaoOriginal(decl, personalidade);
+  if (codigo === "original") return original;
+  const lido = lerCodigo(decl, codigo);
+  if (!lido.ok) throw new Error(`comp=${codigo}: ${lido.erro}`);
+  return {
+    ...original,
+    semente: codigo,
+    formatos: lido.formatos,
+    acabamento: lido.acabamento,
+    ordem: lido.ordem,
+  };
 }
 
 /** Só o pedaço de `TemaPatch` que a barra usa (a query inteira vira patch abaixo). */
@@ -200,11 +229,12 @@ export default async function DemoQaPage({ searchParams }: Props) {
     ...barraDaQuery(query),
     ...corSiteDaQuery(query),
   };
-  const theme = aplicarTema(
-    getTheme(skin, texto(query.preset)),
-    patch,
-    skin.heroEscalaLimites,
-  );
+  const { theme, exemplo, fontesExtras } = resolverVisual(skin, {
+    // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
+    themeId: texto(query.preset),
+    tema: patch,
+    composicao: composicaoDaQuery(skin, query),
+  });
 
   const efeitoFundo = resolverEfeitoFundo(
     theme.fundoEfeito,
@@ -275,8 +305,6 @@ export default async function DemoQaPage({ searchParams }: Props) {
         },
       }),
   };
-  // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
-  const exemplo = exemploDaSkin(skin, texto(query.preset));
   const dados = comoAvulsa
     ? montarDemoDataAvulsa(exemplo, patchDados, skin.id)
     : montarDemoData(exemplo, undefined, patchDados, skin.id);
@@ -290,9 +318,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
   // Mesma cadeia da rota pública (fontesVariante): a fonte DEFAULT da
   // variante pedida na query, sem o que o laço mediria fallback do sistema
   // como se fosse a fonte da variante.
-  const varianteFontClassName = skin.fontesVariante
-    ? await skin.fontesVariante(idThemeAtual(skin, texto(query.preset)))
-    : "";
+  const varianteFontClassName = await fontesDaDemo(skin, texto(query.preset), fontesExtras);
 
   // `await` antes de montar o elemento — mesmo motivo de resolverDemo em
   // app/demo/comum.tsx (ver o comentário de SkinDefinition.componente).

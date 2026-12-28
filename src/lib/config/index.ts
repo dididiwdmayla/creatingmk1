@@ -8,6 +8,7 @@ import {
   type UsageCounts,
 } from "@/lib/costs";
 import { ANCORAS_PADRAO, validarAncoras } from "@/lib/demos/capturas/ancoras";
+import { DIRECAO_PADRAO, DIRECOES, type Direcao } from "@/lib/demos/composicao/types";
 import { ValidationError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
 import {
@@ -64,6 +65,14 @@ export interface AppConfig {
    * `@/lib/prospeccao/paises`. Lista curta e editável aqui sem deploy.
    */
   paisesProspeccao: PaisesProspeccaoConfig;
+  /** Demo nova nasce com arranjo próprio? Em que direção? (ver lib/demos/composicao) */
+  composicao: ComposicaoConfig;
+}
+
+export interface ComposicaoConfig {
+  ligada: boolean;
+  /** Direção de quem nasce sem ninguém escolher; a skin que não a aceita usa a mais próxima. */
+  direcao: Direcao;
 }
 
 export interface CapturasConfig {
@@ -137,6 +146,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   capturas: { ancoras: structuredClone(ANCORAS_PADRAO) },
   janelasContato: structuredClone(DEFAULT_JANELAS_CONTATO),
   paisesProspeccao: structuredClone(DEFAULT_PAISES_PROSPECCAO),
+  composicao: { ligada: true, direcao: DIRECAO_PADRAO },
 };
 
 const FILTRO_VALUES: FiltroPresenca[] = ["qualquer", "com", "sem"];
@@ -154,6 +164,7 @@ const TOP_LEVEL_KEYS = new Set([
   "capturas",
   "janelasContato",
   "paisesProspeccao",
+  "composicao",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -304,6 +315,21 @@ export function validateConfigPatch(patch: unknown): asserts patch is Partial<Ap
     validarPaisesProspeccao(patch.paisesProspeccao, "paisesProspeccao", problemas);
   }
 
+  if (patch.composicao !== undefined) {
+    if (!isRecord(patch.composicao)) {
+      problemas.push("composicao deve ser um objeto");
+    } else {
+      for (const key of Object.keys(patch.composicao))
+        if (key !== "ligada" && key !== "direcao")
+          problemas.push(`composicao.${key} não é um campo conhecido`);
+      const { ligada, direcao } = patch.composicao;
+      if (ligada !== undefined && typeof ligada !== "boolean")
+        problemas.push("composicao.ligada deve ser true ou false");
+      if (direcao !== undefined && !(DIRECOES as readonly unknown[]).includes(direcao))
+        problemas.push(`composicao.direcao deve ser uma de: ${DIRECOES.join(", ")}`);
+    }
+  }
+
   if (problemas.length > 0) {
     throw new ValidationError(problemas);
   }
@@ -448,6 +474,7 @@ export function mergeConfig(base: AppConfig, patch: Partial<AppConfig>): AppConf
     // a lista como um todo, e sem substituir não haveria como REMOVER um
     // país — a entrada removida voltaria do default a cada save.
     paisesProspeccao: patch.paisesProspeccao ?? base.paisesProspeccao,
+    composicao: { ...base.composicao, ...patch.composicao },
   };
 }
 

@@ -675,6 +675,11 @@ const IMAGENS_MODO_OPCOES: Array<{ id: ImagensModo; rotulo: string }> = [
  * porque o que a variante declara é o MOTIVO — texto livre por variante
  * divergiria na terceira.
  */
+/** Espaço de foto que não aparece, e a seção cujo formato o esconde (composição). */
+export type ImagensOcultas = Readonly<
+  Record<string, { modo: "nenhum" | "so-titulo"; secao: string }>
+>;
+
 const AVISO_SLOT_OCULTO: Record<"nenhum" | "so-titulo", string> = {
   nenhum: "Não aparece nesta variante. A imagem continua salva e volta a aparecer em outra.",
   "so-titulo":
@@ -685,6 +690,8 @@ export function PainelImagens({
   dados,
   skin,
   themeId,
+  ocultas: ocultasDoFormato,
+  onMostrar,
   uploadSlot,
   erro,
   onUpload,
@@ -701,6 +708,10 @@ export function PainelImagens({
   skin: SkinDefinition;
   /** Variante/preset aberto — decide quais slots levam aviso de não exibido. */
   themeId?: string;
+  /** Skin com composição: quem esconde a foto é o FORMATO em uso, não a personalidade. */
+  ocultas?: ImagensOcultas;
+  /** Troca o formato da seção por um que mostre esta foto. */
+  onMostrar?: (slot: string) => void;
   uploadSlot: string | null;
   erro: string | null;
   onUpload: (slot: string, file: File) => void;
@@ -771,7 +782,22 @@ export function PainelImagens({
             onUpload={onUpload}
             onRemover={onRemover}
           />
-          {ocultas[slot] && (
+          {ocultasDoFormato?.[slot] && (
+            <p
+              data-editor-aviso={`imagens.${slot}`}
+              className="mt-1 border-l-2 border-warning pl-2 text-[11px] text-ink-muted"
+            >
+              O formato em uso não mostra esta foto.{" "}
+              <button
+                type="button"
+                onClick={() => onMostrar?.(slot)}
+                className="min-h-11 text-accent underline"
+              >
+                Trocar para um formato que mostre
+              </button>
+            </p>
+          )}
+          {!ocultasDoFormato && ocultas[slot] && (
             <p
               data-editor-aviso={`imagens.${slot}`}
               className="mt-1 border-l-2 border-warning pl-2 text-[11px] text-ink-muted"

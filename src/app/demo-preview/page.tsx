@@ -38,6 +38,8 @@ interface PreviewState {
   tema?: TemaPatch;
   idioma?: string;
   moeda?: string;
+  /** Fontes que só algum formato da composição pede (ver lib/demos/visual.ts). */
+  fontesExtras?: string[];
 }
 
 const MSG_PREVIEW = "radar-demo-preview";
@@ -93,6 +95,7 @@ export default function DemoPreviewPage() {
           tema: msg.tema,
           idioma: msg.idioma,
           moeda: msg.moeda,
+          fontesExtras: msg.fontesExtras,
         });
       }
     }
@@ -113,11 +116,15 @@ export default function DemoPreviewPage() {
   // cadeia da rota pública, resolvida junto com as fontes escolhidas para
   // não haver DOIS reflows separados no primeiro desenho.
   const varianteId = estado?.theme.id;
+  // Em texto, para o efeito depender do VALOR: a lista chega nova a cada tecla.
+  const fontesExtras = (estado?.fontesExtras ?? []).join();
   useEffect(() => {
     let ignore = false;
     Promise.all([
       resolveExtraFontClassNames([fonteDisplay, fonteCorpo, fonteHero]),
-      skin?.fontesVariante ? skin.fontesVariante(varianteId) : Promise.resolve(""),
+      skin?.fontesVariante
+        ? skin.fontesVariante(varianteId, fontesExtras ? fontesExtras.split(",") : [])
+        : Promise.resolve(""),
     ]).then(([classe, varianteClasse]) => {
       if (ignore) return;
       setExtraFontClassName(classe);
@@ -127,7 +134,7 @@ export default function DemoPreviewPage() {
     return () => {
       ignore = true;
     };
-  }, [fonteDisplay, fonteCorpo, fonteHero, skin, varianteId]);
+  }, [fonteDisplay, fonteCorpo, fonteHero, skin, varianteId, fontesExtras]);
 
   useEffect(() => {
     // Clique em slot → foca o campo no painel do editor. Capture para

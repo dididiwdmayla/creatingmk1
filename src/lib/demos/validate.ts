@@ -6,6 +6,7 @@ import { IDIOMAS_SUPORTADOS } from "@/lib/idioma";
 import { validaSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { barraModoValido } from "./barra/modos";
+import { validarComposicao, type Composicao } from "./composicao";
 import { modoValido } from "./cores/modos";
 import { fundoEfeitoAceito } from "./efeitos/registry";
 import type { EfeitoIntensidade } from "./efeitos/types";
@@ -571,13 +572,15 @@ export interface LeadDemoInput {
   idioma?: string;
   /** Aba "Simulação" do editor — ver LeadDemo.simulacao. */
   simulacao?: SimulacaoDemo;
+  /** Ausente = quem salva não falou do assunto; `null` = original do template. */
+  composicao?: Composicao | null;
 }
 
 export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoInput {
   const problemas: string[] = [];
 
   for (const chave of Object.keys(body)) {
-    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao"].includes(chave)) {
+    if (!["skinId", "themeId", "dados", "tema", "idioma", "simulacao", "composicao"].includes(chave)) {
       problemas.push(`chave desconhecida: ${chave}`);
     }
   }
@@ -614,6 +617,8 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
   const simulacao =
     body.simulacao === undefined ? undefined : validaSimulacao(body.simulacao, problemas);
 
+  const composicao = skin && validarComposicao(body.composicao, skin.composicao, problemas);
+
   // Skin com tema CALIBRADO (ver temaCalibrado): tipografia, raio,
   // densidade, animação e título hero vêm do pacote dela, e `aplicarTema`
   // ignora esses campos de propósito — persistir seria dado morto. Tudo o
@@ -641,5 +646,6 @@ export function validateLeadDemoInput(body: Record<string, unknown>): LeadDemoIn
     ...(typeof body.idioma === "string" && { idioma: body.idioma }),
     // Objeto vazio é o mesmo que não ter: a demo segue o padrão do nicho.
     ...(simulacao && Object.keys(simulacao).length > 0 && { simulacao }),
+    ...(composicao !== undefined && { composicao }),
   };
 }

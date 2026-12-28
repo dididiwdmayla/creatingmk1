@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 
 import { enviosIncompletos, garantirEnviosCanais } from "@/lib/demos/envio";
+import type { Composicao } from "@/lib/demos/composicao/types";
+import { composicaoNoSave } from "@/lib/demos/composicaoServidor";
 import type { DemoDataPatch, TemaPatch } from "@/lib/demos/types";
 import { aplicarVisita, completarVisita, type CompletarVisita, type EntradaVisita } from "@/lib/demos/visitas";
 import { NotFoundError } from "@/lib/errors";
@@ -60,6 +62,8 @@ export interface ConfigDemoAvulsa {
   /** Overrides de conteúdo além da identidade (efeito/modo de imagem do diálogo). */
   dados?: DemoDataPatch;
   tema?: TemaPatch;
+  /** `null` = original do template por escolha (ver `LeadDemo.composicao`). */
+  composicao?: Composicao | null;
 }
 
 /**
@@ -90,6 +94,7 @@ export async function criarDemoAvulsa(
       themeId: config.themeId,
       dados: { ...config.dados, ...patchIdentidadeAvulsa(identidade) },
       ...(config.tema && { tema: config.tema }),
+      ...composicaoNoSave(config),
       criadoEm: em,
       ...(userId && { criadoPor: userId }),
       envios: garantirEnviosCanais([], em),
@@ -119,6 +124,7 @@ export async function saveDemoAvulsa(
     tema?: TemaPatch;
     idioma?: string;
     simulacao?: SimulacaoDemo;
+    composicao?: Composicao | null;
   },
   now: Date = new Date(),
 ): Promise<DemoAvulsa> {
@@ -128,6 +134,7 @@ export async function saveDemoAvulsa(
     ...avulsa,
     demo: semUndefined({
       ...demo,
+      ...composicaoNoSave(demo, avulsa.demo),
       criadoEm: avulsa.demo.criadoEm,
       ...(avulsa.demo.criadoPor && { criadoPor: avulsa.demo.criadoPor }),
       envios: garantirEnviosCanais(avulsa.demo.envios ?? [], em),

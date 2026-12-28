@@ -1,6 +1,8 @@
 import type { FiltroPresenca } from "@/lib/config";
 import { enviosIncompletos, garantirEnviosCanais } from "@/lib/demos/envio";
 import { aplicarVisita, completarVisita } from "@/lib/demos/visitas";
+import type { Composicao } from "@/lib/demos/composicao/types";
+import { composicaoNoSave } from "@/lib/demos/composicaoServidor";
 import type { AprovacaoDemo, DemoDataPatch, LeadDemo, TemaPatch } from "@/lib/demos/types";
 import { InvalidTransitionError, NotFoundError, ValidationError } from "@/lib/errors";
 import type { AppDb } from "@/lib/firestore-like";
@@ -488,11 +490,13 @@ export async function saveDemo(
     tema?: TemaPatch;
     idioma?: string;
     simulacao?: SimulacaoDemo;
+    composicao?: Composicao | null;
   },
   now: Date = new Date(),
   userId?: string,
   meta: MetaDemo = {},
 ): Promise<Lead> {
+  const { composicao, ...resto } = demo;
   return modificarLead(db, placeId, (lead) => {
     const em = now.toISOString();
     // criadoEm/criadoPor são do PRIMEIRO save; edições seguintes preservam.
@@ -503,7 +507,8 @@ export async function saveDemo(
     const updated: Lead = {
       ...lead,
       demo: {
-        ...demo,
+        ...resto,
+        ...composicaoNoSave({ skinId: demo.skinId, composicao }, lead.demo),
         criadoEm: lead.demo?.criadoEm ?? em,
         ...(criadoPor && { criadoPor }),
         envios,

@@ -8,3 +8,4 @@ export * from "./novidade";
 export * from "./porque";
 export * from "./regras";
 export * from "./resolver";
+export * from "./validar";

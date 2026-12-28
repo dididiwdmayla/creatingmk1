@@ -9,7 +9,7 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 | Item | Estado |
 |---|---|
 | 1. Contrato, motor e testes | feito |
-| 2. Encaixe em todos os caminhos | a fazer |
+| 2. Encaixe em todos os caminhos | feito |
 | 3. Advocacia, tatuagem, automotiva | a fazer |
 | 4. Portão `qa-composicao.mjs` | a fazer |
 | 5. Editor | a fazer |
@@ -90,3 +90,21 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
 ## Registro das rodadas
 
 (preenchido ao longo do trabalho)
+
+## Encaixe (item 2)
+
+- `src/lib/demos/visual.ts#resolverVisual` é a função única: tema mais
+  composição, para página pública, prévias do link, editor, harness e
+  apresentação. `exemploDaSkin(skin, themeId, composicao)` põe a ordem na base.
+- `src/lib/demos/composicaoServidor.ts` é o lado de banco: `composicoesDemos/{skin}`
+  guarda uma entrada por demo (as 40 últimas), em transação.
+  `composicaoAoSalvar` gera na demo que nasce e registra a que o editor mandou.
+- Quem salva sem o campo mantém o gravado (`composicaoNoSave`): é o que protege
+  o segundo salvamento da automação e os textos por IA do lote.
+- Harness: `?comp=<codigo>` ou `?comp=original`. `/interno/demo-qa/registro`
+  devolve o registro em JSON para os portões.
+- **Prova de que demo antiga não muda**: `scripts/qa-identica.mjs` compara com
+  uma cópia da branch padrão. No item 2, 13 skins, 52 personalidades, 104
+  capturas idênticas, HTML idêntico. Cinco skins têm ruído de quadro de
+  animação de uma captura para outra do mesmo site; o script repete até 4 vezes
+  e só acusa a diferença que se repete.
