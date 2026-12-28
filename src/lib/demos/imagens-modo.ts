@@ -1,4 +1,4 @@
-import type { ImagensModo } from "./types";
+import type { ImagensModo, ImagensPadrao } from "./types";
 
 /**
  * Resolução da BASE de cada slot de `imagens` (o que aparece sem upload do
@@ -24,8 +24,6 @@ import type { ImagensModo } from "./types";
 export const SLOTS_SEM_FOTO: Record<string, readonly string[]> = {
   "multimarcas-vortice": ["hero", "destaque"],
   "estetica-estudio-nove": ["equipe-1", "equipe-2"],
-  // A arte SVG da skin é o padrão nos dois modos (ver components/demos/automotiva/artes.ts).
-  "automotiva-reflexo": ["hero", "pintura", "roda", "interior"],
 };
 
 /**
@@ -44,8 +42,10 @@ export function caminhoFotoDoSlot(svgPath: string): string | undefined {
 }
 
 /**
- * Base do slot (sem upload do lead) no modo dado: "grafico" sempre devolve
- * o SVG; "foto" devolve a foto de produção, exceto quando o slot está em
+ * Base do slot (sem upload do lead) no modo dado. A declaração da variante
+ * (`padrao`, que viaja em `DemoData.imagensPadrao`) vence; é argumento
+ * obrigatório para ninguém esquecer dela e mostrar a foto de outra
+ * personalidade. Sem declaração, a regra geral: "grafico" sempre devolve o SVG; "foto" devolve a foto de produção, exceto quando o slot está em
  * `SLOTS_SEM_FOTO` da skin (ou `svgPath` não segue a convenção de
  * placeholder), caso em que também cai no SVG.
  */
@@ -54,7 +54,10 @@ export function baseImagemSlot(
   slot: string,
   svgPath: string,
   modo: ImagensModo,
+  padrao: ImagensPadrao | undefined,
 ): string {
+  const declarada = padrao?.[modo]?.[slot];
+  if (declarada) return declarada;
   if (modo === "grafico") return svgPath;
   if (skinId && SLOTS_SEM_FOTO[skinId]?.includes(slot)) return svgPath;
   return caminhoFotoDoSlot(svgPath) ?? svgPath;

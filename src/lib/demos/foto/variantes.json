@@ -3,6 +3,24 @@
     "escritorio": [800, 480],
     "hero": [880, 480]
   },
+  "automotiva": {
+    "faixa-hero": [1122, 480, 800],
+    "faixa-interior": [1086, 480, 800],
+    "faixa-pintura": [1086, 480, 800],
+    "faixa-roda": [1086, 480, 800],
+    "farol-hero": [1586, 480, 800, 1200],
+    "farol-interior": [1448, 480, 800, 1200],
+    "farol-pintura": [1448, 480, 800, 1200],
+    "farol-roda": [1448, 480, 800, 1200],
+    "gota-hero": [1254, 480, 800],
+    "gota-interior": [1254, 480, 800],
+    "gota-pintura": [1254, 480, 800],
+    "gota-roda": [1254, 480, 800],
+    "prancha-hero": [2172, 480, 800, 1200],
+    "prancha-interior": [1448, 480, 800, 1200],
+    "prancha-pintura": [1448, 480, 800, 1200],
+    "prancha-roda": [1448, 480, 800, 1200]
+  },
   "barbearia": {
     "agendamento-rapido": [1600, 480, 800, 1200],
     "equipe-1": [1600, 480, 800, 1200],

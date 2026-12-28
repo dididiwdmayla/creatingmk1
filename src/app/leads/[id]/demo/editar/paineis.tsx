@@ -771,7 +771,7 @@ export function PainelImagens({
       </p>
       {erro && <p className="text-xs text-critical">{erro}</p>}
       {slots.map((slot) => {
-        const base = baseImagemSlot(skin.id, slot, skin.demoDataExemplo.imagens[slot], imagensModo);
+        const base = baseImagemSlot(skin.id, slot, skin.demoDataExemplo.imagens[slot], imagensModo, dados.imagensPadrao);
         return (
           <div key={slot}>
           <LinhaImagem

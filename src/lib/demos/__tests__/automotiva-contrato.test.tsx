@@ -4,7 +4,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ARTES, artePadrao, caminhoArte, SLOTS_AUTOMOTIVA } from "@/components/demos/automotiva/artes";
+import { ARTES, caminhoArte, caminhoFoto, origemDaImagem, SLOTS_AUTOMOTIVA } from "@/components/demos/automotiva/artes";
 import { AUTOMOTIVA_COMPOSICAO_CSS } from "@/components/demos/automotiva/composicao";
 import type { Lead } from "@/lib/leads/types";
 import { montarDemoDataAvulsa } from "../avulsas/identidade";
@@ -15,7 +15,7 @@ import { getSkin } from "../registry";
 import type { DemoDataPatch } from "../types";
 import { exemploDaSkin } from "../variantes";
 
-/** Contrato próprio da `automotiva-reflexo`: arte por variante, foto no lugar e identidade. */
+/** Contrato próprio da `automotiva-reflexo`: foto por variante, a do cliente no lugar e identidade. */
 const skin = getSkin("automotiva-reflexo")!;
 const TEMAS = skin.themePresets.map((t) => [t.id, t] as const);
 const Skin = await skin.componente();
@@ -31,17 +31,30 @@ function html(temaId: string, patch?: DemoDataPatch) {
 describe.each(TEMAS)("automotiva-reflexo / %s", (id, theme) => {
   const arte = theme.automotiva!.arte;
 
-  it("desenha a arte da própria variante em todos os slots", () => {
+  it("mostra a foto da própria variante em todos os slots, com texto alternativo próprio", () => {
     const pagina = html(id);
-    for (const slot of SLOTS_AUTOMOTIVA) expect(pagina).toContain(`src="${caminhoArte(arte, slot)}"`);
+    for (const slot of SLOTS_AUTOMOTIVA) expect(pagina).toContain(`src="${caminhoFoto(arte, slot)}"`);
     expect(pagina).not.toContain("data-ea-foto");
+    expect(pagina).not.toContain(".svg");
+    const alts = exemploDaSkin(skin, id).imagensAlt!;
+    for (const slot of SLOTS_AUTOMOTIVA) expect(pagina).toContain(`alt="${alts[slot]}"`);
+    for (const outra of skin.variantes!.filter((v) => v.id !== id)) {
+      for (const slot of SLOTS_AUTOMOTIVA) expect(outra.exemplo.imagensAlt![slot]).not.toBe(alts[slot]);
+    }
   });
 
-  it("foto do operador substitui a arte, sem sobrar camada de luz por cima", () => {
+  it('modo "gráfico" continua mostrando a arte da variante', () => {
+    const pagina = html(id, { imagensModo: "grafico" });
+    for (const slot of SLOTS_AUTOMOTIVA) expect(pagina).toContain(`src="${caminhoArte(arte, slot)}"`);
+    expect(pagina).not.toContain("/foto/");
+  });
+
+  it("foto do cliente substitui a nossa e entra em moldura comum", () => {
     const foto = "https://exemplo.test/carro.webp";
     const pagina = html(id, { imagens: { hero: foto, pintura: foto, roda: foto, interior: foto } });
     expect(pagina.split(foto).length - 1).toBeGreaterThanOrEqual(4);
     expect(pagina).not.toContain("/demos/automotiva/");
+    expect(pagina).not.toContain("data-ea-base");
     // Quatro molduras mais a seção de abertura, que troca de composição.
     expect(pagina.match(/data-ea-foto=""/g)).toHaveLength(5);
   });
@@ -100,7 +113,7 @@ describe("automotiva-reflexo: artes, movimento e nicho", () => {
     ];
     expect(new Set(arquivos).size).toBe(17);
     for (const arquivo of arquivos) {
-      expect(artePadrao(arquivo)).toBe(true);
+      expect(origemDaImagem(arquivo)).toBe("arte");
       const caminho = path.join(publico, arquivo);
       expect(existsSync(caminho), arquivo).toBe(true);
       expect(statSync(caminho).size, arquivo).toBeLessThan(130 * 1024);
@@ -109,10 +122,11 @@ describe("automotiva-reflexo: artes, movimento e nicho", () => {
     }
   });
 
-  it("a única animação é a do farol, uma vez e só por opacity", () => {
+  it("a única animação é a do farol, uma vez e só por opacity (na foto e na arte)", () => {
     const quadros = [...AUTOMOTIVA_COMPOSICAO_CSS.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
-    expect(quadros.sort()).toEqual(["ea-acende", "ea-pulso"]);
+    expect(quadros.sort()).toEqual(["ea-acende", "ea-clareia", "ea-pulso"]);
     const acende = AUTOMOTIVA_COMPOSICAO_CSS.match(/@keyframes ea-acende \{.*\}/)![0];
+    expect(AUTOMOTIVA_COMPOSICAO_CSS).toContain("@keyframes ea-clareia { from { opacity: .45; } }");
     expect(acende).not.toMatch(/transform|filter/);
     expect(AUTOMOTIVA_COMPOSICAO_CSS).not.toContain("infinite");
   });

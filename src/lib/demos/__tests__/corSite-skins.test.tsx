@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { CORES_DA_FAIXA } from "@/components/demos/automotiva/artes";
 import { CORES_DE_OBJETO as DA_BARBEARIA } from "@/components/demos/barbearia/desenhos";
 import { CORES_DE_OBJETO as DA_BARBEARIA3 } from "@/components/demos/barbearia3/desenhos";
 
@@ -23,6 +24,8 @@ async function html(skin: SkinDefinition, id: string, patch?: TemaPatch): Promis
 const DO_OBJETO = new Set([
   ...DA_BARBEARIA,
   ...DA_BARBEARIA3,
+  // A faixa da página continua a do carro, que é foto.
+  ...Object.values(CORES_DA_FAIXA),
   // Ferramentas da `rolo`: aço, madeira, cerda e plástico.
   ...["#dfe4e4", "#8d989b", "#1d2325", "#7a3b1a", "#a65a2c", "#f2ead8", "#b9a787", "#54402b", "#4d5a5e", "#b8402a"],
   // Cortiça e vidro do frasco da botica.

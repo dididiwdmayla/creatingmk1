@@ -137,10 +137,14 @@ export function montarPatch(
   // SVG cru, imune ao modo, a mesma fonte que baseImagemSlot espera.
   const modoAtual: ImagensModo = atual.imagensModo ?? "foto";
   const imagens: Record<string, string> = {};
+  // Foto padrão de OUTRA variante também não é upload: gravada, ela ficaria
+  // presa na demo depois da troca.
+  const ehPadrao = (slot: string, src: string) =>
+    skin.variantes?.some((v) => Object.values(v.imagensPadrao ?? {}).some((porSlot) => porSlot[slot] === src));
   for (const [slot, src] of Object.entries(atual.imagens)) {
     const svgPadrao = skin.demoDataExemplo.imagens[slot];
-    const baseSlot = svgPadrao ? baseImagemSlot(skin.id, slot, svgPadrao, modoAtual) : undefined;
-    if (src && src !== baseSlot) imagens[slot] = src;
+    const baseSlot = svgPadrao ? baseImagemSlot(skin.id, slot, svgPadrao, modoAtual, base.imagensPadrao) : undefined;
+    if (src && src !== baseSlot && !ehPadrao(slot, src)) imagens[slot] = src;
   }
   if (Object.keys(imagens).length > 0) patch.imagens = imagens;
 

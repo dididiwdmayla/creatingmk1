@@ -20,11 +20,11 @@ import type { DemoData, DemoServico } from "@/lib/demos/types";
  * Os preços são ponto de partida para o operador trocar.
  */
 const CATALOGO: readonly (readonly [nome: string, precoValor?: number])[] = [
-  ["Polimento técnico", 450],
-  ["Vitrificação de pintura", 1200],
-  ["Higienização interna", 350],
-  ["Lavagem detalhada", 120],
-  ["Hidratação de couro", 280],
+  ["Polimento técnico", 499],
+  ["Vitrificação de pintura", 999],
+  ["Higienização interna", 199],
+  ["Lavagem detalhada", 99],
+  ["Hidratação de couro", 199],
   ["Película PPF"],
 ];
 
@@ -110,9 +110,9 @@ export const AUTOMOTIVA_EXEMPLO: DemoData = {
     interior: "/demos/automotiva/interior.svg",
   },
   imagensAlt: {
-    hero: "Carro visto de frente no escuro, com os faróis acesos",
-    pintura: "Luminárias hexagonais refletidas com nitidez em um capô preto",
-    roda: "Roda de liga limpa, com disco e pinça de freio à mostra",
+    hero: "Sedã preto visto de frente no escuro, com os faróis acesos",
+    pintura: "Mão com luva iluminando os riscos do capô preto com uma lanterna",
+    roda: "Roda de liga escura limpa, com disco e pinça de freio à mostra",
     interior: "Volante e painel vistos do banco do motorista",
   },
 };

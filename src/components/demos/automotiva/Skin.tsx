@@ -9,7 +9,7 @@ import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 
-import { ARTES, artePadrao, caminhoArte, type SlotAutomotiva } from "./artes";
+import { ARTES, caminhoArte, FOTOS, LARGURAS, origemDaImagem, type SlotAutomotiva } from "./artes";
 import { atributosDaComposicao, AUTOMOTIVA_COMPOSICAO_CSS } from "./composicao";
 import { LedEdges } from "./interactive/LedEdges";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
@@ -20,8 +20,8 @@ import { AUTOMOTIVA_COMPOSICAO_PADRAO } from "./themes";
  * Skin "Automotiva Reflexo" — estética automotiva, feita do zero para o Radar.
  *
  * Componente PURO e sem script próprio: nada na página depende de rolagem
- * para aparecer, o único movimento é o do farol, que acende UMA vez na
- * chegada (só na variante `farol`, só com a arte padrão, por `opacity`).
+ * para aparecer, o único movimento é o do farol, que clareia UMA vez na
+ * chegada (só na variante `farol`, só com a imagem padrão, por `opacity`).
  * Dúvidas abrem com `<details>` nativo.
  *
  * O desenho de cada seção sai de `theme.automotiva` como `data-ea-*`, lidos por
@@ -44,6 +44,10 @@ function canal(data: SkinProps["data"], mensagem: string): string | undefined {
   const telefone = (data.telefone ?? "").replace(/[^\d+]/g, "");
   return telefone ? `tel:${telefone}` : undefined;
 }
+
+/** `data-ea-foto`: imagem do cliente. `data-ea-base`: a nossa, foto ou arte. */
+const marca = (origem: ReturnType<typeof origemDaImagem>) =>
+  origem === "cliente" ? { "data-ea-foto": "" } : { "data-ea-base": origem };
 
 function Botao({ href, texto, slot }: { href?: string; texto?: string; slot: string }) {
   if (!href || !texto) return null;
@@ -114,25 +118,27 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
   const apoio = linhaDeApoio(s.hero?.titulo, data.nome);
 
   /**
-   * Slot de imagem. Arquivo padrão = a arte da variante, desenhada na
-   * proporção dela; foto do operador = mesma caixa, `object-fit: cover`.
+   * Slot de imagem. A foto padrão de cada variante foi feita para se fundir à
+   * página dela; a do cliente entra em moldura comum (`data-ea-foto`), na
+   * mesma célula. A folha trata os três casos (ver ./composicao.ts).
    */
   const imagem = (slot: SlotAutomotiva, eager = false) => {
     const src = data.imagens[slot];
     if (!src) return null;
-    const padrao = artePadrao(src);
-    const [largura, altura] = ARTES[arte][slot];
+    const origem = origemDaImagem(src);
+    const [largura, altura] = (origem === "arte" ? ARTES : FOTOS)[arte][slot];
     return (
-      <span className="ea-moldura" data-ea-slot={slot} data-ea-foto={padrao ? undefined : ""}>
+      <span className="ea-moldura" data-ea-slot={slot} {...marca(origem)}>
         <ImagemDemo
-          src={padrao ? caminhoArte(arte, slot) : src}
+          src={src}
           alt={data.imagensAlt?.[slot] ?? ""}
           width={largura}
           height={altura}
           eager={eager}
+          sizes={LARGURAS[arte][slot]}
           data-demo-slot={`imagens.${slot}`}
         />
-        {padrao && slot === "hero" && arte === "farol" && (
+        {origem === "arte" && slot === "hero" && arte === "farol" && (
           <ImagemDemo
             src={caminhoArte(arte, "hero-luz")}
             alt=""
@@ -145,6 +151,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
       </span>
     );
   };
+  const abertura = origemDaImagem(data.imagens.hero ?? "");
 
   const preco = (servico: DemoServico, i: number) => {
     const completo = formatarPrecoServico(servico, idioma, moeda);
@@ -193,7 +200,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
 
   const secoes: Record<string, () => ReactNode> = {
     hero: () => (
-      <section id="topo" className="ea-hero" data-ea-foto={artePadrao(data.imagens.hero ?? "") ? undefined : ""}>
+      <section id="topo" className="ea-hero" {...marca(abertura)}>
         <header className="ea-topo">
           <p className="ea-topo-lugar">
             {rotuloHero && <span data-demo-slot="secoes.hero.rotulo">{rotuloHero}</span>}
@@ -390,6 +397,8 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
       data-ea-alinha={heroTitulo.alinhamento}
+      data-ea-imagem={abertura}
+      data-ea-cor={theme.corSite ? "" : undefined}
       className="ea"
     >
       <style>{AUTOMOTIVA_COMPOSICAO_CSS}</style>

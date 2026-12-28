@@ -38,6 +38,8 @@ try {
             window.scrollTo(0, y);
             await new Promise((ok) => setTimeout(ok, 30));
           }
+          // Como a página fica com a foto do dono: há skin que troca de moldura.
+          document.querySelectorAll('img[data-demo-slot^="imagens."]').forEach((img) => img.setAttribute("data-ap-foto", ""));
           await new Promise((ok) => setTimeout(ok, 250));
           const maior = {};
           for (const img of document.querySelectorAll('img[data-demo-slot^="imagens."],[data-demo-slot^="imagens."] img')) {

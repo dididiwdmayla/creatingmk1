@@ -114,6 +114,54 @@ async function digitar(campo: string, valor: string) {
 }
 const salvo = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.at(-1)![1] as CorpoSalvar;
 
+/** Skin com foto declarada por variante (`SkinVariante.imagensPadrao`). */
+describe("fotos por variante no editor", () => {
+  const reflexo = getSkin("automotiva-reflexo")!;
+  const de = (dados: DemoDataPatch) => lead({ ...demo("farol", dados), skinId: reflexo.id });
+  const miniaturas = () =>
+    [...container.querySelectorAll("img")].map((i) => i.getAttribute("src")).filter((s) => s?.includes("/automotiva/") || s?.includes("enviada"));
+  const fotos = (id: string) => ["hero", "pintura", "roda", "interior"].map((s) => `/demos/automotiva/foto/${id}-${s}.webp`);
+  const nomeDe = (id: string) => reflexo.variantes!.find((v) => v.id === id)!.theme.nome;
+
+  it("a aba Imagens mostra a foto da variante, troca junto com ela e não grava nada", async () => {
+    api.getLead.mockResolvedValue({ lead: de({}) });
+    await abrir("lead");
+    await tocar("Imagens");
+    expect(miniaturas()).toEqual(expect.arrayContaining(fotos("farol")));
+    await tocar("Tema");
+    await tocar(nomeDe("gota"));
+    await tocar("Imagens");
+    expect(miniaturas()).toEqual(expect.arrayContaining(fotos("gota")));
+    expect(miniaturas().join()).not.toContain("farol-");
+    await tocar("Salvar");
+    expect(salvo(api.putLeadDemo).dados).toEqual({});
+  });
+
+  it("a foto enviada fica na troca; as outras trocam", async () => {
+    const enviada = "https://storage.test/enviada.webp";
+    api.getLead.mockResolvedValue({ lead: de({ imagens: { hero: enviada } }) });
+    await abrir("lead");
+    await tocar("Tema");
+    await tocar(nomeDe("faixa"));
+    await tocar("Imagens");
+    expect(miniaturas()).toEqual(expect.arrayContaining([enviada, ...fotos("faixa").slice(1)]));
+    await tocar("Salvar");
+    expect(salvo(api.putLeadDemo).dados).toEqual({ imagens: { hero: enviada } });
+  });
+
+  it("Placeholder gráfico mostra a arte da variante, e voltar devolve a foto", async () => {
+    api.getLead.mockResolvedValue({ lead: de({}) });
+    await abrir("lead");
+    await tocar("Tema");
+    await tocar(nomeDe("prancha"));
+    await tocar("Imagens");
+    await tocar("Placeholder gráfico");
+    expect(miniaturas()).toContain("/demos/automotiva/prancha/hero.svg");
+    await tocar("Salvar");
+    expect(salvo(api.putLeadDemo).dados).toEqual({ imagensModo: "grafico" });
+  });
+});
+
 describe("trocar de variante no editor", () => {
   it("avulsa sem edição: salva só a identidade, nada da variante anterior", async () => {
     api.getDemoAvulsa.mockResolvedValue({ avulsa: avulsa(DE, nascida) });
