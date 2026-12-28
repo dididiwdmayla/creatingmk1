@@ -298,6 +298,9 @@ export const TELAS: Record<string, VerbeteTela> = {
   "/manual": {
     id: "tela-manual",
     paraQue: "Esta página. Diz o que cada tela faz e o que mudou.",
+    notas: [
+      "No começo de O que mudou (e no fim do Config) aparece qual versão está no ar: a data, a hora e um código curto.",
+    ],
     acoes: [
       { nome: "Copiar manual inteiro", faz: "Copia todo o texto, para colar em outro lugar." },
       {

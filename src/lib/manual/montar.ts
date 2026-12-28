@@ -1,6 +1,7 @@
 import type { Sku } from "@/lib/costs";
 import { ABAS_EDITOR } from "@/lib/demos/abasEditor";
 import { MENU } from "@/lib/menu";
+import { linhaDaVersao } from "@/lib/versao";
 
 import { blocosDasCotas, type UsoDoManual } from "./cotas";
 import { novidadesDesde } from "./novidades";
@@ -145,6 +146,7 @@ export function montarManual({
       id: "mudou",
       titulo: "O que mudou",
       blocos: [
+        { tipo: "versao", texto: linhaDaVersao() },
         {
           tipo: "mudancas",
           itens: MUDANCAS.map((m) => ({

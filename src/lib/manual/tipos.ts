@@ -41,6 +41,8 @@ export interface Personalidade {
 
 export type Bloco =
   | { tipo: "texto"; texto: string }
+  /** A publicação no ar (lib/versao.ts): linha discreta. */
+  | { tipo: "versao"; texto: string }
   | { tipo: "titulo"; id: string; texto: string; nota?: string }
   | { tipo: "lista"; itens: string[]; numerada?: boolean }
   | { tipo: "acoes"; itens: readonly Acao[] }

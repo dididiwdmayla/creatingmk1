@@ -16,6 +16,14 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "versao-no-ar",
+    data: "2026-12-28",
+    titulo: "Dá para ver qual versão está no ar",
+    texto:
+      "Aparece no começo de O que mudou e no fim do Config: No ar: versão de, a data, a hora e um código curto. Se uma novidade não apareceu, confira ali se a data é de depois dela.",
+    capitulo: "tela-manual",
+  },
+  {
     id: "nome-inteiro-automotiva",
     data: "2026-12-28",
     titulo: "Nome comprido não quebra mais no meio",

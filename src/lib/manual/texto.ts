@@ -5,6 +5,7 @@ import { EFEITOS_DA_ACAO, type Bloco, type Capitulo } from "./tipos";
 function doBloco(bloco: Bloco): string {
   switch (bloco.tipo) {
     case "texto":
+    case "versao":
       return bloco.texto;
     case "titulo":
       return `\n## ${bloco.texto}${bloco.nota ? ` (${bloco.nota})` : ""}`;

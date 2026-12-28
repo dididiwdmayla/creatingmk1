@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /**
+   * A linha "No ar: versão de …" (src/lib/versao.ts). O `??=` faz todo
+   * processo do build herdar a mesma hora.
+   */
+  env: {
+    VERSAO_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    VERSAO_EM: (process.env.VERSAO_EM ??= new Date().toISOString()),
+  },
   images: {
     // Imagens de demo sobem para o Firebase Storage e são servidas públicas
     // (ver src/lib/firebase/storage.ts). As skins usam <Image unoptimized>,
