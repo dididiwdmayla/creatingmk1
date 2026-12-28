@@ -16,6 +16,14 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "nome-inteiro-automotiva",
+    data: "2026-12-28",
+    titulo: "Nome comprido não quebra mais no meio",
+    texto:
+      "No template automotivo, palavras como Garagem saíam partidas no celular. O tamanho do título agora se ajusta à largura do nome, nas quatro personalidades. Demos já publicadas mudam sozinhas.",
+    capitulo: "templates",
+  },
+  {
     id: "manual",
     data: "2026-12-28",
     titulo: "O manual mora no Radar",

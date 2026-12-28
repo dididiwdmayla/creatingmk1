@@ -35,7 +35,7 @@ export function atributosDaComposicao(c: AutomotivaComposicao) {
 
 const BASE = `
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-.ea { --ea-margem: max(20px, calc((100vw - 1360px) / 2)); --ea-em: .6; --ea-teto: 96px; position: relative; display: flow-root; min-height: 100vh; overflow-x: clip; background: var(--d-bg); color: var(--d-text); font-family: var(--d-corpo); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.ea { --ea-margem: max(20px, calc((100vw - 1360px) / 2)); --ea-teto: 96px; position: relative; display: flow-root; min-height: 100vh; overflow-x: clip; background: var(--d-bg); color: var(--d-text); font-family: var(--d-corpo); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .ea :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; padding: 0; }
 .ea :is(ul, ol) { list-style: none; }
 .ea :is(h1, h2, h3) { font-family: var(--d-display); font-weight: 500; overflow-wrap: break-word; text-wrap: balance; }
@@ -73,7 +73,7 @@ const BASE = `
 
 .ea .ea-hero { display: grid; }
 .ea .ea-hero-nome { grid-area: nome; min-width: 0; container-type: inline-size; padding-inline: var(--ea-margem); }
-.ea h1 { font-family: var(--d-hero-font); font-size: calc(min(var(--ea-teto) * var(--ea-porte), 100cqi / (var(--ea-palavra) * var(--ea-em))) * var(--d-hero-escala)); letter-spacing: var(--d-hero-espaco); }
+.ea h1 { font-family: var(--d-hero-font); font-size: calc(min(var(--ea-teto) * var(--ea-porte), 100cqi / var(--ea-palavra) / max(1, var(--d-hero-escala))) * var(--d-hero-escala)); letter-spacing: var(--d-hero-espaco); }
 .ea .ea-hero-arte { grid-area: arte; min-width: 0; }
 .ea .ea-hero-fala { grid-area: fala; min-width: 0; padding-inline: var(--ea-margem); }
 .ea .ea-hero-apoio { font-family: var(--d-display); font-size: 22px; line-height: 1.25; margin-bottom: 12px; }
@@ -115,7 +115,7 @@ const BASE = `
 
 /* ─────────────────────────── FAROL: desenha com luz ─────────────────────────── */
 const FAROL = `
-.ea[data-ea-arte="farol"] { --ea-em: .86; --ea-teto: clamp(54px, 7.6vw, 120px); }
+.ea[data-ea-arte="farol"] { --ea-teto: clamp(54px, 7.6vw, 120px); }
 .ea[data-ea-arte="farol"] :is(h1, h2, h3, .ea-preco, figcaption strong, .ea-etapa-numero, .ea-hero-apoio) { font-stretch: 125%; }
 .ea[data-ea-arte="farol"] h2 { font-size: clamp(27px, 3.3vw, 46px); line-height: 1.12; letter-spacing: -.015em; }
 
@@ -207,7 +207,7 @@ const FAROL = `
 
 /* ─────────────────────────── PRANCHA: desenha com linha ─────────────────────────── */
 const PRANCHA = `
-.ea[data-ea-arte="prancha"] { --ea-em: .47; --ea-teto: clamp(68px, 11vw, 168px); --ea-fio: 1px solid var(--d-text); --ea-margem: max(16px, calc((100vw - 1400px) / 2)); }
+.ea[data-ea-arte="prancha"] { --ea-teto: clamp(68px, 11vw, 168px); --ea-fio: 1px solid var(--d-text); --ea-margem: max(16px, calc((100vw - 1400px) / 2)); }
 .ea[data-ea-arte="prancha"] h2 { font-weight: 600; font-size: clamp(34px, 3.8vw, 54px); line-height: 1; letter-spacing: -.01em; }
 .ea[data-ea-arte="prancha"] h3 { font-weight: 600; font-size: 24px; line-height: 1.1; }
 .ea[data-ea-arte="prancha"] .ea-caixa > * { border: var(--ea-fio); }
@@ -358,7 +358,7 @@ const PRANCHA = `
    filete de B a C. No celular a foto entra recortada dos lados, e as frações
    são as do recorte. Trocar a foto exige medir de novo. */
 const FAIXA = `
-.ea[data-ea-arte="faixa"] { --ea-em: 1; --ea-teto: clamp(64px, 11vw, 190px); --ea-pista: 46vw; }
+.ea[data-ea-arte="faixa"] { --ea-teto: clamp(64px, 11vw, 190px); --ea-pista: 46vw; }
 .ea[data-ea-arte="faixa"] :is(h1, h2, h3, .ea-preco, .ea-etapa-numero, figcaption strong, .ea-hero-apoio) { font-stretch: 140%; font-weight: 850; }
 .ea[data-ea-arte="faixa"] h2 { font-size: clamp(27px, 3.5vw, 50px); line-height: 1.02; letter-spacing: -.02em; }
 .ea[data-ea-arte="faixa"] h3 { font-size: 20px; line-height: 1.15; font-stretch: 115%; font-weight: 750; }
@@ -484,7 +484,7 @@ const FAIXA = `
 
 /* ─────────────────────────── GOTA: desenha com matéria ─────────────────────────── */
 const GOTA = `
-.ea[data-ea-arte="gota"] { --ea-em: .54; --ea-teto: clamp(64px, 10vw, 168px); }
+.ea[data-ea-arte="gota"] { --ea-teto: clamp(64px, 10vw, 168px); }
 .ea[data-ea-arte="gota"] :is(h1, h2, h3, .ea-preco, figcaption strong, .ea-hero-apoio) { font-weight: 300; }
 .ea[data-ea-arte="gota"] h2 { font-size: clamp(36px, 4.7vw, 70px); line-height: 1.04; letter-spacing: -.025em; }
 .ea[data-ea-arte="gota"] h3 { font-size: clamp(25px, 2.3vw, 33px); line-height: 1.15; letter-spacing: -.012em; }
