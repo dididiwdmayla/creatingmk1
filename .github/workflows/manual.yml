@@ -1,0 +1,29 @@
+name: Manual em dia
+
+# Todo PR que muda o que o usuário vê atualiza o manual no mesmo PR. A regra e
+# a saída para mudança invisível estão em scripts/manual-em-dia.mjs.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # O commit do PR, e não o merge de teste: as mensagens contam.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: node scripts/manual-em-dia.mjs "$BASE"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}

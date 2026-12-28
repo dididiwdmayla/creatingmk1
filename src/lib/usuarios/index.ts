@@ -6,6 +6,7 @@ export {
   getUsuario,
   getUsuarioPorNome,
   listUsuarios,
+  salvarManualVistoAte,
   salvarMetaFaixaMinimizada,
   salvarNivelIA,
   salvarPaineisConfigAbertos,

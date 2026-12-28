@@ -3267,6 +3267,17 @@ Fixa no topo de `/mensagens`, com todos os usuários ativos. Mora em coleções 
 - **Links (`TextoComLinks`)**: endereço da própria origem, ou caminho solto de uma tela que existe (`/leads/abc`), vira `Link`. O texto é cortado, nunca interpretado como HTML; outro site e domínio parecido continuam texto. Vale nas duas conversas.
 - A casca visual (`Conversa.tsx`) é uma só; `ConversaEquipe` e `ConversaPrivada` só carregam e enviam.
 
+## O manual (`src/lib/manual` + `/manual`)
+
+Uma página para todo usuário logado, montada no servidor e toda aberta: o que mudou, combinados, mapa das telas, montar uma demo, templates, cotas e erros. `montarManual()` devolve **blocos** (`tipos.ts`); a página (`components/manual/Blocos.tsx`) e o texto do botão "Copiar manual inteiro" (`texto.ts`) saem dos mesmos blocos, então nenhum dos dois diz algo que o outro não diz.
+
+- **O que vem do código**: itens do menu (`lib/menu.ts`, a mesma lista que `Nav.tsx` desenha), abas do editor (`lib/demos/abasEditor.ts`, a mesma do editor), templates, personalidades, seções e campos de imagem (`SKINS`), tetos (`loadConfig().caps`) e o uso de quem está lendo (`getUsoUsuario`).
+- **O que é escrito à mão** mora em `textos/`: `telas.ts`, `editor.ts`, `passos.ts`, `erros.ts` e `mudancas.ts`. O repositório é público; o que é particular vai em "Combinados da equipe" (`/config/combinados`, `PUT /api/manual/combinados`, só admin). Vazio, o capítulo não existe, e só o admin vê o botão para escrever.
+- **Novidades**: `Usuario.manualVistoAte` guarda o id da entrada mais nova que a pessoa já viu. `novidadesDesde()` compara a posição na lista, não a data. O número sai do servidor no `AppLayout`; `POST /api/manual/visita` carimba depois de a página abrir, e não ao montá-la, porque o Next pode montar antes de alguém abrir.
+- **O item fica no topo** (`lugar: "topo"`): a barra de baixo já tem oito itens, e um nono deixaria 43 px para cada um em 390 px.
+- **Teste** (`__tests__/manual.test.ts`): reprova tela, item de menu, aba, painel da Config, skin ou código de erro sem verbete, botão citado que não existe nos arquivos de `fontes`, mensagem de erro que não existe no código, âncora repetida ou quebrada e nome de variável de ambiente no texto.
+- **`scripts/manual-em-dia.mjs`** (`.github/workflows/manual.yml`, em todo PR, sem segredos): falha se mudou tela, componente, editor ou skin e nada mudou em `textos/`. A linha `Manual: nada muda para quem usa` numa mensagem de commit dispensa.
+
 ## Operação diária — buscas recorrentes (cron) + fila do dia (/hoje)
 
 O Radar como rotina, não só ferramenta: o cron reabastece a base de madrugada e a fila do dia diz o que trabalhar de manhã.

@@ -106,6 +106,11 @@ export interface Usuario {
    */
   metaFaixaMinimizada?: boolean;
   /**
+   * Id da entrada mais nova de "O que mudou" que este usuário já viu no
+   * `/manual`: é a última visita dele. Ausente = nunca abriu.
+   */
+  manualVistoAte?: string;
+  /**
    * Preferências das LISTAS longas (/leads e /buscas): grupos dobrados por
    * tela e o modo compacto dos leads — self-service, gravado pelo próprio
    * PUT /api/preferencias/listas. É o que faz a compactação sobreviver a

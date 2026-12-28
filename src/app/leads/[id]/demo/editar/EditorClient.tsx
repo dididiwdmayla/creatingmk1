@@ -12,6 +12,7 @@ import type { SugestaoDemo } from "@/lib/ai/sugestao";
 import type { ConteudoTraduzivel } from "@/lib/ai/traducaoDemo";
 import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
+import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
 import { demoUrlComToken } from "@/lib/demos/envio";
 import { getFonte } from "@/lib/demos/fontes";
@@ -37,7 +38,6 @@ import {
   PainelEstrutura,
   PainelImagens,
   PainelTema,
-  type Aba,
 } from "./paineis";
 import { PainelSimulacao } from "./PainelSimulacao";
 
@@ -123,7 +123,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // nasce do que o operador faz com o editor aberto.
   const [abriuMisturada, setAbriuMisturada] = useState(false);
 
-  const [aba, setAba] = useState<Aba>("conteudo");
+  const [aba, setAba] = useState<AbaEditor>("conteudo");
   const [painelAberto, setPainelAberto] = useState(false);
   const [previewMobile, setPreviewMobile] = useState(false);
   const [abertos, setAbertos] = useState<Record<string, boolean>>({ negocio: true });
@@ -750,14 +750,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       : null;
   const idiomaEhPortugues = idioma === IDIOMA_PADRAO;
 
-  const abas: Array<{ id: Aba; rotulo: string }> = [
-    { id: "conteudo", rotulo: "Conteúdo" },
-    { id: "imagens", rotulo: "Imagens" },
-    { id: "tema", rotulo: "Tema" },
-    { id: "estrutura", rotulo: "Estrutura" },
-    { id: "simulacao", rotulo: "Simulação" },
-    ...(tipo === "avulsa" ? [{ id: "capturas" as Aba, rotulo: "Capturas" }] : []),
-  ];
+  const abas = ABAS_EDITOR.filter((tab) => !tab.soAvulsa || tipo === "avulsa");
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">

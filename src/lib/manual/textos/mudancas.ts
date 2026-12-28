@@ -1,0 +1,98 @@
+/**
+ * "O que mudou", do mais novo para o mais antigo. Entrada nova vai NO TOPO.
+ *
+ * Cada uma diz o que muda no trabalho de quem usa, não o que foi feito no
+ * código. O `id` nunca muda nem se repete: é por ele que o Radar sabe até onde
+ * cada pessoa já leu. `capitulo` é a âncora de um capítulo ou de um título.
+ */
+export interface Mudanca {
+  id: string;
+  /** AAAA-MM-DD */
+  data: string;
+  titulo: string;
+  texto: string;
+  capitulo: string;
+}
+
+export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
+  {
+    id: "manual",
+    data: "2026-12-28",
+    titulo: "O manual mora no Radar",
+    texto:
+      "Leia aqui antes de começar um trabalho. O que entrou desde a sua última visita vem marcado como novo, e o número aparece ao lado de Manual, no topo da tela.",
+    capitulo: "telas",
+  },
+  {
+    id: "salvar-sem-duvida",
+    data: "2026-12-28",
+    titulo: "O editor diz sempre se a demo está salva",
+    texto:
+      "A faixa embaixo do título mostra Alterações não salvas, Salvando… e Publicado às 14:32, no celular e no computador. Se der erro, aparece em vermelho com o botão Tentar de novo.",
+    capitulo: "editor",
+  },
+  {
+    id: "subir-descer",
+    data: "2026-12-28",
+    titulo: "Botões para mudar a ordem das seções",
+    texto:
+      "Na aba Estrutura, cada seção tem as setas de subir e descer. Não precisa mais arrastar.",
+    capitulo: "aba-estrutura",
+  },
+  {
+    id: "conversa-equipe",
+    data: "2026-12-28",
+    titulo: "Conversa da equipe no Chat",
+    texto:
+      "Equipe fica no topo do Chat, com todo mundo dentro. Cole ali o link de uma tela do Radar e ele vira um link que abre com um toque.",
+    capitulo: "tela-mensagens",
+  },
+  {
+    id: "status-na-lista",
+    data: "2026-12-28",
+    titulo: "Status escrito e busca por nome em Leads",
+    texto:
+      "O status de cada lead aparece escrito na lista. O campo Achar um lead pelo nome procura no que já temos, sem gastar cota.",
+    capitulo: "tela-leads",
+  },
+  {
+    id: "buscar-detalhes",
+    data: "2026-12-28",
+    titulo: "Buscar detalhes aceita qualquer link do Google Maps",
+    texto:
+      "Cole o link do celular, do computador ou de Compartilhar, ou escreva nome e cidade. Se o comércio já for um lead, a tela avisa e nada é gasto.",
+    capitulo: "janela-avulsa",
+  },
+  {
+    id: "fotos-por-personalidade",
+    data: "2026-12-28",
+    titulo: "Fotos próprias em cada personalidade da Automotiva Reflexo",
+    texto:
+      "Trocar a personalidade troca também as fotos de exemplo. A foto que você enviou fica.",
+    capitulo: "templates",
+  },
+  {
+    id: "cor-do-site",
+    data: "2026-12-27",
+    titulo: "Cor do site",
+    texto:
+      "Na aba Tema, escolha a cor do letreiro do comércio e o site inteiro acompanha. Dá para tirar a cor de uma foto da fachada.",
+    capitulo: "aba-tema",
+  },
+  {
+    id: "trocar-personalidade",
+    data: "2026-12-27",
+    titulo: "Trocar a personalidade agora troca os textos",
+    texto:
+      "Os textos de exemplo e a ordem das seções mudam junto com o desenho. O que você escreveu, as fotos enviadas e os dados do negócio ficam.",
+    capitulo: "aba-tema",
+  },
+  {
+    id: "aba-site-do-dono",
+    data: "2026-12-27",
+    titulo: "Aba Site no painel do dono",
+    texto:
+      "Durante a apresentação, o dono troca foto, preço e aviso pelo celular dele e vê no site na hora. A demo salva não muda.",
+    capitulo: "janela-apresentar",
+  },
+];

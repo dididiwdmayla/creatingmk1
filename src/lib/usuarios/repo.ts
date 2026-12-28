@@ -202,6 +202,13 @@ export async function salvarMetaFaixaMinimizada(
   await docRef(db, id).set(toDoc({ ...usuario, metaFaixaMinimizada: minimizada }));
 }
 
+/** Carimba até onde este usuário leu "O que mudou" (self-service, como acima). */
+export async function salvarManualVistoAte(db: AppDb, id: string, mudanca: string): Promise<void> {
+  const usuario = await getUsuario(db, id);
+  if (!usuario) return;
+  await docRef(db, id).set(toDoc({ ...usuario, manualVistoAte: mudanca }));
+}
+
 /**
  * Salva as preferências de lista (/leads e /buscas) deste usuário —
  * grupos dobrados e modo compacto (self-service, mesmo espírito de

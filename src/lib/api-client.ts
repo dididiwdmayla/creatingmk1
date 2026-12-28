@@ -1051,6 +1051,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ paraUserId, texto }),
     }),
+  salvarCombinados: (texto: string) =>
+    request<{ texto: string }>("/api/manual/combinados", {
+      method: "PUT",
+      body: JSON.stringify({ texto }),
+    }),
+  marcarManualLido: () => request<{ ok: true }>("/api/manual/visita", { method: "POST" }),
   conversaEquipe: (desde?: string) =>
     request<ConversaEquipeResponse>(
       `/api/mensagens/equipe${desde ? `?desde=${encodeURIComponent(desde)}` : ""}`,

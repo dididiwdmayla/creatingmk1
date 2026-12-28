@@ -18,6 +18,7 @@ import { PainelLancheria } from "./PainelLancheria";
 import { CAMPOS_IDENTIDADE_DEMO } from "@/lib/demos/patch";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import { SKINS } from "@/lib/demos/registry";
+import { rotuloDoSlot } from "@/lib/demos/rotuloSlot";
 import { getVariante, temaCalibrado } from "@/lib/demos/variantes";
 import { ESPACAMENTO_HERO_LIMITES, TEMA_RAIOS, inkPara } from "@/lib/demos/tema";
 import { IDIOMAS_SUPORTADOS, PAISES_COM_IDIOMA, idiomaLabel } from "@/lib/idioma";
@@ -47,13 +48,6 @@ import type {
  * de dirty state, preview e persistência. Os ids `campo-{slot}` casam com
  * os data-demo-slot da skin: clicar no preview foca o campo daqui.
  */
-
-/**
- * Abas do painel do editor. `capturas` só existe na demo AVULSA: a de
- * lead já tem a seção de capturas na ficha, que é de onde o operador
- * trabalha; a avulsa não tem ficha, e o editor é o único lugar dela.
- */
-export type Aba = "conteudo" | "imagens" | "tema" | "estrutura" | "simulacao" | "capturas";
 
 type Atualizar = (fn: (atual: DemoData) => DemoData) => void;
 
@@ -527,11 +521,6 @@ export function PainelConteudo({
 }
 
 /* ── Imagens ──────────────────────────────────────────────────── */
-
-function rotuloDoSlot(slot: string): string {
-  const texto = slot.replace(/-/g, " ");
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 
 function LinhaImagem({
   slot,

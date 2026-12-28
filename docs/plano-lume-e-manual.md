@@ -8,7 +8,7 @@ Ponto de retomada da sessão. Não toca em skin nenhuma. O merge não é daqui.
 - [x] Item 2: status escrito na lista e busca por nome
 - [x] Item 3: conversa da equipe
 - [x] Item 4: estado de salvar e subir/descer seção
-- [ ] Item 5: `/manual`, teste de verbetes, script e workflow
+- [x] Item 5: `/manual`, teste de verbetes, script e workflow
 - [ ] Verificação (suíte, lint, tipos, build, capturas em 390, 768 e 1440)
 - [ ] ARCHITECTURE.md e PR para `claude/radar-architecture-setup-49czui`
 
@@ -37,3 +37,7 @@ Cada item é um commit com push.
    comprido cresce por cima da prévia, sem empurrar nada.
 8. **Manual**: o que o código sabe é lido do código; o texto escrito à mão mora em
    `src/lib/manual`. "Combinados" e "última visita" moram no banco.
+9. **Manual no topo da tela**, não na barra de baixo: com nove itens, cada um teria
+   43 px em 390 px.
+10. **Novidade é por posição na lista**, não por data: duas entregas no mesmo dia
+    não se confundem.
