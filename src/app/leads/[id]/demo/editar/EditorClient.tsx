@@ -476,7 +476,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         const svgPadrao = skin.demoDataExemplo.imagens[slot];
         if (svgPadrao) {
           // Restaura a base do modo ATIVO (foto/gráfico), não o SVG fixo.
-          imagens[slot] = baseImagemSlot(skin.id, slot, svgPadrao, d.imagensModo ?? "foto");
+          imagens[slot] = baseImagemSlot(skin.id, slot, svgPadrao, d.imagensModo ?? "foto", d.imagensPadrao);
         } else {
           delete imagens[slot];
         }
@@ -500,9 +500,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       if (modoAntigo === novoModo) return d;
       const imagens = { ...d.imagens };
       for (const [slot, svgPadrao] of Object.entries(skin.demoDataExemplo.imagens)) {
-        const baseAntiga = baseImagemSlot(skin.id, slot, svgPadrao, modoAntigo);
+        const baseAntiga = baseImagemSlot(skin.id, slot, svgPadrao, modoAntigo, d.imagensPadrao);
         if ((d.imagens[slot] ?? baseAntiga) === baseAntiga) {
-          imagens[slot] = baseImagemSlot(skin.id, slot, svgPadrao, novoModo);
+          imagens[slot] = baseImagemSlot(skin.id, slot, svgPadrao, novoModo, d.imagensPadrao);
         }
       }
       return { ...d, imagensModo: novoModo, imagens };

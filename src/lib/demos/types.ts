@@ -204,6 +204,12 @@ export interface DemoData {
    */
   imagensModo?: ImagensModo;
   /**
+   * O que a VARIANTE declarou como imagem padrão (ver
+   * `SkinVariante.imagensPadrao`). Vem do template e só dele: `aplicarPatch`
+   * ignora e `montarPatch` nunca grava.
+   */
+  imagensPadrao?: ImagensPadrao;
+  /**
    * Vídeo por slot de vídeo-no-texto (chaves = SkinDefinition.videoSlots —
    * opt-in por skin, ver ./registry.ts). Slot ausente = sem vídeo: a skin
    * cai no fallback (imagem do slot correspondente, se houver, senão cor
@@ -756,6 +762,12 @@ export interface VarianteArranjo {
 }
 
 /**
+ * Imagem padrão por slot, por modo: `{ foto: { hero: "/demos/…/foto/x.webp" } }`.
+ * Modo ou slot ausente = a regra geral (`baseImagemSlot`, em ./imagens-modo.ts).
+ */
+export type ImagensPadrao = Partial<Record<ImagensModo, Readonly<Record<string, string>>>>;
+
+/**
  * Uma VARIANTE de skin — o eixo que substitui o preset de tema quando uma
  * skin tem mais de um mundo visual sobre o MESMO contrato de seções e de
  * slots (ver "Variante de skin" em ARCHITECTURE.md).
@@ -792,6 +804,12 @@ export interface SkinVariante {
    * o operador reordena por cima da variante como reordenaria qualquer skin.
    */
   exemplo: DemoData;
+  /**
+   * As fotos (e, se quiser, os gráficos) desta variante. É aqui que uma skin
+   * mostra imagem diferente em cada personalidade: `exemplo.imagens` continua
+   * igual em todas. `criarVariante` copia para o exemplo.
+   */
+  imagensPadrao?: ImagensPadrao;
   /** Miniatura da variante no seletor da aba Tema e na escolha de skin. */
   thumbnail: string;
   /**

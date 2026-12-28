@@ -96,6 +96,7 @@ export function criarVariante(
       ...exemplo,
       secoes: comOcultas,
       ordemSecoes: ordemSecoesDoArranjo(secoes, arranjo.ordem),
+      ...(entrada.imagensPadrao && { imagensPadrao: entrada.imagensPadrao }),
     },
   };
 }

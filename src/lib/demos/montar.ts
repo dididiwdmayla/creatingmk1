@@ -116,6 +116,8 @@ function mergeSecoes(
 export function aplicarPatch(base: DemoData, patch: DemoDataPatch | undefined): DemoData {
   if (!patch) return base;
   const { secoes, imagens, imagensAlt, videos, servicos, depoimentos, ...campos } = patch;
+  // É do template: vindo do patch, não vale.
+  delete campos.imagensPadrao;
   const temVideos = { ...base.videos, ...(definidos(videos ?? {}) as Record<string, string>) };
   return {
     ...base,
@@ -205,7 +207,7 @@ export function montarDemoData(
     imagens: Object.fromEntries(
       Object.entries(exemplo.imagens).map(([slot, svg]) => [
         slot,
-        baseImagemSlot(skinId, slot, svg, modo),
+        baseImagemSlot(skinId, slot, svg, modo, exemplo.imagensPadrao),
       ]),
     ),
   };
