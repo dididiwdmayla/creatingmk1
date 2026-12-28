@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { botaoNoBloco } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
@@ -11,7 +12,10 @@ import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 
 import { linkDoWhatsapp } from "../barbearia3/mensagem";
 import { medirNome } from "../barbearia3/nome";
+import { BARBEARIA2_ACABAMENTO_CSS } from "./acabamento";
 import { BARBEARIA2_DESENHOS } from "./desenhos";
+import { BARBEARIA2_FORMATOS } from "./formatos";
+import { BARBEARIA2_FORMATOS_CSS } from "./desenhos/formatos";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
 import { BarraDoPedido, BotaoDoPedido, CaixaDoServico, ProvedorDoPedido } from "./interactive/Pedido";
@@ -24,7 +28,8 @@ import { BARBEARIA2_SECOES } from "./secoes";
  * lateral e o pedido de horário que vai sendo montado.
  *
  * A marcação é uma só e `theme.barbearia2.desenho` escolhe a folha
- * (./desenhos/); só a ativa vai para o HTML. Nenhum objeto do ramo é
+ * (./desenhos/); só a ativa vai para o HTML. Com composição, cada seção leva
+ * `data-bs-f` com o formato dela, lido por ./desenhos/formatos/ e ./acabamento.ts. Nenhum objeto do ramo é
  * desenhado: ele aparece em foto, e nenhum texto fica por cima de foto.
  *
  * O que some inteiro sem o dado: cada linha de contato e o botão de rota. O
@@ -49,7 +54,9 @@ const RETRATO = [1200, 1500] as const;
  * Largura da caixa de cada foto, para o navegador escolher a versão (ver
  * ImagemDemo). Medida em 360 a 1920 px, já com a ampliação do recorte.
  */
-function larguraDaFoto(slot: string, classe: string | undefined, desenho: string): string {
+function larguraDaFoto(slot: string, classe: string | undefined, desenho: string, formato?: string): string {
+  const noFormato = formato && LARGURA_NO_FORMATO[`${desenho} ${classe ?? slot.split("-")[0]} ${formato}`];
+  if (noFormato) return noFormato;
   if (classe === "bs-faixa" || classe === "bs-lado") return "100vw";
   if (slot === "hero") {
     const celular = { lateral: "300px", parede: "60vw", risca: "122vw" }[desenho] ?? "100vw";
@@ -61,6 +68,34 @@ function larguraDaFoto(slot: string, classe: string | undefined, desenho: string
   if (desenho === "risca") return "(max-width: 900px) 100vw, 46vw";
   return slot === "galeria-1" || slot === "casa" ? "(max-width: 900px) 100vw, 50vw" : "50vw";
 }
+
+/** O mesmo, onde o formato muda o tamanho da caixa: "personalidade foto formato". */
+const LARGURA_NO_FORMATO: Record<string, string> = {
+  "parede bs-foto-hero nome-antes": "(max-width: 900px) 100vw, 60vw",
+  "parede bs-foto-hero coluna": "(max-width: 900px) 45vw, 45vw",
+  "parede bs-foto-hero foto-inteira": "100vw",
+  "risca bs-foto-hero faixa": "100vw",
+  "lateral bs-foto-hero faixa": "(max-width: 900px) 60vw, 45vw",
+  "lateral bs-foto-hero uma-coluna": "(max-width: 900px) 150vw, 105vh",
+  "pedido bs-foto-hero espelho": "(max-width: 900px) 60vw, 50vw",
+  "parede galeria xadrez": "50vw",
+  "parede galeria tira": "(max-width: 900px) 72vw, 30vw",
+  "parede galeria faixas": "(max-width: 900px) 100vw, 45vw",
+  "risca galeria pares": "(max-width: 900px) 92vw, 50vw",
+  "risca galeria tira": "(max-width: 900px) 78vw, 36rem",
+  "lateral galeria pares": "(max-width: 900px) 62vw, 50vw",
+  "pedido galeria pares": "(max-width: 900px) 92vw, 40rem",
+  "pedido galeria xadrez": "(max-width: 900px) 50vw, 24rem",
+  "parede equipe alternado": "60vw",
+  "parede equipe faixa": "(max-width: 900px) 100vw, 50vw",
+  "risca equipe alternado": "60vw",
+  "risca equipe faixa": "(max-width: 900px) 110vw, 60vw",
+  "pedido equipe pares": "(max-width: 900px) 50vw, 40rem",
+  "pedido equipe alternado": "60vw",
+};
+
+/** Aberturas em que o nome mora em coluna estreita: ele quebra antes. */
+const NOME_ESTREITO = new Set(["parede coluna", "pedido espelho"]);
 
 /** Quantos serviços cabem tocáveis na primeira tela da `pedido`. */
 const NA_ABERTURA = 4;
@@ -105,6 +140,7 @@ function Quadro({
   eager,
   repetida,
   classe,
+  formato,
 }: {
   slot: string;
   data: SkinProps["data"];
@@ -112,6 +148,8 @@ function Quadro({
   eager?: boolean;
   repetida?: boolean;
   classe?: string;
+  /** Formato da seção onde a foto está, quando a demo tem composição. */
+  formato?: string;
 }) {
   const src = data.imagens[slot];
   if (!src) return null;
@@ -127,7 +165,7 @@ function Quadro({
         alt={repetida ? "" : (data.imagensAlt?.[slot] ?? "")}
         width={largura}
         height={altura}
-        sizes={larguraDaFoto(slot, classe, desenho)}
+        sizes={larguraDaFoto(slot, classe, desenho, formato)}
         eager={eager}
         data-demo-slot={`imagens.${slot}`}
       />
@@ -141,8 +179,10 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
   const desenho = theme.barbearia2?.desenho ?? "parede";
   const s = data.secoes;
 
+  const formatos = theme.composicao?.formatos;
   const nome = data.nome.trim();
-  const medido = medirNome(nome, desenho === "lateral" ? [9, 18] : [10, 22]);
+  const estreito = desenho === "lateral" || NOME_ESTREITO.has(`${desenho} ${formatos?.hero}`);
+  const medido = medirNome(nome, estreito ? [9, 18] : [10, 22]);
   // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
   const fonteDoNome = heroTitulo.fonte || fontes.display;
   const fonteTrocada = !fonteDoNome.includes("--font-bs-display");
@@ -170,6 +210,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     "--maior": medido.maior,
     "--folga": fonteTrocada ? (desenho === "parede" ? 1.7 : 1.3) : 1,
     "--espaco": heroTitulo.espacamento,
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const mensagem = m.horarioMensagem(nome);
@@ -177,6 +218,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
   /** Link com a escolha escrita na mensagem; sem WhatsApp não há onde escrevê-la. */
   const pedir = (escolha: string) => (digitos === undefined ? undefined : linkDoWhatsapp(digitos, mensagem, escolha));
   const visiveis = secoesVisiveis(BARBEARIA2_SECOES, data);
+  const marcas = marcasDasSecoes(BARBEARIA2_FORMATOS, theme.composicao, visiveis);
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
   const mapa = data.endereco && `https://maps.google.com/?q=${encodeURIComponent(data.endereco)}`;
 
@@ -193,6 +235,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
   const secao = (id: string) => ({
     id,
     className: `bs-secao bs-${id}`,
+    "data-bs-f": formatos?.[id],
     "data-bs-centro": s[id]?.alinhamento === "centro" ? "" : undefined,
   });
 
@@ -269,7 +312,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
 
   const secoes: Record<string, () => ReactNode> = {
     hero: () => (
-      <section id="topo" className="bs-hero">
+      <section id="topo" className="bs-hero" data-bs-f={formatos?.hero}>
         <Nav
           cidade={data.cidade}
           menuTexto={m.menu}
@@ -287,7 +330,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             ))}
           </h1>
         </div>
-        <Quadro slot="hero" data={data} desenho={desenho} eager classe="bs-foto-hero" />
+        <Quadro slot="hero" data={data} desenho={desenho} eager classe="bs-foto-hero" formato={formatos?.hero} />
         {desenho === "parede" && (
           <>
             <Quadro slot="galeria-5" data={data} desenho={desenho} eager repetida classe="bs-foto-b" />
@@ -441,7 +484,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                 const nomeDoCorte = <span data-demo-slot={`secoes.galeria.itens.${i}.titulo`}>{it.titulo}</span>;
                 return (
                   <li key={slot} style={{ "--i": i } as CSSProperties}>
-                    <Quadro slot={slot} data={data} desenho={desenho} />
+                    <Quadro slot={slot} data={data} desenho={desenho} formato={formatos?.galeria} />
                     {it.titulo && (
                       <div className="bs-corte">
                         {it.detalhe && (
@@ -483,7 +526,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
             <ul className="bs-barbeiros-lista">
               {s.barbeiros.itens!.map((it, i) => (
                 <li key={i} style={{ "--i": i } as CSSProperties}>
-                  <Quadro slot={`equipe-${i + 1}`} data={data} desenho={desenho} />
+                  <Quadro slot={`equipe-${i + 1}`} data={data} desenho={desenho} formato={formatos?.barbeiros} />
                   <div className="bs-barbeiro-texto">{item("barbeiros", i, it)}</div>
                 </li>
               ))}
@@ -552,7 +595,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
       {visiveis.map((id) => {
         const tipo = revealDe(id);
         return (
-          <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+          <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)} marcas={marcas?.[id]}>
             {tipo === null ? (
               secoes[id]?.()
             ) : (
@@ -570,6 +613,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     <div
       style={vars}
       data-bs-desenho={desenho}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-bs-fonte={fontes.display.includes("--font-bs-display") ? undefined : "trocada"}
       data-bs-alinha={heroTitulo.alinhamento}
       data-d-hover={theme.hover}
@@ -577,7 +621,10 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="bs"
     >
-      <style>{BARBEARIA2_DESENHOS[desenho]}</style>
+      <style>
+        {BARBEARIA2_DESENHOS[desenho] +
+          (theme.composicao ? BARBEARIA2_FORMATOS_CSS[desenho] + BARBEARIA2_ACABAMENTO_CSS[desenho] : "")}
+      </style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       {desenho === "pedido" ? (
         <ProvedorDoPedido

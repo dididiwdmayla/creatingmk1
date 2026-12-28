@@ -114,5 +114,6 @@ describe.each(COM_COMPOSICAO.map((s) => [s.id, s] as const))("composição de %s
       const servem = formatosAprovados(decl, secao, p).filter((f) => !oQueFalta(secao, f, fatos(p)));
       expect(usados.get(secao)!.size, secao).toBeGreaterThanOrEqual(Math.min(3, servem.length));
     }
-  });
+    // São 120 páginas montadas: com a máquina cheia, passa dos 5 s de praxe.
+  }, 30_000);
 });

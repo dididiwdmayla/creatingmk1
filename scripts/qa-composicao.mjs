@@ -20,6 +20,8 @@
  *                40, 21 e 4 letras e foto própria em pé (grava a folha)
  *   movimento    fps e CLS da composição mais pesada de cada skin
  *   folhas       por seção: personalidades nas linhas, formatos nas colunas
+ *                (`--cinza`: 120 px de largura e sem cor. Não dá para distinguir
+ *                dois formatos? Então são o mesmo formato)
  *   alturas      altura de cada formato a 390 px (a regra de altura do motor)
  *
  * Reprova: texto cortado, coberto, riscado por linha decorativa ou com palavra
@@ -484,11 +486,11 @@ function dadosDoSorteio(skin, i) {
     { nome: "Lume", identidade: "cheia", servicos: "3" },
     { nome: "Moura e Prado", identidade: "minima", semPreco: "1" },
     { nome: "Casa Aurora", identidade: "cheia", servicos: "14" },
-    { nome: "Bartolomeu", identidade: "cheia", cor: "f7c600", fotos: fotos(FOTO_DEITADA, espacos) },
-    { nome: "Nove e Meia", identidade: "cheia", cor: "c8102e", servicos: "9", semPreco: "1" },
-    { nome: "Ateliê Constantinopla", identidade: "minima", cor: "000000", servicos: "3" },
+    { nome: "Bartolomeu", identidade: "cheia", site: "f7c600", fotos: fotos(FOTO_DEITADA, espacos) },
+    { nome: "Nove e Meia", identidade: "cheia", site: "c8102e", servicos: "9", semPreco: "1" },
+    { nome: "Ateliê Constantinopla", identidade: "minima", site: "000000", servicos: "3" },
     { nome: "Vila Rica", identidade: "cheia", fotos: fotos(FOTO_EM_PE, espacos.slice(0, 1)), servicos: "5" },
-    { nome: "Oito", identidade: "minima", servicos: "14", semPreco: "1", cor: "14284f" },
+    { nome: "Oito", identidade: "minima", servicos: "14", semPreco: "1", site: "14284f" },
   ][i % 10];
 }
 
@@ -577,7 +579,7 @@ async function movimento(skin) {
 
 /** Uma imagem por seção e largura: personalidades nas linhas, formatos nas colunas. */
 async function folhas(skin) {
-  const cap = lista(args.larguras) ? LARGURAS : [390, 1280];
+  const cap = lista(args.larguras) ? LARGURAS : args.cinza ? [390] : [390, 1280];
   const secoes = lista(args.secao) ?? Object.keys(skin.composicao.secoes);
   for (const largura of cap) {
     const itens = personalidades(skin).flatMap((p) => paginasDeCelulas(skin, p).map((formatos) => ({ p, formatos })));
@@ -592,15 +594,15 @@ async function folhas(skin) {
         return r;
       }),
     );
-    const escala = largura > 900 ? 0.3 : 0.5;
+    const escala = args.cinza ? 120 / largura : largura > 900 ? 0.3 : 0.5;
     await fila(secoes, async (secao) => {
       const cols = skin.composicao.secoes[secao].formatos.length;
       const celulas = itens.map(({ p, formatos }, i) => ({ p, f: formatos[secao], img: fotos[i][secao] })).filter((c, i, t) => t.findIndex((d) => d.p === c.p && d.f === c.f) === i);
       const w = Math.round(largura * escala);
       const page = await navegador.newPage({ viewport: { width: cols * (w + 10) + 10, height: 600 } });
-      await page.setContent(`<body style="margin:0;background:#777;font:600 12px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;padding:10px;align-items:start">${celulas.map((c) => `<div><div style="background:#000;padding:3px">${c.p} · ${c.f}${reprovado(skin, c.p, secao, c.f) ? " · REPROVADO" : ""}</div>${c.img ? `<img style="width:100%;display:block" src="data:image/png;base64,${c.img}">` : "(não aparece)"}</div>`).join("")}</div>`);
+      await page.setContent(`<body style="margin:0;background:#777;font:600 ${args.cinza ? 8 : 12}px sans-serif;color:#fff${args.cinza ? ";filter:grayscale(1)" : ""}"><div style="display:grid;grid-template-columns:repeat(${cols},${w}px);gap:10px;padding:10px;align-items:start">${celulas.map((c) => `<div><div style="background:#000;padding:3px">${c.p} · ${c.f}${reprovado(skin, c.p, secao, c.f) ? " · REPROVADO" : ""}</div>${c.img ? `<img style="width:100%;display:block" src="data:image/png;base64,${c.img}">` : "(não aparece)"}</div>`).join("")}</div>`);
       await page.waitForTimeout(150);
-      const destino = path.join(PASTA, `${skin.id}-${secao}-${largura}.png`);
+      const destino = path.join(PASTA, `${skin.id}-${secao}-${args.cinza ? "cinza" : largura}.png`);
       await page.screenshot({ path: destino, fullPage: true });
       await page.close();
     }, 2);
