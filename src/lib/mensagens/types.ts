@@ -29,3 +29,41 @@ export interface ConversaResumo {
   /** Mensagens recebidas DESTE usuário ainda sem lidaEm. */
   naoLidas: number;
 }
+
+/**
+ * A conversa da EQUIPE: uma só, com todo usuário ativo que o admin não tirou.
+ * Mora em coleção própria de propósito: nenhuma leitura de `/mensagens` a
+ * alcança, e nenhum código dela lê conversa de dois.
+ */
+export const MENSAGENS_EQUIPE_COLLECTION = "mensagensEquipe";
+/** O estado da conversa, num doc só: é o que o número do menu lê. */
+export const EQUIPE_COLLECTION = "equipe";
+export const EQUIPE_DOC = "conversa";
+
+export interface MensagemEquipe {
+  id: string;
+  deUserId: string;
+  texto: string;
+  criadaEm: string;
+}
+
+export interface EstadoEquipe {
+  /** Quem o admin tirou. Guarda os de FORA: usuário novo já nasce dentro. */
+  fora: string[];
+  /** Não lidas de cada um. Sobe no envio, zera quando a pessoa abre. */
+  naoLidas: Record<string, number>;
+  ultimaMensagem?: MensagemEquipe;
+}
+
+export interface ParticipanteEquipe {
+  id: string;
+  nome: string;
+  participa: boolean;
+}
+
+/** A linha "Equipe" na lista de conversas. */
+export interface ResumoEquipe {
+  participa: boolean;
+  naoLidas: number;
+  ultimaMensagem?: MensagemEquipe;
+}

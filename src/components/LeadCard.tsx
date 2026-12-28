@@ -216,26 +216,35 @@ export function LeadCard({
         } ${lead.descartado ? "lead-descartado" : ""}`}
       >
         {densidade === 4 ? (
-          // Cor, nome curto e ponto de status — o mínimo que ainda
-          // identifica a linha e diz em que pé ela está. A faixa de contato
-          // entra ANTES do nome: depois dele, numa coluna de ~85px, ela
-          // seria a primeira coisa a sumir por falta de espaço.
-          <span className="flex items-center gap-1">
-            {pontosCor}
-            <FaixaContato lead={lead} nomes={nomes} />
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-              {lead.nome}
+          // Cor, nome curto e status. A faixa de contato entra ANTES do nome:
+          // depois dele, numa coluna de ~85px, ela seria a primeira coisa a
+          // sumir por falta de espaço. Do `sm` para cima a coluna tem ~100px
+          // e o status vai escrito na linha de baixo; no celular a palavra
+          // esmagaria o nome, e fica o símbolo, com a `LegendaStatus` em cima
+          // da lista (mesmo corte, o `sm`).
+          <>
+            <span className="flex items-center gap-1">
+              {pontosCor}
+              <FaixaContato lead={lead} nomes={nomes} />
+              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+                {lead.nome}
+              </span>
+              <span className="inline-flex sm:hidden">
+                <StatusBadge status={lead.status} variante="ponto" />
+              </span>
             </span>
-            <StatusBadge status={lead.status} variante="ponto" />
-          </span>
+            <span className="hidden sm:flex">
+              <StatusBadge status={lead.status} variante="curto" />
+            </span>
+          </>
         ) : densidade === 3 ? (
           <>
             <span className="block truncate text-sm font-medium text-foreground">
               {lead.nome}
             </span>
-            <span className="flex items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-1">
+              <StatusBadge status={lead.status} variante="curto" />
               {scoreChip}
-              <StatusBadge status={lead.status} variante="glifo" />
               <FaixaContato lead={lead} nomes={nomes} />
             </span>
           </>

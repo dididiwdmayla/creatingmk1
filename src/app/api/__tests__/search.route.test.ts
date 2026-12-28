@@ -234,7 +234,7 @@ describe("POST /api/search", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("erro do Google → 502 places_error com detalhe", async () => {
+  it("erro do Google → 502 places_error, sem a resposta crua", async () => {
     fetchMock.mockImplementation(
       async () => new Response("quota do projeto excedida", { status: 500 }),
     );
@@ -245,7 +245,7 @@ describe("POST /api/search", () => {
     const { error } = await res.json();
     expect(error.code).toBe("places_error");
     expect(error.googleStatus).toBe(500);
-    expect(error.detail).toBe("quota do projeto excedida");
+    expect(JSON.stringify(error)).not.toContain("quota do projeto excedida");
   });
 
   it("sem nicho/regiao no corpo nem na config → 400", async () => {

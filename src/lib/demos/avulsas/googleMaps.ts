@@ -1,11 +1,33 @@
 import { custoIncrementalUSD, reserveQuota, FIELD_MASKS, type UsageCounts } from "@/lib/costs";
 import type { AppConfig } from "@/lib/config";
-import type { UsageDb } from "@/lib/firestore-like";
-import type { LimitesUsuario } from "@/lib/usuarios/types";
+import { NotFoundError } from "@/lib/errors";
+import type { AppDb } from "@/lib/firestore-like";
+import { cidadeDoEndereco } from "@/lib/leads/cidade";
+import { resumirHorarios } from "@/lib/leads/horarios";
+import { handleInstagram } from "@/lib/leads/instagram";
+import { getLead } from "@/lib/leads/repo";
+import type { Lead } from "@/lib/leads/types";
 import { PlacesError, requireApiKey } from "@/lib/places/client";
+import { textoDeBusca } from "@/lib/texto";
+import type { LimitesUsuario } from "@/lib/usuarios/types";
+
+import {
+  avulsasComNome,
+  descreverLead,
+  duvidaEntre,
+  estaPerto,
+  procurarNaBase,
+  type AvulsaExistente,
+  type LeadExistente,
+} from "./jaExiste";
+import { lerEntradaMaps, type SinalMaps } from "./linkMaps";
 
 export const GOOGLE_MAPS_IMPORT_SKU = "textSearchEnterprise" as const;
 export const GOOGLE_MAPS_IMPORT_CALLS = 1;
+
+/** Raio da preferência de lugar: curto em volta do comércio, largo em volta do mapa. */
+const RAIO_EXATO_M = 500;
+const RAIO_CENTRO_M = 5_000;
 
 export interface ImportacaoMaps {
   placeId: string;
@@ -19,66 +41,14 @@ export interface ImportacaoMaps {
   instagram?: string;
 }
 
-interface SinalMaps {
-  consulta: string;
-  locationBias?: { circle: { center: { latitude: number; longitude: number }; radius: number } };
-}
-
-function hostGoogleMaps(hostname: string): boolean {
-  return hostname === "maps.app.goo.gl" || hostname === "goo.gl" || hostname.endsWith(".google.com");
-}
-
-export function validarLinkMaps(valor: string): URL {
-  let url: URL;
-  try {
-    url = new URL(valor.trim());
-  } catch {
-    throw new Error("Cole um link válido do Google Maps.");
-  }
-  if (url.protocol !== "https:" || !hostGoogleMaps(url.hostname.toLowerCase())) {
-    throw new Error("Cole um link https do Google Maps (maps.app.goo.gl/…).");
-  }
-  return url;
-}
-
-export async function resolverLinkMaps(valor: string): Promise<URL> {
-  let atual = validarLinkMaps(valor);
-  for (let i = 0; i < 6; i += 1) {
-    // URLs longas já contêm os sinais. Só os hosts encurtadores precisam
-    // ser requisitados; não baixamos a página HTML final do Maps.
-    if (atual.hostname.endsWith(".google.com")) return atual;
-    const resposta = await fetch(atual, { method: "GET", redirect: "manual" });
-    if (resposta.status < 300 || resposta.status >= 400) {
-      if (!hostGoogleMaps(atual.hostname.toLowerCase())) throw new Error("O link saiu do Google Maps.");
-      return atual;
-    }
-    const location = resposta.headers.get("location");
-    if (!location) throw new Error("O link curto não informou seu destino.");
-    atual = new URL(location, atual);
-    if (atual.protocol !== "https:" || !hostGoogleMaps(atual.hostname.toLowerCase())) {
-      throw new Error("O link curto não resolveu para o Google Maps.");
-    }
-  }
-  throw new Error("O link curto excedeu o limite de redirecionamentos.");
-}
-
-export function sinaisDaUrlMaps(url: URL): SinalMaps {
-  const place = url.pathname.match(/\/maps\/place\/([^/]+)/)?.[1];
-  const query = url.searchParams.get("q") || url.searchParams.get("query");
-  const consulta = decodeURIComponent((place || query || "").replace(/\+/g, " ")).trim();
-  if (!consulta) throw new Error("Não foi possível identificar o estabelecimento nesse link.");
-  const coords = `${url.pathname}${url.search}`.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
-  return {
-    consulta,
-    ...(coords && {
-      locationBias: {
-        circle: {
-          center: { latitude: Number(coords[1]), longitude: Number(coords[2]) },
-          radius: 500,
-        },
-      },
-    }),
-  };
+export interface ResultadoImportacao {
+  identidade: ImportacaoMaps;
+  /** "lead" = preenchido com o que já temos, sem chamada paga. */
+  origem: "lead" | "google";
+  /** Pode não ser o comércio procurado: a tela pede para conferir. */
+  conferir: boolean;
+  leadExistente: LeadExistente | null;
+  avulsasExistentes: AvulsaExistente[];
 }
 
 interface GooglePlaceImportado {
@@ -86,6 +56,7 @@ interface GooglePlaceImportado {
   displayName?: { text?: string };
   formattedAddress?: string;
   addressComponents?: Array<{ longText?: string; types?: string[] }>;
+  location?: { latitude?: number; longitude?: number };
   nationalPhoneNumber?: string;
   internationalPhoneNumber?: string;
   websiteUri?: string;
@@ -96,21 +67,18 @@ function componente(place: GooglePlaceImportado, tipo: string): string | undefin
   return place.addressComponents?.find((item) => item.types?.includes(tipo))?.longText;
 }
 
-export function instagramDoSite(site?: string): string | undefined {
-  if (!site) return undefined;
-  try {
-    const url = new URL(site);
-    if (url.hostname !== "instagram.com" && url.hostname !== "www.instagram.com") return undefined;
-    const usuario = url.pathname.split("/").filter(Boolean)[0];
-    return usuario ? `@${usuario.replace(/^@/, "")}` : undefined;
-  } catch {
-    return undefined;
-  }
+function arroba(site: string | undefined): string | undefined {
+  const usuario = handleInstagram(site)?.replace(/^@/, "");
+  return usuario ? `@${usuario}` : undefined;
 }
 
-export function normalizarPlaceImportado(place: GooglePlaceImportado): ImportacaoMaps {
-  if (!place.id || !place.displayName?.text) {
-    throw new Error("Estabelecimento não encontrado no Google Places.");
+export function normalizarPlaceImportado(
+  place: GooglePlaceImportado | undefined,
+): ImportacaoMaps {
+  if (!place?.id || !place.displayName?.text) {
+    throw new NotFoundError(
+      "O Google não achou esse comércio. Confira o link, ou escreva o nome e a cidade.",
+    );
   }
   const telefone = place.nationalPhoneNumber || place.internationalPhoneNumber;
   return {
@@ -125,8 +93,47 @@ export function normalizarPlaceImportado(place: GooglePlaceImportado): Importaca
     telefone,
     whatsapp: place.internationalPhoneNumber || telefone,
     horarios: place.regularOpeningHours?.weekdayDescriptions?.join("\n"),
-    instagram: instagramDoSite(place.websiteUri),
+    instagram: arroba(place.websiteUri),
   };
+}
+
+/** O mesmo formulário, preenchido com o que o lead já tem. */
+function identidadeDoLead(lead: Lead): ImportacaoMaps {
+  const { cidade, pais } = cidadeDoEndereco(lead.endereco ?? "");
+  const telefone = lead.detalhes?.telefone ?? lead.telefone;
+  return {
+    placeId: lead.placeId,
+    nome: lead.nome,
+    endereco: lead.endereco,
+    cidade,
+    pais,
+    telefone,
+    whatsapp: lead.detalhes?.telefoneIntl ?? lead.telefoneIntl ?? telefone,
+    horarios: resumirHorarios(lead.horarios?.faixas ?? []) || undefined,
+    instagram: arroba(lead.detalhes?.site ?? lead.siteUrl),
+  };
+}
+
+const PALAVRAS_VAZIAS = new Set(["a", "o", "e", "de", "da", "do", "das", "dos", "em", "the"]);
+
+function palavras(texto: string): Set<string> {
+  return new Set(textoDeBusca(texto).split(" ").filter((p) => p && !PALAVRAS_VAZIAS.has(p)));
+}
+
+/** Metade das palavras (ou menos) em comum: provavelmente é outro comércio. */
+export function nomeBemDiferente(procurado: string, achado: string): boolean {
+  const [a, b] = [palavras(procurado), palavras(achado)];
+  const menor = Math.min(a.size, b.size);
+  if (menor === 0) return false;
+  const comuns = [...b].filter((palavra) => a.has(palavra)).length;
+  return comuns < menor && comuns / menor <= 0.5;
+}
+
+function precisaConferir(sinal: SinalMaps, place: GooglePlaceImportado): boolean {
+  if (nomeBemDiferente(sinal.consulta, place.displayName?.text ?? "")) return true;
+  const { latitude: lat, longitude: lng } = place.location ?? {};
+  if (!sinal.posicao || lat === undefined || lng === undefined) return false;
+  return !estaPerto(sinal.posicao, { lat, lng });
 }
 
 export function cotacaoImportacaoMaps(config: AppConfig, usage: UsageCounts) {
@@ -138,31 +145,76 @@ export function cotacaoImportacaoMaps(config: AppConfig, usage: UsageCounts) {
   return { chamadas: GOOGLE_MAPS_IMPORT_CALLS, sku: GOOGLE_MAPS_IMPORT_SKU, custo: { usd, brl: usd * config.precos.usdBrl } };
 }
 
+/** O corpo da busca. `locationBias` recusa qualquer formato que não seja `{ circle }`. */
+function corpoDaBusca({ consulta, posicao }: SinalMaps) {
+  return {
+    textQuery: consulta,
+    languageCode: "pt-BR",
+    pageSize: 1,
+    ...(posicao && {
+      locationBias: {
+        circle: {
+          center: { latitude: posicao.lat, longitude: posicao.lng },
+          radius: posicao.exata ? RAIO_EXATO_M : RAIO_CENTRO_M,
+        },
+      },
+    }),
+  };
+}
+
+async function buscarNoGoogle(sinal: SinalMaps, chave: string): Promise<GooglePlaceImportado | undefined> {
+  const resposta = await fetch("https://places.googleapis.com/v1/places:searchText", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": chave,
+      "X-Goog-FieldMask": FIELD_MASKS[GOOGLE_MAPS_IMPORT_SKU],
+    },
+    body: JSON.stringify(corpoDaBusca(sinal)),
+  });
+  if (!resposta.ok) throw new PlacesError(resposta.status, (await resposta.text()).slice(0, 2000));
+  return ((await resposta.json()) as { places?: GooglePlaceImportado[] }).places?.[0];
+}
+
 export async function importarDoGoogleMaps(
-  db: UsageDb,
-  link: string,
+  db: AppDb,
+  entrada: string,
   caps: UsageCounts,
   usuario: { id: string; isAdmin: boolean; limites?: LimitesUsuario },
-): Promise<ImportacaoMaps> {
-  // Resolver redirects não usa Google Maps Platform e não tem SKU. A única
-  // chamada paga começa abaixo, sempre depois da reserva atômica.
-  const destino = await resolverLinkMaps(link);
-  const sinais = sinaisDaUrlMaps(destino);
+  /** "Buscar no Google mesmo assim": pula a procura na base. */
+  { forcar = false }: { forcar?: boolean } = {},
+): Promise<ResultadoImportacao> {
+  // Seguir o link curto e procurar na base não custam nada. A única chamada
+  // paga vem depois, sempre atrás da reserva atômica.
+  const sinal = await lerEntradaMaps(entrada);
+
+  const [achado, ...outros] = forcar ? [] : await procurarNaBase(db, sinal);
+  if (achado) {
+    const identidade = identidadeDoLead(achado);
+    return {
+      identidade,
+      origem: "lead",
+      conferir: duvidaEntre([achado, ...outros], sinal),
+      leadExistente: await descreverLead(db, achado, outros.length),
+      avulsasExistentes: await avulsasComNome(db, sinal.consulta, identidade.nome),
+    };
+  }
+
+  // Antes da reserva: sem chave não há chamada, e cota gasta à toa não volta.
+  const chave = requireApiKey();
   await reserveQuota(db, GOOGLE_MAPS_IMPORT_SKU, caps, undefined, {
     userId: usuario.id,
     isAdmin: usuario.isAdmin,
     userQuota: { tipo: "enriquecimentos", limites: usuario.limites },
   });
-  const resposta = await fetch("https://places.googleapis.com/v1/places:searchText", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": requireApiKey(),
-      "X-Goog-FieldMask": FIELD_MASKS[GOOGLE_MAPS_IMPORT_SKU],
-    },
-    body: JSON.stringify({ textQuery: sinais.consulta, languageCode: "pt-BR", pageSize: 1, ...sinais.locationBias }),
-  });
-  if (!resposta.ok) throw new PlacesError(resposta.status, (await resposta.text()).slice(0, 2000));
-  const body = (await resposta.json()) as { places?: GooglePlaceImportado[] };
-  return normalizarPlaceImportado(body.places?.[0] ?? {});
+  const place = await buscarNoGoogle(sinal, chave);
+  const identidade = normalizarPlaceImportado(place);
+  const lead = await getLead(db, identidade.placeId);
+  return {
+    identidade,
+    origem: "google",
+    conferir: precisaConferir(sinal, place!),
+    leadExistente: lead && lead.leadDeTeste !== true ? await descreverLead(db, lead) : null,
+    avulsasExistentes: await avulsasComNome(db, sinal.consulta, identidade.nome),
+  };
 }

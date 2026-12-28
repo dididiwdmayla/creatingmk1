@@ -11,3 +11,12 @@ Cadeira, frasco, pente, navalha, prateleira, mascote: nada disso em SVG, CSS ou 
 - **Pode**: ícone de interface até 32 px; textura de superfície (couro, tecido, papel, metal) no fundo de um bloco; forma geométrica, linha, bloco de cor, recorte de foto; letra em SVG quando é o nome do negócio.
 - **Exceção aprovada**: as ferramentas da `rolo`, na `barbearia-editorial`, só nela.
 - **Medição**: `node scripts/qa-visual.mjs --so=desenho` reprova `<svg>` sem `<text>` acima de 96 px na `barbearia-editorial` e em toda skin nova; nas anteriores à regra, só lista. Desenho em CSS ou canvas ela não vê: olhe a captura.
+
+# Manual do Radar (`/manual`): em dia no mesmo PR
+
+Todo PR que muda o que o usuário vê (tela, componente, editor, skin) atualiza o capítulo em `src/lib/manual/textos/` **e** acrescenta uma entrada no topo de `mudancas.ts`, no mesmo PR.
+
+- Escreva para quem usa: o que muda no trabalho da pessoa, com o nome exato do botão. Frase curta.
+- O repositório é público: nada de segredo, nome de variável, cliente, telefone ou estratégia de venda. O que é particular vai em "Combinados da equipe", na própria tela.
+- Templates, personalidades, seções, abas, limites e itens do menu **não se escrevem à mão**: saem do código.
+- **Medição**: `node scripts/manual-em-dia.mjs` (roda em todo PR) e o teste em `src/lib/manual/__tests__/`. Mudança que ninguém percebe passa com a linha `Manual: nada muda para quem usa` numa mensagem de commit.

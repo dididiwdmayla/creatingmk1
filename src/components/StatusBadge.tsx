@@ -1,4 +1,4 @@
-import type { LeadStatus } from "@/lib/leads/types";
+import { LEAD_STATUSES, ROTULO_STATUS, type LeadStatus } from "@/lib/leads/types";
 
 /**
  * Status do lead é ordinal (posição no funil), não identidade — por isso um
@@ -10,28 +10,24 @@ import type { LeadStatus } from "@/lib/leads/types";
  */
 const STYLES: Record<
   LeadStatus,
-  { label: string; className: string; shape: string; mark: string }
+  { className: string; shape: string; mark: string }
 > = {
   novo: {
-    label: "Novo",
     className: "bg-status-novo text-white",
     shape: "rounded-[3px]",
     mark: "○",
   },
   contactado: {
-    label: "Contactado",
     className: "bg-status-contactado text-white",
     shape: "rounded-[3px]",
     mark: "◐",
   },
   respondeu: {
-    label: "Respondeu",
     className: "bg-status-respondeu text-black",
     shape: "rounded-full",
     mark: "◑",
   },
   fechado: {
-    label: "Fechado",
     className: "bg-status-fechado text-black",
     shape: "rounded-full",
     mark: "●",
@@ -39,15 +35,14 @@ const STYLES: Record<
 };
 
 /**
- * Três tamanhos, um significado. Nas densidades altas da grade não cabe
- * "CONTACTADO" escrito ao lado do nome — mas encolher NÃO pode virar "só a
- * cor decide", que é a regra que este componente existe para segurar. Por
- * isso o que sai é o texto VISÍVEL, nunca os outros dois canais: o glifo de
+ * Quatro tamanhos, um significado. `curto` é o status por extenso em letra
+ * miúda, para as colunas estreitas: quem abre a lista precisa LER quem já foi
+ * contatado. `ponto` só sobra onde a palavra não cabe (4 colunas no celular),
+ * e lá a lista mostra a `LegendaStatus` em cima. Em todos, o glifo de
  * progresso (○◐◑●) e a forma (quadrada no começo do funil, pill no fim)
- * continuam nos três, e o rótulo por extenso segue legível por leitor de
- * tela e por `title`.
+ * continuam, porque cor sozinha não decide nada.
  */
-export type VarianteStatus = "completo" | "glifo" | "ponto";
+export type VarianteStatus = "completo" | "curto" | "ponto";
 
 export function StatusBadge({
   status,
@@ -56,14 +51,19 @@ export function StatusBadge({
   status: LeadStatus;
   variante?: VarianteStatus;
 }) {
-  const { label, className, shape, mark } = STYLES[status];
+  const { className, shape, mark } = STYLES[status];
+  const label = ROTULO_STATUS[status];
 
-  if (variante === "completo") {
+  if (variante !== "ponto") {
+    const tamanho =
+      variante === "curto"
+        ? "gap-0.5 whitespace-nowrap px-1 py-0.5 text-[10px] leading-none"
+        : "gap-1 px-2 py-0.5 text-xs uppercase tracking-wide";
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${shape} ${className}`}
+        className={`inline-flex shrink-0 items-center font-semibold ${tamanho} ${shape} ${className}`}
       >
-        <span aria-hidden className="text-[0.65rem] leading-none">
+        <span aria-hidden className={variante === "curto" ? "text-[8px]" : "text-[0.65rem] leading-none"}>
           {mark}
         </span>
         {label}
@@ -74,14 +74,38 @@ export function StatusBadge({
   // Caixa com altura e largura EXPLÍCITAS: o glifo sozinho não dá corpo ao
   // elemento, e um selo de caixa zerada some da tela sem quebrar nada (ver
   // [data-ponto-busca] e o portão de --so=listas).
-  const caixa = variante === "ponto" ? "h-3.5 w-3.5 text-[7px]" : "h-5 w-5 text-[10px]";
   return (
     <span
       title={label}
-      className={`inline-flex shrink-0 items-center justify-center leading-none ${caixa} ${shape} ${className}`}
+      className={`inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[7px] leading-none ${shape} ${className}`}
     >
       <span aria-hidden>{mark}</span>
       <span className="sr-only">{label}</span>
     </span>
+  );
+}
+
+/** O que cada símbolo quer dizer, para a lista em que o status não cabe escrito. */
+export function LegendaStatus({ className = "" }: { className?: string }) {
+  return (
+    <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary ${className}`}>
+      {LEAD_STATUSES.map((status) => (
+        <span key={status} className="inline-flex items-center gap-1">
+          <span aria-hidden className="inline-flex">
+            <StatusBadge status={status} variante="ponto" />
+          </span>
+          {ROTULO_STATUS[status]}
+        </span>
+      ))}
+      <span className="inline-flex items-center gap-1">
+        <span
+          aria-hidden
+          className="flex h-3.5 w-3.5 items-center justify-center rounded-[3px] bg-warning text-[9px] font-bold leading-none text-black"
+        >
+          A
+        </span>
+        Inicial de quem já contatou
+      </span>
+    </p>
   );
 }

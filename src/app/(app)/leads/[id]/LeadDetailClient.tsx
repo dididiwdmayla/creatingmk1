@@ -310,7 +310,7 @@ export function LeadDetailClient({ id }: { id: string }) {
             `Reseta em ${formatDateTime(error.extra.resetaEm as string)}.`,
         );
       } else if (error instanceof ApiError && error.code === "places_error") {
-        setEnrichErro(`Erro do Google: ${error.extra.detail ?? error.message}`);
+        setEnrichErro(error.message);
       } else {
         setEnrichErro(error instanceof ApiError ? error.message : "Falha ao enriquecer.");
       }

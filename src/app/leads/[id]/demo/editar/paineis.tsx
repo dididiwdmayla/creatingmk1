@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Reorder, useDragControls } from "motion/react";
-import { useRef, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, type ChangeEvent, type ReactNode } from "react";
 
 import { CorDoSite } from "@/components/demos/CorDoSite";
 import { amostraDaBarra, corDaBarraPaleta } from "@/lib/demos/barra/modos";
@@ -18,6 +18,7 @@ import { PainelLancheria } from "./PainelLancheria";
 import { CAMPOS_IDENTIDADE_DEMO } from "@/lib/demos/patch";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import { SKINS } from "@/lib/demos/registry";
+import { rotuloDoSlot } from "@/lib/demos/rotuloSlot";
 import { getVariante, temaCalibrado } from "@/lib/demos/variantes";
 import { ESPACAMENTO_HERO_LIMITES, TEMA_RAIOS, inkPara } from "@/lib/demos/tema";
 import { IDIOMAS_SUPORTADOS, PAISES_COM_IDIOMA, idiomaLabel } from "@/lib/idioma";
@@ -47,13 +48,6 @@ import type {
  * de dirty state, preview e persistência. Os ids `campo-{slot}` casam com
  * os data-demo-slot da skin: clicar no preview foca o campo daqui.
  */
-
-/**
- * Abas do painel do editor. `capturas` só existe na demo AVULSA: a de
- * lead já tem a seção de capturas na ficha, que é de onde o operador
- * trabalha; a avulsa não tem ficha, e o editor é o único lugar dela.
- */
-export type Aba = "conteudo" | "imagens" | "tema" | "estrutura" | "simulacao" | "capturas";
 
 type Atualizar = (fn: (atual: DemoData) => DemoData) => void;
 
@@ -527,11 +521,6 @@ export function PainelConteudo({
 }
 
 /* ── Imagens ──────────────────────────────────────────────────── */
-
-function rotuloDoSlot(slot: string): string {
-  const texto = slot.replace(/-/g, " ");
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 
 function LinhaImagem({
   slot,
@@ -1988,8 +1977,16 @@ function BotaoAnimacaoSecao({
   );
 }
 
+/** −1 sobe, 1 desce. */
+type Passo = -1 | 1;
+const PASSOS: Array<{ passo: Passo; verbo: string; seta: string }> = [
+  { passo: -1, verbo: "Subir", seta: "↑" },
+  { passo: 1, verbo: "Descer", seta: "↓" },
+];
+
 /**
- * Uma linha arrastável da aba Estrutura. O drag só inicia pelo handle ⠿
+ * Uma linha arrastável da aba Estrutura, também com botões de subir e descer:
+ * a alça só existe para quem arrasta. O drag só inicia pelo handle ⠿
  * (dragListener=false + dragControls.start no pointerdown do handle) —
  * o corpo do item continua tocável normalmente (abrir/ocultar, alinhar)
  * e, fora do handle, o toque rola a lista em vez de arrastar.
@@ -2002,6 +1999,9 @@ function ItemEstrutura({
   entrada,
   animada,
   temAnimacao,
+  posicao,
+  total,
+  onMover,
   onOcultar,
   onAlinhar,
   onEntrada,
@@ -2019,12 +2019,17 @@ function ItemEstrutura({
   animada: boolean;
   /** A skin implementa animação por seção? (SkinDefinition.animacaoPorSecao) */
   temAnimacao: boolean;
+  /** Lugar na ordem, a partir de 1. */
+  posicao: number;
+  total: number;
+  onMover: (passo: Passo) => void;
   onOcultar: () => void;
   onAlinhar: (opcao: Alinhamento) => void;
   onEntrada: (opcao: AnimacaoEntrada | undefined) => void;
   onAnimacao: () => void;
 }) {
   const controls = useDragControls();
+  const onde = `(posição ${posicao} de ${total})`;
 
   return (
     <Reorder.Item
@@ -2044,11 +2049,23 @@ function ItemEstrutura({
         <span className={`text-sm ${oculta ? "text-ink-muted line-through" : "text-foreground"}`}>
           {def.nome}
         </span>
-        <button
-          type="button"
-          onClick={onOcultar}
-          className="ml-auto text-xs text-accent hover:underline"
-        >
+        {PASSOS.map(({ passo, verbo, seta }) => (
+          <button
+            key={passo}
+            type="button"
+            data-mover={`${id}:${passo}`}
+            onClick={() => onMover(passo)}
+            disabled={passo === -1 ? posicao === 1 : posicao === total}
+            aria-label={`${verbo} ${def.nome} ${onde}`}
+            title={verbo}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded border border-line text-sm text-foreground hover:border-accent disabled:opacity-30 disabled:hover:border-line ${
+              passo === -1 ? "ml-auto" : ""
+            }`}
+          >
+            <span aria-hidden>{seta}</span>
+          </button>
+        ))}
+        <button type="button" onClick={onOcultar} className="text-xs text-accent hover:underline">
           {oculta ? "Exibir" : "Ocultar"}
         </button>
       </div>
@@ -2133,6 +2150,29 @@ export function PainelEstrutura({
     naoFixas.some((def) => def.id === id),
   );
 
+  // Reordenar move o nó no DOM, e o navegador tira o foco dele. Quem mexe pelo
+  // teclado (ou por leitor de tela) continua no botão que apertou; na ponta,
+  // onde ele desliga, no outro.
+  const listaRef = useRef<HTMLDivElement>(null);
+  const focoRef = useRef<{ id: string; passo: Passo } | null>(null);
+  useEffect(() => {
+    const foco = focoRef.current;
+    if (!foco) return;
+    focoRef.current = null;
+    const botao = (passo: number) =>
+      listaRef.current?.querySelector<HTMLButtonElement>(`[data-mover="${foco.id}:${passo}"]`);
+    const apertado = botao(foco.passo);
+    (apertado?.disabled ? botao(-foco.passo) : apertado)?.focus();
+  });
+
+  function mover(id: string, passo: Passo) {
+    const de = ordem.indexOf(id);
+    const nova = [...ordem];
+    [nova[de], nova[de + passo]] = [nova[de + passo], nova[de]];
+    focoRef.current = { id, passo };
+    atualizar((d) => ({ ...d, ordemSecoes: nova }));
+  }
+
   const setSecao = (id: string, patch: Partial<DemoData["secoes"][string]>) =>
     atualizar((d) => ({
       ...d,
@@ -2140,9 +2180,9 @@ export function PainelEstrutura({
     }));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={listaRef} className="flex flex-col gap-3">
       <p className="text-[11px] text-ink-muted">
-        Arraste para reordenar. Seções ocultas continuam editáveis e podem voltar quando
+        Arraste pela alça ou use as setas para reordenar. Seções ocultas continuam editáveis e podem voltar quando
         quiser.{" "}
         {skin.animacaoPorSecao !== false &&
           "Desligar a animação de uma seção tira a entrada no scroll e apaga o efeito de fundo (com transição suave) enquanto ela estiver na tela. "}
@@ -2165,7 +2205,7 @@ export function PainelEstrutura({
           <span className="block text-[11px] text-ink-muted">
             Fica no canto da tela o tempo todo.
             {!dados.whatsapp &&
-              " Esta demo está sem número: o WhatsApp abre com a mensagem pronta, sem destinatário. O número se preenche em Textos."}
+              " Esta demo está sem número: o WhatsApp abre com a mensagem pronta, sem destinatário. O número se preenche na aba Conteúdo."}
           </span>
         </span>
       </label>
@@ -2198,7 +2238,7 @@ export function PainelEstrutura({
         onReorder={(nova: string[]) => atualizar((d) => ({ ...d, ordemSecoes: nova }))}
         className="flex flex-col gap-2"
       >
-        {ordem.map((id) => {
+        {ordem.map((id, i) => {
           const def = naoFixas.find((s) => s.id === id);
           if (!def) return null;
           const secao = dados.secoes[id];
@@ -2214,6 +2254,9 @@ export function PainelEstrutura({
               entrada={secao?.animacaoEntrada}
               animada={secaoAnimada(dados, id)}
               temAnimacao={skin.animacaoPorSecao !== false}
+              posicao={i + 1}
+              total={ordem.length}
+              onMover={(passo) => mover(id, passo)}
               onOcultar={() => setSecao(id, { oculta: oculta ? undefined : true })}
               onAlinhar={(opcao) => setSecao(id, { alinhamento: opcao })}
               onEntrada={(opcao) => setSecao(id, { animacaoEntrada: opcao })}

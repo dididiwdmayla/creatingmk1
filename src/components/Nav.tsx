@@ -5,18 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api-client";
+import { MENU } from "@/lib/menu";
 import { TemaSeletor } from "./TemaSeletor";
-
-const TABS = [
-  { href: "/hoje", label: "Hoje" },
-  { href: "/mundo", label: "Mundo" },
-  { href: "/", label: "Painel" },
-  { href: "/leads", label: "Leads" },
-  { href: "/buscas", label: "Buscas" },
-  { href: "/demos", label: "Demos" },
-  { href: "/mensagens", label: "Chat" },
-  { href: "/config", label: "Config" },
-] as const;
 
 /** Cadência do polling do badge de não-lidas (leve, sem websocket). */
 const NAO_LIDAS_POLL_MS = 30_000;
@@ -26,8 +16,12 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Nav() {
+/** `novidadesManual` vem do servidor: a contagem já está no primeiro desenho. */
+export function Nav({ novidadesManual = 0 }: { novidadesManual?: number }) {
   const pathname = usePathname();
+  // Abrir o manual é ler o que mudou: a contagem some dali em diante.
+  const [manualAberto, setManualAberto] = useState(false);
+  if (pathname === "/manual" && !manualAberto) setManualAberto(true);
   const [signingOut, setSigningOut] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
 
@@ -80,6 +74,26 @@ export function Nav() {
           </span>
         </span>
         <span className="flex items-center gap-4">
+          {MENU.filter((item) => item.lugar === "topo").map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              className={`flex min-h-11 items-center gap-1.5 text-xs font-medium ${
+                isActive(pathname, item.href) ? "text-accent" : "text-ink-secondary hover:text-foreground"
+              }`}
+            >
+              {item.label}
+              {novidadesManual > 0 && !manualAberto && (
+                <span
+                  aria-label={`${novidadesManual} ${novidadesManual === 1 ? "novidade" : "novidades"}`}
+                  className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-accent-ink"
+                >
+                  {novidadesManual}
+                </span>
+              )}
+            </Link>
+          ))}
           <TemaSeletor />
           <button
             type="button"
@@ -94,7 +108,7 @@ export function Nav() {
 
       <nav className="cromo-linha cromo-linha-cima fixed inset-x-0 bottom-0 z-10 bg-surface pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex h-14 max-w-lg">
-          {TABS.map((tab) => {
+          {MENU.filter((item) => item.lugar === "barra").map((tab) => {
             const active = isActive(pathname, tab.href);
             return (
               <Link

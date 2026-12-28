@@ -91,7 +91,7 @@ export function MetaFaixa({ inicial = null }: { inicial?: MetaProprioResponse | 
 
   if (estado.minimizada) {
     return (
-      <div className="cromo-linha cromo-linha-baixo sticky top-0 z-20 bg-surface px-4 py-1.5">
+      <div data-meta-faixa="minimizada" className="cromo-linha cromo-linha-baixo sticky top-0 z-20 flex h-8 shrink-0 items-center bg-surface px-4">
         <button
           type="button"
           onClick={alternarMinimizada}
@@ -122,7 +122,7 @@ export function MetaFaixa({ inicial = null }: { inicial?: MetaProprioResponse | 
   }
 
   return (
-    <div className="cromo-linha cromo-linha-baixo sticky top-0 z-20 bg-surface px-4 py-2">
+    <div data-meta-faixa="aberta" className="cromo-linha cromo-linha-baixo sticky top-0 z-20 flex h-11 shrink-0 items-center bg-surface px-4">
       <div className="mx-auto flex w-full max-w-lg items-center gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           {dia.meta !== undefined && <MiniBarra label="hoje" usado={dia.usado} meta={dia.meta} />}

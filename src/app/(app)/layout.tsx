@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 
 import type { MetaProprioResponse } from "@/lib/api-client";
 import { getDb } from "@/lib/firebase/admin";
+import { novidadesDesde } from "@/lib/manual/novidades";
 import { getProgressoMetaUsuario, usuarioDaRequest } from "@/lib/usuarios";
 import { BalaoFila } from "@/components/BalaoFila";
 import { MetaFaixa } from "@/components/MetaFaixa";
@@ -29,6 +30,7 @@ import { PageTransition } from "@/components/PageTransition";
 async function estadoInicial(): Promise<{
   meta: MetaProprioResponse | null;
   admin: boolean;
+  novidadesManual: number;
 }> {
   const jar = await cookies();
   const cookieHeader = jar
@@ -38,20 +40,21 @@ async function estadoInicial(): Promise<{
   const req = new Request("http://localhost/", { headers: { cookie: cookieHeader } });
   const db = getDb();
   const usuario = await usuarioDaRequest(db, req);
-  if (!usuario) return { meta: null, admin: false };
+  if (!usuario) return { meta: null, admin: false, novidadesManual: 0 };
   const progresso = await getProgressoMetaUsuario(db, usuario.id, usuario.metas);
   return {
     meta: { ...progresso, minimizada: usuario.metaFaixaMinimizada ?? false },
     admin: usuario.papel === "admin",
+    novidadesManual: novidadesDesde(usuario.manualVistoAte).size,
   };
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { meta, admin } = await estadoInicial();
+  const { meta, admin, novidadesManual } = await estadoInicial();
   return (
     <div className="flex flex-1 flex-col">
       <MetaFaixa inicial={meta} />
-      <Nav />
+      <Nav novidadesManual={novidadesManual} />
       {/*
         A GOTEIRA DA DIREITA, e por que ela existe.
 

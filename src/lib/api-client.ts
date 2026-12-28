@@ -14,7 +14,7 @@ import type { Busca } from "@/lib/buscas/types";
 import type { AppConfig } from "@/lib/config";
 import type { ContextoComercial } from "@/lib/contextoComercial";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
-import type { ImportacaoMaps } from "@/lib/demos/avulsas/googleMaps";
+import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
 import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
@@ -48,7 +48,13 @@ import type { RevisaoSemVestigio } from "@/lib/leads/semVestigio";
 import type { JanelasContatoConfig } from "@/lib/leads/janelaContato";
 import type { PenetracaoSite } from "@/lib/leads/penetracao";
 import type { Metrics, MetricsUsuario } from "@/lib/leads/metrics";
-import type { ConversaResumo, Mensagem } from "@/lib/mensagens/types";
+import type {
+  ConversaResumo,
+  Mensagem,
+  MensagemEquipe,
+  ParticipanteEquipe,
+  ResumoEquipe,
+} from "@/lib/mensagens/types";
 import type { RegiaoIndice } from "@/lib/regioes";
 import type { TemaApp } from "@/lib/tema";
 import type { ProgressoMetas } from "@/lib/usuarios/metas";
@@ -408,7 +414,17 @@ export type MetaProprioResponse = ProgressoMetas & { minimizada: boolean };
 export interface MensagensResumoResponse {
   usuarios: Array<{ id: string; nome: string; ativo: boolean }>;
   conversas: ConversaResumo[];
+  equipe: ResumoEquipe;
   totalNaoLidas: number;
+}
+
+/** A conversa da equipe aberta. */
+export interface ConversaEquipeResponse {
+  participa: boolean;
+  /** `null` = nada novo desde a última que a tela já tem. */
+  mensagens: MensagemEquipe[] | null;
+  participantes: ParticipanteEquipe[];
+  nomes: Record<string, string>;
 }
 
 /** Resposta do disparo (individual ou em lote) — ver lib/demos/capturas/enfileirar.ts. */
@@ -1035,6 +1051,26 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ paraUserId, texto }),
     }),
+  salvarCombinados: (texto: string) =>
+    request<{ texto: string }>("/api/manual/combinados", {
+      method: "PUT",
+      body: JSON.stringify({ texto }),
+    }),
+  marcarManualLido: () => request<{ ok: true }>("/api/manual/visita", { method: "POST" }),
+  conversaEquipe: (desde?: string) =>
+    request<ConversaEquipeResponse>(
+      `/api/mensagens/equipe${desde ? `?desde=${encodeURIComponent(desde)}` : ""}`,
+    ),
+  enviarParaEquipe: (texto: string) =>
+    request<{ mensagem: MensagemEquipe }>("/api/mensagens/equipe", {
+      method: "POST",
+      body: JSON.stringify({ texto }),
+    }),
+  definirParticipanteEquipe: (userId: string, participa: boolean) =>
+    request<{ participantes: ParticipanteEquipe[] }>("/api/mensagens/equipe", {
+      method: "PATCH",
+      body: JSON.stringify({ userId, participa }),
+    }),
   mensagensNaoLidas: () => request<{ total: number }>("/api/mensagens/nao-lidas"),
 
   iaStatus: () => request<{ disponivel: boolean; modelo: string }>("/api/ia"),
@@ -1077,13 +1113,11 @@ export const api = {
       sku: "textSearchEnterprise";
       custo: { usd: number; brl: number };
     }>("/api/demos-avulsas/importar-maps"),
-  importarDemoAvulsaMaps: (link: string) =>
-    request<{
-      identidade: ImportacaoMaps;
-      leadExistente: { id: string } | null;
-    }>("/api/demos-avulsas/importar-maps", {
+  /** `link` também aceita nome e cidade. `forcar`: busca no Google mesmo já sendo lead. */
+  importarDemoAvulsaMaps: (link: string, forcar = false) =>
+    request<ResultadoImportacao>("/api/demos-avulsas/importar-maps", {
       method: "POST",
-      body: JSON.stringify({ link }),
+      body: JSON.stringify({ link, ...(forcar && { forcar }) }),
     }),
   getDemoAvulsa: (id: string) => request<{ avulsa: DemoAvulsa }>(`/api/demos-avulsas/${id}`),
   criarDemoAvulsa: (corpo: {

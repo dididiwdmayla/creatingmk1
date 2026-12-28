@@ -47,6 +47,18 @@ export function formatDateShortSP(iso: string): string {
   return Number.isNaN(data.getTime()) ? "—" : DATA_CURTA_SP.format(data);
 }
 
+const HORA_SP = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** "14:32", no fuso de São Paulo (par de `formatDateShortSP`). */
+export function formatHoraSP(iso: string): string {
+  const data = new Date(iso);
+  return Number.isNaN(data.getTime()) ? "—" : HORA_SP.format(data);
+}
+
 /** "45s" / "2min" / "2min 30s" — duração de uma visita à demo. */
 export function formatDuracao(segundos: number): string {
   if (segundos < 60) return `${segundos}s`;

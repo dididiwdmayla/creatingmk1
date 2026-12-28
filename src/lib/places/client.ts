@@ -296,7 +296,9 @@ export async function searchText(
     if (!res.ok) {
       const detail = await errorDetail(res);
       if (paginas === 0) throw new PlacesError(res.status, detail);
-      aviso = `Google falhou na página ${paginas + 1}: ${detail.slice(0, 200)}`;
+      // O texto cru do Google fica no log: o aviso vai para a tela.
+      console.error("[radar] erro do Google:", res.status, detail);
+      aviso = `o Google falhou na página ${paginas + 1}`;
       break;
     }
 

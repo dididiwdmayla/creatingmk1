@@ -48,6 +48,16 @@ async function listDoUsuario(db: AppDb, userId: string): Promise<Mensagem[]> {
   return mensagens.sort((a, b) => a.criadaEm.localeCompare(b.criadaEm));
 }
 
+/** O texto como vai para o banco, ou o erro que diz por que não serve. */
+export function validarTexto(texto: string): string {
+  const limpo = texto.trim();
+  if (!limpo) throw new ValidationError(["texto deve ser string não vazia"]);
+  if (limpo.length > MENSAGEM_TEXTO_MAX) {
+    throw new ValidationError([`texto deve ter no máximo ${MENSAGEM_TEXTO_MAX} caracteres`]);
+  }
+  return limpo;
+}
+
 /**
  * Envia texto simples de `deUserId` para `paraUserId`. Validação de
  * destinatário existente/diferente do remetente é da rota (que conhece
@@ -60,17 +70,11 @@ export async function enviarMensagem(
   texto: string,
   now: Date = new Date(),
 ): Promise<Mensagem> {
-  const limpo = texto.trim();
-  if (!limpo) throw new ValidationError(["texto deve ser string não vazia"]);
-  if (limpo.length > MENSAGEM_TEXTO_MAX) {
-    throw new ValidationError([`texto deve ter no máximo ${MENSAGEM_TEXTO_MAX} caracteres`]);
-  }
-
   const mensagem: Mensagem = {
     id: crypto.randomUUID(),
     deUserId,
     paraUserId,
-    texto: limpo,
+    texto: validarTexto(texto),
     criadaEm: now.toISOString(),
   };
   const { id, ...doc } = mensagem;

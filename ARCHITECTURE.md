@@ -2403,6 +2403,8 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Botão de WhatsApp** (aba Estrutura, `components/demos/BotaoWhatsapp.tsx`): toda demo mostra um botão fixo no canto, montado por `PaginaDemo` por cima da skin, e não por ela. Esconder grava `tema.botaoWhatsapp: false`; ausente é mostrar. Sem número, abre o WhatsApp com a mensagem pronta e sem destinatário, e o editor avisa. `multimarcas-vortice` tem o dela e obedece à mesma chave; skin de pedido, com barra fixa embaixo e "+" na ponta de cada item, entra em `ALTURA_DA_BARRA`: ali o botão sobe, vai para a esquerda e é só o ícone. Nas capturas ele segue a regra dos fixos (`capturas/dom.mjs`): fica na primeira tela.
 - **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação. Cada recurso é um cartão que diz o que é e quando mostrar; as opções dele só aparecem ligado, e ligar ou desligar leva junto o que depende dele. Três jeitos prontos no alto, e o que os botões do site abrem. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
+- **Estado de salvar** (`EstadoSalvar.tsx`): uma faixa sob o cabeçalho, em qualquer largura, com um texto por vez e `role="status"`: "Alterações não salvas" → "Salvando…" → "Publicado às 14:32", ou "Não salvou. <motivo>" em vermelho com "Tentar de novo". Reaberto, mostra "Publicado em 28/12 às 14:32"; sem demo salva, "Ainda não publicada". A hora é o `demo.atualizadoEm` que o servidor devolveu, no fuso de São Paulo. Toda edição passa por `marcarEdicao`, que apaga o erro e conta: o que se edita durante o "Salvando…" continua não salvo. Erro de excluir, copiar link e trocar país não fala da demo estar salva e aparece no rodapé do painel. A altura é fixa: erro comprido cresce por cima da prévia.
+- **Subir e descer seção** (aba Estrutura): dois botões por seção, com a posição no nome acessível ("Subir Serviços (posição 3 de 7)"), ao lado da alça de arrastar. O foco volta para o botão apertado depois da troca; na ponta, vai para o outro.
 - **Mobile**: o painel vira um drawer inferior (72dvh) com botão flutuante "Editar"; as mesmas abas funcionam por toque. Na aba Estrutura, o `Reorder.Item` usa `dragListener={false}` + `dragControls` — o drag só inicia pelo handle dedicado (ícone ⠿, `touch-action: none`); o resto do item não tem listener de drag nenhum, então o toque rola a lista normalmente (scroll do painel) em vez de competir com o gesto de arrastar.
 
 ### Advocacia Acervo (`advocacia-acervo`) — primeira skin do nicho `advocacia`
@@ -2934,23 +2936,39 @@ componente compartilhado; duas cópias divergiriam no primeiro efeito novo
 que entrasse no registro) e os campos de identidade digitados à mão. Só o
 nome é obrigatório. Criar leva direto ao editor.
 
-O diálogo também aceita um link curto `maps.app.goo.gl`. Nada acontece ao
-colar: o usuário vê primeiro **1 chamada** e o custo incremental real e
-aciona explicitamente “Buscar detalhes”. O servidor expande os redirects
-HTTP (gratuitos, sem SKU), extrai nome/coordenadas da URL final e faz uma
-única `places:searchText`, `pageSize: 1`, com o SKU
-`textSearchEnterprise`. O mask Enterprise traz nome, endereço/componentes,
-telefone, site e `regularOpeningHours` na mesma resposta; portanto são
-**1× textSearchEnterprise, 0× geocoding, 0× detailsEnterprise e 0×
-detailsProHours**. `reserveQuota` ocorre antes do request pago e usa a cota
-individual de enriquecimentos. Fotos não entram no mask.
+O campo **"Link do Google Maps ou nome e cidade"** preenche o formulário. Nada
+acontece ao colar: a pessoa vê **1 chamada** e o custo incremental real, e aciona
+"Buscar detalhes". A ordem dentro do servidor é o que protege a cota:
 
-O resultado apenas preenche o formulário local — inclusive Instagram quando
-`websiteUri` aponta para o Instagram — e continua editável; a demo só é
-gravada pelo botão normal de criação. O `placeId` é consultado diretamente em
-`/leads/{placeId}` para exibir um aviso com link para a ficha, sem impedir a
-criação. Link inválido, zero resultados, erro do Google ou cota esgotada
-deixam todos os campos manuais e o botão de criação funcionando.
+1. **Ler a entrada** (`avulsas/linkMaps.ts`, grátis). Link: hosts em lista
+   fechada (`google.<país>`, com `www.` ou `maps.`, mais `maps.app.goo.gl`,
+   `goo.gl`, `g.co` e `share.google`), só https, conferidos **a cada
+   redirecionamento**. `google.com/share.google?q=<código>` é degrau, não nome.
+   A posição do comércio (`!3d<lat>!4d<lng>`) vence o centro do mapa
+   (`@lat,lng`). O que não é link vira busca por texto.
+2. **Procurar na base** (`avulsas/jaExiste.ts`, grátis): nome sem acento e sem
+   caixa, mais a distância quando há posição (300 m do comércio, 5 km do centro
+   do mapa) ou a cidade quando ela veio escrita. Achou: responde com os dados do
+   lead, **sem reservar cota**, e a tela diz "Já é lead · Contactado · fulano
+   contatou em 12/12", com "Abrir ficha" e "Buscar no Google mesmo assim"
+   (`forcar: true`).
+3. **Reservar e chamar** (`avulsas/googleMaps.ts`): uma `places:searchText`,
+   `pageSize: 1`, SKU `textSearchEnterprise`, na cota individual de
+   enriquecimentos. **0× geocoding, 0× detailsEnterprise, 0× detailsProHours.**
+   Fotos não entram no mask. `locationBias` é `{ circle: … }`: o `circle` solto
+   na raiz do corpo é campo desconhecido, e o Google recusa a chamada inteira
+   (foi o que derrubou todo link com posição). Os testes da rota conferem o
+   corpo enviado por inteiro, por formato de link.
+4. **Conferir**: resultado longe da posição, ou com metade das palavras do nome
+   ou menos em comum, preenche mesmo assim com `conferir: true`. Lead
+   reconhecido só agora, pelo Place ID, dá o mesmo aviso do passo 2.
+
+Demo avulsa com o mesmo nome também é avisada, com quem criou e quando; não
+impede nada. O resultado só preenche o formulário local, que segue editável; a
+demo é gravada pelo botão de criação. Entrada que não serve é **400
+`entrada_invalida`**, com o que fazer; comércio não encontrado é 404. A resposta
+crua do Google fica no log do servidor em **todas** as rotas (`lib/http.ts`): o
+502 `places_error` leva `googleStatus` e uma frase, sem `detail`.
 
 Em `/demos`, as duas famílias entram unificadas em `ItemDemo`: mesmo card,
 mesma prontidão, mesmo link — `origem` decide só o **selo "avulsa"**, os
@@ -3236,8 +3254,31 @@ Chat interno de texto simples entre os usuários do time (coleção `/mensagens`
 - **Polling leve, sem websocket** (escala de 3 usuários): conversa aberta a cada 5s, lista de conversas a cada 10s, badge do menu a cada 30s (+ refetch ao trocar de rota). O `GET ?com=` já marca as recebidas como lidas — manter a conversa aberta é "ler".
 - **Página `/mensagens`** (route group `(app)`, protegida por sessão como tudo): lista de conversas (um card por colega, com última mensagem, horário e badge de não-lidas; usuário desativado aparece marcado, histórico preservado) e a conversa aberta (bolhas minhas/dele, carimbo "lida" nas minhas já vistas). Envio otimista simples: o POST devolve a mensagem e ela entra na lista local.
 - **Badge no menu**: a Nav ganhou a aba "Chat" (`/mensagens`) com contador de não-lidas via `GET /api/mensagens/nao-lidas` (resposta mínima `{ total }`).
-- **Layout da conversa aberta, estilo WhatsApp — sem `position:fixed`**: o header e a barra inferior do app (`Nav.tsx`, ambos com altura fechada `h-14`, expostas como `--app-header-h`/`--app-nav-h` em `globals.css`) continuam visíveis e intocados; o bloco da conversa só ocupa, dentro do `<main>` do `AppLayout`, a altura exata que sobra entre os dois — `calc(100dvh - var(--app-header-h) - var(--app-nav-h) - env(safe-area-inset-bottom))` (viewport **dinâmica**, nunca `100vh`, que em mobile inclui a barra de endereço e sub/superestima o espaço real). Margens negativas cancelam o padding do `<main>` (`px-4 pt-4 pb-20`) pra esse cálculo não ficar com padding contado duas vezes — era exatamente esse descompasso que colapsava a área de mensagens a zero de altura. Dentro do bloco: mini-header da conversa (`shrink-0`) → lista de mensagens (`flex-1 overflow-y-auto`, `justify-end` — histórico curto fica ancorado embaixo, histórico longo estoura o topo e scrolla) → formulário de envio (`shrink-0`, **fluxo normal, não fixed**: sendo o último item de uma coluna de altura fechada, ele naturalmente encosta no fim do bloco, que é o topo da nav). `scrollIntoView` no fim da lista roda sempre que o número de mensagens cresce (abrir a conversa ou enviar), sem forçar o scroll durante o polling se nada mudou (não atrapalha quem rolou pra ler o histórico).
+- **Layout da conversa aberta, estilo WhatsApp — sem `position:fixed`**: o header e a barra inferior do app (`Nav.tsx`, ambos com altura fechada `h-14`, expostas como `--app-header-h`/`--app-nav-h` em `globals.css`) continuam visíveis e intocados; o bloco da conversa só ocupa, dentro do `<main>` do `AppLayout`, a altura exata que sobra entre os dois — `calc(100dvh - var(--app-header-h) - var(--app-nav-h) - env(safe-area-inset-bottom))` (viewport **dinâmica**, nunca `100vh`, que em mobile inclui a barra de endereço e sub/superestima o espaço real). Margens negativas cancelam o padding do `<main>` (`px-4 pt-4 pb-20`) pra esse cálculo não ficar com padding contado duas vezes — era exatamente esse descompasso que colapsava a área de mensagens a zero de altura. Dentro do bloco: mini-header da conversa (`shrink-0`) → lista de mensagens (`flex-1 overflow-y-auto`, com `mt-auto` na lista de dentro — histórico curto fica ancorado embaixo, histórico longo rola; `justify-end` na caixa deixaria o que passa do topo fora do alcance da rolagem) → formulário de envio (`shrink-0`, **fluxo normal, não fixed**: sendo o último item de uma coluna de altura fechada, ele naturalmente encosta no fim do bloco, que é o topo da nav). `scrollIntoView` no fim da lista roda sempre que o número de mensagens cresce (abrir a conversa ou enviar), sem forçar o scroll durante o polling se nada mudou (não atrapalha quem rolou pra ler o histórico).
 - **Teclado mobile**: `viewport.interactiveWidget = "resizes-content"` (`app/layout.tsx`) faz o navegador **encolher de verdade** a viewport dinâmica quando o teclado abre — como o bloco da conversa é dimensionado via `dvh` e vive em fluxo normal (não `fixed`), o encolhimento reflui pra cá sozinho: o input continua colado no fim da coluna, agora mais curta, sem cobrir as últimas mensagens. `viewport.viewportFit = "cover"` dá efeito real ao `env(safe-area-inset-*)` já usado em Nav/editor (sem isso os valores são sempre 0). Verificado com Playwright (viewport 390×844 → 390×400, simulando o resize real do teclado): input permanece dentro da viewport reduzida, última mensagem visível acima dele, nav inferior nunca coberta.
+
+### A conversa da equipe (`src/lib/mensagens/equipe.ts` + `/api/mensagens/equipe`)
+
+Fixa no topo de `/mensagens`, com todos os usuários ativos. Mora em coleções PRÓPRIAS: `/mensagensEquipe` (uma por mensagem) e `/equipe/conversa` (o estado). As de dois continuam em `/mensagens`, que nenhum código desta conversa lê: a privacidade dos dois não depende de filtro novo.
+
+- **Quem participa é "todo ativo, menos `fora`".** Usuário novo entra sem ninguém configurar. Só o admin tira e põe (`PATCH`), e não tira a si mesmo. Quem está fora recebe 403, não conta não lida e não vê nem que houve mensagem.
+- **O estado anda na transação de cada envio**: última mensagem, não lidas por pessoa e `fora`. O número do menu lê esse doc, não a conversa. `GET /api/mensagens/nao-lidas` soma as duas contagens.
+- **`GET ?desde=<id>`** responde `mensagens: null` quando nada mudou, sem ler a conversa: é o caso de quase toda consulta de 5 s. Mensagem que chega entre a leitura e o zeramento continua não lida.
+- **Links (`TextoComLinks`)**: endereço da própria origem, ou caminho solto de uma tela que existe (`/leads/abc`), vira `Link`. O texto é cortado, nunca interpretado como HTML; outro site e domínio parecido continuam texto. Vale nas duas conversas.
+- A casca visual (`Conversa.tsx`) é uma só; `ConversaEquipe` e `ConversaPrivada` só carregam e enviam.
+
+**Altura da conversa.** `Conversa.tsx` ocupa a tela menos `--app-meta-h`, `--app-header-h` e `--app-nav-h` (globals.css). A primeira é a faixa de metas, que só existe para quem tem meta: mudou a altura em `MetaFaixa.tsx`, mude a variável (`globals.janelas.test.ts` cobra).
+
+## O manual (`src/lib/manual` + `/manual`)
+
+Uma página para todo usuário logado, montada no servidor e toda aberta: o que mudou, combinados, mapa das telas, montar uma demo, templates, cotas e erros. `montarManual()` devolve **blocos** (`tipos.ts`); a página (`components/manual/Blocos.tsx`) e o texto do botão "Copiar manual inteiro" (`texto.ts`) saem dos mesmos blocos, então nenhum dos dois diz algo que o outro não diz.
+
+- **O que vem do código**: itens do menu (`lib/menu.ts`, a mesma lista que `Nav.tsx` desenha), abas do editor (`lib/demos/abasEditor.ts`, a mesma do editor), templates, personalidades, seções e campos de imagem (`SKINS`), tetos (`loadConfig().caps`) e o uso de quem está lendo (`getUsoUsuario`).
+- **O que é escrito à mão** mora em `textos/`: `telas.ts`, `editor.ts`, `passos.ts`, `erros.ts` e `mudancas.ts`. O repositório é público; o que é particular vai em "Combinados da equipe" (`/config/combinados`, `PUT /api/manual/combinados`, só admin). Vazio, o capítulo não existe, e só o admin vê o botão para escrever.
+- **Novidades**: `Usuario.manualVistoAte` guarda o id da entrada mais nova que a pessoa já viu. `novidadesDesde()` compara a posição na lista, não a data. O número sai do servidor no `AppLayout`; `POST /api/manual/visita` carimba depois de a página abrir, e não ao montá-la, porque o Next pode montar antes de alguém abrir.
+- **O item fica no topo** (`lugar: "topo"`): a barra de baixo já tem oito itens, e um nono deixaria 43 px para cada um em 390 px.
+- **Teste** (`__tests__/manual.test.ts`): reprova tela, item de menu, aba, painel da Config, skin ou código de erro sem verbete, botão citado que não existe nos arquivos de `fontes`, mensagem de erro que não existe no código, âncora repetida ou quebrada e nome de variável de ambiente no texto.
+- **`scripts/manual-em-dia.mjs`** (`.github/workflows/manual.yml`, em todo PR, sem segredos): falha se mudou tela, componente, editor ou skin e nada mudou em `textos/`. A linha `Manual: nada muda para quem usa` numa mensagem de commit dispensa.
 
 ## Operação diária — buscas recorrentes (cron) + fila do dia (/hoje)
 
@@ -4799,8 +4840,8 @@ continuar do tamanho de uma.
 |---|---|
 | 1 | o card inteiro de sempre (nome, endereço, site/tel, horário, `SeloContato`, notas, ações) |
 | 2 | sem endereço; a faixa de "já contatou" vira um **ponto** (texto inteiro no `title` e no leitor de tela); ficam nome, score, selo, site/tel e as cores das buscas |
-| 3 | nome truncado, selo de status e score |
-| 4 | cor da busca, nome curto e ponto de status |
+| 3 | nome truncado, status escrito e score |
+| 4 | cor da busca, nome curto e status: escrito do `sm` para cima, símbolo no celular com a `LegendaStatus` acima da lista |
 
 O que sai a cada degrau é sempre o que só interessa DEPOIS da escolha; o
 que fica é o que decide "abro esta ficha ou passo pra próxima".
@@ -4824,11 +4865,17 @@ que fica é o que decide "abro esta ficha ou passo pra próxima".
   como sempre foi — `▴` recolhe para a linha única, tocar na linha
   expande de volta, e nada disso é persistido (é gesto de leitura, não
   preferência).
-- **O selo de status encolhe sem virar "só a cor decide"**, que é a regra
-  que o `StatusBadge` existe para segurar. Nas três variantes
-  (`completo`/`glifo`/`ponto`) o que sai é o texto VISÍVEL: o glifo de
-  progresso (○◐◑●), a forma (quadrada no começo do funil, pill no fim) e
-  o rótulo por extenso (`title` + leitor de tela) continuam nas três.
+- **O status aparece ESCRITO onde cabe.** Quem abre a lista no computador (3 ou
+  4 colunas por padrão) precisa ler quem já foi contatado: a variante `curto` do
+  `StatusBadge` é a palavra em letra miúda. Só em 4 colunas no celular (~85px)
+  sobra o `ponto`, e lá a `LegendaStatus` diz o que cada símbolo é. O corte dos
+  dois é o mesmo, o `sm`. Em todas as variantes o glifo de progresso (○◐◑●) e a
+  forma continuam: cor sozinha não decide.
+- **Procurar pelo nome** fica no topo de `/leads`: filtra os leads já carregados
+  (`textoDeBusca`, sem acento e sem caixa), sem chamada nenhuma. Enquanto há
+  texto, o formulário de busca paga sai da frente, grupo com resultado aparece
+  aberto (sem mexer na dobra salva) e a contagem fica ao lado do campo. O texto
+  vai para `?q=` por `history.replaceState`, então a volta da ficha o recupera.
 - **O indicador de site/tel é glifo, não cor.** "Sem site" é o caso BOM
   aqui (lead quente), então cor sozinha inverteria a leitura de quem não
   distingue os matizes: quem carrega o estado é o `✓/✕/?`, com o `title`

@@ -6,8 +6,10 @@ import { handleRouteError, readJsonBody } from "@/lib/http";
 import {
   MENSAGEM_TEXTO_MAX,
   enviarMensagem,
+  estadoEquipe,
   listConversa,
   resumoConversas,
+  resumoDaEquipe,
 } from "@/lib/mensagens";
 import { getUsuario, listUsuarios, usuarioDaRequest } from "@/lib/usuarios";
 
@@ -18,7 +20,8 @@ import { getUsuario, listUsuarios, usuarioDaRequest } from "@/lib/usuarios";
  * entre os dois participantes (papel administra usuários, não lê chat).
  *
  * GET             → resumo: interlocutores possíveis (demais usuários),
- *                   última mensagem/não-lidas por conversa e o total.
+ *                   última mensagem/não-lidas por conversa, a linha da
+ *                   conversa da equipe e o total (as duas somadas).
  * GET ?com=<id>   → conversa completa com o usuário <id> (as duas
  *                   direções); marca as recebidas como lidas — abrir a
  *                   conversa (e o polling dela) é o que conta como "ler".
@@ -38,15 +41,20 @@ export async function GET(req: Request) {
 
     const todos = await listUsuarios(db);
     const outros = todos.filter((u) => u.id !== usuario.id);
-    const conversas = await resumoConversas(
-      db,
-      usuario.id,
-      outros.map((u) => u.id),
-    );
-    const totalNaoLidas = conversas.reduce((soma, c) => soma + c.naoLidas, 0);
+    const [conversas, estado] = await Promise.all([
+      resumoConversas(
+        db,
+        usuario.id,
+        outros.map((u) => u.id),
+      ),
+      estadoEquipe(db),
+    ]);
+    const equipe = resumoDaEquipe(estado, usuario.id);
+    const totalNaoLidas = conversas.reduce((soma, c) => soma + c.naoLidas, equipe.naoLidas);
     return NextResponse.json({
       usuarios: outros.map((u) => ({ id: u.id, nome: u.nome, ativo: u.ativo })),
       conversas,
+      equipe,
       totalNaoLidas,
     });
   } catch (error) {

@@ -9,10 +9,13 @@ import {
   type ConfigDemo,
 } from "@/components/demos/ConfigDemoCampos";
 import { ApiError, api } from "@/lib/api-client";
+import { AvisoJaExiste } from "@/components/demos/AvisoJaExiste";
 import type { CampoIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
+import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
 import { patchCriacaoLote } from "@/lib/demos/lote";
 import { getSkin } from "@/lib/demos/registry";
+import { formatDateTime } from "@/lib/format";
 import { PAISES_COM_IDIOMA } from "@/lib/idioma";
 
 /**
@@ -59,6 +62,22 @@ const CAMPOS: Array<{
   },
 ];
 
+/** O motivo e, sempre, a saída que continua aberta: preencher à mão. */
+function mensagemDeErro(error: unknown): string {
+  const manual = "Você também pode preencher tudo à mão, aqui embaixo.";
+  if (!(error instanceof ApiError)) return `Não foi possível buscar esse comércio. ${manual}`;
+  if (error.code === "user_quota_exceeded") {
+    return (
+      `Sua cota de enriquecimentos acabou (${error.extra.used} de ${error.extra.limite}). ` +
+      `Volta em ${formatDateTime(String(error.extra.resetaEm))}. ${manual}`
+    );
+  }
+  if (error.code === "quota_exceeded") {
+    return `O teto do mês para esta busca acabou (${error.extra.used} de ${error.extra.cap}). ${manual}`;
+  }
+  return `${error.message} ${manual}`;
+}
+
 type Identidade = Record<(typeof CAMPOS)[number]["chave"], string>;
 
 const IDENTIDADE_VAZIA: Identidade = {
@@ -91,7 +110,7 @@ export function NovaDemoAvulsaDialog({
   } | null>(null);
   const [buscandoMaps, setBuscandoMaps] = useState(false);
   const [erroMaps, setErroMaps] = useState<string | null>(null);
-  const [leadExistente, setLeadExistente] = useState<string | null>(null);
+  const [achado, setAchado] = useState<ResultadoImportacao | null>(null);
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -113,13 +132,13 @@ export function NovaDemoAvulsaDialog({
     };
   }, []);
 
-  async function buscarNoMaps() {
+  async function buscarNoMaps(forcar = false) {
     if (!linkMaps.trim() || buscandoMaps || criando) return;
     setBuscandoMaps(true);
     setErroMaps(null);
-    setLeadExistente(null);
+    setAchado(null);
     try {
-      const resultado = await api.importarDemoAvulsaMaps(linkMaps.trim());
+      const resultado = await api.importarDemoAvulsaMaps(linkMaps.trim(), forcar);
       const dados = resultado.identidade;
       setNome(dados.nome);
       setPais(dados.pais ?? "");
@@ -133,13 +152,9 @@ export function NovaDemoAvulsaDialog({
         horarios: dados.horarios ?? "",
         instagram: dados.instagram ?? "",
       }));
-      setLeadExistente(resultado.leadExistente?.id ?? null);
+      setAchado(resultado);
     } catch (error) {
-      setErroMaps(
-        error instanceof ApiError
-          ? `${error.message} Você ainda pode preencher tudo manualmente.`
-          : "Não foi possível buscar esse estabelecimento. Você ainda pode preencher tudo manualmente.",
-      );
+      setErroMaps(mensagemDeErro(error));
     } finally {
       setBuscandoMaps(false);
     }
@@ -215,16 +230,22 @@ export function NovaDemoAvulsaDialog({
             Preencher pelo Google Maps
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Cole o link e revise o custo. Nada é buscado só por colar e nenhuma demo é gravada
-            nesta etapa.
+            Cole o link do comércio, ou escreva o nome e a cidade. Nada é buscado só por colar, e
+            nenhuma demo é gravada nesta etapa. Se o comércio já for um lead, os dados vêm do lead
+            e nada é gasto.
           </p>
           <label className="mt-2 block text-xs text-ink-secondary">
-            Link do estabelecimento
+            Link do Google Maps ou nome e cidade
             <input
-              type="url"
+              type="text"
               value={linkMaps}
               onChange={(event) => setLinkMaps(event.target.value)}
-              placeholder="https://maps.app.goo.gl/…"
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                if (cotacao) void buscarNoMaps();
+              }}
+              placeholder="https://maps.app.goo.gl/… ou Barbearia do Zé, Sarandi"
               disabled={criando || buscandoMaps}
               className={`mt-1 ${INPUT_CLASS}`}
             />
@@ -246,7 +267,7 @@ export function NovaDemoAvulsaDialog({
             </p>
             <Button
               variant="secondary"
-              onClick={buscarNoMaps}
+              onClick={() => buscarNoMaps()}
               loading={buscandoMaps}
               disabled={!cotacao || !linkMaps.trim() || criando}
             >
@@ -256,14 +277,17 @@ export function NovaDemoAvulsaDialog({
           <p className="mt-1 text-[11px] text-ink-muted">
             Usa sua cota individual de enriquecimentos. Não busca fotos.
           </p>
-          {erroMaps && <p className="mt-2 text-xs text-critical">{erroMaps}</p>}
-          {leadExistente && (
-            <p className="mt-2 rounded border border-warning/40 bg-warning/10 p-2 text-xs text-foreground">
-              Este estabelecimento já existe como lead. Você pode criar a avulsa mesmo assim. {" "}
-              <a className="font-semibold text-accent underline" href={`/leads/${leadExistente}`}>
-                Abrir ficha
-              </a>
+          {erroMaps && (
+            <p role="alert" className="mt-2 text-xs text-critical">
+              {erroMaps}
             </p>
+          )}
+          {achado && (
+            <AvisoJaExiste
+              resultado={achado}
+              buscando={buscandoMaps}
+              onBuscarMesmoAssim={() => buscarNoMaps(true)}
+            />
           )}
         </section>
 
