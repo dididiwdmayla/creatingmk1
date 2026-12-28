@@ -28,3 +28,4 @@ Alts, `SLOTS_SEM_FOTO`, `desenho.mjs`, miniaturas, `thumb.svg`, preços em 99/19
 - `faixa-hero` foi comprimida além das outras, e a `pintura` da `prancha` e da `faixa` baixa uma versão menor em tela 3x, para a chegada ficar em 150 KB.
 - Troca da abertura pelo painel: em `farol`, `prancha` e `faixa` a caixa muda de tamanho. É a moldura comum pedida, e não a foto do cliente forçada no recorte da nossa.
 - `thumb.svg` traz a foto da `farol` embutida, sem carro desenhado.
+- Farol no computador: a largura da foto acompanha a altura da tela na razão de 1 para 1 (`* 1.6`). Mais que isso, a abertura passa da tela e o motor de capturas a reprova.

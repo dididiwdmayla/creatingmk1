@@ -153,8 +153,8 @@ const FAROL = `
 .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: 146vw; aspect-ratio: 1586 / 992; margin-block: -7vw -6vw; mix-blend-mode: screen; }
 @keyframes ea-clareia { from { opacity: .45; } }
 @media (prefers-reduced-motion: no-preference) { .ea:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .ea-moldura${FOTO}[data-ea-slot="hero"] { animation: ea-clareia .9s ease-out; } }
-@media (min-width: 900px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(820px, calc((min(100svh, 1120px) - 330px) * 2.05), 100vw); margin-block: -5% -4%; } }
-@media (min-width: 900px) and (max-width: 1239px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(760px, calc((min(100svh, 1120px) - 430px) * 2.05), 100vw); } }
+@media (min-width: 900px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(820px, calc((min(100svh, 1120px) - 200px) * 1.6), 100vw); margin-block: -5% -4%; } }
+@media (min-width: 900px) and (max-width: 1239px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(760px, calc((min(100svh, 1120px) - 328px) * 1.6), 100vw); } }
 
 /* Serviços (lista): linhas largas, o nome acende no hover. */
 .ea[data-ea-servicos="lista"] .ea-servicos-lista { margin-top: 40px; border-top: 1px solid var(--d-border); }
