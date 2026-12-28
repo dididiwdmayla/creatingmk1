@@ -34,6 +34,9 @@ export const AUTOMOTIVA_ACABAMENTO_CSS = `${AUTOMOTIVA_ABERTURAS_CSS}
 /* Texto suave sobre bloco de cor: mais perto da cor do texto, ou some com certas cores de site. */
 .ea[data-cp] { --cp-suave: color-mix(in srgb, var(--d-muted) 40%, var(--d-text)); }
 .ea[data-cp] :is(.ea-processo, .ea-contato) { --d-muted: var(--cp-suave); }
+/* Com a cor do site vermelha ou azul-marinho, a letra clareada caía a 4,0 sobre a cor. */
+.ea[data-cp][data-ea-processo="camadas"] .ea-etapas { --d-muted: var(--d-text); }
+.ea[data-cp][data-ea-contato="campo"] .ea-contato :is(.ea-lide, .ea-dados dt) { opacity: 1; }
 .ea[data-cp]:not([data-ea-arte="prancha"]) { --ea-fio: 1px solid color-mix(in srgb, var(--d-text) 34%, var(--d-bg)); }
 .ea[data-cp] { --cp-raio: 0px; --cp-raio-botao: var(--d-radius); --ea-col-preco: 130px; }
 .ea[data-cp][data-ea-arte="farol"] { --ea-col-preco: 178px; }

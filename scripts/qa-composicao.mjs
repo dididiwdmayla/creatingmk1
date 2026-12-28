@@ -121,12 +121,15 @@ function medirQuadro({ de, ate }) {
     for (const r of rects) {
       const meio = (r.top + r.bottom) / 2;
       if (meio < de || meio >= ate) continue;
-      const colunas = Math.max(3, Math.min(90, Math.round(r.width / 5)));
+      // Texto em pé (writing-mode): a linha corre de cima a baixo, e a sobra da caixa da letra fica dos lados.
+      const emPe = s.writingMode.startsWith("vertical");
+      const [folgaX, folgaY] = emPe ? [r.width * 0.3, 2] : [2, r.height * 0.3];
+      const colunas = Math.max(3, Math.min(90, Math.round((emPe ? r.height : r.width) / 5)));
       let fora = 0, tapado = 0, riscado = 0, total = 0, culpado = "";
       for (const fy of [0.38, 0.5, 0.64]) {
         for (let i = 0; i < colunas; i++) {
-          const x = r.left + 1 + ((r.width - 2) * (i + 0.5)) / colunas;
-          const y = r.top + r.height * fy;
+          const x = emPe ? r.left + r.width * fy : r.left + 1 + ((r.width - 2) * (i + 0.5)) / colunas;
+          const y = emPe ? r.top + 1 + ((r.height - 2) * (i + 0.5)) / colunas : r.top + r.height * fy;
           total++;
           const pilha = x < 0 || x >= innerWidth || y < 0 || y >= innerHeight ? [] : document.elementsFromPoint(x, y);
           // Texto que passa da própria caixa acerta a caixa de um pai: conta como à vista.
@@ -147,11 +150,11 @@ function medirQuadro({ de, ate }) {
         if (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1) break;
         if (c.overflowX === "visible" && c.overflowY === "visible") continue;
         const b = e.getBoundingClientRect();
-        if (c.overflowX !== "visible" && (r.left < b.left - 2 || r.right > b.right + 2)) corte = true;
-        if (c.overflowY !== "visible" && (r.top < b.top - r.height * 0.3 || r.bottom > b.bottom + r.height * 0.3)) corte = true;
+        if (c.overflowX !== "visible" && (r.left < b.left - folgaX || r.right > b.right + folgaX)) corte = true;
+        if (c.overflowY !== "visible" && (r.top < b.top - folgaY || r.bottom > b.bottom + folgaY)) corte = true;
       }
       const rola = (() => { for (let e = el; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1) return true; return false; })();
-      if (!enfeite && !rola && (corte || r.left < -2 || r.right > innerWidth + 2 || fora / total > 0.02)) problemas.push({ tipo: "texto cortado", ...parte });
+      if (!enfeite && !rola && (corte || r.left < -folgaX || r.right > innerWidth + folgaX || fora / total > 0.02)) problemas.push({ tipo: "texto cortado", ...parte });
       if (!enfeite && tapado / total > 0.012) problemas.push({ tipo: "texto coberto", ...parte, por: culpado });
       if (!enfeite && riscado / total > 0.03) problemas.push({ tipo: "linha cruza o texto", ...parte });
       const corpo = parseFloat(s.fontSize);

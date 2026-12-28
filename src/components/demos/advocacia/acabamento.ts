@@ -43,7 +43,8 @@ export const ADVOCACIA_ACABAMENTO_CSS = `${ADVOCACIA_ABERTURAS_CSS}
 .ad[data-cp-divisoria="traco"] [data-cp-eixo]:not([data-d-secao="hero"])::before { content: ""; display: block; width: 92px; height: 8px; margin-left: max(20px, (100% - 1140px) / 2); background: var(--d-accent); }
 .ad[data-cp-divisoria="traco"] [data-cp-eixo="centro"]:not([data-d-secao="hero"])::before { margin-inline: auto; }
 .ad[data-cp-divisoria] [data-cp-fundo="cor"]::before, .ad[data-cp-divisoria] [data-cp-fundo="cor"] + [data-cp-eixo]::before { display: none !important; }
-.ad[data-cp-divisoria="faixa"] [data-cp-faixa] { --cp-fundo: color-mix(in srgb, var(--d-bg) 88%, var(--d-accent)); --d-border: color-mix(in srgb, var(--d-bg) 62%, var(--d-accent)); }
+.ad[data-cp-divisoria="faixa"] { --cp-destaque-na-faixa: color-mix(in srgb, var(--d-accent-texto, var(--d-accent)) 80%, var(--d-text)); }
+.ad[data-cp-divisoria="faixa"] [data-cp-faixa] { --d-accent-texto: var(--cp-destaque-na-faixa); --cp-fundo: color-mix(in srgb, var(--d-bg) 88%, var(--d-accent)); --d-border: color-mix(in srgb, var(--d-bg) 62%, var(--d-accent)); }
 .ad[data-cp-divisoria="faixa"] [data-cp-faixa] .ad-secao { background: var(--cp-fundo); }
 
 /* Canto. */

@@ -1276,6 +1276,10 @@ da página.
 | `pedido` | a página é um pedido: tocar num serviço soma no total | entre a foto e os serviços tocáveis | a barra do pedido sobe no primeiro toque | verde-limão, claro |
 
 - **Uma marcação, quatro folhas** (`barbearia2/desenhos/`), como nas outras duas.
+- **Composição dentro da ideia**: os formatos de cada personalidade moram em
+  `barbearia2/desenhos/formatos/<personalidade>.ts` e nunca passam de uma para
+  outra. De cinco a sete aberturas por personalidade; o canto (`pedido`) ou a
+  divisória (as outras) muda a silhueta delas.
 - **Contrato**: as oito seções de sempre; os slots cresceram de sete para nove,
   com `hero` e `casa`. A mesma foto pode aparecer mais de uma vez na página
   (`repetida` em `Quadro`): só a primeira é editável.

@@ -180,6 +180,7 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
   papeis: { prova: ["galeria"], preco: ["servicos"] },
   reprovadas: [
     { quando: { "acabamento.divisoria": "traco", "acabamento.rotulo": "traco" }, motivo: "dois traços, um em cima do outro" },
+    { quando: { hero: "rodape", servicos: "faixa" }, motivo: "a foto do pé da abertura cola na tira de fotos dos serviços" },
   ],
   alturas: alturas as unknown as ComposicaoDaSkin["alturas"],
   codigo: {
