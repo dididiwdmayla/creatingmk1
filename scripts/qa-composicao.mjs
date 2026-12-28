@@ -464,21 +464,25 @@ async function celulas(skin) {
 }
 
 async function acabamento(skin) {
-  const eixos = Object.entries(skin.composicao.acabamento);
-  const n = Math.max(...eixos.map(([, v]) => v.length));
-  const itens = personalidades(skin).flatMap((p) =>
-    paginasDeCelulas(skin, p).flatMap((formatos) =>
+  const itens = personalidades(skin).flatMap((p) => {
+    // Só o que a personalidade aceita: um valor reprovado nela tiraria a página inteira da conta.
+    const eixos = Object.entries(skin.composicao.acabamento)
+      .map(([e, v]) => [e, v.filter((x) => !x.reprovado?.[p])])
+      .filter(([, v]) => v.length);
+    const n = Math.max(...eixos.map(([, v]) => v.length));
+    return paginasDeCelulas(skin, p).flatMap((formatos, j) =>
       Array.from({ length: n }, (_, k) => {
-        const valores = Object.fromEntries(eixos.map(([e, v]) => [e, v[k % v.length].id]));
+        // Cada página roda todos os valores, e o par entre dois eixos muda de uma página para outra.
+        const valores = Object.fromEntries(eixos.map(([e, v], a) => [e, v[(k + j * a) % v.length].id]));
         return {
           q: { skin: skin.id, preset: p, comp: emComp({ ...formatos, ...valores }), ...DADOS },
           onde: `${p} [${emComp(valores)} | ${Object.values(formatos).join(" ")}]`,
           larguras: lista(args.larguras) ? LARGURAS : [360, 1280],
-          ignorar: (a) => reprovado(skin, p, a.secao, formatos[a.secao]) || eixos.some(([e, v]) => v.find((x) => x.id === valores[e])?.reprovado?.[p]),
+          ignorar: (a) => reprovado(skin, p, a.secao, formatos[a.secao]),
         };
       }),
-    ),
-  );
+    );
+  });
   await medirVarias("acabamento", skin, itens.filter((_, i) => i % FATIAS === FATIA - 1));
 }
 

@@ -25,7 +25,7 @@ const PAREDE = `
 ${valor("divisoria", "fio", `
 & { --junta: 3px; }
 & :is(.bs-hero, .bs-secao) { background: var(--d-text); }
-& :is(.bs-topo, .bs-rodape, .bs-galeria-titulo, .bs-servicos .bs-titulo, .bs-ritual .bs-titulo, .bs-barbeiros .bs-titulo, .bs-galeria .bs-lide, .bs-servicos .bs-lide, .bs-ritual .bs-lide, .bs-barbeiros .bs-lide) { background: var(--d-bg); }
+& :is(.bs-topo, .bs-rodape, .bs-galeria-titulo, .bs-servicos:where(:not([data-bs-f="cartaz"])) .bs-titulo, .bs-ritual .bs-titulo, .bs-barbeiros .bs-titulo, .bs-galeria .bs-lide, .bs-servicos:where(:not([data-bs-f="cartaz"])) .bs-lide, .bs-ritual .bs-lide, .bs-barbeiros .bs-lide) { background: var(--d-bg); }
 & .bs-topo { margin-bottom: 0; }
 & :is(.bs-servicos, .bs-ritual, .bs-barbeiros) .bs-titulo + .bs-lide { margin-top: calc(-1 * var(--junta)); }
 & .bs-barbeiros-lista li:nth-child(n) { border-color: var(--d-text); }

@@ -110,6 +110,10 @@ export const PAREDE_FORMATOS_CSS = [
 .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="coluna"] > :is(.bs-nome-caixa, .bs-acoes, .bs-hero-texto) { grid-column: 1; }
 .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] .bs-foto-hero { grid-row-end: 4; }
 .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] .bs-nome-caixa { z-index: 1; margin-right: 14%; }
+@media (min-width: 1000px) {
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] .bs-foto-hero { grid-row-end: 5; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] :is(.bs-acoes, .bs-hero-texto) { z-index: 1; }
+}
 @media (max-width: 999px) {
   .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="mosaico"] .bs-foto-hero { grid-area: 2 / 1 / 3 / 7; }
   .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="mosaico"] .bs-foto-b { grid-area: 2 / 7 / 3 / 11; }
