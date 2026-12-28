@@ -1,0 +1,92 @@
+# Plano: composição das demos
+
+Ponto de retomada. Cada demo nasce com um arranjo próprio: **formato de cada
+seção**, **acabamento do site** e **ordem**. Partiu de
+`claude/radar-architecture-setup-49czui` em d728c06.
+
+## Situação
+
+| Item | Estado |
+|---|---|
+| 1. Contrato, motor e testes | feito |
+| 2. Encaixe em todos os caminhos | a fazer |
+| 3. Advocacia, tatuagem, automotiva | a fazer |
+| 4. Portão `qa-composicao.mjs` | a fazer |
+| 5. Editor | a fazer |
+| 6. Ponto principal da foto | a fazer |
+| 7. Piloto `barbearia2-sul` | a fazer |
+| 8. Na frente do dono | a fazer |
+| 9. Regra da casa e manual | a fazer |
+
+## Contrato
+
+`src/lib/demos/composicao/`, puro: sem relógio, `Math.random` ou banco.
+
+- **`ComposicaoDaSkin`** é a declaração, em `SkinDefinition.composicao`. Skin
+  sem ela não muda em nada e a tela não mostra nada.
+  - `secoes[id].formatos[]`: `id`, `nome`, `como` ("em lista"), `tipo`, `peso`
+    1 a 3, `fundo`, `eixo`, `densa`, `pede`, `combina`, `semImagens`, `fonte`,
+    `de` (só existe nestas personalidades), `reprovado` (personalidade →
+    motivo), `direcoes`.
+  - `original[personalidade][seção]`: o formato de hoje.
+  - `acabamento[eixo][]`: valores aceitos, com `reprovado` e `direcoes`.
+  - `ordens[]`: ordens permitidas, escolhidas por gente. Não é permutação livre.
+  - `papeis`: qual seção é prova e qual é preço.
+  - `codigos[]`: tamanho das listas em cada versão do código. As listas só
+    crescem no fim; cresceu, entra uma versão nova, e código antigo continua
+    valendo.
+- **`Composicao`** é o que se grava em `LeadDemo.composicao`: `versao`,
+  `semente`, `direcao`, `formatos`, `acabamento`, `ordem`, `travas`. Sempre o
+  resultado resolvido.
+  - Ausente: como hoje. `null`: "original do template" por escolha.
+  - **No PUT, ausente numa demo que já tem composição mantém a que está
+    gravada** (mesma skin). Assim quem monta o corpo campo a campo não a apaga.
+- `Theme.composicao = { formatos, acabamento }` só existe com composição. As
+  skins leem dali os atributos `data-cp-*`; sem ela o HTML não muda.
+
+## Decisões
+
+1. **Reprovado não muda site publicado.** Reprovar tira o formato do motor e da
+   escolha nova. Quem já publicou com ele continua com ele. Só formato que
+   SAIU do registro cai no original.
+2. **A ordem é camada de exemplo**, junto do arranjo da variante, abaixo do
+   lead e do patch. `montarPatch` só vê o que a pessoa mudou.
+3. **As frases de "Por que ficou assim" são recalculadas**, não gravadas: saem
+   da composição e dos dados do comércio.
+4. **O motor roda no editor e no servidor.** O editor busca uma vez o histórico
+   da skin e sorteia no aparelho, sem esperar rede. Ficha sem demo, lote,
+   avulsa e automação compõem no servidor, em transação com o histórico.
+5. **Altura** é estimada: `base + porItem × itens`, medida em 390 px por
+   `scripts/medir-composicao.mjs` e gravada em `alturas.json`.
+6. **Quando nenhuma candidata passa** (seções travadas que brigam entre si, ou
+   dados extremos), sai a que fere menos. O que o formato pede e o que a
+   medição reprovou nunca cedem, salvo se a pessoa travou.
+7. **Peso 3 vale entre a abertura e o contato.** Os dois são moldura da página
+   e não contam como ponto alto.
+
+## Regras do motor
+
+As oito do pedido, em `regras.ts`, uma função por regra. Nota: 50% encaixe com
+o comércio, 25% ritmo, 25% novidade. Distância: abertura 3, ponto alto 2,
+acabamento 2 (repartido entre os cinco eixos), cada outra seção 1.
+
+## Riscos
+
+- `aplicarTema` tem dois `return` cedo: a composição entra depois, em função
+  própria (`resolverTema`).
+- Segundo salvamento da automação e POST da avulsa montam o corpo campo a
+  campo.
+- Advocacia: o knob da abertura também muda letra e tamanho de título da página
+  inteira (`[data-ad-abertura="ficha"] :is(h1,h2,h3)`).
+- Pigmento: regras presas a `data-pv-variante` supõem o par de formatos dela.
+- Automotiva: `sizes` sai da `arte`, e a foto foi fundida no fundo da
+  personalidade.
+
+## Prova de que demo existente não muda
+
+Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
+390 e 1280 px: HTML fora do `<style>` e página inteira pixel a pixel.
+
+## Registro das rodadas
+
+(preenchido ao longo do trabalho)
