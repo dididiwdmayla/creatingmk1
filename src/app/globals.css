@@ -99,10 +99,21 @@
   /* Alturas fixas do chrome do app (Nav.tsx: header + barra inferior),
      iguais nos dois temas — usadas por telas que precisam ocupar EXATAMENTE
      o espaço restante da viewport dinâmica (ex.: o chat em /mensagens, via
-     calc(100dvh - var(--app-header-h) - var(--app-nav-h) - env(safe-area-
-     inset-bottom))). Nav.tsx usa h-14 nos dois para bater com estes valores. */
+     calc(100dvh - var(--app-meta-h) - var(--app-header-h) - var(--app-nav-h) -
+     env(safe-area-inset-bottom))). Nav.tsx usa h-14 nos dois para bater com
+     estes valores. `--app-meta-h` é a faixa de metas (MetaFaixa.tsx), que só
+     existe para quem tem meta: ver as duas regras abaixo. */
   --app-header-h: 3.5rem;
   --app-nav-h: 3.5rem;
+  --app-meta-h: 0px;
+}
+
+/* Mesmas alturas de MetaFaixa.tsx (h-11 aberta, h-8 minimizada). */
+:root:has([data-meta-faixa="aberta"]) {
+  --app-meta-h: 2.75rem;
+}
+:root:has([data-meta-faixa="minimizada"]) {
+  --app-meta-h: 2rem;
 }
 
 /*
@@ -445,8 +456,11 @@ body {
   }
 }
 
+/* `backwards`, nunca `both`: segurar o transform no fim faria todo
+   `position: fixed` de dentro da página (as janelas) se medir pela página
+   comprida, e não pela tela. */
 .page-transition {
-  animation: radar-fade-in 0.28s ease-out both;
+  animation: radar-fade-in 0.28s ease-out backwards;
 }
 
 @keyframes radar-sweep-spin {

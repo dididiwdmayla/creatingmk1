@@ -138,7 +138,7 @@ const TEMAS = process.env.QA_TEMAS?.split(",").map((t) => t.trim()).filter(Boole
   "prisma",
 ];
 
-/** As abas principais da nav inferior, na ordem em que aparecem nela. */
+/** As telas do menu (`src/lib/menu.ts`), na ordem em que aparecem nele. */
 const ABAS = [
   { id: "hoje", url: "/hoje", rotulo: "Hoje" },
   // Família fixada na URL: ver a semeadura de `janelasContato` em semear().
@@ -149,6 +149,7 @@ const ABAS = [
   { id: "demos", url: "/demos", rotulo: "Demos" },
   { id: "chat", url: "/mensagens", rotulo: "Chat" },
   { id: "config", url: "/config", rotulo: "Config" },
+  { id: "manual", url: "/manual", rotulo: "Manual" },
 ];
 
 /**
@@ -1492,8 +1493,10 @@ async function medirListas(browser, secret) {
           .filter((el) => {
             if (el.children.length > 0) return false;
             if (el.closest("svg")) return false;
+            // Escondido por ESTE ou por um pai (o status escrito das 4 colunas só
+            // existe do `sm` para cima). Caixa zerada por engano continua "visível".
+            if (!el.checkVisibility()) return false;
             const estilo = getComputedStyle(el);
-            if (estilo.display === "none") return false;
             const pintado =
               estilo.backgroundImage !== "none" ||
               !/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(estilo.backgroundColor);

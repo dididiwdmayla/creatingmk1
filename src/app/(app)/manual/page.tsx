@@ -90,7 +90,7 @@ export default async function ManualPage() {
 
       {capitulos.map(({ id, titulo, blocos }, i) => (
         <section key={id} aria-labelledby={id} className="mt-10 border-t border-line pt-5">
-          <h2 id={id} className="scroll-mt-4 font-display text-lg font-bold text-foreground">
+          <h2 id={id} className="scroll-mt-[calc(var(--app-meta-h)+1rem)] font-display text-lg font-bold text-foreground">
             {i + 1}. {titulo}
           </h2>
           {id === "combinados" ? (

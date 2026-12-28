@@ -3267,6 +3267,8 @@ Fixa no topo de `/mensagens`, com todos os usuários ativos. Mora em coleções 
 - **Links (`TextoComLinks`)**: endereço da própria origem, ou caminho solto de uma tela que existe (`/leads/abc`), vira `Link`. O texto é cortado, nunca interpretado como HTML; outro site e domínio parecido continuam texto. Vale nas duas conversas.
 - A casca visual (`Conversa.tsx`) é uma só; `ConversaEquipe` e `ConversaPrivada` só carregam e enviam.
 
+**Altura da conversa.** `Conversa.tsx` ocupa a tela menos `--app-meta-h`, `--app-header-h` e `--app-nav-h` (globals.css). A primeira é a faixa de metas, que só existe para quem tem meta: mudou a altura em `MetaFaixa.tsx`, mude a variável (`globals.janelas.test.ts` cobra).
+
 ## O manual (`src/lib/manual` + `/manual`)
 
 Uma página para todo usuário logado, montada no servidor e toda aberta: o que mudou, combinados, mapa das telas, montar uma demo, templates, cotas e erros. `montarManual()` devolve **blocos** (`tipos.ts`); a página (`components/manual/Blocos.tsx`) e o texto do botão "Copiar manual inteiro" (`texto.ts`) saem dos mesmos blocos, então nenhum dos dois diz algo que o outro não diz.

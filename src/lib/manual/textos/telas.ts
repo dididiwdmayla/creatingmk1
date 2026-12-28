@@ -105,7 +105,7 @@ export const TELAS: Record<string, VerbeteTela> = {
       },
     ],
     notas: [
-      "Os números de 1 a 4 mudam quantos leads cabem por linha. Com 4 no celular, o status vira um símbolo, e a legenda aparece acima da lista.",
+      "Os quatro botões com um a quatro riscos mudam quantos leads cabem por linha. Com quatro, no celular, o status vira um símbolo, e a legenda aparece acima da lista.",
       "Tocar no nome do lead abre a ficha.",
     ],
     fontes: [

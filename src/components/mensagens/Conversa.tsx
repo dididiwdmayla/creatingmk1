@@ -26,7 +26,7 @@ export interface MensagemNaTela {
  * cabeçalho e a barra inferior do app (Nav.tsx) continuam visíveis e intocados;
  * este bloco só ocupa, dentro do <main> do AppLayout, a altura exata que sobra
  * entre os dois — 100dvh (viewport DINÂMICA, não 100vh) menos as alturas fixas
- * de Nav.tsx (--app-header-h/--app-nav-h, ver globals.css) e a faixa de
+ * de Nav.tsx e MetaFaixa.tsx (--app-*-h, ver globals.css) e a faixa de
  * segurança do notch. As margens negativas cancelam o padding do <main> (px-4
  * pt-4 pb-20) pra este bloco ficar coladinho no cabeçalho em cima e na nav
  * embaixo.
@@ -93,7 +93,7 @@ export function Conversa({
     <div
       className="-mx-4 -mt-4 -mb-20 flex flex-col overflow-hidden"
       style={{
-        height: "calc(100dvh - var(--app-header-h) - var(--app-nav-h) - env(safe-area-inset-bottom))",
+        height: "calc(100dvh - var(--app-meta-h) - var(--app-header-h) - var(--app-nav-h) - env(safe-area-inset-bottom))",
       }}
     >
       <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-4 py-3">

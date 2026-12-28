@@ -25,7 +25,7 @@ function UmBloco({ bloco }: { bloco: Bloco }) {
       return <p className="mt-2 text-ink-secondary">{bloco.texto}</p>;
     case "titulo":
       return (
-        <h3 id={bloco.id} className="mt-7 scroll-mt-4 text-base font-semibold text-foreground">
+        <h3 id={bloco.id} className="mt-7 scroll-mt-[calc(var(--app-meta-h)+1rem)] text-base font-semibold text-foreground">
           {bloco.texto}
           {bloco.nota && (
             <span className="mt-0.5 block text-xs font-normal text-ink-muted">{bloco.nota}</span>
@@ -95,11 +95,11 @@ function UmBloco({ bloco }: { bloco: Bloco }) {
         <ul className="mt-3 flex flex-col gap-4">
           {bloco.itens.map(({ data, titulo, texto, href, capitulo, nova }) => (
             <li key={titulo}>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-foreground">
-                <span className="text-xs font-normal tabular-nums text-ink-muted">{data}</span>
-                {titulo}
+              <p className="flex items-center gap-2 text-xs tabular-nums text-ink-muted">
+                {data}
                 {nova && <Etiqueta cor="border-accent/60 text-accent">novo</Etiqueta>}
               </p>
+              <p className="font-semibold text-foreground">{titulo}</p>
               <p className="mt-0.5 text-ink-secondary">{texto}</p>
               <a href={href} className="inline-block py-1 text-accent underline">
                 Ver {capitulo}

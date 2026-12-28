@@ -48,6 +48,14 @@ export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
     capitulo: "tela-mensagens",
   },
   {
+    id: "janelas-inteiras",
+    data: "2026-12-28",
+    titulo: "Janelas e Chat cabem na tela",
+    texto:
+      "No computador, a janela Nova demo avulsa abria com o começo cortado, e o campo de escrever do Chat ficava atrás do menu. Os dois aparecem inteiros agora.",
+    capitulo: "janela-avulsa",
+  },
+  {
     id: "status-na-lista",
     data: "2026-12-28",
     titulo: "Status escrito e busca por nome em Leads",
