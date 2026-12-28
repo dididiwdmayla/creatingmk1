@@ -23,6 +23,8 @@ function UmBloco({ bloco }: { bloco: Bloco }) {
   switch (bloco.tipo) {
     case "texto":
       return <p className="mt-2 text-ink-secondary">{bloco.texto}</p>;
+    case "versao":
+      return <p className="mt-2 text-xs tabular-nums text-ink-muted">{bloco.texto}</p>;
     case "titulo":
       return (
         <h3 id={bloco.id} className="mt-7 scroll-mt-[calc(var(--app-meta-h)+1rem)] text-base font-semibold text-foreground">

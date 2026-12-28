@@ -12,6 +12,7 @@ import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 import { ARTES, caminhoArte, FOTOS, LARGURAS, origemDaImagem, type SlotAutomotiva } from "./artes";
 import { atributosDaComposicao, AUTOMOTIVA_COMPOSICAO_CSS } from "./composicao";
 import { LedEdges } from "./interactive/LedEdges";
+import { larguraDaPalavra } from "./medidas";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { AUTOMOTIVA_SECOES } from "./secoes";
 import { AUTOMOTIVA_COMPOSICAO_PADRAO } from "./themes";
@@ -71,7 +72,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
   const s = data.secoes;
 
   // Nome comprido desce de corpo antes de virar cinco linhas; a palavra mais
-  // longa é o teto, para nunca passar da coluna.
+  // larga é o teto, para não partir nem passar da coluna (ver ./medidas.ts).
   const porte = data.nome.length <= 12 ? 1 : data.nome.length <= 26 ? 0.8 : 0.62;
   const vars = {
     "--d-bg": paleta.fundo,
@@ -94,7 +95,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--ea-porte": porte,
-    "--ea-palavra": Math.max(4, ...data.nome.split(/\s+/).map((palavra) => palavra.length)),
+    "--ea-palavra": larguraDaPalavra(data.nome, arte, theme).toFixed(3),
   } as CSSProperties;
 
   const href = canal(data, m.maisInformacoesDe(data.nome));

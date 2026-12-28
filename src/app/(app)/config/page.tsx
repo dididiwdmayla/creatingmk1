@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getDb } from "@/lib/firebase/admin";
 import { normalizaPaineisConfigAbertos, usuarioDaRequest } from "@/lib/usuarios";
 import type { PaineisConfigAbertos } from "@/lib/usuarios/preferencias";
+import { linhaDaVersao } from "@/lib/versao";
 
 import ConfigClient from "./ConfigClient";
 
@@ -52,5 +53,10 @@ export default async function ConfigPage({
   const [guardados, { abrir }] = await Promise.all([paineisIniciais(), searchParams]);
   const pedido = typeof abrir === "string" && abrir.length > 0 && abrir.length <= 64 ? abrir : undefined;
   const iniciais = pedido && !guardados.includes(pedido) ? [...guardados, pedido] : guardados;
-  return <ConfigClient paineisIniciais={iniciais} />;
+  return (
+    <>
+      <ConfigClient paineisIniciais={iniciais} />
+      <p className="pb-6 text-xs tabular-nums text-ink-muted">{linhaDaVersao()}</p>
+    </>
+  );
 }
