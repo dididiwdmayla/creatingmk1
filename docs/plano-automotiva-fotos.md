@@ -19,3 +19,12 @@
 Alts, `SLOTS_SEM_FOTO`, `desenho.mjs`, miniaturas, `thumb.svg`, preços em 99/199/499/999.
 
 ## Decisões tomadas no caminho
+
+- Foto padrão de outra variante, gravada por demo antiga, é tratada como template: não vira envio.
+- Os textos alternativos descrevem a foto também no modo gráfico (o alt é do slot, não do modo).
+- Prancha: a abertura em foto perde a moldura externa, e as cotas não têm número.
+- Faixa: com cor do site, a faixa mantém as cores do carro.
+- `proporcoes.json` passou a medir a moldura da foto do dono: abertura em 4:3 na `farol`, `prancha` e `faixa`.
+- `faixa-hero` foi comprimida além das outras, e a `pintura` da `prancha` e da `faixa` baixa uma versão menor em tela 3x, para a chegada ficar em 150 KB.
+- Troca da abertura pelo painel: em `farol`, `prancha` e `faixa` a caixa muda de tamanho. É a moldura comum pedida, e não a foto do cliente forçada no recorte da nossa.
+- `thumb.svg` traz a foto da `farol` embutida, sem carro desenhado.

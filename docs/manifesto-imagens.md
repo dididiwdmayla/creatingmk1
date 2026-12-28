@@ -489,7 +489,18 @@ Dez slots já nascem com foto de produto do material bruto (fundo transparente, 
 
 ### Automotiva Reflexo (`automotiva-reflexo`)
 
-Os quatro slots já nascem com arte SVG própria em cada variante, igual nos modos "foto" e "gráfico". Foto do operador entra na mesma célula, em `object-fit: cover`; na `gota`, `pintura`, `roda` e `interior` viram círculo, então o assunto precisa estar no centro.
+**Uma foto por personalidade**: 16 arquivos em `public/demos/automotiva/foto/<variante>-<slot>.webp`, declarados em `imagensPadrao` (ver "Fotos por variante" em ARCHITECTURE.md). As artes SVG de antes seguem no modo "Placeholder gráfico".
+
+| Variante | Abertura | Resultado (`pintura`, `roda`, `interior`) |
+|---|---|---|
+| `farol` | Frente, no escuro, faróis acesos. Fundo `#000000` nas quatro bordas, 8:5 | 4:3, escuras |
+| `prancha` | De lado, estúdio cinza quase liso (`#c1c1c2` em cima, `#bab9b9` embaixo), 3:1 | 4:3, estúdio claro |
+| `faixa` | Visto de cima, centrado, faixa marfim e filete bordô no comprimento, 4:5 | 3:4, amarelo e couro |
+| `gota` | Macro de gotas em verde, 1:1 | 1:1, água |
+
+**Ao trocar uma abertura nossa**: `farol` precisa de preto puro nas bordas; `prancha`, do mesmo cinza liso; na `faixa`, meça de novo as frações e as cores da faixa. Gere em `foto/`, rode `node scripts/variantes-foto.mjs` e confira o peso (150 KB na chegada, no celular).
+
+**Foto do cliente** não precisa de nada disso: entra em moldura comum, recortada no centro. Na `gota`, `pintura`, `roda` e `interior` viram círculo, então o assunto precisa estar no centro.
 
 - **`hero`** — Carro inteiro, de frente ou em três quartos, limpo e sem placa legível. Enquadramento horizontal com folga nas laterais (a `faixa` e a `gota` recortam para vertical). Luz de estúdio ou box.
 - **`pintura`** — Detalhe de capô ou porta com reflexo nítido de luminária. Enquadramento fechado, sem marca aparente.
