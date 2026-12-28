@@ -107,6 +107,11 @@ ${emQuadro}
 .ea[data-cp]:is([data-ea-arte="farol"], [data-ea-arte="gota"])[data-ea-contato="carimbo"] .ea-contato .ea-botao { border-color: var(--d-bloco-botao, var(--d-bg)); background: var(--d-bloco-botao, var(--d-bg)); color: var(--d-bloco-botao-ink, var(--d-text)); }
 /* Cada camada clareia menos: o texto mantém 4,5 também na última. */
 .ea[data-cp]:is([data-ea-arte="farol"], [data-ea-arte="faixa"])[data-ea-processo="camadas"] .ea-etapas li { background: color-mix(in srgb, var(--d-accent-3) calc(14% + var(--ea-i) * 7%), var(--d-bg)); }
+/* Na faixa o fundo é a cor do site: a camada se afasta da cor da letra (clara sob letra escura, escura sob
+   letra clara), e nenhuma cor de site derruba o contraste. */
+@supports (color: oklch(from red l c h)) {
+  .ea[data-cp][data-ea-arte="faixa"][data-ea-processo="camadas"] .ea-etapas li { background: color-mix(in srgb, oklch(from var(--d-text) clamp(0, (0.6 - l) * 1000, 1) 0 0) calc(14% + var(--ea-i) * 7%), var(--d-bg)); }
+}
 
 /* ── Canto ── */
 .ea[data-cp-canto="reto"] { --cp-raio-botao: 0px; }
