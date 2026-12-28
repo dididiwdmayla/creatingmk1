@@ -94,7 +94,7 @@ async function escrever(valor: string) {
   await act(async () => void el.dispatchEvent(new Event("input", { bubbles: true })));
 }
 const abrir = (pronta = "Olá! Quero agendar") =>
-  act(async () => ligar!({ mensagem: pronta, entorno: "", pronta }));
+  act(async () => ligar!({ mensagem: pronta, entorno: "", pronta, botao: "zap" }));
 const irAoPainel = async (toque: string) => {
   await passar(1_200);
   await tocar(textos.notificacaoToque);

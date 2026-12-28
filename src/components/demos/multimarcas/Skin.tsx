@@ -3,6 +3,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { botaoNoBloco, destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { HEX_RE, luminancia } from "@/lib/demos/contraste";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
@@ -182,7 +183,7 @@ function Titulo({ texto, slot, className }: { texto?: string; slot: string; clas
   );
 }
 
-export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
+export function MultimarcasVortice({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes } = theme;
   const fundoClaro = HEX_RE.test(paleta.fundo) ? luminancia(paleta.fundo) > 0.4 : true;
   const vars = {
@@ -281,6 +282,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
             ctaInteresse={s.estoque?.cta}
             textoGarantia={s.estoque?.texto}
             whatsapp={data.whatsapp}
+            agenda={agenda}
             idioma={idioma}
             moeda={moeda}
             simulavel={visiveis.includes("simulador")}
@@ -417,6 +419,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
             {s.destaque?.cta?.trim() && linkWaDestaque && (
               <a
                 href={linkWaDestaque}
+                {...marcaDoBotao(agenda, linkWaDestaque, "destaque.cta")}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-demo-slot="secoes.destaque.cta"
@@ -453,6 +456,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
           </div>
           <Simulador
             whatsapp={data.whatsapp}
+            agenda={agenda}
             telefone={data.telefone}
             ctaLabel={s.simulador?.cta}
             servicos={data.servicos}
@@ -495,13 +499,14 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
           </div>
           {comp.avaliacao === "formulario" ? (
             <div className="mm-aval-form">
-              <FormTroca whatsapp={data.whatsapp} cta={s.avaliacao?.cta} marcas={marcas} idioma={idioma} />
+              <FormTroca whatsapp={data.whatsapp} cta={s.avaliacao?.cta} marcas={marcas} idioma={idioma} agenda={agenda} />
             </div>
           ) : (
             s.avaliacao?.cta?.trim() &&
             linkWaAvaliacao && (
             <a
               href={linkWaAvaliacao}
+                {...marcaDoBotao(agenda, linkWaAvaliacao, "avaliacao.cta")}
               target="_blank"
               rel="noopener noreferrer"
               data-demo-slot="secoes.avaliacao.cta"
@@ -613,6 +618,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
                   {s.contato?.cta?.trim() && linkWaMain && (
                     <a
                       href={linkWaMain}
+                      {...marcaDoBotao(agenda, linkWaMain, "contato.cta")}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-demo-slot="secoes.contato.cta"
@@ -743,7 +749,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
       <ProgressBar accent={paleta.destaque} />
 
       <IntroExperience nome={data.nome} accent={paleta.destaque} ativa={theme.intro === true} idioma={idioma}>
-        <Nav nome={data.nome} links={navLinks} whatsapp={data.whatsapp} idioma={idioma} />
+        <Nav nome={data.nome} links={navLinks} whatsapp={data.whatsapp} idioma={idioma} agenda={agenda} />
 
         {/* O hero é renderizado FORA do `visiveis.map` (é fixo e vem antes
             da régua de acento), mas continua precisando do marcador de
@@ -757,6 +763,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
             hero={s.hero}
             alinhamento={theme.heroTitulo.alinhamento}
             waHref={linkWaMain}
+            agenda={agenda}
             idioma={idioma}
             abertura={comp.abertura}
             foto={data.imagens.hero ? { src: data.imagens.hero, alt: data.imagensAlt?.hero ?? "" } : undefined}
@@ -812,7 +819,7 @@ export function MultimarcasVortice({ data, theme, idioma, moeda }: SkinProps) {
           })}
       </IntroExperience>
 
-      {theme.botaoWhatsapp !== false && <WhatsAppFloat whatsapp={data.whatsapp} idioma={idioma} />}
+      {theme.botaoWhatsapp !== false && <WhatsAppFloat whatsapp={data.whatsapp} idioma={idioma} agenda={agenda} />}
     </div>
   );
 }

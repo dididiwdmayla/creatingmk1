@@ -5,6 +5,7 @@ import { contrasteWcag, HEX_RE } from "@/lib/demos/contraste";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -87,7 +88,19 @@ function canalDeAgendamento(data: SkinProps["data"], mensagem: string, escolha =
   return telefoneHref(data.telefone);
 }
 
-function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
+function Botao({
+  href,
+  texto,
+  slot,
+  linha,
+  agenda,
+}: {
+  href?: string;
+  texto?: string;
+  slot: string;
+  linha?: boolean;
+  agenda?: SkinProps["agenda"];
+}) {
   if (!href || !texto) return null;
   return (
     <a
@@ -95,6 +108,7 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
       data-demo-slot={slot}
       className={linha ? "be-botao be-botao-linha" : "be-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -158,7 +172,7 @@ function separarFim(texto: string): { inicio: string; resto: string } {
 /** `subtitulo` "01"/"02" de demo antiga era numeração decorativa: não volta à página. */
 const soNumero = (texto: string | undefined) => /^\s*\d+\s*$/.test(texto ?? "");
 
-export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
+export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const desenho = theme.barbearia?.desenho ?? "cadeira";
@@ -313,6 +327,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               className="be-servico-agendar"
               aria-label={`${m.agendar}: ${item.nome}`}
               {...(canal.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+              {...marcaDoBotao(agenda, canal)}
             >
               {m.agendar}
             </a>
@@ -393,7 +408,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </p>
             )}
             <div className="be-acoes">
-              <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+              <Botao agenda={agenda} href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
               {visiveis.includes("servicos") && s.hero?.ctaSecundaria && (
                 <a href="#servicos" data-demo-slot="secoes.hero.ctaSecundaria" className="be-botao be-botao-linha">
                   {s.hero.ctaSecundaria}
@@ -418,7 +433,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
           <Foto slot="agendamento-rapido" data={data} desenho={desenho} />
           <div>
             {cabeca("agendamentoRapido")}
-            <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
+            <Botao agenda={agenda} href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
           </div>
         </div>,
       ),
@@ -458,7 +473,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
           <ul className="be-lista" style={desenho === "tabela" ? digitos : undefined}>
             {data.servicos.map(servico)}
           </ul>
-          <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
+          <Botao agenda={agenda} href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
         </>,
       ),
 
@@ -489,7 +504,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </li>
             ))}
           </ul>
-          <Botao href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
+          <Botao agenda={agenda} href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
         </>,
       ),
 
@@ -564,7 +579,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
               </li>
             ))}
           </ol>
-          <Botao href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
+          <Botao agenda={agenda} href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
         </>,
       ),
 
@@ -598,8 +613,8 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda }: SkinProps) {
                 </dl>
               )}
               <div className="be-acoes">
-                <Botao href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
-                <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
+                <Botao agenda={agenda} href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
+                <Botao agenda={agenda} href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
           </div>

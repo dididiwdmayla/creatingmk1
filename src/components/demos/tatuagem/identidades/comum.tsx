@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
@@ -127,6 +128,7 @@ export function Botao({ cena, texto, slot }: { cena: Cena; texto?: string; slot:
       data-demo-slot={slot}
       className="ts-botao"
       {...(cena.agendar.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(cena.agenda, cena.agendar, slot)}
     >
       {texto}
     </a>

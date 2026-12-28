@@ -225,7 +225,7 @@ function Dados({ linhas, className }: { linhas: LinhaDeDado[]; className: string
   );
 }
 
-export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) {
+export function LancheriaChapaBurger({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes } = theme;
   const m = microcopiaDemo(idioma);
   const vars = {
@@ -404,6 +404,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
                 platoVazioAlt={data.imagensAlt?.["prato-vazio"] ?? ""}
                 animacao={theme.animacao}
                 whatsapp={data.whatsapp}
+                agenda={agenda}
                 idioma={idioma}
                 moeda={moeda}
               />
@@ -442,6 +443,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
             alts={data.imagensAlt}
             slotPrefix="bebida"
             whatsapp={data.whatsapp}
+            agenda={agenda}
             idioma={idioma}
           />
           {floatDe("bebidas") && (
@@ -476,6 +478,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
             alts={data.imagensAlt}
             slotPrefix="acompanhamento"
             whatsapp={data.whatsapp}
+            agenda={agenda}
             idioma={idioma}
           />
           {floatDe("acompanhamentos") && (
@@ -541,6 +544,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
               {s.contato?.cta && (
                 <OrderCta
                   whatsapp={data.whatsapp}
+                  agenda={agenda}
                   mensagem={m.pedidoMensagem}
                   idioma={idioma}
                   slot="secoes.contato.cta"
@@ -695,7 +699,7 @@ export function LancheriaChapaBurger({ data, theme, idioma, moeda }: SkinProps) 
         ink={paleta.destaqueInk}
         ativa={theme.intro === true}
       >
-        <Header nome={data.nome} whatsapp={data.whatsapp} idioma={idioma} />
+        <Header nome={data.nome} whatsapp={data.whatsapp} idioma={idioma} agenda={agenda} />
 
         {navVisivel(comp) && visiveis.includes("cardapio") && (
           <CategoryNav categorias={categorias} />

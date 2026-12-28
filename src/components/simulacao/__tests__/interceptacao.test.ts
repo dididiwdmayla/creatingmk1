@@ -72,6 +72,23 @@ describe("links", () => {
   });
 });
 
+describe("a classe que a skin marcou", () => {
+  const WA = 'href="https://wa.me/1?text=oi"';
+  it.each([
+    [`<a ${WA} data-ag="agendar" data-alvo>Marcar</a>`, {}],
+    [`<a ${WA} data-ag="zap" data-alvo>Chamar</a>`, { botao: "zap" }],
+    [`<div data-ag="zap"><a ${WA} data-alvo>51 9999</a></div>`, { botao: "zap" }],
+    [`<div data-lancheria-app><footer id="rodape"><a ${WA} data-alvo>51 9999</a></footer></div>`, { botao: "zap" }],
+    [`<a ${WA} data-ag="agendar" data-ag-abre="orcamento" data-alvo>Orçar</a>`, { abre: "orcamento" }],
+    [`<a ${WA} data-ag="agendar" data-ag-min="29000000" data-alvo>14:00</a>`, { minuto: 29000000 }],
+    ['<form data-ag="zap"><button data-alvo>Avaliar</button></form>', { botao: "zap", formulario: true }],
+  ])("%s", (html, esperado) => {
+    tocar(html);
+    const { botao, abre, minuto, formulario } = recebidos[0];
+    expect(JSON.parse(JSON.stringify({ botao, abre, minuto, formulario }))).toEqual(esperado);
+  });
+});
+
 describe("formulários", () => {
   const FORM = '<form><p>Avaliar meu usado</p><input name="nome" required /><button data-alvo>Enviar</button></form>';
 

@@ -5,6 +5,7 @@ import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/dem
 import { botaoNoBloco } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -126,7 +127,19 @@ function canalDeAgendamento(data: SkinProps["data"], mensagem: string): { href: 
   return telefone ? { href: telefone } : { href: linkDoWhatsapp(digitos, mensagem), digitos };
 }
 
-function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
+function Botao({
+  href,
+  texto,
+  slot,
+  linha,
+  agenda,
+}: {
+  href?: string;
+  texto?: string;
+  slot: string;
+  linha?: boolean;
+  agenda?: SkinProps["agenda"];
+}) {
   if (!href || !texto) return null;
   return (
     <a
@@ -134,6 +147,7 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
       data-demo-slot={slot}
       className={linha ? "bs-link" : "bs-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -181,7 +195,7 @@ function Quadro({
   );
 }
 
-export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
+export function BarbeariaSul({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const desenho = theme.barbearia2?.desenho ?? "parede";
@@ -315,7 +329,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     (desenho === "pedido" ? (
       <BotaoDoPedido slot={slot}>{texto}</BotaoDoPedido>
     ) : (
-      <Botao href={agendar} texto={texto} slot={slot} />
+      <Botao agenda={agenda} href={agendar} texto={texto} slot={slot} />
     ));
 
   const secoes: Record<string, () => ReactNode> = {
@@ -384,7 +398,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
         <div className="bs-acoes">
           {botaoAgendar("secoes.hero.cta", s.hero?.cta)}
           {visiveis.includes("servicos") && (
-            <Botao href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
+            <Botao agenda={agenda} href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
           )}
         </div>
       </section>
@@ -429,7 +443,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                       {desenho === "pedido" ? (
                         <label htmlFor={`bs-servico-${i}`}>{nomeDoServico}</label>
                       ) : link ? (
-                        <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque">
+                        <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque" {...marcaDoBotao(agenda, link)}>
                           {nomeDoServico}
                         </a>
                       ) : (
@@ -450,7 +464,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                 );
               })}
             </ul>
-            <Botao href={agendar} texto={s.servicos?.cta} slot="secoes.servicos.cta" linha />
+            <Botao agenda={agenda} href={agendar} texto={s.servicos?.cta} slot="secoes.servicos.cta" linha />
           </div>
         </section>
       ),
@@ -502,7 +516,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                         )}
                         <h3>
                           {link ? (
-                            <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque">
+                            <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque" {...marcaDoBotao(agenda, link)}>
                               {nomeDoCorte}
                             </a>
                           ) : (
@@ -564,7 +578,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               {dados.length > 0 && (
                 <dl className="bs-dados">
                   {dados.map((d) => (
-                    <div key={d.slot} data-bs-dado={d.slot}>
+                    <div key={d.slot} data-bs-dado={d.slot} {...(d.slot === "whatsapp" && marcaDoBotao(agenda, d.href, "zap"))}>
                       <dt>{d.rotulo}</dt>
                       <dd>
                         {d.href ? (
@@ -581,9 +595,9 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               )}
               <div className="bs-acoes">
                 {digitos !== undefined && (
-                  <Botao href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
+                  <Botao agenda={agenda} href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
                 )}
-                <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
+                <Botao agenda={agenda} href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
           </div>
@@ -640,6 +654,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
           digitos={digitos}
           mensagem={mensagem}
           padrao={agendar}
+          agenda={agenda}
         >
           {pagina}
           {s.hero?.cta && <BarraDoPedido cta={s.hero.cta} idioma={idioma} moeda={moeda} />}

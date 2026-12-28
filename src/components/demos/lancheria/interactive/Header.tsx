@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+import type { AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { OrderCta } from "./OrderCta";
 
@@ -16,10 +17,12 @@ export function Header({
   nome,
   whatsapp,
   idioma,
+  agenda,
 }: {
   nome: string;
   whatsapp: string | undefined;
   idioma?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const m = microcopiaDemo(idioma);
@@ -59,6 +62,7 @@ export function Header({
         <OrderCta
           whatsapp={whatsapp}
           mensagem={m.pedidoMensagem}
+          agenda={agenda}
           idioma={idioma}
           aria-label={m.fazerPedido}
           className="d-cta-round d-cta-round-alt"

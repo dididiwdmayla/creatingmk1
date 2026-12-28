@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 import { frasesDoPet, type Bicho, type EscolhaDoPet, type Porte } from "../frases";
 
@@ -23,6 +24,7 @@ interface Estado {
   href: (servico?: number) => string;
   mensagem: string;
   para: string;
+  agenda?: AgendaNaSkin;
 }
 
 const Contexto = createContext<Estado | null>(null);
@@ -32,6 +34,7 @@ export function ProvedorDoPedido({
   digitos,
   telefone,
   idioma,
+  agenda,
   children,
 }: {
   servicos: readonly string[];
@@ -39,6 +42,7 @@ export function ProvedorDoPedido({
   /** Só quando não há WhatsApp: aí todo botão liga. */
   telefone?: string;
   idioma?: string;
+  agenda?: AgendaNaSkin;
   children: ReactNode;
 }) {
   const [bicho, setBicho] = useState<Bicho>();
@@ -64,8 +68,9 @@ export function ProvedorDoPedido({
       href: (servico) => telefone ?? linkDoWhatsapp(digitos, frases.mensagem(escolha(servico))),
       mensagem: frases.mensagem(escolha()),
       para: frases.para({ bicho, porte }),
+      agenda,
     };
-  }, [servicos, digitos, telefone, idioma, bicho, porte, marcados]);
+  }, [servicos, digitos, telefone, idioma, agenda, bicho, porte, marcados]);
 
   return <Contexto.Provider value={estado}>{children}</Contexto.Provider>;
 }
@@ -123,6 +128,7 @@ export function LinkDoPedido({
       className={classe}
       data-demo-slot={slot}
       aria-label={rotulo}
+      {...marcaDoBotao(pedido.agenda, href, slot)}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {children}

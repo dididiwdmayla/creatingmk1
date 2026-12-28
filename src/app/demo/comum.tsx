@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers";
 import { CamadaApresentacao } from "@/components/simulacao/CamadaApresentacao";
 import { appPassword, lerSessaoToken, SESSION_COOKIE } from "@/lib/auth";
 import { classificarVisitaInterna, DEVICE_COOKIE } from "@/lib/device";
+import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica, temFerramentaDoSite } from "@/lib/demos/agendaNaPagina";
+import { agendaPeloSite, type ModoAgenda } from "@/lib/demos/agendaPor";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
 import { barraModoEfetivo, corDaBarra } from "@/lib/demos/barra/modos";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
@@ -90,7 +92,11 @@ export function introSuprimidaPelaCaptura(
  * `undefined` quando a skin salva saiu do registro — a rota responde 404,
  * mesmo tratamento de "demo não existe".
  */
-export async function resolverDemo(fonte: FonteDemo) {
+export async function resolverDemo(
+  fonte: FonteDemo,
+  /** O modo da SESSÃO, só na apresentação. Sem ele, vale o da demo salva. */
+  { agendaPor }: { agendaPor?: ModoAgenda } = {},
+) {
   const skin = getSkin(fonte.demo.skinId);
   if (!skin) return undefined;
   if (skin.localeFixo) fonte={...fonte,...skin.localeFixo};
@@ -100,11 +106,21 @@ export async function resolverDemo(fonte: FonteDemo) {
   // filosofia de SKINS_MIGRADAS/EFEITOS_MIGRADOS: a skin nunca sabe que
   // captura existe, só o `theme.intro` que chega até ela muda.
   const h = await headers();
-  const theme = introSuprimidaPelaCaptura(h.get(CAPTURA_HEADER), process.env.CAPTURA_SECRET)
-    ? { ...temaBase, intro: false }
-    : temaBase;
+  const capturando = introSuprimidaPelaCaptura(h.get(CAPTURA_HEADER), process.env.CAPTURA_SECRET);
+  const theme = capturando ? { ...temaBase, intro: false } : temaBase;
   // Com lead ou sem lead: ver lib/demos/fonte.ts.
-  const data = dadosEfetivos(skin, fonte.demo, fonte.lead);
+  // Como o cliente agenda troca botões e textos de exemplo. A captura sai
+  // sempre como antes, e sem contato nenhum não há o que confirmar.
+  const comModo = (modo: ModoAgenda | undefined) =>
+    dadosEfetivos(skin, { ...fonte.demo, agendaPor: modo }, fonte.lead);
+  let data = comModo(undefined);
+  const modo =
+    agendaPor ??
+    (!capturando && contatoDaPagina(data) && temFerramentaDoSite(skin, fonte.demo.simulacao, data, fonte)
+      ? modoNaPublica(fonte.demo.agendaPor)
+      : undefined);
+  if (agendaPeloSite(modo)) data = comModo(modo);
+  const agenda = agendaParaSkin(skin, fonte.demo.themeId, modo, fonte.demo.simulacao);
 
   // Só busca (import dinâmico) as fontes curadas que o editor de fato
   // escolheu — o resto da lista nunca chega a ser fetched pelo cliente.
@@ -151,7 +167,7 @@ export async function resolverDemo(fonte: FonteDemo) {
   // comentário de `SkinDefinition.componente` em lib/demos/types.ts).
   const Componente = await skin.componente();
 
-  return { skin, theme, data, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente };
+  return { skin, theme, data, agenda, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente };
 }
 
 /**
@@ -187,7 +203,9 @@ export async function metadataDaDemo(
 ): Promise<Metadata> {
   if (!resolvida) return { title: "Demo" };
 
-  const { data, fonte } = resolvida;
+  const { fonte } = resolvida;
+  // A prévia do link é a mesma em qualquer modo de agendar.
+  const data = dadosEfetivos(resolvida.skin, { ...fonte.demo, agendaPor: undefined }, fonte.lead);
   const titulo = data.slogan ? `${data.nome} — ${data.slogan}` : data.nome;
   const descricao = data.secoes.hero?.texto;
   const imagem = fonte.previa
@@ -323,7 +341,7 @@ export function PaginaDemo({
   apresentacao?: DadosDaApresentacao;
   parada?: true;
 }) {
-  const { theme, data, efeitoFundo, camada, fonte, Componente } = resolvida;
+  const { theme, data, agenda, efeitoFundo, camada, fonte, Componente } = resolvida;
   const pagina = (
     <div className={classeDeFontes(resolvida)}>
       {/*
@@ -346,11 +364,18 @@ export function PaginaDemo({
       */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <FocoDasFotos data={data} />
-      <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} />
+      {agenda?.modo === "site" && <style>{CSS_SEM_ZAP}</style>}
+      <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} agenda={agenda} />
       {parada ? (
         <style>{SO_TRES}</style>
       ) : (
-        <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
+        <BotaoWhatsapp
+          skinId={resolvida.skin.id}
+          theme={theme}
+          whatsapp={data.whatsapp}
+          idioma={fonte.idioma}
+          agenda={agenda}
+        />
       )}
       {efeitoFundo && !parada && (
         // EfeitoCamada (client component) resolve E renderiza o efeito —

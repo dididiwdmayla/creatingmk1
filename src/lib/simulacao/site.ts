@@ -1,4 +1,5 @@
 import { migrarPrecoServico, trocarValorNoTexto } from "@/lib/demos/precos";
+import { modoAgendaValido } from "@/lib/demos/agendaPor";
 import type { DemoData, DemoItem } from "@/lib/demos/types";
 
 import { falasDe } from "./falas";
@@ -214,7 +215,7 @@ export function origemNaPagina(config: ConfigSite, pintado: Pick<EstadoSite, "no
 }
 
 /** O que o servidor põe na página, em texto: mudou isto, a página se refaz. */
-export function assinaturaDaPagina(estado: (Mudancas & Pick<EstadoSite, "cara">) | undefined): string {
+export function assinaturaDaPagina(estado: (Mudancas & Pick<EstadoSite, "cara" | "ajustes">) | undefined): string {
   const partes = Object.entries(estado?.itens ?? {})
     .filter(([, e]) => e.nome || e.valorCent)
     .sort(([a], [b]) => Number(a) - Number(b))
@@ -226,12 +227,15 @@ export function assinaturaDaPagina(estado: (Mudancas & Pick<EstadoSite, "cara">)
     valorCent ?? 0,
     ...(texto ? [texto] : []),
   ]);
-  const tudo = [...partes, ...novos, ...(estado?.cara ? [[CARA, estado.cara]] : [])];
+  const modo = estado?.ajustes?.agendaPor;
+  const tudo = [...partes, ...novos, ...(estado?.cara ? [[CARA, estado.cara]] : []), ...(modo ? [[MODO, modo]] : [])];
   return tudo.length > 0 ? JSON.stringify(tudo) : "";
 }
 
 const NOVO = "+";
 const CARA = "=";
+/** Como o cliente agenda: os botões e os textos da página mudam com ele. */
+const MODO = "@";
 
 /** Só a versão de "A cara do seu site", de dentro de uma assinatura. */
 export const caraDe = (assinatura: string): string => /\["=",(\d+)\]/.exec(assinatura)?.[1] ?? "0";
@@ -245,6 +249,7 @@ export function lerAssinatura(texto: string | undefined, config: ConfigSite | un
   const itens: Record<string, EdicaoDeItem> = {};
   const novos: ItemNovo[] = [];
   let cara = 0;
+  let modo: string | undefined;
   if (!texto || !config) return { itens };
   let lido: unknown;
   try {
@@ -256,6 +261,10 @@ export function lerAssinatura(texto: string | undefined, config: ConfigSite | un
   for (const parte of Array.isArray(lido) ? lido : []) {
     if (Array.isArray(parte) && parte[0] === CARA) {
       if (indiceDe(parte[1], config.cara?.versoes.length ?? 0)) cara = parte[1];
+      continue;
+    }
+    if (Array.isArray(parte) && parte[0] === MODO) {
+      modo = parte[1];
       continue;
     }
     if (Array.isArray(parte) && parte[0] === NOVO) {
@@ -282,6 +291,7 @@ export function lerAssinatura(texto: string | undefined, config: ConfigSite | un
     itens,
     ...(novos.length > 0 && { novos: Array.from(novos, (x) => x ?? { nome: "", fora: true }) }),
     ...(cara > 0 && { cara }),
+    ...(modoAgendaValido(modo) && { ajustes: { agendaPor: modo } }),
   };
 }
 

@@ -3,6 +3,7 @@ import type { DemoData } from "@/lib/demos/types";
 
 import type { ItemAgenda } from "./modulos/agendamento";
 import { textoSeguro } from "./texto";
+import type { ModuloId } from "./tipos";
 
 /** Teto da lista na folha: um cardápio inteiro não é uma escolha rápida. */
 export const MAX_ITENS = 24;
@@ -200,6 +201,12 @@ export interface ToqueNoSite {
   formulario?: true;
   /** O que estava marcado no formulário ("entrega"). Nada digitado viaja. */
   marcados?: readonly string[];
+  /** É o botão do WhatsApp (ver lib/demos/marcaAgenda.ts). Ausente: é de agendar. */
+  botao?: "zap";
+  /** A ferramenta que este botão diz abrir, quando não é a primeira do ramo. */
+  abre?: ModuloId;
+  /** Um horário da agenda à vista: o minuto local em que começa. */
+  minuto?: number;
 }
 
 /**

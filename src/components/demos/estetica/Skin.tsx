@@ -4,6 +4,7 @@ import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { destaqueDeTexto, folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
@@ -68,7 +69,7 @@ function telefoneHref(telefone: string | undefined): string | undefined {
   return limpo ? `tel:${limpo}` : undefined;
 }
 
-function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: string }) {
+function Agendar({ href, texto, slot, agenda }: { href?: string; texto?: string; slot: string; agenda?: SkinProps["agenda"] }) {
   if (!href || !texto) return null;
   return (
     <a
@@ -76,6 +77,7 @@ function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: s
       data-demo-slot={slot}
       className="es-botao"
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -186,7 +188,7 @@ function porFamilia(servicos: DemoServico[]) {
   return [...familias].map(([nome, itens]) => ({ nome, itens }));
 }
 
-export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
+export function EsteticaEstudioNove({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const desenho = theme.estetica?.desenho ?? "pauta";
@@ -366,7 +368,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
             )}
             {agendar && (
               <div className="es-hero-acao">
-                <Agendar href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+                <Agendar agenda={agenda} href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
                 {data.telefone && agendar.startsWith("https:") && (
                   <a href={telefoneHref(data.telefone)} className="es-botao es-botao-linha">
                     {data.telefone}
@@ -429,7 +431,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
                 </ul>
               </div>
             ))}
-            <Agendar href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
+            <Agendar agenda={agenda} href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" />
           </div>
         </section>
       ),
@@ -570,6 +572,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda }: SkinProps) {
             <div className="es-contato-chamada">
               {cabeca("contato")}
               <Agendar
+                agenda={agenda}
                 href={agendar}
                 texto={agendar?.startsWith("https:") ? s.contato.cta : s.hero?.cta}
                 slot={agendar?.startsWith("https:") ? "secoes.contato.cta" : "secoes.hero.cta"}

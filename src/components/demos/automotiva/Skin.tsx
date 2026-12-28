@@ -5,6 +5,7 @@ import { atributosDoAcabamento, comLigacao, marcasDasSecoes, medidasDoNome } fro
 import { botaoNoBloco, destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
@@ -53,7 +54,7 @@ function canal(data: SkinProps["data"], mensagem: string): string | undefined {
 const marca = (origem: ReturnType<typeof origemDaImagem>) =>
   origem === "cliente" ? { "data-ea-foto": "" } : { "data-ea-base": origem };
 
-function Botao({ href, texto, slot }: { href?: string; texto?: string; slot: string }) {
+function Botao({ href, texto, slot, agenda }: { href?: string; texto?: string; slot: string; agenda?: SkinProps["agenda"] }) {
   if (!href || !texto) return null;
   return (
     <a
@@ -61,13 +62,14 @@ function Botao({ href, texto, slot }: { href?: string; texto?: string; slot: str
       data-demo-slot={slot}
       className="ea-botao"
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
   );
 }
 
-export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
+export function AutomotivaReflexo({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const composicao = theme.automotiva ?? AUTOMOTIVA_COMPOSICAO_PADRAO;
@@ -249,7 +251,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
               {s.hero.texto}
             </p>
           )}
-          <Botao href={href} texto={s.hero?.cta} slot="secoes.hero.cta" />
+          <Botao agenda={agenda} href={href} texto={s.hero?.cta} slot="secoes.hero.cta" />
         </div>
         {(s.hero?.itens?.length ?? 0) > 0 && (
           <ul className="ea-partes">
@@ -387,6 +389,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
             <div className="ea-contato-chamada">
               {titulo("contato")}
               <Botao
+                agenda={agenda}
                 href={href}
                 texto={whats ? s.contato.cta : s.hero?.cta}
                 slot={whats ? "secoes.contato.cta" : "secoes.hero.cta"}

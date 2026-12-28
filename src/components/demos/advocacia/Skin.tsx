@@ -6,6 +6,7 @@ import { contrasteWcag } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import type { Densidade, DemoItem, SkinProps } from "@/lib/demos/types";
@@ -68,7 +69,7 @@ function canalDeAgendamento(data: SkinProps["data"], mensagem: string): string |
 }
 
 /** Botão que promete WhatsApp só diz isso quando é WhatsApp. */
-function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: string }) {
+function Agendar({ href, texto, slot, agenda }: { href?: string; texto?: string; slot: string; agenda?: SkinProps["agenda"] }) {
   if (!href || !texto) return null;
   const externo = href.startsWith("https:");
   return (
@@ -77,6 +78,7 @@ function Agendar({ href, texto, slot }: { href?: string; texto?: string; slot: s
       data-demo-slot={slot}
       className="ad-botao"
       {...(externo && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -145,7 +147,7 @@ function Paragrafos({ texto, slot, className }: { texto?: string; slot: string; 
   );
 }
 
-export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
+export function AdvocaciaAcervo({ data, theme, idioma, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const composicao = theme.advocacia ?? ADVOCACIA_COMPOSICAO_PADRAO;
@@ -305,7 +307,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
             )}
             {(agendar || data.registroProfissional) && (
               <div className="ad-hero-acao">
-                <Agendar href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+                <Agendar agenda={agenda} href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
                 {data.registroProfissional && (
                   <p data-demo-slot="registroProfissional" className="ad-hero-registro">
                     {data.registroProfissional}
@@ -508,6 +510,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
                 </p>
               )}
               <Agendar
+                agenda={agenda}
                 href={agendar}
                 texto={agendar?.startsWith("https:") ? s.contato.cta : s.hero?.cta}
                 slot={agendar?.startsWith("https:") ? "secoes.contato.cta" : "secoes.hero.cta"}

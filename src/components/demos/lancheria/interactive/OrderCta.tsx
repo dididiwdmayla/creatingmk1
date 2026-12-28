@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 
 import { useSaida } from "@/lib/demos/animacao/useSaida";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 
 /**
@@ -30,10 +31,11 @@ type Props = {
   slot?: string;
   children: ReactNode;
   idioma?: string;
+  agenda?: AgendaNaSkin;
   "aria-label"?: string;
 };
 
-export function OrderCta({ whatsapp, mensagem, className, slot, children, idioma, ...aria }: Props) {
+export function OrderCta({ whatsapp, mensagem, className, slot, children, idioma, agenda, ...aria }: Props) {
   const [toastAberto, setToastAberto] = useState(false);
   const toast = useSaida(toastAberto, 200);
   const m = microcopiaDemo(idioma);
@@ -53,6 +55,7 @@ export function OrderCta({ whatsapp, mensagem, className, slot, children, idioma
         rel="noopener noreferrer"
         data-demo-slot={slot}
         className={className}
+        {...marcaDoBotao(agenda, href, slot)}
         {...aria}
       >
         {children}

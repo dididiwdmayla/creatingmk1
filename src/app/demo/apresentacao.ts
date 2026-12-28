@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 
+import { ferramentaDoSite, MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
 import { microcopiaSimulacao } from "@/lib/demos/microcopy";
 import type { DemoData, Theme } from "@/lib/demos/types";
@@ -119,8 +120,11 @@ export async function abrirComoApresentacao(
   const miniatura = typeof pedida === "string" && /^\d$/.test(pedida) ? Number(pedida) : undefined;
   const cara = configDoSite?.cara?.skinId === resolvida.skin.id ? configDoSite.cara : undefined;
   const composicao = composicaoDaCara(cara, miniatura === undefined ? mudancas : { cara: miniatura });
-  const naVersao =
-    (composicao && (await resolverDemo({ ...fonte, demo: { ...fonte.demo, composicao } }))) || resolvida;
+  // O modo de agora: o da sessão, com o que o dono trocou ao vivo por cima.
+  const modo = mudancas?.ajustes?.agendaPor ?? estado.config.agendaPor ?? MODO_AGENDA_PADRAO;
+  const agendaPor = ferramentaDoSite(estado.config.modulos) ? modo : "whatsapp";
+  const demo = { ...fonte.demo, ...(composicao && { composicao }) };
+  const naVersao = (await resolverDemo({ ...fonte, demo }, { agendaPor })) ?? resolvida;
   const { data, theme } = naVersao;
 
   const camada = dadosDaCamada(acesso, segredo, { idioma: fonte.idioma, data, theme, rotulos }, agora);

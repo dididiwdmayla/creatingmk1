@@ -416,12 +416,13 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         idioma,
         moeda,
         fontesExtras,
+        agendaPor,
         modo: sorteando ? "sorteio" : "edicao",
         secaoMarcada: sorteando && secaoSorteio?.tocada ? secaoSorteio.id : undefined,
       },
       window.location.origin,
     );
-  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, sorteando, secaoSorteio]);
+  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, agendaPor, sorteando, secaoSorteio]);
 
   /** O que a prévia desenha para outra composição, sem trocar a do editor. */
   const estadoDaPrevia = useCallback(
@@ -441,6 +442,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         idioma,
         moeda,
         fontesExtras: visual.fontesExtras,
+        agendaPor,
       };
     },
     [cliente, dados, registro, skin, themeId, tema, escolha, agendaPor, idioma, moeda],

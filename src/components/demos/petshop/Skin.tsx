@@ -4,6 +4,7 @@ import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
@@ -156,7 +157,7 @@ function Recorte(props: Parameters<typeof Quadro>[0]) {
   );
 }
 
-export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
+export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const f = frasesDoPet(idioma);
@@ -713,7 +714,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
             {dados.length > 0 && (
               <dl className="pf-dados">
                 {dados.map((d) => (
-                  <div key={d.slot} data-pf-dado={d.slot}>
+                  <div key={d.slot} data-pf-dado={d.slot} {...(d.slot === "whatsapp" && marcaDoBotao(agenda, d.href, "zap"))}>
                     <dt>{d.rotulo}</dt>
                     <dd>
                       {d.href ? (
@@ -778,6 +779,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda }: SkinProps) {
         digitos={digitos}
         telefone={telefone}
         idioma={idioma}
+        agenda={agenda}
       >
         <main>
           {visiveis.map((id) => {

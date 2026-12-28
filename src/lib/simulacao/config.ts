@@ -106,6 +106,33 @@ function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNic
   );
 }
 
+function escolhidos(simulacao: Pick<SimulacaoDemo, "modulos">, padrao: PadraoNicho, temPreco: boolean): ModuloId[] {
+  const possiveis = modulosPossiveis(simulacao.modulos?.length ? simulacao.modulos : padrao.modulos, padrao, temPreco);
+  return possiveis.length > 0 ? possiveis : ["agendamento"];
+}
+
+/** Os módulos que a sessão desta demo teria, sem montar a sessão. */
+export function modulosDaSessao({
+  nicho,
+  data,
+  semPreco,
+  simulacao = {},
+  idioma,
+  moeda,
+}: Pick<FonteSimulacao, "nicho" | "data" | "semPreco" | "idioma" | "moeda"> & {
+  simulacao?: Pick<SimulacaoDemo, "modulos">;
+}): ModuloId[] {
+  const padrao = padraoDoNicho(nicho);
+  const itens = itensComOrigem(data, {
+    idioma,
+    moeda,
+    generico: "",
+    semPreco: semPreco || padrao.semPreco,
+    cardapio: padrao.cardapio,
+  });
+  return escolhidos(simulacao, padrao, itens.some((i) => i.valorCent));
+}
+
 /** Pix é do Brasil: vale quando a demo cobra em real. */
 function metodosDaMoeda(moeda: string): Metodo[] {
   return moeda === "BRL" ? ["pix", "cartao"] : ["cartao"];
@@ -161,12 +188,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     cardapio: padrao.cardapio,
   });
   const itens = semOrigem(doSite);
-  const possiveis = modulosPossiveis(
-    simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
-    padrao,
-    itens.some((i) => i.valorCent),
-  );
-  const modulos: ModuloId[] = [...(possiveis.length > 0 ? possiveis : (["agendamento"] as const)), "site"];
+  const modulos: ModuloId[] = [...escolhidos(simulacao, padrao, itens.some((i) => i.valorCent)), "site"];
   const cidade = textoSeguro((data.cidade ?? "").split(/\s+-\s+|,/)[0], 40);
   const endereco = textoSeguro(data.endereco ?? "", 160);
   // O horário escrito na página vence o suposto; o do Google já é o real.

@@ -3,6 +3,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useReflui } from "@/lib/demos/animacao/useReflui";
+import type { AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { simboloMoeda } from "@/lib/demos/precos";
 import type { DemoServico } from "@/lib/demos/types";
@@ -56,6 +57,7 @@ export function CarFilterGrid({
   modoFiltro = "categoria",
   simulavel = false,
   desenho = "grade",
+  agenda,
 }: {
   servicos: DemoServico[];
   imagens: Record<string, string>;
@@ -65,6 +67,7 @@ export function CarFilterGrid({
   ctaInteresse?: string;
   textoGarantia?: string;
   whatsapp?: string;
+  agenda?: AgendaNaSkin;
   idioma?: string;
   moeda?: string;
   modoFiltro?: ModoFiltro;
@@ -246,6 +249,7 @@ export function CarFilterGrid({
                 ctaInteresse={ctaInteresse}
                 textoGarantia={textoGarantia}
                 whatsapp={whatsapp}
+                agenda={agenda}
                 idioma={idioma}
                 moeda={moeda}
                 simulavel={simulavel}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
 import { estiloDaAbertura } from "@/lib/demos/animacao/abertura";
 import { useSaida } from "@/lib/demos/animacao/useSaida";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { waHref } from "./logic";
 
@@ -36,10 +37,12 @@ export function Nav({
   links,
   whatsapp,
   idioma,
+  agenda,
 }: {
   nome: string;
   links: NavLink[];
   whatsapp?: string;
+  agenda?: AgendaNaSkin;
   idioma?: string;
 }) {
   const m = microcopiaDemo(idioma);
@@ -159,6 +162,7 @@ export function Nav({
             {linkWa && (
             <a
               href={linkWa}
+              {...marcaDoBotao(agenda, linkWa, "zap")}
               target="_blank"
               rel="noopener noreferrer"
               style={entradaDoItem(links.length)}

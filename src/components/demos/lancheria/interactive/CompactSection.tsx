@@ -2,6 +2,7 @@
 
 
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import type { AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { DemoItem } from "@/lib/demos/types";
 import { OrderCta } from "./OrderCta";
@@ -20,6 +21,7 @@ function CompactCard({
   textSlot,
   whatsapp,
   idioma,
+  agenda,
 }: {
   item: DemoItem;
   imageSrc: string;
@@ -28,6 +30,7 @@ function CompactCard({
   textSlot: string;
   whatsapp: string | undefined;
   idioma?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const m = microcopiaDemo(idioma);
   return (
@@ -66,6 +69,7 @@ function CompactCard({
           <OrderCta
             whatsapp={whatsapp}
             mensagem={m.pedidoDoItem(item.titulo)}
+            agenda={agenda}
             idioma={idioma}
             aria-label={m.adicionarItem(item.titulo)}
             className="ch-item-cta d-cta-round d-cta-round-sm"
@@ -90,6 +94,7 @@ export function CompactSection({
   slotPrefix,
   whatsapp,
   idioma,
+  agenda,
 }: {
   id: string;
   secaoId: string;
@@ -99,6 +104,7 @@ export function CompactSection({
   slotPrefix: string;
   whatsapp: string | undefined;
   idioma?: string;
+  agenda?: AgendaNaSkin;
 }) {
   if (itens.length === 0) return null;
 
@@ -118,6 +124,7 @@ export function CompactSection({
             imageSlot={`${slotPrefix}-${i + 1}`}
             textSlot={`secoes.${secaoId}.itens.${i}`}
             whatsapp={whatsapp}
+            agenda={agenda}
             idioma={idioma}
           />
         ))}

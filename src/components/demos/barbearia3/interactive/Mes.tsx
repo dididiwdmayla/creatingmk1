@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { dataDe, folhaDoMes, luaDeHoje, type DiaIso } from "../calendario";
 import type { Fase } from "../lua";
 import { linkDoWhatsapp } from "../mensagem";
@@ -23,11 +24,12 @@ export function Lua({ fase }: { fase: Fase }) {
 }
 
 /** O bloco do mês. Dia que ainda não passou é um pedido de horário pronto. */
-export function Mes({ hoje: doServidor, idioma, digitos, mensagem }: {
+export function Mes({ hoje: doServidor, idioma, digitos, mensagem, agenda }: {
   hoje: DiaIso;
   idioma: string;
   digitos: string;
   mensagem: string;
+  agenda?: AgendaNaSkin;
 }) {
   const { hoje, fuso } = useHoje(doServidor);
   const celulas = folhaDoMes(hoje, idioma, fuso);
@@ -61,7 +63,7 @@ export function Mes({ hoje: doServidor, idioma, digitos, mensagem }: {
               data-hoje={c.hoje || undefined}
             >
               {digitos && !c.passado ? (
-                <a href={linkDoWhatsapp(digitos, mensagem, nome)} aria-label={nome} aria-current={c.hoje ? "date" : undefined} target="_blank" rel="noopener noreferrer">
+                <a {...marcaDoBotao(agenda, "https://wa.me/")} href={linkDoWhatsapp(digitos, mensagem, nome)} aria-label={nome} aria-current={c.hoje ? "date" : undefined} target="_blank" rel="noopener noreferrer">
                   {miolo}
                 </a>
               ) : (

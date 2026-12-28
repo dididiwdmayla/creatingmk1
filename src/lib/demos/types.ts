@@ -1,9 +1,10 @@
 import type { Tema as TemaLancheria, DadosLancheria, Casa } from "@radar/lancheria-rx/contrato";
 import type { ComponentType } from "react";
 
-import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import type { ModuloId, SimulacaoDemo } from "@/lib/simulacao/tipos";
 import type { ModoAgenda } from "./agendaPor";
 import type { Composicao, ComposicaoDaSkin, ComposicaoNoTema } from "./composicao/types";
+import type { AgendaNaSkin } from "./marcaAgenda";
 
 /**
  * Contratos centrais da Forja de Demos.
@@ -719,6 +720,13 @@ export interface SkinProps {
    * `MOEDA_PADRAO` ("BRL", `@/lib/moeda`) — mesmo espírito de `idioma`.
    */
   moeda?: string;
+  /**
+   * Como o cliente agenda, quando a página tem o que aplicar (ver
+   * ./agendaNaPagina). Ausente = a página de sempre, byte a byte. A skin só
+   * marca os botões com `marcaDoBotao` (./marcaAgenda) e desenha a agenda à
+   * vista; o que cada botão abre se decide fora dela.
+   */
+  agenda?: AgendaNaSkin;
 }
 
 /** Os textos de uma seção na versão "site": só o que muda. `itens` é por posição. */
@@ -737,6 +745,12 @@ export interface AgendaDaVariante {
    * WhatsApp como CONVERSA. Todo outro botão que leva ao contato é de agendar.
    */
   botoesZap?: readonly string[];
+  /**
+   * Slots de agendar que dizem QUAL ferramenta abrem ("Agendar consulta" abre
+   * a agenda num ramo que começa pela triagem). Os outros abrem a primeira. Se
+   * a pessoa trocou a primeira ferramenta da demo, vale a escolha dela.
+   */
+  abre?: Readonly<Record<string, ModuloId>>;
   slogan?: string;
   secoes?: Readonly<Record<string, SecaoNoSite>>;
 }

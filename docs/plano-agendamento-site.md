@@ -5,7 +5,7 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 ## Andamento
 
 - [x] 1. A escolha (campo, editor, Config, Apresentar)
-- [ ] 2. Cada botão faz o que diz (classe na origem)
+- [x] 2. Cada botão faz o que diz (classe na origem)
 - [ ] 3. Os textos acompanham
 - [ ] 4. Na página pública
 - [ ] 5. A agenda à vista
@@ -55,3 +55,40 @@ A classe por personalidade está em `botoesZap`, ao lado dos textos do site de c
 
 | Skin | `agendar` | `zap` |
 |---|---|---|
+| `barbearia-editorial` | hero, agendamento rápido, serviços, "Agendar" de cada serviço, equipe, agendamento, segundo botão do contato | flutuante |
+| `barbearia2-sul` | hero, "Agendar" de cada serviço e de cada foto, barra do pedido, agendamento; na `lateral`, também o segundo botão do contato | flutuante, linha WhatsApp, segundo botão do contato (menos na `lateral`) |
+| `barbearia-brasileira` | hero, agendamento rápido, link de cada serviço, serviços, equipe, dias da folhinha, agendamento; em `couro` e `folhinha`, também o segundo botão do contato | flutuante, linha WhatsApp, segundo botão do contato em `pente` e `degrade` |
+| `tatuagem-editorial` | hero | flutuante, botão do contato |
+| `tatuagem-pigmento-vivo` | menu, hero, os dois botões de agendar (o segundo abre o orçamento) | flutuante |
+| `lancheria-chapa-burger` | topo, cada lanche, bebida e acompanhamento, botão do contato (menos na `balcao`) | flutuante, botão do contato na `balcao` |
+| `lancheria-2` | o envio do carrinho | flutuante, linha do rodapé |
+| `imobiliaria-curada` | "Quero visitar" de cada imóvel, cada bairro (os dois abrem a agenda de visitas) | flutuante, linha WhatsApp, "não achei o que procuro", anunciar, botão do contato |
+| `multimarcas-vortice` | interesse em cada carro e no destaque, simulador, "Agendar visita" e "test drive" da `garagem`, segundo botão do hero em `patio` | flutuante, menu, avaliação do usado (link e formulário), segundo botão do hero em `vortice` e `campo`, botão do contato (menos na `garagem`) |
+| `petshop-focinho-feliz` | hero, serviços, pedido, chamada final | flutuante, linha WhatsApp, botão do contato |
+| `advocacia-acervo` | hero, botão do contato (menos no `acervo`) | flutuante, botão do contato no `acervo` |
+| `estetica-estudio-nove` | hero, cada serviço, botão do contato na `toalha` | flutuante, botão do contato (menos na `toalha`) |
+| `automotiva-reflexo` | hero, botão do contato na `prancha` | flutuante, botão do contato (menos na `prancha`) |
+
+"Anunciar o imóvel", "não achei o que procuro" e "avaliar o usado" não têm ferramenta no site que os resolva. Viraram `zap` e passaram a dizer isso ("Anunciar pelo WhatsApp").
+
+**O botão que diz qual ferramenta abre.** Num ramo com duas ferramentas, "Agendar consulta" não pode abrir a triagem só porque ela vem primeiro. `AgendaDaVariante.abre` diz, por slot, a ferramenta que o texto promete, e sai como `data-ag-abre`. Quem trocou a primeira ferramenta na aba Simulação decidiu por todos: aí a ordem dela vale, e `abre` não sai.
+
+| Skin | Slot → ferramenta |
+|---|---|
+| `tatuagem-pigmento-vivo` (aquarela, boreal, meia-noite, terra) | `agendar.ctaSecundaria` “Pedir orçamento” → orcamento |
+| `imobiliaria-curada` (busca) | `imoveis.ctaSecundaria` “Quero visitar” → agendamento; `bairros` → agendamento |
+| `imobiliaria-curada` (catalogo) | `imoveis.ctaSecundaria` “Marcar visita” → agendamento; `bairros` → agendamento |
+| `imobiliaria-curada` (preco) | `imoveis.ctaSecundaria` “Agendar visita” → agendamento; `bairros` → agendamento |
+| `imobiliaria-curada` (lados) | `imoveis.ctaSecundaria` “Visitar” → agendamento; `bairros` → agendamento |
+| `multimarcas-vortice` (vortice) | `simulador.cta` “Solicitar proposta” → proposta |
+| `multimarcas-vortice` (patio) | `hero.ctaSecundaria` “Fazer uma proposta” → proposta; `simulador.cta` “Quero essa parcela” → proposta |
+| `multimarcas-vortice` (garagem) | `hero.ctaSecundaria` “Agendar visita” → agendamento; `destaque.cta` “Agendar test drive” → agendamento; `contato.cta` “Agendar visita” → agendamento; `simulador.cta` “Pedir proposta” → proposta |
+| `multimarcas-vortice` (campo) | `simulador.cta` “Pedir proposta” → proposta |
+| `advocacia-acervo` (acervo) | `hero.cta` “Agendar uma consulta” → agendamento |
+| `advocacia-acervo` (gabinete) | `hero.cta` “Agendar uma consulta” → agendamento; `contato.cta` “Marcar uma conversa” → agendamento |
+| `advocacia-acervo` (beca) | `hero.cta` “Conversar sobre o caso” → triagem; `contato.cta` “Contar o assunto” → triagem |
+| `advocacia-acervo` (cartorio) | `hero.cta` “Agendar consulta” → agendamento; `contato.cta` “Indicar o assunto” → triagem |
+| `automotiva-reflexo` (farol) | `hero.cta` “Agendar avaliação” → agendamento |
+| `automotiva-reflexo` (prancha) | `hero.cta` “Pedir orçamento” → orcamento; `contato.cta` “Pedir orçamento” → orcamento |
+| `automotiva-reflexo` (faixa) | `hero.cta` “Marcar um horário” → agendamento |
+| `automotiva-reflexo` (gota) | `hero.cta` “Agendar uma visita” → agendamento |

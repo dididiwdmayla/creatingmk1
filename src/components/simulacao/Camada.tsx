@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { atalhoPedido } from "@/lib/simulacao/atendente/atalhos";
+import { MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
@@ -12,6 +12,7 @@ import {
   type CanalSimulacao,
 } from "@/lib/simulacao/sincronia";
 import type { ModuloId } from "@/lib/simulacao/tipos";
+import { moduloDoToque } from "@/lib/simulacao/toque";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
 import { Janela, useAgoraDaSessao, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
@@ -116,14 +117,14 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
     if (pilha.length > 0) return;
     const { zap, config } = cliente.ler().estado;
-    // O carrinho da skin já é um pedido montado: no aplicativo, ele se perderia.
-    const carrinho = toque.formulario && config.pedido;
-    if (zap && config.conversa && !carrinho) {
+    // O estado de agora: o dono pode ter trocado o modo no painel.
+    const modulo = moduloDoToque(toque, config.modulos, config.agendaPor ?? MODO_AGENDA_PADRAO);
+    if (zap && config.conversa && modulo === "conversa") {
       abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
       void cliente.enviar("conversa", "zapAberto", {});
       return;
     }
-    abrir(moduloDoToque(toque, dados.estado.config.modulos), { toque });
+    abrir(modulo, { toque });
   });
 
   // Os toques do site chegam pelo script inline — inclusive o que veio antes
@@ -250,18 +251,6 @@ function abrirAplicativo(url: string): void {
   const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
   if (aba) aba.opener = null;
   else window.location.assign(url);
-}
-
-/** O que resolve o pedido de quem preenche um formulário, em ordem. */
-const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "triagem", "orcamento", "agendamento"];
-
-/**
- * O módulo que um toque abre: o que o botão pede com todas as letras
- * ("Pedir orçamento"), o que resolve um formulário, ou o principal do ramo.
- */
-function moduloDoToque({ formulario, mensagem }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
-  const doFormulario = formulario && DE_FORMULARIO.find((m) => modulos.includes(m));
-  return doFormulario || atalhoPedido(mensagem, modulos) || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
 }
 
 /**

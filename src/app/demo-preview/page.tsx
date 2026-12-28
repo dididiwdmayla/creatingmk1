@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 
+import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica } from "@/lib/demos/agendaNaPagina";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import { lerAncora, secaoAVista, voltarAncora, type Ancora } from "@/lib/demos/ancora";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
@@ -52,6 +54,8 @@ interface PreviewState {
   moeda?: string;
   /** Fontes que só algum formato da composição pede (ver lib/demos/visual.ts). */
   fontesExtras?: string[];
+  /** Como o cliente agenda: muda que botões aparecem. */
+  agendaPor?: ModoAgenda;
   /** Ver `ModoPrevia`. Ausente = edição. */
   modo?: ModoPrevia;
   /** Seção com contorno, no modo sorteio. */
@@ -143,6 +147,7 @@ export default function DemoPreviewPage() {
           idioma: msg.idioma,
           moeda: msg.moeda,
           fontesExtras: msg.fontesExtras,
+          agendaPor: msg.agendaPor,
           modo: msg.modo,
           secaoMarcada: msg.secaoMarcada,
         });
@@ -262,6 +267,9 @@ export default function DemoPreviewPage() {
     efeitoCores: estado.theme.efeitoCores,
     auraCores: estado.tema?.auraCores,
   });
+  const agenda = contatoDaPagina(estado.data)
+    ? agendaParaSkin(skin, estado.theme.id, modoNaPublica(estado.agendaPor))
+    : undefined;
   return (
     <div className={`${demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
       {/* Affordance de edição: qualquer slot clicável ganha contorno no hover. */}
@@ -282,9 +290,16 @@ export default function DemoPreviewPage() {
         }`}</style>
       )}
       <FocoDasFotos data={estado.data} />
-      <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} />
+      {agenda?.modo === "site" && <style>{CSS_SEM_ZAP}</style>}
+      <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} agenda={agenda} />
       {modo !== "leve" && (
-        <BotaoWhatsapp skinId={skin.id} theme={estado.theme} whatsapp={estado.data.whatsapp} idioma={estado.idioma} />
+        <BotaoWhatsapp
+          skinId={skin.id}
+          theme={estado.theme}
+          whatsapp={estado.data.whatsapp}
+          idioma={estado.idioma}
+          agenda={agenda}
+        />
       )}
       {efeitoFundo && modo !== "leve" && (
         <EfeitoCamada

@@ -53,7 +53,7 @@ function canalDeContato(data: SkinProps["data"], mensagem: string): string | und
   return telefoneHref(data.telefone);
 }
 
-export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
+export function TatuagemEditorial({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const identidade = theme.tatuagem?.identidade ?? "vitral";
@@ -78,6 +78,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     theme,
     idioma,
     moeda,
+    agenda,
     identidade,
     m,
     nome,

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { simboloMoeda } from "@/lib/demos/precos";
 import { IDIOMA_PADRAO } from "@/lib/idioma";
@@ -53,8 +54,10 @@ export function Simulador({
   servicos,
   idioma,
   moeda,
+  agenda,
 }: {
   whatsapp?: string;
+  agenda?: AgendaNaSkin;
   /** Sem WhatsApp, o CTA liga para cá (`tel:`); sem os dois, não há botão (§7). */
   telefone?: string;
   ctaLabel?: string;
@@ -227,6 +230,7 @@ export function Simulador({
         {linkProposta && (
         <a
           href={linkProposta}
+          {...marcaDoBotao(agenda, linkProposta, "simulador.cta")}
           {...(externo && { target: "_blank", rel: "noopener noreferrer" })}
           data-demo-slot="secoes.simulador.cta"
           className="d-press mt-1.5 block rounded-lg py-[17px] text-center font-[family-name:var(--d-corpo)] text-sm font-bold tracking-[1.5px]"

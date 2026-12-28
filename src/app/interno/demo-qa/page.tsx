@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
+import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica } from "@/lib/demos/agendaNaPagina";
+import { modoAgendaValido } from "@/lib/demos/agendaPor";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
 import { barraModoEfetivo, barraModoValido, corDaBarra } from "@/lib/demos/barra/modos";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
@@ -82,6 +84,7 @@ import { composicaoDoHarness, dadosDificeis } from "./composicao";
  *   heroEspacamento=<num> `heroTitulo.espacamento` (entre-letras em em, somado ao da skin)
  *   heroAlinhamento=esquerda|centro|direita
  *   site=<hex>           cor do site (`TemaPatch.corSite`), com ou sem "#"
+ *   agenda=site|whatsapp|ambos   como o cliente agenda (LeadDemo.agendaPor)
  *   comp=…               composição: código, trocas ou sorteio (ver ./composicao.ts)
  *   servicos, semPreco, fotos   dados difíceis (idem)
  *   video=<url>          `videos.titulo` — vídeo-no-título sem precisar de upload/lead
@@ -288,10 +291,12 @@ export default async function DemoQaPage({ searchParams }: Props) {
     comoAvulsa
       ? montarDemoDataAvulsa(base, patchDados, skin.id)
       : montarDemoData(base, undefined, patchDados, skin.id);
+  const agendaPor = modoAgendaValido(query.agenda) ? query.agenda : undefined;
   const { theme, exemplo, composicao, fontesExtras } = resolverVisual(skin, {
     // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
     themeId: texto(query.preset),
     tema: patch,
+    agendaPor,
     composicao: composicaoDoHarness(
       skin,
       texto(query.preset),
@@ -301,6 +306,9 @@ export default async function DemoQaPage({ searchParams }: Props) {
     ),
   });
   const dados = montarCom(exemplo);
+  const agenda = contatoDaPagina(dados)
+    ? agendaParaSkin(skin, texto(query.preset), modoNaPublica(agendaPor))
+    : undefined;
 
   const efeitoFundo = resolverEfeitoFundo(
     theme.fundoEfeito,
@@ -337,8 +345,9 @@ export default async function DemoQaPage({ searchParams }: Props) {
       {/* Mesma cadeia da rota pública — ver lib/demos/barra/plano.ts. */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <FocoDasFotos data={dados} />
-      <Skin data={dados} theme={theme} />
-      <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} />
+      {agenda?.modo === "site" && <style>{CSS_SEM_ZAP}</style>}
+      <Skin data={dados} theme={theme} agenda={agenda} />
+      <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} agenda={agenda} />
       {barraModoEfetivo(theme) === "automatico" && (
         <BarraNavegador corInicial={corDaBarra(theme)} />
       )}
