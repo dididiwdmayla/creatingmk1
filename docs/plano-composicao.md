@@ -74,7 +74,8 @@ Somado no aceite (ver "Registro das rodadas"): metade da novidade é a
 distância e metade o **frescor do rosto**, que mede há quantas demos a abertura
 e as duas seções seguintes não aparecem. E a abertura não só foge das duas
 últimas: dá a volta em dois terços das que a personalidade tem antes de repetir,
-e quando repete vem com outra cara (`mesmaCara`).
+e quando repete vem com outra cara (`mesmaCara`): outra seção embaixo, outra
+silhueta, outro botão e a maior parte do acabamento trocada.
 
 ## Riscos
 
@@ -144,6 +145,15 @@ com a foto em tira e foto no pé na `lateral`; xadrez e nome num bloco grande na
 `parede`. O canto (na `pedido`) e a divisória (na `lateral` e na `parede`)
 passaram a mudar a silhueta: foto encostada, solta, em arco ou em cápsula;
 coluna que troca de lado; nome que entra na foto.
+
+**Rodada 7. O que mudou:** olhei as quatro folhas finais de novo. Na `risca`, a
+foto cortada em ângulo voltava com o mesmo contorno, e em duas skins a abertura
+que repetia trazia o mesmo botão. Com o fio na divisória, a foto da `risca` se
+solta das bordas e vira uma peça cortada nos quatro lados. O botão entrou no que
+precisa mudar quando a abertura volta, e a página deixa de lembrar também a
+penúltima no conjunto do acabamento. Para isso não custar boas páginas, o motor
+tenta até doze acabamentos na mesma página antes de aceitar um que repete.
+Resultado: passaram as quatro. As folhas estão em `docs/qa/composicao/`.
 
 Limite que fica: com cinco a sete aberturas por personalidade, a mesma abertura
 volta a cada cinco demos, com outro rosto. Quem manda muitas demos do mesmo ramo
