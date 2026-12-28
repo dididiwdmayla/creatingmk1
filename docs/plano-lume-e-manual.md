@@ -5,7 +5,7 @@ Ponto de retomada da sessão. Não toca em skin nenhuma. O merge não é daqui.
 ## Andamento
 
 - [x] Item 1: "Buscar detalhes" e o aviso "já é lead"
-- [ ] Item 2: status escrito na lista e busca por nome
+- [x] Item 2: status escrito na lista e busca por nome
 - [ ] Item 3: conversa da equipe
 - [ ] Item 4: estado de salvar e subir/descer seção
 - [ ] Item 5: `/manual`, teste de verbetes, script e workflow

@@ -9,6 +9,7 @@ import { CapturasLoteAcao } from "@/components/capturas/CapturasLoteAcao";
 import { GerarDemosLoteDialog } from "@/components/GerarDemosLoteDialog";
 import { CabecalhoBusca } from "@/components/CabecalhoBusca";
 import { LeadCard } from "@/components/LeadCard";
+import { LegendaStatus } from "@/components/StatusBadge";
 import { GRADE_DENSIDADE, SeletorDensidade } from "@/components/SeletorDensidade";
 import { usePreferenciasListas } from "@/components/usePreferenciasListas";
 import { PrecificacaoCard, PrecificacaoCardSkeleton } from "@/components/PrecificacaoCard";
@@ -25,6 +26,7 @@ import { formatDateTime } from "@/lib/format";
 import { argumentoForte } from "@/lib/leads/penetracao";
 import { calculaScore } from "@/lib/leads/score";
 import type { Lead, LeadStatus } from "@/lib/leads/types";
+import { textoDeBusca } from "@/lib/texto";
 
 /** Quantos leads (por lista/grupo) ganham o 🎯 na ordenação por prioridade. */
 const TOP_SCORE_N = 3;
@@ -208,6 +210,19 @@ function LeadsPageInner() {
       if (value) params.set(key, value);
       else params.delete(key);
     });
+  }
+
+  // Busca por nome: local, sobre os leads já carregados. O texto mora no
+  // estado (digitar não pode esperar a rota) e é espelhado em `?q=` sem
+  // navegar, para a volta da ficha encontrar a mesma lista.
+  const [procura, setProcura] = useState(() => searchParams.get("q") ?? "");
+  function procurarPorNome(texto: string) {
+    setProcura(texto);
+    const params = new URLSearchParams(window.location.search);
+    if (texto.trim()) params.set("q", texto);
+    else params.delete("q");
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `/leads?${qs}` : "/leads");
   }
 
   const [leads, setLeads] = useState<Lead[] | null>(null);
@@ -478,6 +493,9 @@ function LeadsPageInner() {
       if (!qs) {
         const salvo = sessionStorage.getItem(QUERY_KEY);
         if (salvo) {
+          // Uma vez, no mount: o campo segue a URL que está sendo restaurada.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setProcura(new URLSearchParams(salvo).get("q") ?? "");
           router.replace(`/leads?${salvo}`, { scroll: false });
           return; // não marca pronta agora — o efeito roda de novo quando a URL chegar
         }
@@ -638,8 +656,20 @@ function LeadsPageInner() {
     (buscas ?? []).map((busca) => [busca.id, busca.cor]),
   );
   const agrupado = agrupar && !buscaId;
+  const alvoProcura = textoDeBusca(procura);
+  const procurando = alvoProcura !== "";
+  const leadsAchados = useMemo(
+    () =>
+      leads && alvoProcura
+        ? leads.filter((lead) => textoDeBusca(lead.nome).includes(alvoProcura))
+        : leads,
+    [leads, alvoProcura],
+  );
   const leadsOrdenados =
-    ordem === "prioridade" && leads ? ordenarPorPrioridade(leads) : leads;
+    ordem === "prioridade" && leadsAchados ? ordenarPorPrioridade(leadsAchados) : leadsAchados;
+  const comFiltro = Boolean(
+    status || temSite !== "qualquer" || temTelefone !== "qualquer" || soFavoritos || buscaId,
+  );
   const grupos =
     agrupado && leadsOrdenados
       ? agruparPorBusca(leadsOrdenados, buscas ?? [], (lead) => lead.buscaId)
@@ -661,7 +691,61 @@ function LeadsPageInner() {
 
   return (
     <div className="flex flex-col gap-6">
-      <form onSubmit={handleSearch} className="rounded-lg border border-line bg-surface p-4">
+      <div role="search">
+        <label className="block text-xs font-semibold text-ink-secondary">
+          Achar um lead pelo nome
+          <span className="mt-1 flex items-center gap-2">
+            <input
+              type="text"
+              value={procura}
+              onChange={(event) => procurarPorNome(event.target.value)}
+              placeholder="Barbearia do Zé"
+              autoComplete="off"
+              className="min-w-0 flex-1 rounded border border-line bg-surface-2 px-3 py-2 text-sm font-normal text-foreground outline-none focus:border-accent"
+            />
+            {procurando && (
+              <button
+                type="button"
+                onClick={() => procurarPorNome("")}
+                className="shrink-0 text-xs font-medium text-accent hover:underline"
+              >
+                Limpar
+              </button>
+            )}
+          </span>
+        </label>
+        <p role="status" className="mt-1 text-xs text-ink-muted">
+          {!procurando
+            ? "Procura só nos leads que já temos. Não gasta cota."
+            : leadsAchados === null
+              ? "Procurando…"
+              : `${leadsAchados.length === 1 ? "1 lead encontrado" : `${leadsAchados.length} leads encontrados`}${
+                  comFiltro ? ", com os filtros ligados" : ""
+                }.`}{" "}
+          {procurando && comFiltro && (
+            <button
+              type="button"
+              onClick={() =>
+                updateParams((params) => {
+                  for (const chave of ["status", "site", "tel", "fav", "buscaId", "buscaNome"]) {
+                    params.delete(chave);
+                  }
+                })
+              }
+              className="font-medium text-accent hover:underline"
+            >
+              Procurar em todos
+            </button>
+          )}
+        </p>
+      </div>
+
+      {/* Procurando um nome, o formulário de busca paga sai da frente: a lista
+          sobe para junto do campo. Só escondido, para não perder o digitado. */}
+      <form
+        onSubmit={handleSearch}
+        className={`rounded-lg border border-line bg-surface p-4 ${procurando ? "hidden" : ""}`}
+      >
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Nova busca
@@ -1056,18 +1140,24 @@ function LeadsPageInner() {
         )}
       </div>
 
+      {densidade === 4 && <LegendaStatus className="sm:hidden" />}
+
       {erroLista && <p className="text-sm text-critical">{erroLista}</p>}
 
       {leads === null || buscas === null || !pronto ? (
         <SkeletonRows count={4} className="h-24 rounded-lg border border-line" />
-      ) : leads.length === 0 ? (
+      ) : (leadsAchados ?? []).length === 0 ? (
         <p className="text-sm text-ink-muted">
-          Nenhum lead encontrado. Ajuste os filtros ou faça uma busca.
+          {procurando
+            ? "Nenhum lead com esse nome."
+            : "Nenhum lead encontrado. Ajuste os filtros ou faça uma busca."}
         </p>
       ) : agrupado ? (
         <div className="flex flex-col gap-3">
           {grupos.map((grupo) => {
-            const fechado = fechados.has(grupo.chave);
+            // Procurando, grupo com resultado aparece aberto, sem mexer na
+            // dobra que a pessoa salvou.
+            const fechado = !procurando && fechados.has(grupo.chave);
             const topDoGrupo = topScoreIds(grupo.itens);
             return (
               <section key={grupo.chave}>

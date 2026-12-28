@@ -4815,8 +4815,8 @@ continuar do tamanho de uma.
 |---|---|
 | 1 | o card inteiro de sempre (nome, endereço, site/tel, horário, `SeloContato`, notas, ações) |
 | 2 | sem endereço; a faixa de "já contatou" vira um **ponto** (texto inteiro no `title` e no leitor de tela); ficam nome, score, selo, site/tel e as cores das buscas |
-| 3 | nome truncado, selo de status e score |
-| 4 | cor da busca, nome curto e ponto de status |
+| 3 | nome truncado, status escrito e score |
+| 4 | cor da busca, nome curto e status: escrito do `sm` para cima, símbolo no celular com a `LegendaStatus` acima da lista |
 
 O que sai a cada degrau é sempre o que só interessa DEPOIS da escolha; o
 que fica é o que decide "abro esta ficha ou passo pra próxima".
@@ -4840,11 +4840,17 @@ que fica é o que decide "abro esta ficha ou passo pra próxima".
   como sempre foi — `▴` recolhe para a linha única, tocar na linha
   expande de volta, e nada disso é persistido (é gesto de leitura, não
   preferência).
-- **O selo de status encolhe sem virar "só a cor decide"**, que é a regra
-  que o `StatusBadge` existe para segurar. Nas três variantes
-  (`completo`/`glifo`/`ponto`) o que sai é o texto VISÍVEL: o glifo de
-  progresso (○◐◑●), a forma (quadrada no começo do funil, pill no fim) e
-  o rótulo por extenso (`title` + leitor de tela) continuam nas três.
+- **O status aparece ESCRITO onde cabe.** Quem abre a lista no computador (3 ou
+  4 colunas por padrão) precisa ler quem já foi contatado: a variante `curto` do
+  `StatusBadge` é a palavra em letra miúda. Só em 4 colunas no celular (~85px)
+  sobra o `ponto`, e lá a `LegendaStatus` diz o que cada símbolo é. O corte dos
+  dois é o mesmo, o `sm`. Em todas as variantes o glifo de progresso (○◐◑●) e a
+  forma continuam: cor sozinha não decide.
+- **Procurar pelo nome** fica no topo de `/leads`: filtra os leads já carregados
+  (`textoDeBusca`, sem acento e sem caixa), sem chamada nenhuma. Enquanto há
+  texto, o formulário de busca paga sai da frente, grupo com resultado aparece
+  aberto (sem mexer na dobra salva) e a contagem fica ao lado do campo. O texto
+  vai para `?q=` por `history.replaceState`, então a volta da ficha o recupera.
 - **O indicador de site/tel é glifo, não cor.** "Sem site" é o caso BOM
   aqui (lead quente), então cor sozinha inverteria a leitura de quem não
   distingue os matizes: quem carrega o estado é o `✓/✕/?`, com o `title`
