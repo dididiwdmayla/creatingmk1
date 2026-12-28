@@ -94,6 +94,14 @@ silhueta, outro botão e a maior parte do acabamento trocada.
 Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
 390 e 1280 px: HTML fora do `<style>` e página inteira pixel a pixel.
 
+Fechamento: 104 capturas, 99 idênticas. As cinco que mudam são os defeitos da
+tabela que já estavam no ar na personalidade dona: Aquarela 390, Boreal 390 e
+1280, Terra 390 e 1280.
+
+Portões que já reprovavam na branch padrão e seguem iguais, fora do escopo:
+`qa-visual --so=colapso` (foto da abertura da Diner) e `--so=barra` (para na
+`lancheria-2`, que não tem `--d-bg` na raiz; as outras skins são medidas antes).
+
 ## Registro das rodadas
 
 Doze comércios inventados por skin, na mesma personalidade, criados um atrás
