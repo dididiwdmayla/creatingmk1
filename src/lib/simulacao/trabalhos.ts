@@ -23,8 +23,6 @@ export interface GrupoDeFotos {
   slots: readonly string[];
   /** O item N desta lista é o texto da foto N. Ausente: fotos soltas. */
   texto?: ListaDeTexto;
-  /** Variantes em que a foto não pode ser trocada. */
-  menosEm?: readonly string[];
 }
 
 export interface TrabalhoDaSkin {
@@ -170,8 +168,7 @@ export const TRABALHOS: Record<string, TrabalhoDaSkin> = {
   "automotiva-reflexo": {
     fotos: [
       { secao: "resultado", slots: DO_CARTAO.resultado, texto: "secoes.resultado" },
-      // No `farol` a foto da abertura tem uma luz desenhada por cima dela.
-      { secao: "hero", slots: ["hero"], menosEm: ["farol"] },
+      { secao: "hero", slots: ["hero"] },
     ],
     novo: [{ lista: "secoes.resultado", fotos: DO_CARTAO.resultado }, { lista: "servicos", soComPreco: true }],
   },
@@ -232,8 +229,8 @@ export function trabalhoDaDemo(
   const razoes = razoesDe(skinId, variante);
   const aparece = (slot: string) => !razoes || razoes[slot] !== undefined;
 
-  const fotos = skin.fotos.flatMap(({ secao, slots, texto, menosEm }) =>
-    !visivel(data, secao) || menosEm?.includes(variante)
+  const fotos = skin.fotos.flatMap(({ secao, slots, texto }) =>
+    !visivel(data, secao)
       ? []
       : slots.flatMap((slot, i): FotoDoSite[] => {
           const url = data.imagens[slot];

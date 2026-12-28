@@ -1,7 +1,11 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { srcSetDaFoto } from "../foto/variantes";
 import { montarDemoData } from "../montar";
 import { getTheme, SKINS } from "../registry";
 import { aplicarTema } from "../tema";
@@ -137,6 +141,23 @@ describe.each(COM_VARIANTES.map((s) => [s.id, s] as const))("variantes de %s", (
     }
     // E o contrato declarado é o que o exemplo tem — nada a mais, nada a menos.
     expect(chaves(primeira.exemplo)).toEqual([...contrato].sort());
+  });
+
+  // Imagem diferente por variante não passa por `exemplo.imagens` (igual em
+  // todas, regra acima): é declarada em `imagensPadrao`, e conferida aqui.
+  it("imagem declarada por variante: slot do contrato, nas quatro, e o arquivo existe", () => {
+    for (const modo of ["foto", "grafico"] as const) {
+      const slotsDe = (v: SkinVariante) => Object.keys(v.imagensPadrao?.[modo] ?? {}).sort();
+      for (const v of variantes) {
+        expect(slotsDe(v), `"${v.id}" declara outros slots em ${modo}`).toEqual(slotsDe(variantes[0]));
+        expect(v.exemplo.imagensPadrao).toEqual(v.imagensPadrao);
+        for (const [slot, arquivo] of Object.entries(v.imagensPadrao?.[modo] ?? {})) {
+          expect(v.exemplo.imagens, `slot "${slot}" fora do contrato`).toHaveProperty(slot);
+          expect(existsSync(join(process.cwd(), "public", arquivo)), arquivo).toBe(true);
+          if (modo === "foto") expect(srcSetDaFoto(arquivo), `rode scripts/variantes-foto.mjs: ${arquivo}`).toBeTruthy();
+        }
+      }
+    }
   });
 
   it("no HTML DO SERVIDOR (sem JavaScript), as variantes emitem os MESMOS data-d-secao", async () => {

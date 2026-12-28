@@ -1,6 +1,7 @@
 import type { DemoSecao, SkinVariante } from "@/lib/demos/types";
 import { criarVariante } from "@/lib/demos/variantes";
 
+import { imagensPadraoDe } from "./artes";
 import { AUTOMOTIVA_EXEMPLO, servicos } from "./exemplo";
 import { AUTOMOTIVA_SECOES } from "./secoes";
 import { FAIXA, FAROL, GOTA, PRANCHA } from "./themes";
@@ -8,7 +9,7 @@ import { FAIXA, FAROL, GOTA, PRANCHA } from "./themes";
 /**
  * As quatro variantes da `automotiva-reflexo`: quatro casas de estética, não
  * quatro cores. Paleta, letra e composição moram em ./themes.ts; aqui ficam a
- * ordem das seções, a cópia própria e o texto alternativo da arte de cada uma.
+ * ordem das seções, a cópia própria e o texto alternativo da foto de cada uma.
  * As regras de texto estão em ./exemplo.ts. A `faixa` é a única informal ("a
  * gente", "pra"); as outras três usam tratamento profissional.
  *
@@ -30,7 +31,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: FAROL,
     nome: "Farol — Estúdio à Noite",
     descricao:
-      "Tudo apagado, menos o que a luz toca: o carro de frente acende os faróis uma vez, na chegada. Serviços em lista, fotos em cena de cinema. É o default.",
+      "Tudo apagado, menos o que a luz toca: o carro de frente, com os faróis acesos, saindo do preto da página. Serviços em lista, fotos em cena de cinema. É o default.",
     fundo: "escuro",
     ordem: ["hero", "resultado", "servicos", "processo", "duvidas", "contato"],
   },
@@ -38,7 +39,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: PRANCHA,
     nome: "Prancha — Desenho Técnico",
     descricao:
-      "Folha de projeto em grafite e vermelhão: vista lateral cotada com chamadas para cada parte do carro, preço em tabela e carimbo de contato. Para quem vende precisão.",
+      "Folha de projeto em grafite e vermelhão: o carro de lado, pousado na página, com linhas de cota e chamadas para cada parte, preço em tabela e carimbo de contato. Para quem vende precisão.",
     fundo: "claro",
     ordem: ["hero", "servicos", "resultado", "processo", "duvidas", "contato"],
     slogan: "Polimento, proteção de pintura e higienização interna.",
@@ -51,10 +52,10 @@ const DECLARACOES: readonly Declaracao[] = [
       "Película transparente em capô, para-choque, retrovisores e soleiras.",
     ],
     alt: {
-      hero: "Desenho técnico de um cupê em vista lateral, com cotas",
-      pintura: "Camadas da pintura em vista explodida: chapa, primer, cor, verniz e proteção",
-      roda: "Desenho técnico de roda com disco e pinça de freio",
-      interior: "Desenho técnico de volante, painel e saídas de ar",
+      hero: "Cupê branco visto de lado, em estúdio cinza-claro",
+      pintura: "Mão com luva cinza encostando um medidor de espessura na lateral de um carro branco",
+      roda: "Roda de liga prateada de cinco raios, vista de frente",
+      interior: "Volante e painel de um carro de interior escuro, limpos",
     },
     textos: {
       hero: {
@@ -103,7 +104,7 @@ const DECLARACOES: readonly Declaracao[] = [
     theme: FAIXA,
     nome: "Faixa — Clássico de Pista",
     descricao:
-      "A página pintada da cor do carro, visto de cima, com a faixa de competição descendo até o rodapé. Preço grande em placa. Para casa com personalidade e público que gosta de carro.",
+      "A página na cor do carro, visto de cima, e a faixa de competição dele descendo até o rodapé. Preço grande em placa. Para casa com personalidade e público que gosta de carro.",
     fundo: "claro",
     ordem: ["hero", "servicos", "resultado", "processo", "duvidas", "contato"],
     slogan: "Pra quem estaciona longe pra ninguém encostar a porta.",
@@ -116,10 +117,10 @@ const DECLARACOES: readonly Declaracao[] = [
       "Película transparente pra quem pega estrada e cansou de pedra no capô.",
     ],
     alt: {
-      hero: "Carro ocre visto de cima, com faixas marfim e bordô",
-      pintura: "Capô ocre visto de cima, com faixas de competição e reflexo de estúdio",
-      roda: "Roda clássica de cinco raios sobre fundo ocre",
-      interior: "Cabine vista de cima, com bancos de couro bordô em gomos",
+      hero: "Carro antigo ocre visto de cima, com faixa marfim e filete bordô no comprimento",
+      pintura: "Politriz de boina amarela sobre o capô ocre com faixa marfim e bordô",
+      roda: "Roda cromada de cinco raios com pneu de faixa branca, em carro ocre molhado",
+      interior: "Mão escovando um banco de couro caramelo com gomos",
     },
     textos: {
       hero: {
@@ -182,10 +183,10 @@ const DECLARACOES: readonly Declaracao[] = [
       "Película transparente para capô, para-choque e áreas expostas a pedra e galho.",
     ],
     alt: {
-      hero: "Gotas de água em pé sobre pintura verde protegida",
-      pintura: "Metade da pintura com riscos circulares e metade corrigida, sob a mesma luz",
-      roda: "Roda verde-escura coberta de gotas de água",
-      interior: "Couro costurado em losangos com gotas que não penetram",
+      hero: "Gotas de água em pé sobre a pintura verde de um carro",
+      pintura: "Mão com luva preta passando um aplicador sobre capô verde-escuro",
+      roda: "Roda escura com gotas de água, em carro verde",
+      interior: "Banco de couro preto com costura dupla clara, de perto",
     },
     textos: {
       hero: {
@@ -250,6 +251,7 @@ export const AUTOMOTIVA_VARIANTES: readonly SkinVariante[] = DECLARACOES.map((d)
         ),
       },
       arranjo: { ordem: d.ordem },
+      imagensPadrao: imagensPadraoDe(d.theme.automotiva!.arte),
       thumbnail: `/demos/automotiva/${d.theme.id}.jpg`,
     },
     AUTOMOTIVA_SECOES,

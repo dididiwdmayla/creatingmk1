@@ -1,5 +1,7 @@
 import type { AutomotivaComposicao } from "@/lib/demos/types";
 
+import { CORES_DA_FAIXA } from "./artes";
+
 /**
  * O desenho da `automotiva-reflexo`. BASE traz o que as quatro variantes têm em
  * comum (caixa, tipografia, botão, moldura de imagem); cada bloco seguinte é
@@ -8,10 +10,17 @@ import type { AutomotivaComposicao } from "@/lib/demos/types";
  * Regras de casa:
  * - sai no servidor junto do HTML: ordem e coluna são layout;
  * - nenhuma imagem atrás de texto ou botão, toda arte tem célula própria;
- * - nada aqui depende de rolagem. A única animação é a do farol acendendo,
+ * - nada aqui depende de rolagem. A única animação é a do farol clareando,
  *   uma vez, por `opacity`;
- * - foto do operador (`data-ea-foto`) entra na mesma célula da arte.
+ * - três origens de imagem, três seletores: ARTE (o SVG do modo "gráfico"),
+ *   FOTO (a nossa, que se funde à página) e CLIENTE (moldura comum). A foto
+ *   que o dono troca na apresentação entra por fora do React, e a folha a
+ *   reconhece por `data-ap-foto` (ver components/simulacao/site/fotosDaPagina.ts).
  */
+const CLIENTE = ":is([data-ea-foto], :has([data-ap-foto]))";
+const ARTE = '[data-ea-base="arte"]:not(:has([data-ap-foto]))';
+const FOTO = '[data-ea-base="foto"]:not(:has([data-ap-foto]))';
+
 export function atributosDaComposicao(c: AutomotivaComposicao) {
   return {
     "data-ea-arte": c.arte,
@@ -117,13 +126,13 @@ const FAROL = `
 .ea[data-ea-abertura="palco"] h1 { padding-top: 12px; font-weight: 600; line-height: .98; letter-spacing: calc(-.02em + var(--d-hero-espaco)); text-transform: uppercase; }
 .ea[data-ea-abertura="palco"] .ea-hero-arte { display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
 .ea[data-ea-abertura="palco"] .ea-moldura[data-ea-slot="hero"] { flex: none; width: 122vw; aspect-ratio: 1600 / 980; }
-.ea[data-ea-abertura="palco"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { width: 100%; aspect-ratio: 4 / 3; margin-block: 24px 28px; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.ea[data-ea-abertura="palco"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { width: 100%; aspect-ratio: 4 / 3; margin-block: 24px 28px; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
 .ea[data-ea-abertura="palco"] .ea-hero-fala .ea-botao { width: 100%; }
 .ea[data-ea-abertura="palco"] .ea-partes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 32px; }
 @media (min-width: 900px) {
   .ea[data-ea-abertura="palco"] .ea-hero { grid-template: "topo topo" auto "nome nome" auto "arte arte" minmax(0, 1fr) "fala partes" auto / minmax(0, 1fr) minmax(0, 1.15fr); min-height: min(100svh, 1120px); padding-bottom: 36px; }
   .ea[data-ea-abertura="palco"] .ea-moldura[data-ea-slot="hero"] { width: clamp(640px, calc((min(100svh, 1120px) - 320px) * 1.63), 100vw); margin-top: -6px; }
-  .ea[data-ea-abertura="palco"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { width: 100%; height: calc(min(100svh, 1120px) - 340px); aspect-ratio: auto; margin-block: 20px 0; }
+  .ea[data-ea-abertura="palco"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { width: 100%; height: calc(min(100svh, 1120px) - 340px); aspect-ratio: auto; margin-block: 20px 0; }
   .ea[data-ea-abertura="palco"] .ea-hero-fala { display: flex; align-items: center; gap: 28px; padding-right: 0; }
   .ea[data-ea-abertura="palco"] .ea-hero-fala .ea-botao { flex: none; width: auto; margin: 0; }
   .ea[data-ea-abertura="palco"] .ea-hero-texto { font-size: 17px; }
@@ -136,6 +145,16 @@ const FAROL = `
   .ea[data-ea-abertura="palco"] .ea-hero-fala { justify-content: space-between; padding-right: var(--ea-margem); }
   .ea[data-ea-abertura="palco"] .ea-partes { padding: 24px var(--ea-margem) 0; }
 }
+
+/* A nossa foto: preto puro nas quatro bordas, somada à página. Preto não soma
+   nada, então o carro aparece sem moldura também com a cor do site trocada. */
+.ea[data-ea-abertura="palco"] .ea-hero${FOTO} { isolation: isolate; background: linear-gradient(#000 82%, var(--d-bg)); }
+.ea[data-ea-cor][data-ea-abertura="palco"] .ea-hero${FOTO} { background: var(--d-bg); }
+.ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: 146vw; aspect-ratio: 1586 / 992; margin-block: -7vw -6vw; mix-blend-mode: screen; }
+@keyframes ea-clareia { from { opacity: .45; } }
+@media (prefers-reduced-motion: no-preference) { .ea:not([data-d-anim="nenhuma"]) [data-d-secao-anim="1"] .ea-moldura${FOTO}[data-ea-slot="hero"] { animation: ea-clareia .9s ease-out; } }
+@media (min-width: 900px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(820px, calc((min(100svh, 1120px) - 330px) * 2.05), 100vw); margin-block: -5% -4%; } }
+@media (min-width: 900px) and (max-width: 1239px) { .ea[data-ea-abertura="palco"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: clamp(760px, calc((min(100svh, 1120px) - 430px) * 2.05), 100vw); } }
 
 /* Serviços (lista): linhas largas, o nome acende no hover. */
 .ea[data-ea-servicos="lista"] .ea-servicos-lista { margin-top: 40px; border-top: 1px solid var(--d-border); }
@@ -154,10 +173,8 @@ const FAROL = `
 .ea[data-ea-resultado="cena"] .ea-fotos .ea-moldura { aspect-ratio: 4 / 3; }
 @media (min-width: 900px) {
   .ea[data-ea-resultado="cena"] .ea-resultado .ea-cabeca { margin-bottom: 40px; }
-  .ea[data-ea-resultado="cena"] .ea-fotos { display: grid; grid-template-columns: minmax(0, 2.02fr) minmax(0, 1fr); gap: 32px 16px; }
-  .ea[data-ea-resultado="cena"] figure:first-child { grid-row: 1 / 3; display: flex; flex-direction: column; }
-  .ea[data-ea-resultado="cena"] figure:first-child .ea-moldura { flex: 1; aspect-ratio: auto; min-height: 0; }
-  .ea[data-ea-resultado="cena"] figure:first-child img { position: absolute; inset: 0; }
+  .ea[data-ea-resultado="cena"] .ea-fotos { display: grid; grid-template-columns: minmax(0, 2.38fr) minmax(0, 1fr); gap: 32px 16px; align-items: start; }
+  .ea[data-ea-resultado="cena"] figure:first-child { grid-row: 1 / 3; }
 }
 @media (max-width: 899px) { .ea[data-ea-resultado="cena"] .ea-fotos { margin-top: 28px; } .ea[data-ea-resultado="cena"] figure:first-child .ea-moldura { margin-inline: calc(var(--ea-margem) * -1); } }
 
@@ -202,7 +219,7 @@ const PRANCHA = `
 .ea[data-ea-abertura="prancheta"] h1 { font-weight: 600; line-height: .88; letter-spacing: calc(-.022em + var(--d-hero-espaco)); }
 .ea[data-ea-abertura="prancheta"] .ea-hero-arte { overflow: hidden; border-block: var(--ea-fio); }
 .ea[data-ea-abertura="prancheta"] .ea-moldura[data-ea-slot="hero"] { width: 176%; margin-left: -7%; aspect-ratio: 1584 / 492; }
-.ea[data-ea-abertura="prancheta"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { width: 100%; margin: 0; aspect-ratio: 4 / 3; }
+.ea[data-ea-abertura="prancheta"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { width: 100%; margin: 0; aspect-ratio: 4 / 3; }
 .ea[data-ea-abertura="prancheta"] .ea-hero-fala { padding: 24px 20px 28px; }
 .ea[data-ea-abertura="prancheta"] .ea-hero-fala .ea-botao { width: 100%; }
 .ea[data-ea-abertura="prancheta"] .ea-partes { display: grid; grid-template-columns: 1fr 1fr; padding: 0; border-top: var(--ea-fio); }
@@ -216,22 +233,53 @@ const PRANCHA = `
   .ea[data-ea-abertura="prancheta"] .ea-hero-fala { display: flex; flex-direction: column; justify-content: flex-end; padding: 40px 28px 36px; border-left: var(--ea-fio); }
   .ea[data-ea-abertura="prancheta"] .ea-hero-fala .ea-botao { align-self: flex-start; width: auto; }
   .ea[data-ea-abertura="prancheta"] .ea-hero-arte { border-bottom: 0; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero:not([data-ea-foto]) .ea-hero-arte { padding-top: 124px; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${ARTE} .ea-hero-arte { padding-top: 124px; }
   .ea[data-ea-abertura="prancheta"] .ea-moldura[data-ea-slot="hero"] { width: 100%; margin: 0; }
-  .ea[data-ea-abertura="prancheta"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { aspect-ratio: 21 / 9; }
+  .ea[data-ea-abertura="prancheta"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { aspect-ratio: 21 / 9; }
   /* Chamadas: a etiqueta mora na faixa vazia acima do desenho e a linha desce até a peça. */
-  .ea[data-ea-abertura="prancheta"] .ea-hero:not([data-ea-foto]) .ea-partes { grid-area: arte; position: relative; display: block; margin-top: 124px; border: 0; pointer-events: none; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero:not([data-ea-foto]) .ea-partes li { position: absolute; top: -96px; bottom: 0; left: var(--ea-x); width: 17%; padding: 0 0 0 12px; border: 0; pointer-events: auto; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero:not([data-ea-foto]) .ea-partes li::before { content: ""; position: absolute; left: 0; top: 4px; width: 1px; height: calc(92px + (100% - 96px) * var(--ea-y)); background: var(--d-accent); }
-  .ea[data-ea-abertura="prancheta"] .ea-hero:not([data-ea-foto]) .ea-partes li::after { content: ""; position: absolute; left: -4px; top: calc(92px + (100% - 96px) * var(--ea-y)); width: 9px; height: 9px; border-radius: 50%; background: var(--d-accent); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${ARTE} .ea-partes { grid-area: arte; position: relative; display: block; margin-top: 124px; border: 0; pointer-events: none; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${ARTE} .ea-partes li { position: absolute; top: -96px; bottom: 0; left: var(--ea-x); width: 17%; padding: 0 0 0 12px; border: 0; pointer-events: auto; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${ARTE} .ea-partes li::before { content: ""; position: absolute; left: 0; top: 4px; width: 1px; height: calc(92px + (100% - 96px) * var(--ea-y)); background: var(--d-accent); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${ARTE} .ea-partes li::after { content: ""; position: absolute; left: -4px; top: calc(92px + (100% - 96px) * var(--ea-y)); width: 9px; height: 9px; border-radius: 50%; background: var(--d-accent); }
   .ea[data-ea-abertura="prancheta"] .ea-partes li:nth-child(1) { --ea-x: 16.6%; --ea-y: .405; }
   .ea[data-ea-abertura="prancheta"] .ea-partes li:nth-child(2) { --ea-x: 41%; --ea-y: .235; }
   .ea[data-ea-abertura="prancheta"] .ea-partes li:nth-child(3) { --ea-x: 63.6%; --ea-y: .215; }
   .ea[data-ea-abertura="prancheta"] .ea-partes li:nth-child(4) { --ea-x: 80.2%; --ea-y: .665; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero[data-ea-foto] { grid-template-areas: "topo topo" "nome fala" "arte arte" "partes partes"; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero[data-ea-foto] .ea-partes { grid-template-columns: repeat(4, 1fr); }
-  .ea[data-ea-abertura="prancheta"] .ea-hero[data-ea-foto] .ea-partes li { border-top: 0; }
-  .ea[data-ea-abertura="prancheta"] .ea-hero[data-ea-foto] .ea-partes li + li { border-left: var(--ea-fio); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${CLIENTE} { grid-template-areas: "topo topo" "nome fala" "arte arte" "partes partes"; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${CLIENTE} .ea-partes { grid-template-columns: repeat(4, 1fr); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${CLIENTE} .ea-partes li { border-top: 0; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${CLIENTE} .ea-partes li + li { border-left: var(--ea-fio); }
+}
+
+/* A nossa foto: o plano da abertura é o cinza do estúdio, a borda da foto se
+   desfaz nele e o carro fica pousado na página. Cotas e chamadas por cima. */
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} { --ea-estudio: linear-gradient(#c1c1c1 55%, #bababa); --d-muted: var(--d-text); margin: 0 0 var(--d-sec-y); border: 0; border-bottom: var(--ea-fio); background: var(--ea-estudio); }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-topo { padding-inline: var(--ea-margem); }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-nome { margin-inline: var(--ea-margem); }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-fala { padding-inline: var(--ea-margem); }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-botao:hover { color: var(--d-text); }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte { --ea-de: 2.1%; --ea-ate: 1.9%; --ea-eixo-de: 19.6%; --ea-eixo-ate: 18.7%; position: relative; border: 0; padding-bottom: 34px; }
+.ea[data-ea-abertura="prancheta"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: 118%; margin-left: -9%; aspect-ratio: 3; -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 12%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 12%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte::before, .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte::after { content: ""; position: absolute; left: var(--ea-de); right: var(--ea-ate); bottom: 12px; height: 9px; border-inline: 1px solid var(--d-text); background: linear-gradient(var(--d-text), var(--d-text)) 0 50% / 100% 1px no-repeat; }
+.ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte::before { left: var(--ea-eixo-de); right: var(--ea-eixo-ate); bottom: 26px; }
+.ea[data-ea-cor][data-ea-abertura="prancheta"] .ea-hero${FOTO} { background: var(--d-bg); }
+.ea[data-ea-cor][data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte { border-block: var(--ea-fio); background: var(--ea-estudio); }
+@media (min-width: 900px) {
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} { grid-template-columns: minmax(0, 1.9fr) minmax(calc(320px + var(--ea-margem)), 1fr); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-nome { margin-right: 28px; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-fala { padding-left: 28px; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte { --ea-de: 9.4%; --ea-ate: 9.2%; --ea-eixo-de: 24.2%; --ea-eixo-ate: 23.5%; padding: 84px 0 56px; border-top: var(--ea-fio); }
+  .ea[data-ea-abertura="prancheta"] .ea-moldura${FOTO}[data-ea-slot="hero"] { width: 100%; margin: 0; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte::before { bottom: 40px; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-hero-arte::after { bottom: 22px; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes { grid-area: arte; position: relative; display: block; align-self: start; width: 100%; aspect-ratio: 3; margin-top: 84px; border: 0; pointer-events: none; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li { position: absolute; top: -56px; bottom: 0; left: var(--ea-x); width: 15%; padding: 0 0 0 12px; border: 0; pointer-events: auto; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li::before { content: ""; position: absolute; left: 0; top: 4px; width: 1px; height: calc(52px + (100% - 56px) * var(--ea-y)); background: var(--d-accent); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li::after { content: ""; position: absolute; left: -4px; top: calc(52px + (100% - 56px) * var(--ea-y)); width: 9px; height: 9px; border-radius: 50%; background: var(--d-accent); }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li:nth-child(1) { --ea-x: 21%; --ea-y: .46; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li:nth-child(2) { --ea-x: 47.5%; --ea-y: .32; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li:nth-child(3) { --ea-x: 65%; --ea-y: .31; }
+  .ea[data-ea-abertura="prancheta"] .ea-hero${FOTO} .ea-partes li:nth-child(4) { --ea-x: 80.6%; --ea-y: .665; }
 }
 
 /* Serviços (tabela) e as demais seções: células de uma folha só, fio colado em fio. */
@@ -305,8 +353,10 @@ const PRANCHA = `
 `;
 
 /* ─────────────────────────── FAIXA: desenha com cor ─────────────────────────── */
-/* A arte tem 260 unidades de largura; a faixa ocupa as mesmas frações aqui e lá,
-   e é por isso que o rastro da página encaixa no carro sem medir nada. */
+/* A arte (modo gráfico) tem 260 unidades de largura e a faixa ocupa as mesmas
+   frações aqui e lá. Na foto as frações são as medidas nela: marfim de A a D,
+   filete de B a C. No celular a foto entra recortada dos lados, e as frações
+   são as do recorte. Trocar a foto exige medir de novo. */
 const FAIXA = `
 .ea[data-ea-arte="faixa"] { --ea-em: 1; --ea-teto: clamp(64px, 11vw, 190px); --ea-pista: 46vw; }
 .ea[data-ea-arte="faixa"] :is(h1, h2, h3, .ea-preco, .ea-etapa-numero, figcaption strong, .ea-hero-apoio) { font-stretch: 140%; font-weight: 850; }
@@ -317,9 +367,9 @@ const FAIXA = `
 .ea .ea-rastro { display: none; }
 .ea[data-ea-abertura="pista"] .ea-hero { position: relative; grid-template: "topo topo" auto "nome nome" auto "fala arte" auto "partes arte" 1fr / minmax(0, 1fr) var(--ea-pista); }
 .ea[data-ea-abertura="pista"] h1 { padding-block: 10px 18px; font-stretch: 150%; font-weight: 900; line-height: .96; letter-spacing: calc(-.03em + var(--d-hero-espaco)); }
-.ea[data-ea-abertura="pista"] .ea-hero:not([data-ea-foto]) .ea-hero-arte { align-self: stretch; margin-right: 10px; padding-bottom: calc(var(--ea-pista) * .3); background: linear-gradient(90deg, transparent 51.54%, var(--d-accent-3) 51.54% 55%, transparent 55% 56.92%, var(--d-accent-2) 56.92% 72.31%, transparent 72.31%) 0 100% / 100% 60% no-repeat; }
+.ea[data-ea-abertura="pista"] .ea-hero${ARTE} .ea-hero-arte { align-self: stretch; margin-right: 10px; padding-bottom: calc(var(--ea-pista) * .3); background: linear-gradient(90deg, transparent 51.54%, var(--d-accent-3) 51.54% 55%, transparent 55% 56.92%, var(--d-accent-2) 56.92% 72.31%, transparent 72.31%) 0 100% / 100% 60% no-repeat; }
 .ea[data-ea-abertura="pista"] .ea-moldura[data-ea-slot="hero"] { overflow: visible; aspect-ratio: 780 / 1470; }
-.ea[data-ea-abertura="pista"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 24px; }
+.ea[data-ea-abertura="pista"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 24px; }
 .ea[data-ea-abertura="pista"] .ea-hero-fala { padding-right: 0; }
 .ea[data-ea-abertura="pista"] .ea-hero-texto { font-size: 17px; font-weight: 500; }
 .ea[data-ea-abertura="pista"] .ea-hero-fala .ea-botao { padding-inline: 18px; }
@@ -328,11 +378,11 @@ const FAIXA = `
 .ea[data-ea-abertura="pista"] .ea-partes strong { font: 700 16px/1.3 var(--d-corpo); }
 .ea[data-ea-abertura="pista"] .ea-partes span { display: none; }
 @media (max-width: 899px) {
-  .ea[data-ea-abertura="pista"] .ea-hero[data-ea-foto] { grid-template: "topo" auto "nome" auto "arte" auto "fala" auto "partes" auto / minmax(0, 1fr); }
-  .ea[data-ea-abertura="pista"] .ea-hero[data-ea-foto] .ea-partes { display: flex; flex-wrap: wrap; gap: 0 20px; padding-bottom: 0; }
-  .ea[data-ea-abertura="pista"] .ea-hero[data-ea-foto] .ea-partes li { margin: 0; }
+  .ea[data-ea-abertura="pista"] .ea-hero${CLIENTE} { grid-template: "topo" auto "nome" auto "arte" auto "fala" auto "partes" auto / minmax(0, 1fr); }
+  .ea[data-ea-abertura="pista"] .ea-hero${CLIENTE} .ea-partes { display: flex; flex-wrap: wrap; gap: 0 20px; padding-bottom: 0; }
+  .ea[data-ea-abertura="pista"] .ea-hero${CLIENTE} .ea-partes li { margin: 0; }
   /* No celular a faixa faz a curva no pé da abertura e sai pela esquerda. */
-  .ea[data-ea-abertura="pista"] .ea-hero:not([data-ea-foto])::after { --l: calc(var(--ea-pista) - 10px); --m: calc(var(--l) * .15385); --f: calc(var(--l) * .03462); --v: calc(var(--l) * .01923); content: ""; position: absolute; left: 0; bottom: -1px; right: calc(10px + var(--l) * .27692); height: calc(var(--m) + var(--v) + var(--f)); background: linear-gradient(var(--d-accent-2), var(--d-accent-2)) 0 100% / 100% var(--m) no-repeat, linear-gradient(var(--d-accent-3), var(--d-accent-3)) 0 0 / calc(100% - var(--m) - var(--v)) var(--f) no-repeat, linear-gradient(var(--d-bg), var(--d-bg)) 0 var(--f) / calc(100% - var(--m) - var(--v)) calc(var(--v) + 1px) no-repeat; }
+  .ea[data-ea-abertura="pista"] .ea-hero${ARTE}::after { --l: calc(var(--ea-pista) - 10px); --m: calc(var(--l) * .15385); --f: calc(var(--l) * .03462); --v: calc(var(--l) * .01923); content: ""; position: absolute; left: 0; bottom: -1px; right: calc(10px + var(--l) * .27692); height: calc(var(--m) + var(--v) + var(--f)); background: linear-gradient(var(--d-accent-2), var(--d-accent-2)) 0 100% / 100% var(--m) no-repeat, linear-gradient(var(--d-accent-3), var(--d-accent-3)) 0 0 / calc(100% - var(--m) - var(--v)) var(--f) no-repeat, linear-gradient(var(--d-bg), var(--d-bg)) 0 var(--f) / calc(100% - var(--m) - var(--v)) calc(var(--v) + 1px) no-repeat; }
 }
 @media (min-width: 900px) {
   .ea[data-ea-arte="faixa"] { --ea-pista: min(35vw, 54svh, 520px); }
@@ -341,17 +391,46 @@ const FAIXA = `
   .ea[data-ea-abertura="pista"] .ea-hero { grid-template: "topo topo" auto "nome arte" 1fr "fala arte" auto "partes arte" auto / minmax(0, 1fr) var(--ea-pista); padding-right: var(--ea-margem); }
   .ea[data-ea-abertura="pista"] .ea-topo { padding-right: 0; }
   .ea[data-ea-abertura="pista"] :is(.ea-hero-nome, .ea-hero-fala, .ea-partes) { padding-right: 40px; }
-  .ea[data-ea-abertura="pista"]:has(.ea-hero[data-ea-foto]) .ea-rastro { top: calc(var(--ea-pista) * .8); }
   .ea[data-ea-abertura="pista"] .ea-hero-nome { align-self: end; }
   .ea[data-ea-abertura="pista"] h1 { padding-block: 24px 28px; }
-  .ea[data-ea-abertura="pista"] .ea-hero:not([data-ea-foto]) .ea-hero-arte { align-self: start; margin: 0; padding: 0; background: none; }
-  .ea[data-ea-abertura="pista"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { margin: 0; aspect-ratio: 4 / 5; }
+  .ea[data-ea-abertura="pista"] .ea-hero${ARTE} .ea-hero-arte { align-self: start; margin: 0; padding: 0; background: none; }
+  .ea[data-ea-abertura="pista"] .ea-moldura${CLIENTE}[data-ea-slot="hero"] { margin: 0; aspect-ratio: 4 / 5; }
   .ea[data-ea-abertura="pista"] .ea-hero-texto { font-size: 20px; }
   .ea[data-ea-abertura="pista"] .ea-hero-fala .ea-botao { padding-inline: 32px; min-height: 58px; }
   .ea[data-ea-abertura="pista"] .ea-partes { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 36px; padding-block: 56px 40px; }
   .ea[data-ea-abertura="pista"] .ea-partes li + li { margin: 0; }
   .ea[data-ea-abertura="pista"] .ea-partes span { display: block; }
 }
+
+/* Abertura em foto, a nossa ou a do cliente: a pista encosta na borda direita. */
+.ea[data-ea-arte="faixa"]:not([data-ea-imagem="arte"]) { --ea-marfim: var(--d-accent-2); --ea-filete: var(--d-accent-3); --ea-a: 42.96%; --ea-b: 48.66%; --ea-c: 51.69%; --ea-d: 57.3%; --ea-faixa: linear-gradient(90deg, transparent var(--ea-a), var(--ea-marfim) var(--ea-a) var(--ea-b), var(--ea-filete) var(--ea-b) var(--ea-c), var(--ea-marfim) var(--ea-c) var(--ea-d), transparent var(--ea-d)); }
+/* A faixa sai do carro, que é foto e não muda de cor: ela também não muda. */
+.ea[data-ea-arte="faixa"][data-ea-imagem="foto"] { --ea-marfim: ${CORES_DA_FAIXA.marfim}; --ea-filete: ${CORES_DA_FAIXA.filete}; }
+.ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"] { overflow: hidden; aspect-ratio: 660 / 1402; }
+/* O chão pintado: a faixa passa por baixo do carro e sai na página. */
+.ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"]::before, .ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"]::after { content: ""; position: absolute; inset-inline: 0; background: var(--ea-faixa); }
+.ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"]::before { --ea-a: 43.4%; --ea-b: 48%; --ea-c: 50.7%; --ea-d: 55.5%; top: 0; height: 2.6%; }
+.ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"]::after { bottom: -1px; height: calc(2.15% + 1px); }
+@media (max-width: 899px) {
+  .ea[data-ea-arte="faixa"][data-ea-imagem="foto"] { --ea-pista: 47vw; --ea-a: 38%; --ea-b: 47.7%; --ea-c: 52.9%; --ea-d: 62.4%; }
+  .ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"]::before { --ea-a: 38.8%; --ea-b: 46.6%; --ea-c: 51.2%; --ea-d: 59.4%; }
+  .ea[data-ea-abertura="pista"] .ea-hero${FOTO} .ea-hero-arte { margin-right: 0; padding-bottom: calc(var(--ea-pista) * .244 + 18px); background: var(--ea-faixa) 0 100% / 100% 60% no-repeat; }
+  .ea[data-ea-abertura="pista"] .ea-hero${FOTO} .ea-partes { padding-bottom: 16vw; }
+  .ea[data-ea-abertura="pista"] .ea-hero${FOTO} .ea-hero-fala { padding-right: 14px; }
+  .ea[data-ea-abertura="pista"] .ea-hero${FOTO} .ea-hero-fala .ea-botao { width: 100%; padding-inline: 10px; }
+  /* A curva no pé da abertura: as três cores viram juntas e saem pela esquerda. */
+  .ea[data-ea-abertura="pista"] .ea-hero${FOTO}::after { --l: calc(var(--ea-pista) * .244); content: ""; position: absolute; left: 0; bottom: -1px; right: calc(var(--ea-pista) * .376); height: var(--l); background: linear-gradient(var(--ea-filete), var(--ea-filete)) right calc(var(--l) * .389) top 0 / calc(var(--l) * .213) calc(var(--l) * .5) no-repeat, linear-gradient(var(--ea-filete), var(--ea-filete)) 0 calc(var(--l) * .398) / calc(100% - var(--l) * .389) calc(var(--l) * .213) no-repeat, var(--ea-marfim); }
+}
+@media (min-width: 900px) {
+  .ea[data-ea-arte="faixa"]:not([data-ea-imagem="arte"]) { --ea-pista: min(43vw, 76svh, 680px); }
+  .ea[data-ea-arte="faixa"]:not([data-ea-imagem="arte"]) .ea-secao:not(.ea-contato) > .ea-caixa { padding-right: calc(var(--ea-pista) * .5704 + 40px); }
+  .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-rastro { right: 0; top: var(--ea-pista); background: var(--ea-faixa); }
+  .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-hero { grid-template: "topo arte" auto "nome arte" 1fr "fala arte" auto "partes arte" auto / minmax(0, 1fr) var(--ea-pista); padding-right: 0; }
+  .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-topo { padding-right: 40px; }
+  .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-topo nav { gap: 20px; }
+  .ea[data-ea-abertura="pista"] .ea-moldura${FOTO}[data-ea-slot="hero"] { aspect-ratio: 1122 / 1402; }
+}
+@media (min-width: 900px) and (max-width: 1239px) { .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-topo nav a:not([href="#servicos"], [href="#contato"]) { display: none; } .ea[data-ea-abertura="pista"]:not([data-ea-imagem="arte"]) .ea-partes { grid-template-columns: repeat(2, auto); gap: 14px 36px; } }
 
 /* Serviços (placas): o preço é a manchete. */
 .ea[data-ea-servicos="placas"] .ea-servicos-lista { display: grid; gap: 8px; margin-top: 32px; }
@@ -365,7 +444,7 @@ const FAIXA = `
 /* Resultado (tríptico): três quadros colados, por cima da faixa. */
 .ea[data-ea-resultado="triptico"] .ea-fotos .ea-moldura { aspect-ratio: 3 / 4; }
 .ea[data-ea-resultado="triptico"] figcaption strong { font-size: 19px; font-stretch: 115%; font-weight: 750; }
-@media (max-width: 899px) { .ea[data-ea-resultado="triptico"] .ea-fotos { margin-top: 28px; gap: 24px 0; margin-inline: calc(var(--ea-margem) * -1); } .ea[data-ea-resultado="triptico"] figure:first-child .ea-moldura { aspect-ratio: 1; } .ea[data-ea-resultado="triptico"] figcaption { padding-inline: 20px 12px; } }
+@media (max-width: 899px) { .ea[data-ea-resultado="triptico"] .ea-fotos { margin-top: 28px; gap: 24px 0; margin-inline: calc(var(--ea-margem) * -1); } .ea[data-ea-resultado="triptico"] figcaption { padding-inline: 20px 12px; } }
 @media (min-width: 900px) {
   .ea[data-ea-resultado="triptico"] .ea-fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(100vw - var(--ea-margem) * 2); max-width: 1360px; margin-top: 40px; background: var(--d-bg); }
   .ea[data-ea-resultado="triptico"] figcaption { padding: 18px 24px 6px 0; }

@@ -15,7 +15,7 @@ const fontes = (reserva: string): ThemeFontes => {
   return { display, corpo, mono: display, serif: corpo, decorativa: display, citacao: corpo, destaque: corpo };
 };
 
-/** Sem intro, sem efeito de fundo e sem LED: a arte já é a assinatura. */
+/** Sem intro, sem efeito de fundo e sem LED: a foto já é a assinatura. */
 const BASE = {
   raio: "0px",
   densidade: "confortavel",
@@ -97,7 +97,7 @@ export const FAIXA: Theme = {
   nome: "Faixa (ocre, marfim e bordô)",
   ...BASE,
   paleta: {
-    fundo: "#E2A72F",
+    fundo: "#D9981F",
     fundoAlt: "#E9B94F",
     fundoElevado: "#F8F0DE",
     destaque: "#6E1626",
@@ -105,8 +105,9 @@ export const FAIXA: Theme = {
     texto: "#2A0E14",
     textoSuave: "#4C2028",
     borda: "#2A0E14",
-    acentoSecundario: "#F8F0DE",
-    acentoTerciario: "#7C1D2C",
+    // A faixa pintada no carro da foto (ver CORES_DA_FAIXA em ./artes.ts).
+    acentoSecundario: "#EBDEC1",
+    acentoTerciario: "#7B232D",
   },
   fontes: fontes("'Arial Black', Impact, sans-serif"),
   automotiva: {

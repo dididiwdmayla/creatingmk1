@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { montarDemoData } from "@/lib/demos/montar";
 import { getTheme, SKINS } from "@/lib/demos/registry";
 import type { DemoData, SkinDefinition } from "@/lib/demos/types";
 import { exemploDaSkin } from "@/lib/demos/variantes";
@@ -101,9 +102,13 @@ describe("o que cada demo mostra", () => {
     expect(de("barbearia-editorial").fotos.map((f) => f.slot)).toContain("equipe-1");
   });
 
-  it("no farol, a foto da abertura fica de fora: tem luz desenhada por cima", () => {
-    expect(de("automotiva-reflexo", "farol").fotos.map((f) => f.slot)).not.toContain("hero");
-    expect(de("automotiva-reflexo", "faixa").fotos.map((f) => f.slot)).toContain("hero");
+  it("automotiva: a abertura é trocável nas quatro, e a grade mostra a foto da personalidade", () => {
+    for (const id of ["farol", "prancha", "faixa", "gota"]) {
+      const { fotos } = de("automotiva-reflexo", id, (d) => montarDemoData(d, undefined, {}, "automotiva-reflexo"));
+      expect(Object.fromEntries(fotos.map((f) => [f.slot, f.url]))).toEqual(
+        Object.fromEntries(["pintura", "roda", "interior", "hero"].map((s) => [s, `/demos/automotiva/foto/480/${id}-${s}.webp`])),
+      );
+    }
   });
 
   it("ramo por assunto nunca pergunta preço", () => {

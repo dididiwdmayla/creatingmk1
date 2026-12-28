@@ -378,7 +378,7 @@ export const SKINS: SkinDefinition[] = [
     sinonimos: SINONIMOS_ESTETICA_AUTOMOTIVA,
     nome: "Automotiva Reflexo",
     descricao:
-      "Quatro casas de estética automotiva: Farol (estúdio à noite), Prancha (desenho técnico), Faixa (clássico de pista) e Gota (cosmética de pintura). Arte própria em SVG em cada uma, trocável por foto; página curta, sem efeito preso à rolagem.",
+      "Quatro casas de estética automotiva: Farol (estúdio à noite), Prancha (desenho técnico), Faixa (clássico de pista) e Gota (cosmética de pintura). Fotos próprias em cada uma, trocáveis pelas do cliente; página curta, sem efeito preso à rolagem.",
     componente: () => import("@/components/demos/automotiva/Skin").then((m) => m.AutomotivaReflexo),
     variantes: AUTOMOTIVA_VARIANTES,
     themeDefault: AUTOMOTIVA_VARIANTES[0].theme,

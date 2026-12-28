@@ -1,8 +1,8 @@
 {
   "automotiva-reflexo": {
-    "farol": {"hero":1.64,"interior":1.33,"pintura":1.33,"roda":1.33},
-    "prancha": {"hero":3.22,"interior":1.34,"pintura":1.34,"roda":1.34},
-    "faixa": {"hero":0.53,"interior":0.75,"pintura":1,"roda":0.75},
+    "farol": {"hero":1.33,"interior":1.33,"pintura":1.33,"roda":1.33},
+    "prancha": {"hero":1.33,"interior":1.34,"pintura":1.34,"roda":1.34},
+    "faixa": {"hero":1.33,"interior":0.75,"pintura":0.75,"roda":0.75},
     "gota": {"hero":1.04,"interior":1,"pintura":1,"roda":1}
   },
   "advocacia-acervo": {

@@ -64,8 +64,14 @@ describe("registro de skins", () => {
       // slot fora da lista precisa ter a foto de verdade em public/, slot
       // listado precisa realmente estar sem ela (a lista não pode "esquecer"
       // de sair depois que a foto for produzida, nem entrar sem motivo).
+      // Slot com foto declarada em TODAS as variantes não usa a regra geral
+      // (as declaradas são conferidas em variantes.test.tsx).
       const semFoto = new Set(SLOTS_SEM_FOTO[skin.id] ?? []);
       for (const [slot, svg] of Object.entries(exemplo.imagens)) {
+        if (skin.variantes?.every((v) => v.imagensPadrao?.foto?.[slot])) {
+          expect(semFoto.has(slot), `"${slot}" tem foto por variante: tire de SLOTS_SEM_FOTO`).toBe(false);
+          continue;
+        }
         const fotoPath = caminhoFotoDoSlot(svg);
         expect(fotoPath, `foto do slot ${slot}: SVG "${svg}" fora da convenção`).toBeTruthy();
         const existeFoto = existsSync(join(process.cwd(), "public", fotoPath!));
@@ -81,7 +87,7 @@ describe("registro de skins", () => {
           ).toBe(true);
         }
         // baseImagemSlot em modo "foto" bate com a existência física acima.
-        expect(baseImagemSlot(skin.id, slot, svg, "foto")).toBe(existeFoto ? fotoPath : svg);
+        expect(baseImagemSlot(skin.id, slot, svg, "foto", undefined)).toBe(existeFoto ? fotoPath : svg);
       }
 
       // Miniatura do passo de escolha de skin: caminho local existente.
