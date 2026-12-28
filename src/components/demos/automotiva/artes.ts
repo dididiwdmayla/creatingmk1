@@ -27,12 +27,16 @@ export const FOTOS: Record<Arte, Medidas> = {
   gota: { hero: [1254, 1254], ...trio(1254, 1254) },
 };
 
-/** Largura da caixa de cada foto, para o navegador baixar só o que mostra. */
+/**
+ * Largura da caixa de cada foto, para o navegador baixar só o que mostra. A
+ * `pintura` da Prancha e da Faixa declara menos que a caixa no celular: ela é
+ * baixada junto com a abertura, e em tela 3x passava de 150 KB na chegada.
+ */
 export const LARGURAS: Record<Arte, Record<SlotAutomotiva, string>> = {
   farol: { hero: "(min-width: 900px) 1300px, 150vw", pintura: "(min-width: 900px) 66vw, 100vw", roda: "(min-width: 900px) 30vw, 50vw", interior: "(min-width: 900px) 30vw, 50vw" },
-  prancha: { hero: "(min-width: 900px) 100vw, 118vw", pintura: "(min-width: 900px) 33vw, 100vw", roda: "(min-width: 900px) 33vw, 50vw", interior: "(min-width: 900px) 33vw, 50vw" },
+  prancha: { hero: "(min-width: 900px) 100vw, 118vw", pintura: "(min-width: 900px) 33vw, 80vw", roda: "(min-width: 900px) 33vw, 50vw", interior: "(min-width: 900px) 33vw, 50vw" },
   // No celular a caixa é estreita e a foto entra recortada dos lados.
-  faixa: { hero: "(min-width: 900px) 43vw, 82vw", pintura: "(min-width: 900px) 32vw, 100vw", roda: "(min-width: 900px) 32vw, 50vw", interior: "(min-width: 900px) 32vw, 50vw" },
+  faixa: { hero: "(min-width: 900px) 43vw, 82vw", pintura: "(min-width: 900px) 32vw, 80vw", roda: "(min-width: 900px) 32vw, 50vw", interior: "(min-width: 900px) 32vw, 50vw" },
   gota: { hero: "(min-width: 900px) 60vw, 100vw", pintura: "(min-width: 900px) 40vw, 82vw", roda: "(min-width: 900px) 27vw, 50vw", interior: "(min-width: 900px) 23vw, 50vw" },
 };
 

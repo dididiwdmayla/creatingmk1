@@ -12,7 +12,6 @@ export const LADO_MAXIMO_DO_DESENHO = 96;
  */
 const ANTES_DA_REGRA = new Set([
   "advocacia-acervo",
-  "automotiva-reflexo",
   "barbearia-brasileira",
   "barbearia2-sul",
   "estetica-estudio-nove",
