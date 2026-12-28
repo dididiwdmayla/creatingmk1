@@ -21,6 +21,7 @@ import { ALINHAMENTOS } from "@/lib/demos/types";
 import type { Alinhamento, CoresModoValor, DemoData, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
+import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
 
 import { composicaoDoHarness, dadosDificeis } from "./composicao";
 
@@ -335,6 +336,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
     >
       {/* Mesma cadeia da rota pública — ver lib/demos/barra/plano.ts. */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
+      <FocoDasFotos data={dados} />
       <Skin data={dados} theme={theme} />
       <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} />
       {barraModoEfetivo(theme) === "automatico" && (

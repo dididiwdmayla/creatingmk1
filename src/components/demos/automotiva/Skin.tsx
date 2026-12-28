@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
-import { atributosDoAcabamento, marcasDasSecoes } from "@/lib/demos/composicao";
+import { atributosDoAcabamento, comLigacao, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { botaoNoBloco, destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
@@ -98,7 +98,8 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     "--d-hero-espaco": `${heroTitulo.espacamento}em`,
     "--d-sec-y": SECTION_PAD[theme.densidade],
     "--ea-porte": porte,
-    "--ea-palavra": larguraDaPalavra(data.nome, arte, theme, composicao.abertura).toFixed(3),
+    "--ea-palavra": larguraDaPalavra(theme.composicao ? comLigacao(data.nome) : data.nome, arte, theme, composicao.abertura).toFixed(3),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const href = canal(data, m.maisInformacoesDe(data.nome));
@@ -410,7 +411,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda }: SkinProps) {
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
-      {...atributosDoAcabamento(theme.composicao)}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}

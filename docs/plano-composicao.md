@@ -11,7 +11,7 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 | 1. Contrato, motor e testes | feito |
 | 2. Encaixe em todos os caminhos | feito |
 | 3. Advocacia, tatuagem, automotiva | feito |
-| 4. Portão `qa-composicao.mjs` | a fazer |
+| 4. Portão `qa-composicao.mjs` | feito |
 | 5. Editor | a fazer |
 | 6. Ponto principal da foto | a fazer |
 | 7. Piloto `barbearia2-sul` | a fazer |
@@ -127,3 +127,21 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
   então nenhuma sai com `srcSet`.
 - `next dev` pode deixar uma página esperando fonte para sempre: o portão
   desiste em 90 s e abre de novo uma vez.
+
+## Portão (item 4)
+
+- `node scripts/qa-composicao.mjs` mede toda skin que declara composição, lida
+  do registro. Partes em `--so=`: `celulas` (todo formato, 360/390/768/1280),
+  `acabamento`, `sorteio` (60 páginas por personalidade com dados difíceis),
+  `aberturas` (primeira tela em 360×740, nome de 40 letras), `movimento`,
+  `folhas`, `alturas`.
+- O fundo do texto é lido do pixel, com a letra apagada: foto, degradê e
+  textura entram na conta do contraste.
+- **O sorteio achou o que célula a célula não acha.** Exemplos: advocacia,
+  moldura em arco com foto enviada larga empurrava o texto para fora da tela;
+  tatuagem, a pastilha do número sobre a faixa de fundo caía a 4,2; automotiva,
+  nome de 40 letras empurrava o botão para baixo do WhatsApp.
+- O nome do comércio entra na folha por medida (`--cp-palavra`, `--cp-letras`,
+  `data-cp-nome="curto|medio|longo"`): a abertura encolhe a foto antes de
+  encolher o botão.
+- fps 60 e CLS 0 na composição mais pesada das 12 personalidades.

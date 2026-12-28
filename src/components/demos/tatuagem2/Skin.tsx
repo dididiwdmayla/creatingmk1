@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
-import { atributosDoAcabamento, marcasDasSecoes } from "@/lib/demos/composicao";
+import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { luminancia } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
@@ -257,6 +257,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
       "--pv-palavra": maiorPalavra,
       "--pv-letra": LARGURA_DA_LETRA[theme.id] ?? 0.6,
     }),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const s = data.secoes;
@@ -937,7 +938,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
-      {...atributosDoAcabamento(theme.composicao)}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-pv-variante={theme.id}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}

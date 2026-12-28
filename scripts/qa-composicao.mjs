@@ -16,6 +16,8 @@
  *   sorteio      60 páginas do motor por personalidade (`--quantas=`), com nome
  *                de 40 e de 4 letras, identidade mínima, 3 e 14 serviços, sem
  *                preço, foto deitada em espaço em pé, site amarelo/vermelho/preto
+ *   aberturas    a primeira tela em 360×740: toda abertura × moldura, com nome de
+ *                40, 21 e 4 letras e foto própria em pé (grava a folha)
  *   movimento    fps e CLS da composição mais pesada de cada skin
  *   folhas       por seção: personalidades nas linhas, formatos nas colunas
  *   alturas      altura de cada formato a 390 px (a regra de altura do motor)
@@ -44,7 +46,7 @@ const args = Object.fromEntries(
   }),
 );
 const lista = (v) => v?.split(",").filter(Boolean);
-const PARTES = lista(args.so) ?? ["celulas", "acabamento", "sorteio", "movimento"];
+const PARTES = lista(args.so) ?? ["celulas", "acabamento", "sorteio", "aberturas", "movimento"];
 const LARGURAS = (lista(args.larguras) ?? ["360", "390", "768", "1280"]).map(Number);
 const QUANTAS = Number(args.quantas ?? 60);
 const [FATIA, FATIAS] = (args.fatia ?? "1/1").split("/").map(Number);
@@ -388,7 +390,7 @@ async function fila(itens, fn, n = PARALELO) {
 }
 
 const personalidades = (skin) => lista(args.preset) ?? skin.personalidades;
-const existe = (f, p) => !f.somente || f.somente.includes(p);
+const existe = (f, p) => !f.de || f.de.includes(p);
 
 /** Uma página mostra um formato de CADA seção: quatro páginas cobrem todas as células. */
 function paginasDeCelulas(skin, p) {
@@ -501,6 +503,43 @@ async function sorteio(skin) {
   await medirVarias("sorteio", skin, itens.filter((_, i) => i % FATIAS === FATIA - 1));
 }
 
+/** Só a primeira tela, que é onde nome comprido empurra o botão para fora ou para baixo do WhatsApp. */
+async function aberturas(skin) {
+  const NOMES = ["Oficina e Escritório Bartolomeu Vasconce", "Ateliê Constantinopla", "Lume", "Nove e Meia"];
+  const rotulos = skin.composicao.acabamento.rotulo ?? [{ id: undefined }];
+  const molduras = skin.composicao.acabamento.moldura ?? [{ id: undefined }];
+  const foto = skin.composicao.secoes.hero.fotos?.[0];
+  const itens = personalidades(skin).flatMap((p) =>
+    molduras.flatMap(({ id: moldura }, m) => NOMES.flatMap((nome, n) => skin.composicao.secoes.hero.formatos.filter((f) => existe(f, p)).map((f, i) => {
+      const rotulo = rotulos[(i + n + m) % rotulos.length].id;
+      return {
+        p, f: f.id, n,
+        q: { skin: skin.id, preset: p, comp: emComp({ hero: f.id, ...(rotulo && { rotulo }), ...(moldura && { moldura }) }), ...DADOS, nome, ...(foto && n === 3 && { fotos: `${foto}:${FOTO_EM_PE}` }) },
+      };
+    }))),
+  );
+  const fotos = await fila(itens, ({ q }) =>
+    comPagina(q, async (page) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(150);
+      const { problemas } = await page.evaluate(medirPagina, { celular: true });
+      return {
+        achados: [...(await page.evaluate(medirPrimeiraTela)), ...problemas.filter((a) => a.secao === "hero" || a.secao === "página")],
+        img: (await page.screenshot({ animations: "disabled" })).toString("base64"),
+      };
+    }, { viewport: { width: 360, height: 740 } }),
+  );
+  itens.forEach(({ p, f, n }, i) => {
+    if (!reprovado(skin, p, "hero", f)) registrar("aberturas", skin, `${p} ${itens[i].q.comp} [${NOMES[n]}]`, 360, fotos[i].achados);
+  });
+  const cols = skin.composicao.secoes.hero.formatos.length * NOMES.length;
+  const page = await navegador.newPage({ viewport: { width: cols * 190 + 10, height: 600 } });
+  await page.setContent(`<body style="margin:0;background:#777;font:600 11px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},180px);gap:10px;padding:10px">${itens.map(({ p, f }, i) => `<div><div style="background:${fotos[i].achados.length ? "#b00" : "#000"};padding:3px">${p} · ${f}</div><img style="width:100%;display:block" src="data:image/png;base64,${fotos[i].img}"></div>`).join("")}</div>`);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(PASTA, `${skin.id}-primeira-tela-360.png`), fullPage: true });
+  await page.close();
+}
+
 /** fps e CLS na página mais pesada (tudo no maior peso), rolando do começo ao fim. */
 async function movimento(skin) {
   for (const p of personalidades(skin)) {
@@ -594,7 +633,7 @@ async function alturas(skin) {
 
 /* ── Rodada ───────────────────────────────────────────────────────────── */
 
-const FAZ = { celulas, acabamento, sorteio, movimento, folhas, alturas };
+const FAZ = { celulas, acabamento, sorteio, aberturas, movimento, folhas, alturas };
 try {
   for (const skin of comComposicao)
     for (const parte of PARTES) {

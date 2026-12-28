@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
-import { atributosDoAcabamento, marcasDasSecoes } from "@/lib/demos/composicao";
+import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { contrasteWcag } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
@@ -186,6 +186,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
       }),
       "--ad-italico": ITALICOS[theme.id],
     }),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
   const agendar = canalDeAgendamento(data, m.consultaMensagem(data.nome));
@@ -526,7 +527,7 @@ export function AdvocaciaAcervo({ data, theme, idioma }: SkinProps) {
     <div
       style={vars}
       {...atributosDaComposicao(composicao)}
-      {...atributosDoAcabamento(theme.composicao)}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}

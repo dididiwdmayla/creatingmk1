@@ -12,7 +12,20 @@ const ONDA =
 export const PIGMENTO_ACABAMENTO_CSS = `
 /* ── Consertos que só valem com composição ─────────────────────────── */
 .pv[data-cp] { --cp-toques: linear-gradient(90deg, var(--pv-mancha-1) 0 33.3%, var(--pv-mancha-2) 33.3% 66.6%, var(--pv-mancha-3) 66.6%); background: var(--d-bg); }
-.pv[data-cp] :is(header a, .pv-contato a) { min-height: 44px; align-items: center; }
+.pv[data-cp] :is(header a, .pv-contato a) { min-width: 44px; min-height: 44px; align-items: center; }
+/* O nome do negócio nunca passa da coluna, seja qual for a letra dele. */
+.pv[data-cp] .pv-hero-nome-caixa { --cp-coluna: calc(100vw - 48px); --cp-hero: calc(min(clamp(var(--cp-menor, 2.75rem), 9vw, 7.5rem), var(--cp-coluna) / (var(--cp-palavra) * var(--pv-letra))) * var(--d-hero-escala)); }
+.pv[data-cp] .pv-hero-nome-caixa :is(.pv-hero-nome, .pv-hero-fantasma) { font-size: var(--cp-hero) !important; }
+.pv[data-cp-nome="curto"]:not([data-pv-abertura="cartela"]) .pv-hero-nome-caixa { --cp-menor: 4.1rem; }
+.pv[data-cp][data-pv-abertura="medalhao"] .pv-hero-nome-caixa { --cp-coluna: calc(min(88vw, 34rem) - 4.25rem); }
+.pv[data-cp][data-pv-abertura="medalhao"] .pv-hero-nome { max-width: none; }
+.pv[data-cp] .pv-contato-nome { max-width: 100%; font-size: min(var(--cp-assina, 1.9rem), calc((100vw - 64px) / (var(--cp-palavra) * var(--pv-letra) + .3))); }
+.pv[data-cp][data-pv-contato="assinatura"] .pv-contato-nome { --cp-assina: clamp(3rem, 8vw, 8rem); }
+.pv[data-cp][data-pv-contato="recibo"] .pv-contato-nome { --cp-assina: clamp(2.4rem, 6vw, 5rem); }
+@media (min-width: 48rem) { .pv[data-cp][data-pv-contato="recibo"] .pv-contato:not([data-sem-dados="true"]) .pv-contato-nome { font-size: min(var(--cp-assina), calc((100vw - 130px) * .3 / (var(--cp-palavra) * var(--pv-letra) + .3))); } }
+.pv[data-cp][data-pv-contato="letreiro"] .pv-contato-nome { --cp-assina: clamp(3.5rem, 8vw, 8rem); font-size: min(var(--cp-assina), calc((100vw - 64px) / (var(--cp-palavra) * var(--pv-letra) * 1.2 + .3))); }
+.pv[data-cp][data-pv-contato="colofao"] .pv-contato-nome { --cp-assina: clamp(3rem, 7vw, 6rem); }
+.pv[data-cp] header a[href="#topo"] { min-width: 0; line-height: 1.12; font-size: clamp(.95rem, calc(26rem / var(--cp-letras)), 1.5rem); }
 .pv[data-cp] .d-cta-pill { display: inline-flex; align-items: center; min-height: 52px; }
 .pv[data-cp] [data-cp-eixo="centro"] [class*="-cabeca"] { text-align: center; }
 .pv[data-cp][data-pv-agendar="postal"] .pv-agendar { background: var(--d-bg-alt); }
@@ -83,6 +96,10 @@ export const PIGMENTO_ACABAMENTO_CSS = `
   .pv[data-cp][data-pv-portfolio="vitrine"] .pv-portfolio-item:last-child:nth-child(even) .pv-portfolio-foto { aspect-ratio: 16 / 10; }
   .pv[data-cp][data-pv-abertura="cartela"] .pv-hero { padding: 32svh 0 5.5rem; }
   .pv[data-cp][data-pv-abertura="cartela"] .pv-hero-mancha { height: 32svh; }
+  .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero { padding-top: 21svh; }
+  .pv[data-cp-nome="longo"][data-pv-abertura="cartela"] .pv-hero-mancha { height: 21svh; }
+  /* No alto do celular, nome que não é curto fica com a linha toda: o convite é o mesmo da abertura. */
+  .pv[data-cp]:not([data-cp-nome="curto"]) header > div > .d-nav-cta { display: none; }
   /* O botão principal fica acima do WhatsApp em tela baixa. */
   .pv[data-cp][data-pv-abertura="medalhao"] .pv-hero { padding-block: 5.5rem 6.5rem; }
   .pv[data-cp][data-pv-abertura="medalhao"] .pv-hero-nome-caixa { min-height: min(80vw, 29rem, 42svh); padding: 2.75rem 1.5rem; }
@@ -147,6 +164,8 @@ export const PIGMENTO_ACABAMENTO_CSS = `
 .pv[data-cp-divisoria] [data-cp-fundo="cor"]::before, .pv[data-cp-divisoria] [data-cp-fundo="cor"] + [data-cp-eixo]::before, .pv[data-cp-divisoria] [data-cp-fundo="alto"]::before { display: none !important; }
 .pv[data-cp-divisoria="faixa"] { --cp-faixa: color-mix(in srgb, var(--d-bg-alt) 90%, var(--pv-mancha-2)); }
 .pv[data-cp-divisoria="faixa"] [data-cp-faixa] { --d-bg: var(--cp-faixa); background: var(--d-bg); }
+/* Sobre a faixa a pastilha do número perde o véu: tom sobre tom caía a 4,2. */
+.pv[data-cp-divisoria="faixa"][data-pv-processo="ciclo"] [data-cp-faixa] .pv-processo-numero { background: var(--d-bg-elev); }
 
 /* ── Canto (o raio das caixas é --d-radius, escrito no Skin) ───────── */
 .pv[data-cp-canto="reto"] { --cp-raio: 0px; --cp-raio-botao: 0px; --cp-gota: 0px; }

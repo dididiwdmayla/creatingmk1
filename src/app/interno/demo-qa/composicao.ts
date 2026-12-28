@@ -111,16 +111,18 @@ export function dadosDificeis(
   const fotos = (query.fotos ?? "").split(";").filter(Boolean).map((parte) => {
     const corte = parte.indexOf(":");
     const slot = parte.slice(0, corte);
-    const [caminho, medida] = parte.slice(corte + 1).split("@");
+    // `slot:/caminho.webp@LARGURAxALTURA@X,Y`: a medida e o ponto principal são opcionais.
+    const [caminho, medida, ponto] = parte.slice(corte + 1).split("@");
     const [largura, altura] = (medida ?? "").split("x").map(Number);
-    return { slot, src: `${origem}${caminho}`, largura, altura };
+    const [x, y] = (ponto ?? "").split(",").map(Number);
+    return { slot, src: `${origem}${caminho}`, largura, altura, ...(ponto && { x, y }) };
   });
   return {
     ...(servicos && { servicos }),
     ...(fotos.length > 0 && {
       imagens: Object.fromEntries(fotos.map((f) => [f.slot, f.src])),
       imagensFoco: Object.fromEntries(
-        fotos.filter((f) => f.largura && f.altura).map((f) => [f.slot, { largura: f.largura, altura: f.altura }]),
+        fotos.filter((f) => f.largura && f.altura).map((f) => [f.slot, { largura: f.largura, altura: f.altura, ...(f.x !== undefined && { x: f.x, y: f.y }) }]),
       ),
     }),
   };

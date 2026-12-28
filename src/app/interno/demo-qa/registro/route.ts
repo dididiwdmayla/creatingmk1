@@ -16,6 +16,7 @@ export function GET() {
       nome: skin.nome,
       personalidades: (skin.variantes ?? skin.themePresets).map((p) => p.id),
       secoes: skin.secoes.map(({ id, nome }) => ({ id, nome })),
+      espacos: Object.keys(skin.demoDataExemplo.imagens),
       composicao: skin.composicao,
     })),
   });

@@ -6,15 +6,27 @@
  */
 export const ADVOCACIA_ACABAMENTO_CSS = `
 /* Consertos que só valem com composição: a demo que já existe não muda. */
-.ad[data-cp] .ad-nav-marca { min-height: 44px; margin-block: -10px; }
+.ad[data-cp] .ad-nav-marca { min-width: 44px; min-height: 44px; margin-block: -10px; }
+/* Nome comprido no alto: duas linhas em corpo menor, nunca reticências. */
+.ad[data-cp] .ad-nav-nome { overflow: visible; white-space: normal; text-wrap: balance; line-height: 1.12; font-size: clamp(14px, calc(620px / var(--cp-letras)), 19px); }
 .ad[data-cp] .ad-dado a { position: relative; }
 .ad[data-cp] .ad-dado a::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; min-width: 44px; height: 44px; transform: translateY(-50%); }
 .ad[data-cp][data-ad-areas="indice"] .ad-area h3 { overflow-wrap: normal; font-size: clamp(17px, 4.9vw, 23px); }
 @media (min-width: 640px) { .ad[data-cp][data-ad-areas="indice"] .ad-area h3 { font-size: 28px; } }
+@media (max-width: 899px) {
+  .ad[data-cp][data-ad-abertura="assinatura"] .ad-hero-grade { padding-block: 14px 40px; }
+  .ad[data-cp][data-ad-abertura="assinatura"] .ad-hero-nome { font-size: calc(min(var(--teto), (100vw - 40px) / (var(--cp-palavra) * .56)) * var(--d-hero-escala)); }
+  .ad[data-cp][data-ad-abertura="assinatura"] .ad-hero-cidade { margin-bottom: 12px; }
+  .ad[data-cp][data-ad-abertura="assinatura"] :is(.ad-slot-hero, .ad-hero-rotulo) { margin-top: 24px; }
+  .ad[data-cp][data-ad-abertura="assinatura"] .ad-hero-p { margin-top: 16px; }
+  .ad[data-cp][data-ad-abertura="assinatura"] .ad-hero-acao { margin-top: 16px; }
+}
 /* No eixo a gravura vem antes do nome: em tela baixa ela cede para o botão caber. */
 @media (max-width: 899px) {
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-grade { padding-block: 14px 56px; }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(130px, 46svh - 180px, 300px); }
+  .ad[data-cp][data-ad-abertura="eixo"] .ad-slot-hero[data-ad-foto] { width: auto; height: clamp(150px, 46svh - 160px, 300px); aspect-ratio: 4 / 5; }
+  .ad:is([data-cp-moldura="fio"], [data-cp-nome="longo"])[data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(110px, 46svh - 210px, 280px); }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-cidade { margin-top: 14px; }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-nome { margin-top: 12px; padding-top: 16px; }
   .ad[data-cp][data-ad-abertura="eixo"] .ad-hero-rotulo { margin-top: 10px; padding-bottom: 16px; }
@@ -37,7 +49,7 @@ export const ADVOCACIA_ACABAMENTO_CSS = `
 .ad[data-cp-canto="suave"] { --cp-raio: 14px; --cp-raio-botao: 10px; }
 .ad[data-cp-canto="redondo"] { --cp-raio: 32px; --cp-raio-botao: 999px; }
 .ad[data-cp-canto] .ad-botao { border-radius: var(--cp-raio-botao); }
-.ad[data-cp-canto] :is(.ad-foto, .ad-slot[data-ad-foto]) { border-radius: var(--cp-raio); }
+.ad[data-cp-canto] :where(.ad-foto, .ad-slot[data-ad-foto]) { border-radius: var(--cp-raio); }
 .ad[data-cp-canto="reto"][data-ad-abertura="assinatura"] .ad-slot-hero { border-radius: 0; }
 .ad:is([data-cp-canto="suave"], [data-cp-canto="redondo"]) :is(.ad-areas-lista, .ad-nav-menu nav) { border-radius: var(--cp-raio); overflow: hidden; }
 .ad:is([data-cp-canto="suave"], [data-cp-canto="redondo"]) .ad-nav-menu nav { border-radius: min(var(--cp-raio), 18px); }
@@ -128,6 +140,8 @@ export const ADVOCACIA_ACABAMENTO_CSS = `
   .ad[data-cp-moldura="arco"] .ad-slot-hero .ad-gravura { height: min(520px, calc(100svh - 210px)); min-height: 380px; }
   .ad[data-cp-moldura="arco"][data-ad-abertura="eixo"] .ad-slot-hero .ad-gravura { height: clamp(320px, 46vh, 440px); min-height: 0; }
   .ad[data-cp-moldura="arco"][data-ad-abertura="eixo"] .ad-slot-hero:not([data-ad-foto]) { width: 300px; }
+  /* Medida fixa: a coluna é automática, e com porcentagem ela tomaria a largura do arquivo. */
+  .ad[data-cp-moldura="arco"][data-ad-abertura="eixo"] .ad-slot-hero[data-ad-foto] { width: 320px; }
   .ad[data-cp-moldura="arco"][data-ad-abertura="assinatura"] .ad-slot-hero { width: 168px; height: 216px; }
   .ad[data-cp-moldura="arco"][data-ad-abertura="ficha"] .ad-slot-hero { width: auto; max-width: none; }
   .ad[data-cp-moldura="fio"] .ad-slot-hero:not([data-ad-foto]) { margin-bottom: 72px; }

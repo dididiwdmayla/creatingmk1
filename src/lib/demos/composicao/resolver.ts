@@ -129,6 +129,25 @@ export function secoesComFaixa(
   return saida;
 }
 
+/** Três faixas de comprimento do nome do negócio, para a folha reservar espaço. */
+export function porteDoNome(nome: string): "curto" | "medio" | "longo" {
+  const n = nome.trim().length;
+  return n <= 12 ? "curto" : n <= 26 ? "medio" : "longo";
+}
+
+/** "Nove e Meia" → "Nove_e Meia": a ligação vai com a palavra de antes, nunca sozinha na linha. */
+export const comLigacao = (nome: string) => nome.trim().replace(/\s+(e|&|de|da|do|das|dos)(?=\s)/giu, "_$1");
+
+/**
+ * O tamanho do nome em variáveis de estilo, só com composição: a maior
+ * palavra (que não pode partir nem sair da coluna) e o total de letras.
+ */
+export function medidasDoNome(noTema: ComposicaoNoTema | undefined, nome: string): Record<string, number> {
+  if (!noTema) return {};
+  const palavras = comLigacao(nome).split(/\s+/).map((p) => p.length);
+  return { "--cp-palavra": Math.max(6, ...palavras), "--cp-letras": Math.max(12, nome.trim().length) };
+}
+
 /**
  * Atributos na raiz da skin: `data-cp` (há composição) e o acabamento
  * (`data-cp-canto="reto"`…). Sem composição, nenhum: é por eles que a folha
@@ -136,10 +155,12 @@ export function secoesComFaixa(
  */
 export function atributosDoAcabamento(
   noTema: ComposicaoNoTema | undefined,
-): Partial<Record<"data-cp" | `data-cp-${EixoAcabamento}`, string>> {
+  nome: string,
+): Partial<Record<"data-cp" | "data-cp-nome" | `data-cp-${EixoAcabamento}`, string>> {
   if (!noTema) return {};
   return {
     "data-cp": "",
+    "data-cp-nome": porteDoNome(nome),
     ...Object.fromEntries(
       EIXOS_ACABAMENTO.flatMap((eixo) => {
         const valor = noTema.acabamento[eixo];

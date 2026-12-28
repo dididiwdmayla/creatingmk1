@@ -63,10 +63,14 @@ export const AUTOMOTIVA_ACABAMENTO_CSS = `
   .ea[data-cp][data-ea-arte="faixa"] .ea-cabeca h2 { font-size: clamp(22px, 6.6vw, 30px); }
   .ea[data-cp][data-ea-arte="faixa"] .ea-fotos figcaption strong { font-size: 17px; }
   .ea[data-cp-moldura="fio"][data-ea-abertura] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { height: clamp(150px, 22svh, 260px); }
+  .ea[data-cp-moldura="fio"][data-ea-abertura="prancheta"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { height: clamp(140px, 19svh, 240px); }
   .ea[data-cp]:not([data-ea-arte="faixa"])[data-ea-abertura="pista"] .ea-hero { padding-bottom: 28px; }
   .ea[data-cp][data-ea-abertura="pista"] .ea-hero[data-ea-foto] .ea-partes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding-right: var(--ea-margem); }
-  .ea[data-cp][data-ea-abertura="lente"] .ea-moldura[data-ea-slot="hero"] { height: min(84vw, 38svh); }
+  .ea[data-cp][data-ea-abertura="lente"] .ea-moldura[data-ea-slot="hero"] { height: min(84vw, 36svh); }
   .ea[data-cp][data-ea-abertura="lente"] h1 { padding-block: 22px 12px; }
+  .ea[data-cp-nome="longo"][data-ea-abertura="lente"] .ea-moldura[data-ea-slot="hero"] { height: min(84vw, 29svh); }
+  .ea[data-cp-nome="longo"][data-ea-abertura="palco"] .ea-moldura[data-ea-base="foto"]:not(:has([data-ap-foto]))[data-ea-slot="hero"] { width: 128vw; }
+  .ea[data-cp-nome="longo"][data-ea-abertura="palco"] .ea-moldura[data-ea-foto][data-ea-slot="hero"] { height: clamp(150px, 21svh, 260px); margin-block: 10px 14px; }
 }
 @media (max-width: 520px) {
   .ea[data-cp][data-ea-arte="faixa"]:is([data-ea-servicos="lista"], [data-ea-servicos="tabela"]) .ea-servicos-lista li { grid-template-columns: minmax(0, 1fr); }
@@ -79,6 +83,7 @@ export const AUTOMOTIVA_ACABAMENTO_CSS = `
   .ea[data-cp][data-ea-servicos="tabela"] .ea-servicos-lista li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) var(--ea-col-preco); }
   /* A letra larga da Faixa não divide a linha com o título. */
   .ea[data-cp][data-ea-arte="faixa"][data-ea-servicos="tabela"] .ea-servicos .ea-caixa, .ea[data-cp][data-ea-arte="faixa"][data-ea-duvidas="aberta"] .ea-duvidas .ea-caixa { grid-template-columns: minmax(0, 1fr); }
+  .ea[data-cp][data-ea-arte="faixa"][data-ea-duvidas="lateral"] .ea-duvidas .ea-cabeca h2 { font-size: 28px; }
   .ea[data-cp][data-ea-arte="faixa"][data-ea-processo="camadas"] .ea-processo .ea-caixa { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .ea[data-cp][data-ea-arte="faixa"][data-ea-processo="camadas"] .ea-etapas li { grid-template-columns: 230px minmax(0, 1fr); }
   .ea[data-cp][data-ea-arte="faixa"] h3 { font-size: 19px; }
