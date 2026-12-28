@@ -31,6 +31,7 @@ import { limparSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { clienteDaDemo, type ClienteDemo, type RegistroDemo, type TipoDemo } from "./cliente";
 import { prepararImagem } from "./comprimir";
+import { EstadoSalvar } from "./EstadoSalvar";
 import {
   PainelConteudo,
   PainelEstrutura,
@@ -128,8 +129,15 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   const [abertos, setAbertos] = useState<Record<string, boolean>>({ negocio: true });
 
   const [salvando, setSalvando] = useState(false);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [salvouAgora, setSalvouAgora] = useState(false);
   const [salvarErro, setSalvarErro] = useState<string | null>(null);
+  // Erro de excluir, copiar link ou trocar o país: não diz nada sobre a demo
+  // estar salva, então fica fora da faixa de estado.
+  const [acaoErro, setAcaoErro] = useState<string | null>(null);
+  const [linkCopiado, setLinkCopiado] = useState(false);
+  // Conta as edições. O salvamento só limpa `sujo` se nenhuma chegou enquanto
+  // ele acontecia: o que se edita durante o "Salvando…" ainda não foi salvo.
+  const edicoesRef = useRef(0);
   const [confirmaExcluir, setConfirmaExcluir] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [uploadSlot, setUploadSlot] = useState<string | null>(null);
@@ -290,11 +298,21 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // tom do texto, a moeda de um preço não é escolha do operador.
   const moeda = registro?.moeda ?? MOEDA_PADRAO;
 
-  /** Única porta de edição do conteúdo — marca o estado como sujo. */
-  const atualizar = useCallback((fn: (atual: DemoData) => DemoData) => {
-    setDados((atual) => (atual ? fn(atual) : atual));
+  /** Toda edição passa por aqui: daí em diante há o que salvar. */
+  const marcarEdicao = useCallback(() => {
+    edicoesRef.current += 1;
     setSujo(true);
+    setSalvarErro(null);
   }, []);
+
+  /** Única porta de edição do conteúdo. */
+  const atualizar = useCallback(
+    (fn: (atual: DemoData) => DemoData) => {
+      setDados((atual) => (atual ? fn(atual) : atual));
+      marcarEdicao();
+    },
+    [marcarEdicao],
+  );
 
   const enviarPreview = useCallback(() => {
     if (!dados) return;
@@ -379,9 +397,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     setTema(inicial.tema);
     setIdioma(inicial.idioma);
     setDados(inicial.dados);
-    setSujo(true);
-    setAviso(null);
-    setSalvarErro(null);
+    marcarEdicao();
   }
 
   /**
@@ -404,9 +420,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
 
   async function handleSalvar() {
     if (!registro || !dados) return;
+    const edicoes = edicoesRef.current;
     setSalvando(true);
     setSalvarErro(null);
-    setAviso(null);
     try {
       const temaLimpo = Object.fromEntries(
         Object.entries(tema).filter(([, v]) => v !== undefined && v !== ""),
@@ -421,8 +437,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         ...(simulacaoLimpa && { simulacao: simulacaoLimpa }),
       });
       setRegistro(atualizado);
-      setSujo(false);
-      setAviso("Demo salva e publicada.");
+      setSalvouAgora(true);
+      if (edicoesRef.current === edicoes) setSujo(false);
     } catch (error) {
       setSalvarErro(error instanceof ApiError ? error.message : "Falha ao salvar a demo.");
     } finally {
@@ -436,13 +452,13 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       return;
     }
     setExcluindo(true);
-    setSalvarErro(null);
+    setAcaoErro(null);
     try {
       await cliente.excluir(id);
       setSujo(false);
       router.push(cliente.voltarPara(id));
     } catch (error) {
-      setSalvarErro(error instanceof ApiError ? error.message : "Falha ao excluir a demo.");
+      setAcaoErro(error instanceof ApiError ? error.message : "Falha ao excluir a demo.");
       setExcluindo(false);
       setConfirmaExcluir(false);
     }
@@ -551,7 +567,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   async function handlePaisChange(novoPais: string) {
     if (!cliente.salvarPais) return;
     setSalvandoPais(true);
-    setSalvarErro(null);
+    setAcaoErro(null);
     try {
       const atualizado = await cliente.salvarPais(id, novoPais);
       setRegistro(atualizado);
@@ -559,7 +575,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       // tiver escolhido um manualmente (idioma salvo em LeadDemo.idioma).
       if (!atualizado.demo?.idioma) setIdioma(atualizado.idiomaPadrao);
     } catch (error) {
-      setSalvarErro(error instanceof ApiError ? error.message : "Falha ao salvar o país.");
+      setAcaoErro(error instanceof ApiError ? error.message : "Falha ao salvar o país.");
     } finally {
       setSalvandoPais(false);
     }
@@ -636,7 +652,6 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
 
     setMostrarIA(false);
     setSugestao(null);
-    setAviso("Sugestões de IA aplicadas — salve para publicar.");
   }
 
   /**
@@ -666,7 +681,6 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     atualizar((d) => aplicarTraducaoDemo(traducaoResultado, d));
     setMostrarIA(false);
     setTraducaoResultado(null);
-    setAviso("Tradução aplicada — salve para publicar.");
   }
 
   function handleDescartarSugestao() {
@@ -692,9 +706,11 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       const tokenLink = registro ? cliente.tokenLink(registro) : undefined;
       const url = demoUrlComToken(window.location.origin, id, tokenLink, tipo === "avulsa");
       await navigator.clipboard.writeText(url);
-      setAviso("Link copiado!");
+      setLinkCopiado(true);
+      setAcaoErro(null);
+      setTimeout(() => setLinkCopiado(false), 3000);
     } catch {
-      setSalvarErro("Não deu pra copiar — copie da barra de endereço da demo.");
+      setAcaoErro("Não deu pra copiar. Copie da barra de endereço da demo.");
     }
   }
 
@@ -779,10 +795,6 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
               Celular
             </button>
           </div>
-          {aviso && <span className="hidden text-xs text-good sm:inline">{aviso}</span>}
-          {sujo && !aviso && (
-            <span className="hidden text-xs text-warning sm:inline">Alterações não salvas</span>
-          )}
           {iaDisponivel && (
             <button
               type="button"
@@ -799,11 +811,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
           </Button>
         </div>
       </header>
-      {salvarErro && (
-        <p className="border-b border-critical/30 bg-critical/10 px-3 py-1.5 text-xs text-critical">
-          {salvarErro}
-        </p>
-      )}
+      <EstadoSalvar
+        salvando={salvando}
+        erro={salvarErro}
+        sujo={sujo}
+        publicadoEm={registro.demo?.atualizadoEm}
+        salvouAgora={salvouAgora}
+        onTentarDeNovo={handleSalvar}
+      />
 
       {/* ── Preview + painel ───────────────────────────────────── */}
       <div className="relative flex min-h-0 flex-1">
@@ -894,7 +909,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 erro={imgErro}
                 onUpload={handleUpload}
                 onRemover={handleRemoverImagem}
-                onAltChange={(slot, texto) => setDados((d) => d ? ({ ...d, imagensAlt: { ...d.imagensAlt, [slot]: texto } }) : d)}
+                onAltChange={(slot, texto) =>
+                  atualizar((d) => ({ ...d, imagensAlt: { ...d.imagensAlt, [slot]: texto } }))
+                }
                 imagensModo={dados.imagensModo ?? "foto"}
                 onImagensModoChange={handleImagensModoChange}
                 uploadVideoSlot={uploadVideoSlot}
@@ -916,14 +933,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 tema={tema}
                 setTema={(patch) => {
                   setTema(patch);
-                  setSujo(true);
+                  marcarEdicao();
                 }}
                 idioma={idioma}
                 idiomaPadrao={idiomaPadrao}
                 origemDoPadrao={tipo === "avulsa" ? "do país digitado" : "do endereço do lead"}
                 setIdioma={(valor) => {
                   setIdioma(valor);
-                  setSujo(true);
+                  marcarEdicao();
                 }}
                 pais={cliente.salvarPais ? (registro.pais ?? "") : undefined}
                 onPaisChange={handlePaisChange}
@@ -938,7 +955,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 tema={tema}
                 setTema={(patch) => {
                   setTema(patch);
-                  setSujo(true);
+                  marcarEdicao();
                 }}
               />
             )}
@@ -949,7 +966,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 horarioReal={registro.horarioReal}
                 onChange={(nova) => {
                   setSimulacao(nova);
-                  setSujo(true);
+                  marcarEdicao();
                 }}
               />
             )}
@@ -967,6 +984,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
             )}
           </div>
 
+          {acaoErro && (
+            <p
+              role="alert"
+              className="shrink-0 border-t border-critical/30 bg-critical/10 px-3 py-1.5 text-xs text-critical"
+            >
+              {acaoErro}
+            </p>
+          )}
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-line px-3 py-2">
             <a
               href={cliente.caminhoPublico(id)}
@@ -981,7 +1006,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
               onClick={handleCopiarLink}
               className="text-xs text-ink-muted hover:text-foreground"
             >
-              Copiar link
+              {linkCopiado ? "Link copiado!" : "Copiar link"}
             </button>
             <BotaoApresentar
               demoId={id}

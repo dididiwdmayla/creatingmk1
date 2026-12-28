@@ -19,11 +19,13 @@ function markup(dados: DemoData) {
   );
 }
 
-/** Trecho do HTML em volta do nome da seção, onde o botão dela mora. */
+/** A linha da seção no HTML, do nome dela em diante. */
 function pedaco(html: string, nomeSecao: string): string {
   const i = html.indexOf(nomeSecao);
   expect(i, `seção "${nomeSecao}" não apareceu no painel`).toBeGreaterThan(-1);
-  return html.slice(Math.max(0, i - 400), i + 900);
+  // A linha vai até o fim do item da lista; a da seção fixa, até a lista.
+  const lista = html.indexOf("<ul");
+  return html.slice(i, i < lista ? lista : html.indexOf("</li>", i));
 }
 
 const BASE = montarDemoData(DEFAULT_SKIN.demoDataExemplo);
