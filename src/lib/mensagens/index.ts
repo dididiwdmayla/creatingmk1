@@ -1,4 +1,12 @@
 export {
+  definirParticipante,
+  enviarParaEquipe,
+  estadoEquipe,
+  lerConversaEquipe,
+  participaDaEquipe,
+  resumoDaEquipe,
+} from "./equipe";
+export {
   contarNaoLidas,
   enviarMensagem,
   listConversa,
@@ -9,4 +17,7 @@ export {
   MENSAGEM_TEXTO_MAX,
   type ConversaResumo,
   type Mensagem,
+  type MensagemEquipe,
+  type ParticipanteEquipe,
+  type ResumoEquipe,
 } from "./types";

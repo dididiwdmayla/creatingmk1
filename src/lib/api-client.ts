@@ -48,7 +48,13 @@ import type { RevisaoSemVestigio } from "@/lib/leads/semVestigio";
 import type { JanelasContatoConfig } from "@/lib/leads/janelaContato";
 import type { PenetracaoSite } from "@/lib/leads/penetracao";
 import type { Metrics, MetricsUsuario } from "@/lib/leads/metrics";
-import type { ConversaResumo, Mensagem } from "@/lib/mensagens/types";
+import type {
+  ConversaResumo,
+  Mensagem,
+  MensagemEquipe,
+  ParticipanteEquipe,
+  ResumoEquipe,
+} from "@/lib/mensagens/types";
 import type { RegiaoIndice } from "@/lib/regioes";
 import type { TemaApp } from "@/lib/tema";
 import type { ProgressoMetas } from "@/lib/usuarios/metas";
@@ -408,7 +414,17 @@ export type MetaProprioResponse = ProgressoMetas & { minimizada: boolean };
 export interface MensagensResumoResponse {
   usuarios: Array<{ id: string; nome: string; ativo: boolean }>;
   conversas: ConversaResumo[];
+  equipe: ResumoEquipe;
   totalNaoLidas: number;
+}
+
+/** A conversa da equipe aberta. */
+export interface ConversaEquipeResponse {
+  participa: boolean;
+  /** `null` = nada novo desde a última que a tela já tem. */
+  mensagens: MensagemEquipe[] | null;
+  participantes: ParticipanteEquipe[];
+  nomes: Record<string, string>;
 }
 
 /** Resposta do disparo (individual ou em lote) — ver lib/demos/capturas/enfileirar.ts. */
@@ -1034,6 +1050,20 @@ export const api = {
     request<{ mensagem: Mensagem }>("/api/mensagens", {
       method: "POST",
       body: JSON.stringify({ paraUserId, texto }),
+    }),
+  conversaEquipe: (desde?: string) =>
+    request<ConversaEquipeResponse>(
+      `/api/mensagens/equipe${desde ? `?desde=${encodeURIComponent(desde)}` : ""}`,
+    ),
+  enviarParaEquipe: (texto: string) =>
+    request<{ mensagem: MensagemEquipe }>("/api/mensagens/equipe", {
+      method: "POST",
+      body: JSON.stringify({ texto }),
+    }),
+  definirParticipanteEquipe: (userId: string, participa: boolean) =>
+    request<{ participantes: ParticipanteEquipe[] }>("/api/mensagens/equipe", {
+      method: "PATCH",
+      body: JSON.stringify({ userId, participa }),
     }),
   mensagensNaoLidas: () => request<{ total: number }>("/api/mensagens/nao-lidas"),
 

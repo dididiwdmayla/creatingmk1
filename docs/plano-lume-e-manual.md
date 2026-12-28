@@ -6,7 +6,7 @@ Ponto de retomada da sessão. Não toca em skin nenhuma. O merge não é daqui.
 
 - [x] Item 1: "Buscar detalhes" e o aviso "já é lead"
 - [x] Item 2: status escrito na lista e busca por nome
-- [ ] Item 3: conversa da equipe
+- [x] Item 3: conversa da equipe
 - [ ] Item 4: estado de salvar e subir/descer seção
 - [ ] Item 5: `/manual`, teste de verbetes, script e workflow
 - [ ] Verificação (suíte, lint, tipos, build, capturas em 390, 768 e 1440)
