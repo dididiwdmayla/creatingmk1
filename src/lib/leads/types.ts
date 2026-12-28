@@ -8,6 +8,14 @@ export const LEAD_STATUSES = ["novo", "contactado", "respondeu", "fechado"] as c
 
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
+/** O nome de cada status na tela. */
+export const ROTULO_STATUS: Record<LeadStatus, string> = {
+  novo: "Novo",
+  contactado: "Contactado",
+  respondeu: "Respondeu",
+  fechado: "Fechado",
+};
+
 /**
  * Transições válidas: novo → contactado → respondeu → fechado,
  * e contactado → fechado direto (não respondeu, desisti).

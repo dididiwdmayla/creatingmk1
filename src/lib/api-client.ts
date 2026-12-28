@@ -14,7 +14,7 @@ import type { Busca } from "@/lib/buscas/types";
 import type { AppConfig } from "@/lib/config";
 import type { ContextoComercial } from "@/lib/contextoComercial";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
-import type { ImportacaoMaps } from "@/lib/demos/avulsas/googleMaps";
+import type { ResultadoImportacao } from "@/lib/demos/avulsas/googleMaps";
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
 import type { RecursoId, RegistroDeApresentacao, RotuloRecurso, RotulosRecursos } from "@/lib/simulacao/tipos";
 import type { FilaConfig } from "@/lib/fila/config";
@@ -1077,13 +1077,11 @@ export const api = {
       sku: "textSearchEnterprise";
       custo: { usd: number; brl: number };
     }>("/api/demos-avulsas/importar-maps"),
-  importarDemoAvulsaMaps: (link: string) =>
-    request<{
-      identidade: ImportacaoMaps;
-      leadExistente: { id: string } | null;
-    }>("/api/demos-avulsas/importar-maps", {
+  /** `link` também aceita nome e cidade. `forcar`: busca no Google mesmo já sendo lead. */
+  importarDemoAvulsaMaps: (link: string, forcar = false) =>
+    request<ResultadoImportacao>("/api/demos-avulsas/importar-maps", {
       method: "POST",
-      body: JSON.stringify({ link }),
+      body: JSON.stringify({ link, ...(forcar && { forcar }) }),
     }),
   getDemoAvulsa: (id: string) => request<{ avulsa: DemoAvulsa }>(`/api/demos-avulsas/${id}`),
   criarDemoAvulsa: (corpo: {

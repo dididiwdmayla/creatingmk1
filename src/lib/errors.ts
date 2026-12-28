@@ -12,6 +12,19 @@ export class ValidationError extends Error {
   }
 }
 
+/**
+ * O que a pessoa digitou não serve, e a mensagem já é o texto da tela: diz o
+ * que fazer, sem o prefixo técnico de `ValidationError`. 400.
+ */
+export class EntradaInvalidaError extends Error {
+  readonly code = "entrada_invalida";
+
+  constructor(message: string) {
+    super(message);
+    this.name = "EntradaInvalidaError";
+  }
+}
+
 export class UnauthorizedError extends Error {
   readonly code = "unauthorized";
 

@@ -2934,23 +2934,39 @@ componente compartilhado; duas cópias divergiriam no primeiro efeito novo
 que entrasse no registro) e os campos de identidade digitados à mão. Só o
 nome é obrigatório. Criar leva direto ao editor.
 
-O diálogo também aceita um link curto `maps.app.goo.gl`. Nada acontece ao
-colar: o usuário vê primeiro **1 chamada** e o custo incremental real e
-aciona explicitamente “Buscar detalhes”. O servidor expande os redirects
-HTTP (gratuitos, sem SKU), extrai nome/coordenadas da URL final e faz uma
-única `places:searchText`, `pageSize: 1`, com o SKU
-`textSearchEnterprise`. O mask Enterprise traz nome, endereço/componentes,
-telefone, site e `regularOpeningHours` na mesma resposta; portanto são
-**1× textSearchEnterprise, 0× geocoding, 0× detailsEnterprise e 0×
-detailsProHours**. `reserveQuota` ocorre antes do request pago e usa a cota
-individual de enriquecimentos. Fotos não entram no mask.
+O campo **"Link do Google Maps ou nome e cidade"** preenche o formulário. Nada
+acontece ao colar: a pessoa vê **1 chamada** e o custo incremental real, e aciona
+"Buscar detalhes". A ordem dentro do servidor é o que protege a cota:
 
-O resultado apenas preenche o formulário local — inclusive Instagram quando
-`websiteUri` aponta para o Instagram — e continua editável; a demo só é
-gravada pelo botão normal de criação. O `placeId` é consultado diretamente em
-`/leads/{placeId}` para exibir um aviso com link para a ficha, sem impedir a
-criação. Link inválido, zero resultados, erro do Google ou cota esgotada
-deixam todos os campos manuais e o botão de criação funcionando.
+1. **Ler a entrada** (`avulsas/linkMaps.ts`, grátis). Link: hosts em lista
+   fechada (`google.<país>`, com `www.` ou `maps.`, mais `maps.app.goo.gl`,
+   `goo.gl`, `g.co` e `share.google`), só https, conferidos **a cada
+   redirecionamento**. `google.com/share.google?q=<código>` é degrau, não nome.
+   A posição do comércio (`!3d<lat>!4d<lng>`) vence o centro do mapa
+   (`@lat,lng`). O que não é link vira busca por texto.
+2. **Procurar na base** (`avulsas/jaExiste.ts`, grátis): nome sem acento e sem
+   caixa, mais a distância quando há posição (300 m do comércio, 5 km do centro
+   do mapa) ou a cidade quando ela veio escrita. Achou: responde com os dados do
+   lead, **sem reservar cota**, e a tela diz "Já é lead · Contactado · fulano
+   contatou em 12/12", com "Abrir ficha" e "Buscar no Google mesmo assim"
+   (`forcar: true`).
+3. **Reservar e chamar** (`avulsas/googleMaps.ts`): uma `places:searchText`,
+   `pageSize: 1`, SKU `textSearchEnterprise`, na cota individual de
+   enriquecimentos. **0× geocoding, 0× detailsEnterprise, 0× detailsProHours.**
+   Fotos não entram no mask. `locationBias` é `{ circle: … }`: o `circle` solto
+   na raiz do corpo é campo desconhecido, e o Google recusa a chamada inteira
+   (foi o que derrubou todo link com posição). Os testes da rota conferem o
+   corpo enviado por inteiro, por formato de link.
+4. **Conferir**: resultado longe da posição, ou com metade das palavras do nome
+   ou menos em comum, preenche mesmo assim com `conferir: true`. Lead
+   reconhecido só agora, pelo Place ID, dá o mesmo aviso do passo 2.
+
+Demo avulsa com o mesmo nome também é avisada, com quem criou e quando; não
+impede nada. O resultado só preenche o formulário local, que segue editável; a
+demo é gravada pelo botão de criação. Entrada que não serve é **400
+`entrada_invalida`**, com o que fazer; comércio não encontrado é 404. A resposta
+crua do Google fica no log do servidor em **todas** as rotas (`lib/http.ts`): o
+502 `places_error` leva `googleStatus` e uma frase, sem `detail`.
 
 Em `/demos`, as duas famílias entram unificadas em `ItemDemo`: mesmo card,
 mesma prontidão, mesmo link — `origem` decide só o **selo "avulsa"**, os

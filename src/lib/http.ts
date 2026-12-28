@@ -4,6 +4,7 @@ import { AiError, AiIndisponivelError } from "@/lib/ai/gemini";
 import { QuotaExceededError, UserQuotaExceededError } from "@/lib/costs";
 import {
   ConflictError,
+  EntradaInvalidaError,
   ForbiddenError,
   InvalidTransitionError,
   NotFoundError,
@@ -26,6 +27,14 @@ export function jsonError(
   return NextResponse.json({ error: { code, message, ...extra } }, { status });
 }
 
+/** O que dizer quando o Google recusa: tentar depois ou chamar o admin. */
+function mensagemDoGoogle(status: number): string {
+  if (status === 429 || status >= 500) {
+    return "O Google não respondeu agora. Tente de novo em alguns minutos.";
+  }
+  return "O Google recusou o pedido. Não adianta repetir: avise o admin.";
+}
+
 /** Mapeia erros de domínio para os HTTP status fixos do contrato. */
 export function handleRouteError(error: unknown): NextResponse {
   if (error instanceof QuotaExceededError) {
@@ -46,10 +55,15 @@ export function handleRouteError(error: unknown): NextResponse {
     });
   }
   if (error instanceof PlacesError) {
-    return jsonError(502, error.code, error.message, {
+    // A resposta crua do Google é para quem conserta, não para quem usa: vai
+    // para o log do servidor, e a tela recebe só o que dá para fazer.
+    console.error("[radar] erro do Google:", error.message);
+    return jsonError(502, error.code, mensagemDoGoogle(error.googleStatus), {
       googleStatus: error.googleStatus,
-      detail: error.detail,
     });
+  }
+  if (error instanceof EntradaInvalidaError) {
+    return jsonError(400, error.code, error.message);
   }
   if (error instanceof AiIndisponivelError) {
     return jsonError(503, error.code, error.message);

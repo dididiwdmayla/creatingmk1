@@ -213,7 +213,7 @@ describe("POST /api/leads/[id]/enrich", () => {
     expect(res.status).toBe(502);
     const { error } = await res.json();
     expect(error.code).toBe("places_error");
-    expect(error.detail).toBe("boom");
+    expect(JSON.stringify(error)).not.toContain("boom");
     expect(db.getDoc("leads/ChIJ001")).toMatchObject({ enriquecido: false });
     expect(usageDoc()).toMatchObject({ detailsEnterprise: 1 });
   });

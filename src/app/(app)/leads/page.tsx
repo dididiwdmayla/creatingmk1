@@ -621,7 +621,7 @@ function LeadsPageInner() {
             `Reseta em ${formatDateTime(error.extra.resetaEm as string)}.`,
         );
       } else if (error instanceof ApiError && error.code === "places_error") {
-        setBuscaErro(`Erro do Google: ${error.extra.detail ?? error.message}`);
+        setBuscaErro(error.message);
       } else if (error instanceof ApiError && error.code === "validation_error") {
         setBuscaErro(error.message);
       } else {
