@@ -58,6 +58,77 @@ export const PAREDE_FORMATOS_CSS = [
   & .bs-acoes { grid-area: 3 / 8 / 4 / 13; grid-template: minmax(6rem, 1fr) / 2fr 1fr; align-items: stretch; }
   & .bs-hero-texto { grid-area: 4 / 8 / 5 / 13; padding: var(--peca) 13rem var(--peca) var(--peca); }
 }`),
+  /* Três fileiras iguais, foto e bloco trocando de lado. */
+  formato("hero", "xadrez", `
+& { grid-template: auto repeat(3, minmax(auto, 1fr)) / 1fr 1fr; }
+& .bs-nome-caixa { grid-area: 2 / 1; display: grid; align-content: end; }
+& .bs-foto-hero { grid-area: 2 / 2; }
+& .bs-foto-b { grid-area: 3 / 1; min-height: 0; }
+& .bs-acoes { grid-area: 3 / 2; grid-template: 2fr 1fr / 1fr; align-items: stretch; }
+& .bs-acoes > :only-child { grid-row: 1 / -1; }
+& .bs-hero-texto { grid-area: 4 / 1; padding: var(--peca); }
+& .bs-foto-c { grid-area: 4 / 2; }
+@media (max-width: 999px) { & .bs-hero-p { font-size: 1rem; line-height: 1.35; } }
+@media (min-width: 1000px) {
+  & { grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / 4fr 4fr 4fr; }
+  & .bs-nome-caixa { grid-area: 2 / 1; }
+  & .bs-nome { --base: min(9vw, 24svh / var(--linhas) * 1.6); }
+  & .bs-foto-hero { grid-area: 2 / 2; }
+  & .bs-acoes { grid-area: 2 / 3; }
+  & .bs-foto-b { grid-area: 3 / 1; }
+  & .bs-hero-texto { grid-area: 3 / 2; display: grid; align-content: end; }
+  & .bs-foto-c { grid-area: 3 / 3; }
+}`),
+  /* O nome é a parede: um bloco escuro até o meio da tela, e as fotos numa fileira no pé. */
+  formato("hero", "cartaz", `
+& .bs-nome-caixa { display: grid; align-content: end; background: var(--d-accent-2); color: var(--d-accent-3); }
+.bs[data-cp]:not([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bs-hero[data-bs-f="cartaz"] .bs-botao { background: var(--d-bloco-botao, var(--d-accent)); color: var(--d-bloco-botao-ink, var(--d-accent-ink)); }
+@media (max-width: 999px) {
+  & { grid-template: auto minmax(11rem, 1fr) auto auto minmax(8.5rem, 34vw) / repeat(3, 1fr); }
+  & .bs-nome-caixa { grid-area: 2 / 1 / 3 / 4; }
+  & .bs-nome { --base: min(34vw, 25svh / var(--linhas) * 1.7); }
+  & .bs-acoes { grid-area: 3 / 1 / 4 / 4; }
+  & .bs-hero-texto { grid-area: 4 / 1 / 5 / 4; }
+  & .bs-foto-hero { grid-area: 5 / 1; }
+  & .bs-foto-b { grid-area: 5 / 2; }
+  & .bs-foto-c { grid-area: 5 / 3; }
+}
+@media (min-width: 1000px) {
+  & { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+  & .bs-nome-caixa { grid-area: 2 / 1 / 5 / 10; }
+  & .bs-nome { --base: min(17vw, 46svh / var(--linhas) * 1.6); }
+  & .bs-foto-hero { grid-area: 2 / 10 / 3 / 13; }
+  & .bs-foto-b { grid-area: 3 / 10 / 4 / 13; min-height: 0; }
+  & .bs-foto-c { grid-area: 4 / 10 / 5 / 13; }
+  & .bs-acoes { grid-area: 5 / 1 / 6 / 6; grid-template: 1fr / 2fr 1fr; }
+  & .bs-hero-texto { grid-area: 5 / 6 / 6 / 13; padding: var(--peca) 13rem var(--peca) var(--peca); }
+}`),
+  /* Sem junta as peças se encaixam de outro jeito: a coluna e o xadrez trocam de lado, e o nome entra na foto. */
+  `
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="coluna"] { grid-template-columns: 3fr 2fr; }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="coluna"] .bs-quadro { grid-column: 2; }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="coluna"] > :is(.bs-nome-caixa, .bs-acoes, .bs-hero-texto) { grid-column: 1; }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] .bs-foto-hero { grid-row-end: 4; }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="foto-inteira"] .bs-nome-caixa { z-index: 1; margin-right: 14%; }
+@media (max-width: 999px) {
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="mosaico"] .bs-foto-hero { grid-area: 2 / 1 / 3 / 7; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="mosaico"] .bs-foto-b { grid-area: 2 / 7 / 3 / 11; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="xadrez"] .bs-nome-caixa { grid-area: 2 / 2; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="xadrez"] .bs-foto-hero { grid-area: 2 / 1; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="xadrez"] .bs-acoes { grid-area: 3 / 1; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="xadrez"] .bs-foto-b { grid-area: 3 / 2; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="cartaz"] { grid-template-rows: auto minmax(8.5rem, 34vw) minmax(11rem, 1fr) auto auto; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="cartaz"] .bs-quadro { grid-row: 2; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="cartaz"] .bs-nome-caixa { grid-row: 3; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="cartaz"] .bs-acoes { grid-row: 4; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="cartaz"] .bs-hero-texto { grid-row: 5; padding-bottom: 5.5rem; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="nome-antes"] { grid-template-rows: auto auto 34vw auto auto minmax(9rem, 1fr); }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="nome-antes"] .bs-foto-b { grid-area: 3 / 1 / 4 / 6; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="nome-antes"] .bs-foto-c { grid-area: 3 / 6 / 4 / 11; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="nome-antes"] .bs-foto-hero { grid-area: 6 / 1 / 7 / 11; }
+  .bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero[data-bs-f="nome-antes"] .bs-hero-texto { padding-bottom: var(--peca); }
+}
+`,
 
   formato("manifesto", "dividido", `
 & .bs-caixa { padding: 0; gap: var(--junta); background: none; color: inherit; }

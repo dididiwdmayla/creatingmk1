@@ -10,6 +10,8 @@ import {
   ehNova,
   formatoDe,
   impressaoDe,
+  ladoDaAbertura,
+  mesmaCara,
   oQueFalta,
   pagina,
   regrasFeridas,
@@ -93,6 +95,64 @@ describe("motor da composição", () => {
     }
     expect(novas).toBeGreaterThanOrEqual(50);
   }, 60_000);
+
+  it("a abertura que volta não volta com a mesma cara", () => {
+    const historico: Impressao[] = [];
+    let iguais = 0;
+    for (let n = 0; n < 60; n++) {
+      const { composicao } = compor({
+        decl: DECL,
+        personalidade: "dia",
+        fatos: comercio(n),
+        semente: `cara-${n}`,
+        historico: historico.slice(-HISTORICO_MAX),
+      });
+      const impressao = impressaoDe(DECL, "dia", composicao);
+      if (mesmaCara(DECL, impressao, historico) === 2) iguais++;
+      historico.push(impressao);
+    }
+    expect(iguais).toBeLessThanOrEqual(6);
+  }, 60_000);
+
+  it("mesma cara é a mesma silhueta ou a mesma seção embaixo da abertura", () => {
+    const base = impressaoDe(DECL, "dia", {
+      formatos: DECL.original.dia,
+      acabamento: { canto: "reto", divisoria: "fio", rotulo: "numerado", botao: "cheio", moldura: "nenhuma" },
+      ordem: DECL.ordens[0],
+    });
+    const seguinte = DECL.ordens[0][0];
+    const outra: Impressao = {
+      ...base,
+      formatos: { ...base.formatos, [seguinte]: "outro-formato" },
+      acabamento: { canto: "suave", divisoria: "faixa", rotulo: "capsula", botao: "contorno", moldura: "arco" },
+    };
+    expect(mesmaCara(DECL, outra, [])).toBe(0);
+    expect(mesmaCara(DECL, outra, [base])).toBe(0);
+    expect(mesmaCara(DECL, { ...outra, formatos: base.formatos }, [base])).toBe(2);
+    expect(mesmaCara(DECL, { ...outra, acabamento: { ...outra.acabamento, canto: "reto" } }, [base])).toBe(2);
+    expect(mesmaCara(DECL, { ...outra, personalidade: "noite" }, [base])).toBe(0);
+    const meio: Impressao = { ...outra, formatos: { ...outra.formatos, [seguinte]: "mais-um" }, acabamento: { ...outra.acabamento, canto: "redondo", botao: "sublinhado", rotulo: "traco" } };
+    expect(mesmaCara(DECL, outra, [{ ...base, acabamento: { ...base.acabamento, canto: "suave" } }, meio])).toBe(1);
+  });
+
+  it("o lado da abertura é do formato, e o acabamento pode virá-lo", () => {
+    const decl = {
+      ...DECL,
+      acabamento: {
+        ...DECL.acabamento,
+        divisoria: DECL.acabamento.divisoria!.map((v) =>
+          v.id === "traco" ? { ...v, ladoDaAbertura: { dia: "direita" as const } } : v,
+        ),
+      },
+    };
+    const naEsquerda = DECL.secoes[ABERTURA].formatos.find((f) => f.eixo === "esquerda")!;
+    const noCentro = DECL.secoes[ABERTURA].formatos.find((f) => f.eixo === "centro");
+    const com = (hero: string, divisoria: string) => ({ formatos: { [ABERTURA]: hero }, acabamento: { divisoria } });
+    expect(ladoDaAbertura(decl, "dia", com(naEsquerda.id, "fio"))).toBe("esquerda");
+    expect(ladoDaAbertura(decl, "dia", com(naEsquerda.id, "traco"))).toBe("direita");
+    expect(ladoDaAbertura(decl, "noite", com(naEsquerda.id, "traco"))).toBe("esquerda");
+    if (noCentro) expect(ladoDaAbertura(decl, "dia", com(noCentro.id, "traco"))).toBe("centro");
+  });
 
   it("sem candidata nova, fica a mais distante", () => {
     const fatos = comercio(1);

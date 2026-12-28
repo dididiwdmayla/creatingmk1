@@ -158,8 +158,8 @@ const RABISCOS_ARTISTA = [
 /** A Aquarela sempre usa duas linhas — composição, não conteúdo novo. */
 function nomeDaAbertura(nome: string, abertura: string, composta: boolean): string {
   const palavras = nome.trim().split(/\s+/);
-  // Na tela inteira de cor, uma palavra por linha: é ela que dá o tamanho.
-  if (abertura === "banho" && palavras.length <= 3) return palavras.join("\n");
+  // Na tela inteira de cor, uma palavra por linha: é ela que dá o tamanho. "e", "do" e "&" descem com a seguinte.
+  if (abertura === "banho" && palavras.length <= 3) return palavras.join("\n").replace(/(^|\n)(\p{Ll}{1,3}|&)\n/gu, "$1$2 ");
   // Nome com hífen, idem: "Beija-Flor" não pode partir no meio.
   if (composta && nome.includes("-") && palavras.length === 2) return palavras.join("\n");
   if (abertura !== "mancha") return quebrarTitulo(nome);

@@ -4,7 +4,9 @@
    "mosaico": [844, 0],
    "coluna": [844, 0],
    "nome-antes": [898, 0],
-   "foto-inteira": [844, 0]
+   "foto-inteira": [844, 0],
+   "xadrez": [844, 0],
+   "cartaz": [844, 0]
   },
   "manifesto": {
    "bloco": [347, 0],
@@ -94,7 +96,10 @@
    "coluna": [844, 0],
    "faixa": [844, 0],
    "espelho": [844, 0],
-   "uma-coluna": [844, 0]
+   "uma-coluna": [844, 0],
+   "noite": [844, 0],
+   "tira": [844, 0],
+   "rodape": [844, 0]
   },
   "manifesto": {
    "bloco": [338, 0],
@@ -136,7 +141,10 @@
   "hero": {
    "balcao": [844, 0],
    "nome-antes": [844, 0],
-   "espelho": [844, 0]
+   "espelho": [844, 0],
+   "noite": [844, 0],
+   "tira": [844, 0],
+   "cartao": [844, 0]
   },
   "manifesto": {
    "faixa-foto": [463, 0],

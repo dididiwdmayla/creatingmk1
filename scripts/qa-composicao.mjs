@@ -190,12 +190,16 @@ function medirPagina({ celular }) {
   // Texto que a skin escondia de propósito (display: none): se a composição o mostra, não é texto novo.
   const guardados = new Set();
   const anda = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  // O nome do negócio conta inteiro: cada abertura o parte em linhas diferentes.
+  const nome = [];
   for (let no = anda.nextNode(); no; no = anda.nextNode()) {
     const el = no.parentElement;
     const t = no.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase();
     if (!t || el.closest("style, script, noscript, [aria-hidden=true], .d-zap, nextjs-portal, nav, header")) continue;
-    (el.closest("details:not([open])") || mostrado(el) ? textos : guardados).add(t);
+    if (el.closest("h1") && mostrado(el)) nome.push(t);
+    else (el.closest("details:not([open])") || mostrado(el) ? textos : guardados).add(t);
   }
+  if (nome.length > 0) textos.add(nome.join(" "));
   const secoes = [...document.querySelectorAll("[data-d-secao]")].map((e) => {
     const r = e.getBoundingClientRect();
     return { id: e.dataset.dSecao, y: r.top + scrollY, h: r.height };

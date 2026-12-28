@@ -52,6 +52,7 @@ export const RISCA_FORMATOS_CSS = [
   & .bs-foto-hero { margin: 0 -4rem calc(var(--d) * -.6) 0; grid-area: 1 / 1 / 6 / 2; clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
   & { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
   & .bs-topo { grid-area: 1 / 2; }
+  & .bs-menu { padding-inline: 0; background: none; }
   & > .bs-nome-caixa { grid-area: 2 / 2; }
   & > .bs-hero-texto { grid-area: 3 / 2; }
   & > .bs-acoes { grid-area: 4 / 2; }

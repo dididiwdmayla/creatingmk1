@@ -16,7 +16,7 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 | 6. Ponto principal da foto | feito |
 | 7. Piloto `barbearia2-sul` | feito |
 | 8. Na frente do dono | feito |
-| 9. Regra da casa e manual | a fazer |
+| 9. Regra da casa e manual | feito |
 
 ## Contrato
 
@@ -73,7 +73,8 @@ acabamento 2 (repartido entre os cinco eixos), cada outra seção 1.
 Somado no aceite (ver "Registro das rodadas"): metade da novidade é a
 distância e metade o **frescor do rosto**, que mede há quantas demos a abertura
 e as duas seções seguintes não aparecem. E a abertura não só foge das duas
-últimas: dá a volta em dois terços das que a personalidade tem antes de repetir.
+últimas: dá a volta em dois terços das que a personalidade tem antes de repetir,
+e quando repete vem com outra cara (`mesmaCara`).
 
 ## Riscos
 
@@ -96,7 +97,7 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
 
 Doze comércios inventados por skin, na mesma personalidade, criados um atrás
 do outro pelo POST da avulsa (`scripts/aceite-composicao.mjs`). Personalidades:
-Acervo, Aquarela, Faixa e Risca.
+Acervo, Aquarela, Faixa e Risca; na rodada 6, também Parede, Lateral e Pedido.
 
 **Rodada 1. Não passou em nenhuma das quatro.** Com quatro aberturas por skin,
 de três a quatro das doze abriam igual, e a abertura é o que se vê lado a lado.
@@ -117,6 +118,36 @@ Resultado: automotiva e barbearia quase lá; advocacia abria com `gravura`,
 personalidade tem antes de repetir. As duas aberturas novas da advocacia
 deixaram de depender de o comércio ter ou não foto. O nome de uma palavra na
 tela de cor da tatuagem encostava na borda e ganhou folga.
+Resultado: ainda havia irmãs na tatuagem. Duas abriam com a mesma tela de cor e
+a mesma seção logo abaixo, e duas com o mesmo medalhão e o mesmo manifesto.
+
+**Rodada 4. O que mudou:** a abertura sempre volta um dia, e agora não volta com
+a mesma cara (`mesmaCara`): outra seção embaixo, outro canto e a maior parte do
+acabamento trocada. Para isso valer, o canto passou a mudar a silhueta da
+abertura: na tatuagem o medalhão vira quadro, azulejo ou círculo, e a tela de
+cor vira tinta preta ou cartaz solto; na advocacia a placa vai de borda a borda,
+fica só no filete ou se solta da página. Resultado: automotiva passou. Na
+advocacia o motor cedeu uma vez e repetiu a placa; na barbearia, que não tem
+canto a escolher, a foto em faixa saía três vezes igual.
+
+**Rodada 5. O que mudou:** na `risca` quem muda a silhueta é a divisória: com o
+traço, a abertura encosta à direita. Mancha e folhas da tatuagem sobem ou descem
+com o canto. Quando nada é novo, o motor cede pela ordem: primeiro a abertura
+que menos repete, depois a cara. A silhueta também foge da penúltima quando há
+três valores. Resultado: passaram as quatro.
+
+**Rodada 6. O que mudou:** tirei a mesma folha das outras três personalidades da
+barbearia, e nenhuma passava. Na `pedido`, foto em pé só cabia em uma abertura,
+e ela saía em oito das doze. Entraram oito aberturas: nome no escuro, foto em
+tira e cartão por cima da foto na `pedido`; abertura na cor, nome de fora a fora
+com a foto em tira e foto no pé na `lateral`; xadrez e nome num bloco grande na
+`parede`. O canto (na `pedido`) e a divisória (na `lateral` e na `parede`)
+passaram a mudar a silhueta: foto encostada, solta, em arco ou em cápsula;
+coluna que troca de lado; nome que entra na foto.
+
+Limite que fica: com cinco a sete aberturas por personalidade, a mesma abertura
+volta a cada cinco demos, com outro rosto. Quem manda muitas demos do mesmo ramo
+na mesma cidade deve variar também a personalidade.
 
 ## Encaixe (item 2)
 
@@ -193,7 +224,8 @@ tela de cor da tatuagem encostava na borda e ganhou folga.
 ## Piloto `barbearia2-sul` (item 7)
 
 - Cada personalidade tem a sua folha de formatos, em
-  `barbearia2/desenhos/formatos/`. 101 células: 32 originais e 69 novas.
+  `barbearia2/desenhos/formatos/`. 111 células: 32 originais e 79 novas
+  (69 no piloto, 10 nas rodadas do aceite).
 - Nenhum formato passa de uma personalidade para outra: o id é o do gesto
   (`espelho`, `tira`), a execução é de cada folha.
 - Moldura não existe na `risca`: a foto já é recortada pelo corte.

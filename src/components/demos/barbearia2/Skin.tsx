@@ -79,6 +79,13 @@ const LARGURA_NO_FORMATO: Record<string, string> = {
   "lateral bs-foto-hero faixa": "(max-width: 900px) 60vw, 45vw",
   "lateral bs-foto-hero uma-coluna": "(max-width: 900px) 150vw, 105vh",
   "pedido bs-foto-hero espelho": "(max-width: 900px) 60vw, 50vw",
+  "pedido bs-foto-hero noite": "(max-width: 900px) 60vw, 60vw",
+  "pedido bs-foto-hero tira": "(max-width: 900px) 90vw, 50vw",
+  "parede bs-foto-hero xadrez": "(max-width: 900px) 75vw, 45vw",
+  "parede bs-foto-hero cartaz": "(max-width: 900px) 50vw, 40vw",
+  "lateral bs-foto-hero noite": "(max-width: 900px) 90vw, 75vw",
+  "lateral bs-foto-hero tira": "(max-width: 900px) 105vw, 75vw",
+  "lateral bs-foto-hero rodape": "100vw",
   "parede galeria xadrez": "50vw",
   "parede galeria tira": "(max-width: 900px) 72vw, 30vw",
   "parede galeria faixas": "(max-width: 900px) 100vw, 45vw",
@@ -96,7 +103,7 @@ const LARGURA_NO_FORMATO: Record<string, string> = {
 };
 
 /** Aberturas em que o nome mora em coluna estreita: ele quebra antes. */
-const NOME_ESTREITO = new Set(["parede coluna", "pedido espelho"]);
+const NOME_ESTREITO = new Set(["parede coluna", "parede xadrez", "pedido espelho"]);
 
 /** Quantos serviços cabem tocáveis na primeira tela da `pedido`. */
 const NA_ABERTURA = 4;

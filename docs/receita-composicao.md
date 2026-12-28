@@ -43,6 +43,8 @@ barato e varia mais.
    ordem: o primeiro leva minutos e acha quase tudo.
 8. **`--so=alturas`** grava `alturas.json`, de onde o motor tira a altura.
 9. Olhe as folhas. O medidor não vê feiura.
+10. **`node scripts/aceite-composicao.mjs --skin=<id>`**: doze comércios da
+    mesma personalidade lado a lado. Dois parecem irmãos? Falta abertura.
 
 ## O que quebrou, para não repetir
 
@@ -64,6 +66,14 @@ barato e varia mais.
 - **Lado do botão do WhatsApp.** Na `lateral`, espelhar a tira de fotos põe o
   botão em cima de texto. Os formatos espelhados reservam o canto de baixo à
   direita.
+- **Quatro aberturas são poucas.** Com doze demos lado a lado, a mesma abertura
+  volta três ou quatro vezes, e é ela que se vê na mesa. Conte de seis a oito
+  por personalidade e faça o canto (ou a divisória) mudar a SILHUETA delas:
+  quadro, azulejo ou círculo, texto à esquerda ou à direita. Só trocar o raio
+  da borda não se percebe.
+- **Foto em pé e foto deitada precisam de abertura as duas.** Se só uma abertura
+  aceita foto em pé, todo comércio que mandar foto de celular sai com ela. Conte
+  as aberturas por orientação: no mínimo quatro para cada.
 - **O medidor também erra.** O sorteio pedia a cor do site com o nome de
   parâmetro errado e nunca testou site amarelo. Abra a captura do caso difícil
   antes de confiar no zero.
@@ -71,7 +81,8 @@ barato e varia mais.
 ## Quanto custou
 
 Piloto: 4 personalidades × 8 seções = 32 seções, com 101 células (32 originais
-e 69 formatos novos), mais 4 acabamentos.
+e 69 formatos novos), mais 4 acabamentos. O aceite pediu depois mais dez
+aberturas, e custou cerca de 25 min: conte com elas desde o começo.
 
 | Etapa | Relógio | Média por seção |
 |---|---|---|

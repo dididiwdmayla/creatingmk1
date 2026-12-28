@@ -1,7 +1,7 @@
 /** O capítulo "Combinações". Os formatos de cada template saem do registro (../combinacoes.ts). */
 export const COMO_FUNCIONA: readonly string[] = [
   "Uma combinação é o arranjo do site: o formato de cada seção, o acabamento (cantos, linhas, botões e moldura das fotos) e a ordem. Textos, fotos e cores não mudam.",
-  "Demo nova já nasce com uma, escolhida para aquele comércio: quantos serviços ele tem, se há preço, se você enviou fotos. Ela nunca repete a abertura das duas últimas demos do mesmo template.",
+  "Demo nova já nasce com uma, escolhida para aquele comércio: quantos serviços ele tem, se há preço, se você enviou fotos. Ela nunca repete a abertura das duas últimas demos do mesmo template e, quando uma abertura volta, vem com outro desenho e outra seção embaixo.",
   "O endereço da página não muda, e o site publicado não se rearranja sozinho. Só muda quando alguém troca a combinação e toca em Salvar.",
 ];
 

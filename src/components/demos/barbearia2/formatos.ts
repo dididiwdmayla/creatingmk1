@@ -34,8 +34,12 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
         { id: "faixa", nome: "Foto em faixa", como: "com a foto em faixa", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["risca", "lateral"], combina: ["nomes-curtos", "foto-propria"] },
         { id: "espelho", nome: "Foto à esquerda", como: "com a foto à esquerda", tipo: "foto", peso: 2, fundo: "pagina", eixo: "esquerda", de: ["lateral", "pedido"], pede: { nomeMax: 26, fotos: { hero: FOTO_EM_PE } } },
         { id: "uma-coluna", nome: "Uma foto só na coluna", como: "com uma foto só, de cima a baixo", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["lateral"], combina: ["foto-propria"], pede: { nomeMax: 26, fotos: { hero: FOTO_EM_PE } } },
-        { id: "noite", nome: "Nome no escuro", como: "com o nome no escuro", tipo: "citacao", peso: 3, fundo: "cor", eixo: "esquerda", de: ["risca"], combina: ["nomes-curtos"] },
-        { id: "tira", nome: "Foto numa tira ao lado", como: "com a foto numa tira ao lado do texto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["risca"], combina: ["foto-propria"], pede: { fotos: { hero: FOTO_EM_PE } } },
+        { id: "noite", nome: "Nome no escuro", como: "com o nome no escuro", tipo: "citacao", peso: 3, fundo: "cor", eixo: "esquerda", de: ["risca", "lateral", "pedido"], combina: ["nomes-curtos"] },
+        { id: "tira", nome: "Foto numa tira ao lado", como: "com a foto numa tira ao lado do texto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["risca", "lateral", "pedido"], combina: ["foto-propria"], pede: { fotos: { hero: FOTO_EM_PE } } },
+        { id: "cartao", nome: "Cartão por cima da foto", como: "com um cartão por cima da foto", tipo: "foto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["pedido"], combina: ["foto-propria"] },
+        { id: "xadrez", nome: "Fotos e blocos em xadrez", como: "com fotos e blocos em xadrez", tipo: "grade", peso: 2, fundo: "cor", eixo: "esquerda", de: ["parede"], pede: { nomeMax: 26 } },
+        { id: "cartaz", nome: "Nome num bloco grande", como: "com o nome num bloco grande", tipo: "citacao", peso: 3, fundo: "cor", eixo: "esquerda", de: ["parede"], combina: ["nomes-curtos"] },
+        { id: "rodape", nome: "Foto no pé da abertura", como: "com o nome no alto e a foto no pé", tipo: "texto", peso: 3, fundo: "pagina", eixo: "esquerda", de: ["lateral"], combina: ["nomes-curtos"], pede: { fotos: { hero: FOTO_LARGA } } },
       ],
     },
     manifesto: {
@@ -182,7 +186,7 @@ export const BARBEARIA2_FORMATOS: ComposicaoDaSkin = {
     prefixo: "BS",
     versoes: [
       {
-        formatos: { hero: 11, manifesto: 7, servicos: 9, ritual: 7, galeria: 6, barbeiros: 5, agendamento: 6, contato: 6 },
+        formatos: { hero: 15, manifesto: 7, servicos: 9, ritual: 7, galeria: 6, barbeiros: 5, agendamento: 6, contato: 6 },
         acabamento: { canto: 3, divisoria: 4, rotulo: 3, botao: 3, moldura: 2 },
         ordens: 9,
       },

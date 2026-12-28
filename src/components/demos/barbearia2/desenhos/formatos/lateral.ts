@@ -53,6 +53,90 @@ export const LATERAL_FORMATOS_CSS = [
   & .bs-hero-texto { grid-area: 3 / 2; }
   & .bs-acoes { grid-area: 4 / 2; }
 }`),
+  /* A abertura inteira na cor: a foto entra pela direita e o nome passa por baixo dela, de fora a fora. */
+  formato("hero", "noite", `
+& { grid-template: auto minmax(9rem, 1fr) auto auto auto / minmax(0, 1fr) 64vw; background: var(--d-accent-2); color: var(--d-accent-3); }
+& .bs-topo { grid-area: 1 / 1 / 2 / 3; }
+& :is(.bs-topo, .bs-topo-cidade, .bs-hero-p) { color: inherit; }
+& :is(.bs-foto-b, .bs-foto-c) { display: none; }
+& .bs-foto-hero { grid-area: 2 / 2; }
+& > .bs-nome-caixa { grid-area: 3 / 1 / 4 / 3; margin-block: 1.1rem .6rem; }
+& .bs-nome { --base: min(26vw, 15svh / var(--linhas) * 1.7); }
+& .bs-hero-texto { grid-area: 4 / 1 / 5 / 3; max-width: none; padding-block: 0 .8rem; border: 0; }
+& .bs-acoes { grid-area: 5 / 1 / 6 / 3; padding-block: 0 4.6rem; border: 0; gap: 0; }
+& .bs-link { text-decoration-color: currentColor; }
+& .bs-quadro::after { border-color: var(--d-accent-3); }
+.bs[data-cp]:not([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bs-hero[data-bs-f="noite"] .bs-botao { background: var(--d-bg); color: var(--d-text); }
+.bs.bs[data-cp][data-cp-botao="sublinhado"] .bs-hero[data-bs-f="noite"] .bs-botao { border-color: currentColor; }
+@media (min-width: 720px) {
+  & { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) 46vw; }
+  & .bs-foto-hero { grid-area: 2 / 2 / 5 / 3; }
+  & > .bs-nome-caixa { grid-area: 2 / 1; align-self: end; margin-block: 1rem 1.4rem; }
+  & .bs-nome { --base: min(12vw, 24svh / var(--linhas) * 1.6); }
+  & .bs-hero-texto { grid-area: 3 / 1; }
+  & .bs-acoes { grid-area: 4 / 1; gap: 1.8rem; padding-bottom: 3rem; }
+}`),
+  /* O nome toma a largura toda no alto; embaixo dele a tela se divide. */
+  formato("hero", "tira", `
+& { grid-template: auto auto minmax(auto, 1fr) auto / minmax(0, 1fr) 46vw; }
+& .bs-topo { grid-area: 1 / 1 / 2 / 3; }
+& :is(.bs-foto-b, .bs-foto-c) { display: none; }
+& > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; margin-block: .6rem 1.4rem; }
+& .bs-nome { --base: min(27vw, 17svh / var(--linhas) * 1.7); }
+& .bs-foto-hero { grid-area: 3 / 2 / 5 / 3; }
+& .bs-hero-texto { grid-area: 3 / 1; border: 0; padding-block: 0 1rem; }
+& .bs-acoes { grid-area: 4 / 1; align-self: end; border: 0; padding-block: 0 1.6rem; }
+@media (max-width: 719px) { & .bs-botao { padding-inline: .6rem; } }
+@media (min-width: 720px) {
+  & { grid-template-columns: minmax(0, 1fr) 34vw; }
+  & > .bs-nome-caixa { margin-block: 1rem 2rem; }
+  & .bs-nome { --base: min(14vw, 19svh / var(--linhas) * 1.6); }
+  & .bs-hero-texto { grid-area: 3 / 1; align-self: end; }
+  & .bs-acoes { grid-area: 4 / 1; padding-bottom: 3rem; }
+}`),
+  /* O texto no alto e a foto larga no pé, embaixo do botão fixo de WhatsApp. */
+  formato("hero", "rodape", `
+& { grid-template: auto auto auto auto minmax(9rem, 1fr) / 100%; }
+& .bs-topo { grid-area: 1 / 1; }
+& :is(.bs-foto-b, .bs-foto-c) { display: none; }
+& > .bs-nome-caixa { grid-area: 2 / 1; margin-block: 1rem .8rem; }
+& .bs-nome { --base: min(27vw, 17svh / var(--linhas) * 1.7); }
+& .bs-hero-texto { grid-area: 3 / 1; max-width: none; border: 0; padding-block: 0 1rem; }
+& .bs-acoes { grid-area: 4 / 1; border: 0; padding-block: 0 1rem; }
+& .bs-foto-hero { grid-area: 5 / 1; }
+& .bs-foto-hero[data-bs-padrao] img { object-position: 50% 34%; }
+@media (min-width: 720px) {
+  & { grid-template: auto auto auto minmax(16rem, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 3; }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; margin-block: 1.4rem 1rem; }
+  & .bs-nome { --base: min(16vw, 28svh / var(--linhas) * 1.6); }
+  & .bs-hero-texto { grid-area: 3 / 1; padding-bottom: 2rem; }
+  & .bs-acoes { grid-area: 3 / 2; align-self: start; justify-content: end; padding-bottom: 2rem; }
+  & .bs-foto-hero { grid-area: 4 / 1 / 5 / 3; }
+}`),
+  /*
+   * A divisória muda o rosto da abertura: com o traço, um bloco de cor abre a
+   * coluna; com a faixa, o andar do meio ganha fundo; com o fio, as linhas
+   * entre os andares engrossam; sem nenhuma, tudo encosta.
+   */
+  `
+.bs[data-cp] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"], [data-bs-f="uma-coluna"]) .bs-nome { --base: min(18.5vw, 11rem); }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"], [data-bs-f="uma-coluna"])::before { content: ""; grid-area: 1 / 2; align-self: start; height: 5.2rem; background: var(--d-accent-2); }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero[data-bs-f="espelho"]::before { grid-area: 1 / 1; }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"], [data-bs-f="uma-coluna"]) .bs-foto-hero { margin-top: 5.2rem; }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero[data-bs-f="tira"] > .bs-nome-caixa { padding-bottom: 1.3rem; border-bottom: 12px solid var(--d-accent-2); }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero[data-bs-f="faixa"] .bs-quadro { border-bottom: 12px solid var(--d-accent-2); }
+.bs[data-cp][data-cp-divisoria="traco"] .bs-hero[data-bs-f="rodape"] .bs-foto-hero { border-top: 12px solid var(--d-accent-2); }
+.bs[data-cp][data-cp-divisoria="faixa"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"]) .bs-hero-texto { border: 0; background: var(--d-bg-alt); }
+.bs[data-cp][data-cp-divisoria="faixa"] .bs-hero:is([data-bs-f="uma-coluna"], [data-bs-f="tira"], [data-bs-f="rodape"]) { background: var(--d-bg-alt); }
+.bs[data-cp][data-cp-divisoria="fio"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"]) :is(.bs-hero-texto, .bs-acoes) { border-top: 3px solid var(--d-text); }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero { row-gap: 0; column-gap: 0; }
+.bs[data-cp][data-cp-divisoria="nenhuma"] .bs-hero :is(.bs-hero-texto, .bs-acoes) { border-top: 0; }
+@media (min-width: 720px) {
+  .bs[data-cp][data-cp-divisoria="faixa"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"]) .bs-hero-texto { background: none; }
+  .bs[data-cp][data-cp-divisoria="faixa"] .bs-hero:is([data-bs-f="coluna"], [data-bs-f="espelho"]) { background: var(--d-bg-alt); }
+}
+`,
 
   formato("manifesto", "dividido", `
 & { background: none; color: inherit; }

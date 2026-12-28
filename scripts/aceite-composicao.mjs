@@ -8,7 +8,7 @@
  * Não reprova sozinho: a folha é para OLHAR como dono de comércio. Dois
  * parecem irmãos? Algum parece montado por acaso? Algum tem cara de template?
  *
- *   node scripts/aceite-composicao.mjs [--sem-build] [--skin=a,b] [--inteiras]
+ *   node scripts/aceite-composicao.mjs [--sem-build] [--skin=a,b] [--personalidade=x] [--inteiras]
  *
  * Precisa do patch temporário de banco falso, como qa-apresentacao.mjs.
  */
@@ -114,7 +114,8 @@ const servidor = await subirServidor({ build: !args["sem-build"] });
 const { base, cookie } = servidor;
 const navegador = await chromium.launch({ executablePath: CHROMIUM });
 try {
-  for (const [skin, ramo] of alvos) {
+  for (const [skin, padrao] of alvos) {
+    const ramo = { ...padrao, preset: args.personalidade ?? padrao.preset };
     const demos = [];
     // Uma de cada vez: a segunda já nasce sabendo da primeira.
     for (let i = 0; i < 12; i += 1) {
@@ -143,7 +144,8 @@ try {
         for (let y = 0; y < h; y += 700) { await page.evaluate((t) => scrollTo(0, t), y); await page.waitForTimeout(30); }
         await page.evaluate(() => {
           scrollTo(0, 0);
-          for (const foto of document.images) foto.loading = "eager";
+          // "sync": com a máquina cheia, a captura sai antes de a foto ser pintada.
+          for (const foto of document.images) Object.assign(foto, { loading: "eager", decoding: "sync" });
         });
         await page.waitForFunction(() => [...document.images].every((f) => f.complete && f.naturalWidth > 0), null, { timeout: 15000 }).catch(() => console.log(`   ${ramo.nomes[i]}: foto que não carregou`));
         await page.evaluate(() => Promise.all([...document.images].map((f) => f.decode().catch(() => {}))));
@@ -171,7 +173,7 @@ try {
       });
       y += topo + Math.max(...linha.map((i) => i.info.height)) + vao;
     }
-    const destino = path.join(PASTA, `${skin}${args.inteiras ? "-inteiras" : ""}.png`);
+    const destino = path.join(PASTA, `${skin}${args.personalidade ? `-${ramo.preset}` : ""}${args.inteiras ? "-inteiras" : ""}.png`);
     await sharp({ create: { width: vao + cols * (w + vao), height: y, channels: 3, background: "#5f6368" } }).composite(partes).png({ compressionLevel: 9 }).toFile(destino);
     console.log(`   ${path.relative(RAIZ, destino)}`);
   }

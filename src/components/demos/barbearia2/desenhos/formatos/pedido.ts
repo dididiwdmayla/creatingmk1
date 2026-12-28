@@ -44,6 +44,107 @@ export const PEDIDO_FORMATOS_CSS = [
   & > .bs-acoes { grid-area: 5 / 2; }
 }`),
 
+  /* Fundo escuro de ponta a ponta: o nome cresce e a foto vira uma peça só, ao lado do slogan. */
+  formato("hero", "noite", `
+& { background: var(--d-text); color: var(--d-bg-elev); }
+& .bs-atalhos label { color: var(--d-text); }
+& .bs-atalhos label::after { border-color: var(--d-text); }
+& .bs-caixa-servico:focus-visible + label { outline-color: var(--d-bg-elev); }
+.bs[data-cp]:not([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bs-hero[data-bs-f="noite"] .bs-botao { background: var(--d-bg); color: var(--d-text); }
+& .bs-foto-hero { max-height: none; min-height: 0; border-radius: var(--r); }
+.bs[data-cp-canto="redondo"] .bs-hero[data-bs-f="noite"] .bs-foto-hero { border-radius: 50%; }
+.bs[data-cp-canto="reto"] .bs-hero[data-bs-f="noite"] .bs-foto-hero { margin-right: calc(-1 * var(--goteira)); }
+@media (max-width: 999px) {
+  & { display: grid; grid-template: auto minmax(auto, 1fr) auto auto auto / minmax(0, 1fr) min(46vw, 27svh); column-gap: 1rem; padding-inline: var(--goteira); }
+  & > :not(.bs-foto-hero) { margin-inline: 0; }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 3; }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; align-self: center; margin-block: .6rem; }
+  & .bs-nome { --base: min(30vw, 19svh / var(--linhas) * 1.7); }
+  & > .bs-hero-texto { grid-area: 3 / 1; align-self: end; margin: 0; }
+  & .bs-foto-hero { grid-area: 3 / 2; aspect-ratio: 1; }
+  & > .bs-atalhos { grid-area: 4 / 1 / 5 / 3; margin-top: 1rem; }
+  & > .bs-acoes { grid-area: 5 / 1 / 6 / 3; }
+}
+@media (min-width: 1000px) {
+  & { grid-template-columns: 1.3fr .7fr; padding: 0 var(--goteira); }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 3; padding: 0; }
+  & > .bs-nome-caixa { grid-area: 2 / 1; }
+  & .bs-nome { --base: 8.4vw; }
+  & > .bs-hero-texto { grid-area: 3 / 1; }
+  & > .bs-atalhos { grid-area: 4 / 1; }
+  & > .bs-acoes { grid-area: 5 / 1; }
+  & .bs-foto-hero { grid-area: 2 / 2 / 7 / 3; align-self: center; aspect-ratio: 1; }
+}`),
+  /* A foto é uma tira alta do lado da lista. O canto muda a ponta dela: encostada na borda, solta ou em cápsula. */
+  formato("hero", "tira", `
+& .bs-foto-hero { max-height: none; border-radius: var(--r); }
+.bs[data-cp-canto="reto"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { margin-right: calc(-1 * var(--goteira)); }
+.bs[data-cp-canto="redondo"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { border-radius: 99rem; }
+& > .bs-atalhos { grid-template-columns: 1fr; }
+@media (max-width: 999px) {
+  & { display: grid; grid-template: auto auto auto minmax(auto, 1fr) auto / minmax(0, 1fr) 40vw; column-gap: 1rem; padding-inline: var(--goteira); }
+  & > :not(.bs-foto-hero) { margin-inline: 0; }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 3; }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; margin-top: .3rem; }
+  & > .bs-hero-texto { grid-area: 3 / 1; }
+  & > .bs-atalhos { grid-area: 4 / 1; }
+  & .bs-foto-hero { grid-area: 3 / 2 / 5 / 3; margin-top: .8rem; }
+  & > .bs-acoes { grid-area: 5 / 1 / 6 / 3; }
+}
+@media (min-width: 1000px) {
+  & { grid-template: auto 1fr auto auto 1fr / 1fr 1fr 26vw; padding: 0 var(--goteira) 4rem; }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 4; padding: 0; }
+  & > .bs-nome-caixa { grid-area: 2 / 1 / 3 / 3; align-self: end; }
+  & .bs-nome { --base: 7.4vw; }
+  & > .bs-hero-texto { grid-area: 3 / 1 / 4 / 3; }
+  & > .bs-atalhos { grid-area: 4 / 1 / 5 / 3; grid-template-columns: 1fr 1fr; }
+  & > .bs-acoes { grid-area: 5 / 1 / 6 / 3; align-self: start; }
+  & .bs-foto-hero { grid-area: 2 / 3 / 6 / 4; }
+}`),
+  /* O pedido inteiro num cartão em cima da foto. Reto, ele vai de borda a borda; arredondado, a foto aparece dos lados. */
+  formato("hero", "cartao", `
+& { display: grid; padding: 0; }
+& > :is(.bs-nome-caixa, .bs-hero-texto, .bs-atalhos, .bs-acoes) { position: relative; z-index: 1; margin-inline: calc(var(--goteira) * 2); }
+& .bs-atalhos label { background: var(--d-bg); }
+& .bs-atalhos :checked + label { background: var(--d-accent); }
+& .bs-foto-hero { max-height: none; min-height: 0; border-radius: 0; }
+&::before { content: ""; z-index: 1; margin-inline: var(--goteira); border-radius: var(--r); background: var(--d-bg-elev); }
+.bs[data-cp-canto="reto"] .bs-hero[data-bs-f="cartao"]::before { margin-inline: 0; }
+.bs[data-cp-canto="reto"] .bs-hero[data-bs-f="cartao"] > :is(.bs-nome-caixa, .bs-hero-texto, .bs-atalhos, .bs-acoes) { margin-inline: var(--goteira); }
+@media (max-width: 999px) {
+  & { grid-template: auto minmax(6.5rem, 1fr) auto auto auto auto 5.2rem / 100%; }
+  & .bs-topo { grid-area: 1 / 1; margin-inline: var(--goteira); }
+  & .bs-foto-hero { grid-area: 2 / 1 / 5 / 2; }
+  &::before { grid-area: 3 / 1 / 7 / 2; }
+  & > .bs-nome-caixa { grid-area: 3 / 1; margin-top: 1.1rem; }
+  & .bs-nome { --base: min(12.4vw, 7rem); }
+  & > .bs-hero-texto { grid-area: 4 / 1; }
+  & > .bs-atalhos { grid-area: 5 / 1; }
+  & > .bs-acoes { grid-area: 6 / 1; padding-bottom: .6rem; }
+}
+@media (min-width: 1000px) {
+  & { grid-template: auto 1fr auto auto auto auto 1fr / minmax(0, 46rem) 1fr; min-height: min(100svh, 60rem); }
+  & .bs-topo { grid-area: 1 / 1 / 2 / 3; padding: 0 var(--goteira); }
+  & .bs-foto-hero { grid-area: 2 / 1 / 8 / 3; }
+  &::before { grid-area: 3 / 1 / 7 / 2; }
+  & > .bs-nome-caixa { grid-area: 3 / 1; margin-top: 2.6rem; }
+  & .bs-nome { --base: 5vw; }
+  & > .bs-hero-texto { grid-area: 4 / 1; }
+  & > .bs-atalhos { grid-area: 5 / 1; }
+  & > .bs-acoes { grid-area: 6 / 1; margin-bottom: 2.4rem; }
+  .bs[data-cp-canto="reto"] .bs-hero[data-bs-f="cartao"]::before { grid-row: 2 / 8; }
+}`),
+  /* O canto também muda a foto das outras três aberturas: encostada, solta ou em arco. */
+  `
+@media (max-width: 999px) {
+  .bs[data-cp-canto="reto"] .bs-hero[data-bs-f="nome-antes"] .bs-foto-hero { margin-inline: 0; }
+  .bs[data-cp-canto="suave"] .bs-hero[data-bs-f="balcao"] .bs-foto-hero { margin-inline: var(--goteira); border-radius: var(--r); }
+  .bs[data-cp-canto="redondo"] .bs-hero[data-bs-f="balcao"] .bs-foto-hero { border-radius: 0 0 var(--r) var(--r); }
+  .bs[data-cp-canto="reto"] .bs-hero[data-bs-f="espelho"] .bs-foto-hero { margin-left: calc(-1 * var(--goteira)); }
+  .bs[data-cp-canto="redondo"] .bs-hero[data-bs-f="espelho"] .bs-foto-hero { border-radius: 99rem 99rem var(--r) var(--r); }
+}
+`,
+
   formato("manifesto", "cartao", `
 & .bs-faixa + .bs-caixa { width: min(100% - 2 * var(--goteira), 60rem); margin-top: -3.2rem; padding: 1.8rem 1.4rem; border-radius: var(--r); background: var(--d-bg-elev); }
 & .bs-titulo { font-size: clamp(2.1rem, 9vw, 4rem); }
