@@ -15,6 +15,7 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 /* ── Consertos que só valem com composição ─────────────────────────── */
 .pv[data-cp] { --cp-toques: linear-gradient(90deg, var(--pv-mancha-1) 0 33.3%, var(--pv-mancha-2) 33.3% 66.6%, var(--pv-mancha-3) 66.6%); background: var(--d-bg); }
 .pv[data-cp] :is(header a, .pv-contato a) { min-width: 44px; min-height: 44px; align-items: center; }
+.pv[data-cp] header nav > a:not(.d-nav-cta) { display: inline-flex; }
 /* O nome do negócio nunca passa da coluna, seja qual for a letra dele. */
 .pv[data-cp] .pv-hero-nome-caixa { --cp-coluna: calc(100vw - 48px); --cp-hero: calc(min(clamp(var(--cp-menor, 2.75rem), 9vw, 7.5rem), var(--cp-coluna) / (var(--cp-palavra) * var(--pv-letra))) * var(--d-hero-escala)); }
 .pv[data-cp] .pv-hero-nome-caixa :is(.pv-hero-nome, .pv-hero-fantasma) { font-size: var(--cp-hero) !important; }
@@ -33,8 +34,8 @@ export const PIGMENTO_ACABAMENTO_CSS = `${PIGMENTO_ABERTURAS_CSS}
 @media (min-width: 768px) { .pv[data-cp] header a[href="#topo"] { flex: 0 1 auto; min-width: min-content; margin-right: 16px; } }
 @media (min-width: 768px) and (max-width: 1023px) {
   .pv[data-cp] header a[href="#topo"] { font-size: clamp(.95rem, calc(22rem / var(--cp-letras)), 1.5rem); }
-  .pv[data-cp] header nav { gap: 12px; font-size: .75rem; line-height: 1.3; }
-  .pv[data-cp] header nav > :is(a, .d-nav-cta) { min-width: min-content; overflow-wrap: normal; hyphens: none; }
+  .pv[data-cp] header nav { gap: 8px; font-size: .75rem; line-height: 1.3; }
+  .pv[data-cp] header nav > :is(a, .d-nav-cta) { min-width: min-content; padding-inline: 2px; overflow-wrap: normal; hyphens: none; }
   .pv[data-cp] header nav .d-nav-cta { padding-inline: 12px; }
 }
 .pv[data-cp] .d-cta-pill { display: inline-flex; align-items: center; min-height: 52px; }
