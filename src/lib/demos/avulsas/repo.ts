@@ -134,7 +134,7 @@ export async function saveDemoAvulsa(
     ...avulsa,
     demo: semUndefined({
       ...demo,
-      ...composicaoNoSave(demo, avulsa.demo),
+      ...composicaoNoSave(demo, avulsa.demo, em),
       criadoEm: avulsa.demo.criadoEm,
       ...(avulsa.demo.criadoPor && { criadoPor: avulsa.demo.criadoPor }),
       envios: garantirEnviosCanais(avulsa.demo.envios ?? [], em),

@@ -181,6 +181,7 @@ export const TELAS: Record<string, VerbeteTela> = {
       },
     ],
     notas: [
+      "Prints de antes da mudança aparece quando a combinação da demo mudou depois das capturas. Toque em Refazer se for mandar as fotos.",
       "A faixa com o nome de alguém e já contatou este lead é o selo de contato. Ela existe para duas pessoas não falarem com o mesmo comércio.",
       "Precificação sugere um preço para a região. O índice de uma cidade nova é calculado por IA na primeira vez e conta no total do mês da equipe.",
       "Visitas à demo mostra quando alguém de fora abriu o link, por quanto tempo e até onde rolou. As nossas aberturas não entram.",
@@ -245,6 +246,9 @@ export const TELAS: Record<string, VerbeteTela> = {
         faz: "Só o admin vê. Apaga as demos de um grupo inteiro.",
         efeitos: ["semVolta"],
       },
+    ],
+    notas: [
+      "Prints de antes da mudança avisa que a combinação mudou depois das capturas daquela demo. Refaça na ficha ou no editor.",
     ],
     fontes: [
       `${APP}demos/page.tsx`,
@@ -351,6 +355,10 @@ export const JANELAS: readonly (VerbeteTela & { nome: string })[] = [
       {
         nome: "Abrir ficha",
         faz: "Aparece com o aviso Já é lead. Quase sempre é melhor montar a demo pela ficha.",
+      },
+      {
+        nome: "Combinação",
+        faz: "Só nos templates que têm combinação. Própria (recomendado) dá um arranjo só daquela demo. Original do template usa o desenho padrão.",
       },
       {
         nome: "Buscar no Google mesmo assim",

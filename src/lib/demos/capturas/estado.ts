@@ -135,6 +135,18 @@ export function semNoticia(capturas: LeadCapturas | undefined, agoraMs: number):
   return agoraMs - desde > limite;
 }
 
+/**
+ * Os prints mostram um arranjo que a demo não tem mais? Compara com o COMEÇO
+ * da execução: a mudança feita com ela em andamento pode não ter entrado.
+ */
+export function printsDeAntesDaMudanca(
+  capturas: LeadCapturas | undefined,
+  composicaoEm: string | undefined,
+): boolean {
+  if (!composicaoEm || capturas?.estado !== "pronto") return false;
+  return Date.parse(capturas.iniciadoEm ?? capturas.pedidoEm) < Date.parse(composicaoEm);
+}
+
 export interface EstadoVisivel {
   estado: CapturaEstado | "nunca";
   rotulo: string;

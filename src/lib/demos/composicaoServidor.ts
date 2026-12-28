@@ -60,12 +60,25 @@ export async function carregarHistorico(
  */
 export function composicaoNoSave(
   nova: { skinId: string; composicao?: Composicao | null },
-  anterior?: Pick<LeadDemo, "skinId" | "composicao">,
-): Pick<LeadDemo, "composicao"> {
-  if (nova.composicao !== undefined) return { composicao: nova.composicao };
-  if (anterior?.skinId === nova.skinId && anterior.composicao !== undefined)
-    return { composicao: anterior.composicao };
-  return {};
+  anterior?: Pick<LeadDemo, "skinId" | "composicao" | "composicaoEm">,
+  em?: string,
+): Pick<LeadDemo, "composicao" | "composicaoEm"> {
+  const mesmaSkin = anterior?.skinId === nova.skinId;
+  const composicao =
+    nova.composicao !== undefined ? nova.composicao : mesmaSkin ? anterior.composicao : undefined;
+  const mudou = anterior !== undefined && (!mesmaSkin || arranjo(composicao) !== arranjo(anterior.composicao));
+  const composicaoEm = mudou ? em : anterior?.composicaoEm;
+  return {
+    ...(composicao !== undefined && { composicao }),
+    ...(composicaoEm !== undefined && { composicaoEm }),
+  };
+}
+
+/** O que muda a cara do site: formatos, acabamento e ordem. Trava, semente e direção não. */
+function arranjo(c: Composicao | null | undefined): string {
+  if (!c) return "";
+  const emOrdem = (o: object) => Object.entries(o).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([emOrdem(c.formatos), emOrdem(c.acabamento), c.ordem]);
 }
 
 export interface PedidoAoSalvar {

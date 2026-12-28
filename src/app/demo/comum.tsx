@@ -29,6 +29,7 @@ import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
 import { SeloVisitaInterna } from "./SeloVisitaInterna";
 import { VisitaTracker } from "./VisitaTracker";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
+import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
 
 /**
  * A PARTE COMUM das duas rotas públicas de demo: `/demo/{leadId}` (a demo
@@ -339,6 +340,7 @@ export function PaginaDemo({
         overscroll em qualquer navegador.
       */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
+      <FocoDasFotos data={data} />
       <Componente data={data} theme={theme} idioma={fonte.idioma} moeda={fonte.moeda} />
       <BotaoWhatsapp skinId={resolvida.skin.id} theme={theme} whatsapp={data.whatsapp} idioma={fonte.idioma} />
       {efeitoFundo && (

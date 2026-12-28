@@ -27,6 +27,12 @@ function carregarImagem(file: File): Promise<HTMLImageElement> {
   });
 }
 
+/** Largura e altura do arquivo que vai subir: é por elas que o motor sabe se a foto é em pé. */
+export async function medirImagem(file: File): Promise<{ largura: number; altura: number }> {
+  const img = await carregarImagem(file);
+  return { largura: img.naturalWidth, altura: img.naturalHeight };
+}
+
 function paraBlob(canvas: HTMLCanvasElement, tipo: string, qualidade: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, tipo, qualidade));
 }

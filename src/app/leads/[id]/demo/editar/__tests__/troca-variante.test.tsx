@@ -28,6 +28,7 @@ const api = vi.hoisted(() => ({
   gerarSugestaoDemo: vi.fn(),
   getUsage: vi.fn(),
   getConfig: vi.fn(),
+  contextoComposicao: vi.fn(),
 }));
 vi.mock("@/lib/api-client", () => ({ api, ApiError: class ApiError extends Error {} }));
 vi.mock("next/navigation", () => ({
@@ -72,6 +73,7 @@ beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset().mockResolvedValue({});
   api.iaStatus.mockResolvedValue({ disponivel: true });
   api.iaNivel.mockResolvedValue({ nivel: "completo" });
+  api.contextoComposicao.mockResolvedValue({ ligada: true, direcao: "equilibrada", historico: [] });
   api.getUsage.mockRejectedValue(new Error("fora do teste"));
   api.getConfig.mockRejectedValue(new Error("fora do teste"));
   api.putDemoAvulsa.mockImplementation(async (_id: string, corpo: CorpoSalvar) => ({

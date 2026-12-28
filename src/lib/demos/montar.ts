@@ -115,9 +115,11 @@ function mergeSecoes(
 /** Aplica um patch parcial sobre uma base completa de DemoData. */
 export function aplicarPatch(base: DemoData, patch: DemoDataPatch | undefined): DemoData {
   if (!patch) return base;
-  const { secoes, imagens, imagensAlt, videos, servicos, depoimentos, ...campos } = patch;
+  const { secoes, imagens, imagensAlt, imagensFoco, videos, servicos, depoimentos, ...campos } = patch;
   // É do template: vindo do patch, não vale.
   delete campos.imagensPadrao;
+  // A medida é da foto enviada: sem a foto no patch, não vale para a do template.
+  const focos = Object.entries(imagensFoco ?? {}).filter(([slot, foco]) => foco && imagens?.[slot]);
   const temVideos = { ...base.videos, ...(definidos(videos ?? {}) as Record<string, string>) };
   return {
     ...base,
@@ -128,6 +130,7 @@ export function aplicarPatch(base: DemoData, patch: DemoDataPatch | undefined): 
     // definidos() remove as chaves undefined; o cast devolve o índice string.
     imagens: { ...base.imagens, ...(definidos(imagens ?? {}) as Record<string, string>) },
     ...((base.imagensAlt || imagensAlt) && { imagensAlt: { ...base.imagensAlt, ...definidos(imagensAlt ?? {}) } as Record<string, string> }),
+    ...(focos.length > 0 && { imagensFoco: { ...base.imagensFoco, ...Object.fromEntries(focos) } }),
     ...(Object.keys(temVideos).length > 0 && { videos: temVideos }),
   };
 }

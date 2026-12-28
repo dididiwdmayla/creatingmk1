@@ -37,7 +37,8 @@ function motivo(
     case "sem-preco":
       return "não mostram preço";
     case "nomes-curtos":
-      return secaoId === ABERTURA ? "o nome é curto" : "os nomes são curtos";
+      if (secaoId !== ABERTURA) return "os nomes são curtos";
+      return fatos.nome.length <= 14 ? "o nome é curto" : "o nome cabe nela inteiro";
     case "nomes-longos":
       return secaoId === ABERTURA ? "o nome é comprido" : "há nomes compridos";
     case "com-descricao":

@@ -942,6 +942,7 @@ export function LeadDetailClient({ id }: { id: string }) {
         nome={lead.nome}
         temDemo={Boolean(lead.demo?.skinId)}
         capturasIniciais={lead.capturas}
+        composicaoEm={lead.demo?.composicaoEm}
       />
 
       <ApresentacoesSecao leadId={lead.placeId} nomes={nomes} />

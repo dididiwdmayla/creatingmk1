@@ -17,6 +17,7 @@ import { nomeUsuario, type NomesUsuarios } from "@/lib/contato-selo";
 import { montarDemoDataAvulsa, nomeDaAvulsa } from "@/lib/demos/avulsas/identidade";
 import { idiomaEfetivoAvulsa } from "@/lib/demos/avulsas/idioma";
 import type { DemoAvulsa } from "@/lib/demos/avulsas/types";
+import { printsDeAntesDaMudanca } from "@/lib/demos/capturas/estado";
 import { caminhoDemo, demoUrlComToken, envioVigente } from "@/lib/demos/envio";
 import {
   pendenciasDaDemo,
@@ -70,6 +71,8 @@ interface ItemDemo {
   buscaId?: string[];
   ultimaAbertura?: string;
   pendencias: PendenciaProntidao[] | null;
+  /** A combinação mudou depois das capturas (ver capturas/estado.ts). */
+  printsAntigos: boolean;
   /** Ficha do lead; na avulsa, o editor (é onde ela existe por inteiro). */
   href: string;
   hrefEditar: string;
@@ -87,6 +90,7 @@ function itemDeLead(lead: Lead & { demo: LeadDemo }): ItemDemo {
     buscaId: lead.buscaId,
     ultimaAbertura: ultimaAberturaNaoInterna(lead),
     pendencias: skin ? pendenciasProntidao(lead, skin) : null,
+    printsAntigos: printsDeAntesDaMudanca(lead.capturas, lead.demo.composicaoEm),
     href: `/leads/${lead.placeId}`,
     hrefEditar: `/leads/${lead.placeId}/demo/editar`,
     hrefPublico: caminhoDemo(lead.placeId),
@@ -107,6 +111,7 @@ function itemDeAvulsa(avulsa: DemoAvulsa): ItemDemo {
       .map((visita) => visita.em)
       .sort()
       .at(-1),
+    printsAntigos: printsDeAntesDaMudanca(avulsa.capturas, avulsa.demo.composicaoEm),
     pendencias: skin
       ? pendenciasDaDemo(
           montarDemoDataAvulsa(exemploDaSkin(skin, avulsa.demo.themeId, avulsa.demo.composicao), avulsa.demo.dados, skin.id),
@@ -440,6 +445,9 @@ export default function DemosPage() {
         <div className="mt-1.5 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <SeloProntidao pendencias={item.pendencias} />
+            {item.printsAntigos && (
+              <p className="mt-1 text-[11px] text-warning">Prints de antes da mudança</p>
+            )}
           </div>
           <BotaoApresentar
             demoId={item.id}

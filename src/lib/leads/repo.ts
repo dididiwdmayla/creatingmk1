@@ -508,7 +508,7 @@ export async function saveDemo(
       ...lead,
       demo: {
         ...resto,
-        ...composicaoNoSave({ skinId: demo.skinId, composicao }, lead.demo),
+        ...composicaoNoSave({ skinId: demo.skinId, composicao }, lead.demo, em),
         criadoEm: lead.demo?.criadoEm ?? em,
         ...(criadoPor && { criadoPor }),
         envios,

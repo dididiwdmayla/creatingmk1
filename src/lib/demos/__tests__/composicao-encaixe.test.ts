@@ -232,6 +232,19 @@ describe("composicaoNoSave", () => {
     expect(composicaoNoSave({ skinId: "y" }, { skinId: "x", composicao })).toEqual({});
     expect(composicaoNoSave({ skinId: "x", composicao: null }, { skinId: "x", composicao })).toEqual({ composicao: null });
   });
+
+  it("marca a hora só quando o site muda de cara", () => {
+    const antes = { skinId: "x", composicao, composicaoEm: "2026-01-01" };
+    const hora = (nova: Parameters<typeof composicaoNoSave>[0]) => composicaoNoSave(nova, antes, "2026-02-02").composicaoEm;
+    expect(hora({ skinId: "x" })).toBe("2026-01-01");
+    // Travar uma seção não muda a página; trocar um formato, voltar ao original ou mudar de template, sim.
+    expect(hora({ skinId: "x", composicao: { ...composicao, travas: ["hero"], semente: "outra" } })).toBe("2026-01-01");
+    expect(hora({ skinId: "x", composicao: { ...composicao, formatos: { ...composicao.formatos, hero: "novo" } } })).toBe("2026-02-02");
+    expect(hora({ skinId: "x", composicao: null })).toBe("2026-02-02");
+    expect(hora({ skinId: "y", composicao })).toBe("2026-02-02");
+    // Demo que nasce não tem print de antes.
+    expect(composicaoNoSave({ skinId: "x", composicao }, undefined, "2026-02-02").composicaoEm).toBeUndefined();
+  });
 });
 
 describe("resolverVisual", () => {

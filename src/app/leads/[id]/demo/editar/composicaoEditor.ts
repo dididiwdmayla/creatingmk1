@@ -133,7 +133,7 @@ export function useComposicao({
   const escolha = decl ? trilha.vistas[trilha.posicao] : undefined;
   const direcao = decl ? direcaoAceita(decl, direcaoPedida ?? escolha?.direcao ?? contexto.direcao) : DIRECAO_PADRAO;
   const nomes = useMemo(
-    () => Object.fromEntries(skin.secoes.map((s) => [s.id, s.nome])),
+    () => Object.fromEntries(skin.secoes.map((s) => [s.id, s.nome.replace(/ \(hero\)$/, "")])),
     [skin],
   );
 
@@ -193,8 +193,8 @@ export function useComposicao({
   }
 
   /** O número da próxima semente: segue do que a demo já tem, para nunca repetir a mesma. */
-  function proximoNumero(): number {
-    const usados = trilha.vistas.map((v) => Number(/:(\d+)$/.exec(v?.semente ?? "")?.[1] ?? 0));
+  function proximoNumero(maisVistas: readonly Escolha[] = []): number {
+    const usados = [...trilha.vistas, ...maisVistas].map((v) => Number(/:(\d+)$/.exec(v?.semente ?? "")?.[1] ?? 0));
     return Math.max(0, ...usados) + 1;
   }
 
@@ -318,11 +318,11 @@ export function useComposicao({
       decl && fatos && editar((c) => trocarSecao(decl, personalidade, c, secao, fatos)),
     alternarTrava,
     /** Três versões bem diferentes entre si, para comparar lado a lado. */
-    tres: (): Composicao[] => {
+    tres: (jaMostradas: readonly Composicao[] = []): Composicao[] => {
       const saida: Composicao[] = [];
-      const numero = proximoNumero();
+      const numero = proximoNumero(jaMostradas);
       for (let i = 0; i < 3; i++) {
-        const nova = sortear(numero + i, direcao, [...trilha.vistas, ...saida]);
+        const nova = sortear(numero + i, direcao, [...trilha.vistas, ...jaMostradas, ...saida]);
         if (nova) saida.push(nova);
       }
       return saida;

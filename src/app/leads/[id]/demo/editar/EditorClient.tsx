@@ -13,10 +13,20 @@ import type { ConteudoTraduzivel } from "@/lib/ai/traducaoDemo";
 import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
 import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
+import type { Composicao } from "@/lib/demos/composicao";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
 import { demoUrlComToken } from "@/lib/demos/envio";
 import { getFonte } from "@/lib/demos/fontes";
 import { baseImagemSlot } from "@/lib/demos/imagens-modo";
+import { comFoco } from "@/lib/demos/foto/foco";
+import {
+  MSG_PREVIEW,
+  MSG_PRONTO,
+  MSG_RECORTES,
+  MSG_SECAO,
+  MSG_SLOT,
+  type RecorteDaPrevia,
+} from "@/lib/demos/mensagensPrevia";
 import { montarPatch } from "@/lib/demos/patch";
 import { DEFAULT_SKIN, getSkin, getTheme } from "@/lib/demos/registry";
 import { exemploDaSkin, temaCalibrado } from "@/lib/demos/variantes";
@@ -35,6 +45,7 @@ import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
 import { MOEDA_PADRAO } from "@/lib/moeda";
 import { limparSimulacao } from "@/lib/simulacao/config";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import { CompararTres } from "./CompararTres";
 import { clienteDaDemo, type ClienteDemo, type RegistroDemo, type TipoDemo } from "./cliente";
 import {
   buscarContexto,
@@ -42,8 +53,9 @@ import {
   useComposicao,
   type Escolha,
 } from "./composicaoEditor";
-import { prepararImagem } from "./comprimir";
+import { medirImagem, prepararImagem } from "./comprimir";
 import { EstadoSalvar } from "./EstadoSalvar";
+import { BarraSorteio, BlocoComposicao, ComposicaoDaSecao } from "./PainelComposicao";
 import {
   PainelConteudo,
   PainelEstrutura,
@@ -67,9 +79,6 @@ import { PainelSimulacao } from "./PainelSimulacao";
  * em ./cliente.ts.
  */
 
-const MSG_PREVIEW = "radar-demo-preview";
-const MSG_SLOT = "radar-demo-slot";
-const MSG_PRONTO = "radar-demo-preview-pronto";
 
 /** Rótulo + explicação curta de cada nível de intervenção da IA (ver lib/ai/nivel.ts). */
 const NIVEL_INFO: Record<NivelIA, { rotulo: string; descricao: string }> = {
@@ -158,6 +167,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
 
   const [salvando, setSalvando] = useState(false);
   const [salvouAgora, setSalvouAgora] = useState(false);
+  /** Em que caixas a prévia desenha a foto cujo ponto principal está aberto. */
+  const [recortes, setRecortes] = useState<{ src: string; lista: RecorteDaPrevia[] } | undefined>();
   const [salvarErro, setSalvarErro] = useState<string | null>(null);
   // Erro de excluir, copiar link ou trocar o país: não diz nada sobre a demo
   // estar salva, então fica fora da faixa de estado.
@@ -177,6 +188,12 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // do PUT da demo: não é `LeadDemo`, é identidade do registro — e o PUT
   // recusa chave desconhecida, como deve continuar recusando.
   const [salvandoPais, setSalvandoPais] = useState(false);
+
+  // Modo sorteio (celular): o painel recolhe e fica a barra, com a seção à
+  // vista na prévia ou a que a pessoa tocou.
+  const [sorteando, setSorteando] = useState(false);
+  const [secaoSorteio, setSecaoSorteio] = useState<{ id: string; tocada: boolean } | undefined>();
+  const [comparando, setComparando] = useState<Composicao[] | null>(null);
 
   // IA na Forja: sem GEMINI_API_KEY o botão fica oculto (nada quebra).
   const [iaDisponivel, setIaDisponivel] = useState<boolean | null>(null);
@@ -379,10 +396,44 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         idioma,
         moeda,
         fontesExtras,
+        modo: sorteando ? "sorteio" : "edicao",
+        secaoMarcada: sorteando && secaoSorteio?.tocada ? secaoSorteio.id : undefined,
       },
       window.location.origin,
     );
-  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras]);
+  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, sorteando, secaoSorteio]);
+
+  /** O que a prévia desenha para outra composição, sem trocar a do editor. */
+  const estadoDaPrevia = useCallback(
+    (composicao: Composicao) => {
+      const visual = resolverVisual(skin, { themeId, tema, composicao });
+      return {
+        skinId: skin.id,
+        data: dados && registro
+          ? seguirOrdem(
+              dados,
+              cliente.base(registro, skin, themeId, escolha),
+              cliente.base(registro, skin, themeId, composicao),
+            )
+          : dados,
+        theme: { ...visual.theme, animacao: "nenhuma" as const },
+        tema,
+        idioma,
+        moeda,
+        fontesExtras: visual.fontesExtras,
+      };
+    },
+    [cliente, dados, registro, skin, themeId, tema, escolha, idioma, moeda],
+  );
+
+  /** "Outra combinação": no celular o painel sai da frente e fica a barra. */
+  function handleOutra() {
+    comp.outra();
+    if (window.matchMedia("(max-width: 47.999rem)").matches) {
+      setPainelAberto(false);
+      setSorteando(true);
+    }
+  }
 
   // Preview ao vivo: reposta a cada mudança de conteúdo/tema.
   useEffect(() => {
@@ -393,8 +444,19 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
-      const msg = event.data as { tipo?: string; slot?: string };
+      // A comparação tem prévias próprias: aqui só fala a do editor.
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      const msg = event.data as {
+        tipo?: string;
+        slot?: string;
+        secao?: string;
+        toque?: boolean;
+        src?: string;
+        recortes?: RecorteDaPrevia[];
+      };
+      if (msg?.tipo === MSG_RECORTES && msg.src) setRecortes({ src: msg.src, lista: msg.recortes ?? [] });
       if (msg?.tipo === MSG_PRONTO) enviarPreview();
+      if (msg?.tipo === MSG_SECAO && msg.secao) setSecaoSorteio({ id: msg.secao, tocada: msg.toque === true });
       if (msg?.tipo === MSG_SLOT && typeof msg.slot === "string") {
         const slot = msg.slot;
         if (slot.startsWith("imagens.")) {
@@ -562,8 +624,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     setUploadSlot(slot);
     try {
       const preparado = await prepararImagem(file);
+      const medida = await medirImagem(preparado).catch(() => undefined);
       const { url } = await cliente.uploadImagem(id, slot, preparado, skin.id);
-      atualizar((d) => ({ ...d, imagens: { ...d.imagens, [slot]: url } }));
+      atualizar((d) => ({
+        ...d,
+        imagens: { ...d.imagens, [slot]: url },
+        // Foto nova, ponto novo: o de antes era da outra.
+        imagensFoco: comFoco(d.imagensFoco, slot, medida),
+      }));
     } catch (error) {
       setImgErro(
         error instanceof ApiError || error instanceof Error
@@ -589,7 +657,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         } else {
           delete imagens[slot];
         }
-        return { ...d, imagens };
+        return { ...d, imagens, imagensFoco: comFoco(d.imagensFoco, slot, undefined) };
       });
     } catch (error) {
       setImgErro(error instanceof ApiError ? error.message : "Falha ao remover a imagem.");
@@ -991,6 +1059,16 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 erro={imgErro}
                 onUpload={handleUpload}
                 onRemover={handleRemoverImagem}
+                recortes={recortes}
+                onAbrirPonto={(src) =>
+                  iframeRef.current?.contentWindow?.postMessage(
+                    { tipo: MSG_RECORTES, src },
+                    window.location.origin,
+                  )
+                }
+                onFocoChange={(slot, foco) =>
+                  atualizar((d) => ({ ...d, imagensFoco: comFoco(d.imagensFoco, slot, foco) }))
+                }
                 onAltChange={(slot, texto) =>
                   atualizar((d) => ({ ...d, imagensAlt: { ...d.imagensAlt, [slot]: texto } }))
                 }
@@ -1033,6 +1111,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
               <PainelEstrutura
                 dados={dados}
                 skin={skin}
+                composicao={
+                  <BlocoComposicao
+                    comp={comp}
+                    onOutra={handleOutra}
+                    onComparar={() => setComparando(comp.tres())}
+                  />
+                }
+                composicaoDaSecao={(secao) => <ComposicaoDaSecao comp={comp} secao={secao} />}
                 atualizar={atualizar}
                 tema={tema}
                 setTema={(patch) => {
@@ -1061,6 +1147,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 nome={registro.nome}
                 temDemo={Boolean(registro.demo?.skinId)}
                 capturasIniciais={registro.capturas}
+                composicaoEm={registro.demo?.composicaoEm}
                 avulsa
               />
             )}
@@ -1131,6 +1218,31 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
           </div>
         </aside>
       </div>
+
+      {sorteando && (
+        <BarraSorteio
+          comp={comp}
+          secao={secaoSorteio?.id}
+          tocada={secaoSorteio?.tocada === true}
+          onPronto={() => {
+            setSorteando(false);
+            setSecaoSorteio(undefined);
+          }}
+        />
+      )}
+      {comparando && comp.decl && (
+        <CompararTres
+          decl={comp.decl}
+          tres={comparando}
+          estadoDe={estadoDaPrevia}
+          onEscolher={(c) => {
+            comp.usar(c);
+            setComparando(null);
+          }}
+          onOutras={() => setComparando(comp.tres(comparando))}
+          onFechar={() => setComparando(null)}
+        />
+      )}
 
       {/* Preview das sugestões de IA: aplicar ou descartar — nunca escreve
           por cima sem confirmação, e nada persiste sem o Salvar normal.
@@ -1683,7 +1795,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       )}
 
       {/* Botão flutuante que abre o painel no celular. */}
-      {!painelAberto && (
+      {!painelAberto && !sorteando && (
         <button
           type="button"
           onClick={() => setPainelAberto(true)}

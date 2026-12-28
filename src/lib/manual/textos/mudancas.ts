@@ -16,6 +16,22 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "ponto-principal",
+    data: "2026-12-28",
+    titulo: "A foto não perde mais o assunto",
+    texto:
+      "Na aba Imagens, embaixo de cada foto enviada, abra Ponto principal e toque no rosto, no farol ou no prato. Todos os recortes passam a dar a volta ali. Vale para todos os templates.",
+    capitulo: "aba-imagens",
+  },
+  {
+    id: "combinacao",
+    data: "2026-12-28",
+    titulo: "Cada demo pode ter uma cara própria",
+    texto:
+      "Nos templates com combinação, demo nova já nasce com um arranjo só dela. Na aba Estrutura, toque em Outra combinação até gostar, e em Travar para segurar uma seção. Demo que já existia não mudou.",
+    capitulo: "aba-estrutura",
+  },
+  {
     id: "versao-no-ar",
     data: "2026-12-28",
     titulo: "Dá para ver qual versão está no ar",

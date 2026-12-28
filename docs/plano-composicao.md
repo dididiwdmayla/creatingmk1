@@ -12,8 +12,8 @@ seção**, **acabamento do site** e **ordem**. Partiu de
 | 2. Encaixe em todos os caminhos | feito |
 | 3. Advocacia, tatuagem, automotiva | feito |
 | 4. Portão `qa-composicao.mjs` | feito |
-| 5. Editor | a fazer |
-| 6. Ponto principal da foto | a fazer |
+| 5. Editor | feito |
+| 6. Ponto principal da foto | feito |
 | 7. Piloto `barbearia2-sul` | a fazer |
 | 8. Na frente do dono | a fazer |
 | 9. Regra da casa e manual | a fazer |
@@ -145,3 +145,20 @@ Build da branch padrão e desta, lado a lado, 13 skins, todas as personalidades,
   `data-cp-nome="curto|medio|longo"`): a abertura encolhe a foto antes de
   encolher o botão.
 - fps 60 e CLS 0 na composição mais pesada das 12 personalidades.
+
+## Editor (item 5)
+
+- `editar/PainelComposicao.tsx` (bloco e barra do sorteio), `CompararTres.tsx`,
+  `composicaoEditor.ts` (trilha do que já apareceu, travas, ações).
+- A prévia é o mesmo iframe: recebe a composição por mensagem
+  (`src/lib/demos/mensagensPrevia.ts`) e não recarrega, então a rolagem fica.
+- `composicaoEm` marca quando o arranjo mudou. Captura mais velha que isso
+  mostra "Prints de antes da mudança" na ficha e em `/demos`.
+
+## Ponto principal da foto (item 6)
+
+- `dados.imagensFoco[slot]` guarda x e y em % e a largura e a altura do arquivo.
+  `FocoDasFotos` escreve o `object-position` por fora da skin, em toda skin.
+- A orientação para o motor sai dali (`fotos` em `fatosDoComercio`).
+- Sem ponto marcado e com a foto padrão, nada muda: conferido por
+  `scripts/qa-foco.mjs` nas 13 skins (2010 recortes).

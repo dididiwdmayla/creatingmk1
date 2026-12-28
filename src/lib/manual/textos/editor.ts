@@ -80,6 +80,14 @@ export const ABAS: Record<AbaEditor, Verbete> = {
         efeitos: ["publica", "semVolta"],
       },
       {
+        nome: "Ponto principal",
+        faz: "Aparece embaixo de cada foto enviada. Toque no que não pode sair da foto: o rosto, o farol, o prato. Todos os recortes passam a dar a volta ali, e a tela mostra quais são. Tirar o ponto volta ao recorte de sempre.",
+      },
+      {
+        nome: "Trocar para um formato que mostre",
+        faz: "Aparece quando o formato em uso não mostra aquela foto. Troca só o formato daquela seção.",
+      },
+      {
         nome: "Foto genérica",
         faz: "Usa fotos de exemplo onde você não enviou nenhuma. Placeholder gráfico usa desenhos.",
       },
@@ -88,7 +96,7 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       "Se a personalidade não usa um campo, a tela avisa ali mesmo. O capítulo dos templates também diz quais são.",
       "Alguns templates têm Texto alternativo: descreva a foto em uma frase, para quem não enxerga.",
     ],
-    fontes: [`${EDITOR}paineis.tsx`],
+    fontes: [`${EDITOR}paineis.tsx`, `${EDITOR}PontoPrincipal.tsx`],
   },
   tema: {
     paraQue: "O visual: template, personalidade, cores, fontes e efeitos.",
@@ -126,8 +134,33 @@ export const ABAS: Record<AbaEditor, Verbete> = {
     fontes: [`${EDITOR}paineis.tsx`, "src/components/demos/CorDoSite.tsx"],
   },
   estrutura: {
-    paraQue: "Quais seções aparecem e em que ordem.",
+    paraQue: "O arranjo do site: a combinação, quais seções aparecem e em que ordem.",
     acoes: [
+      {
+        nome: "Outra combinação",
+        faz: "Monta o site de outro jeito: formato das seções, acabamento e ordem. Textos, fotos e cores ficam. No celular, o painel recolhe e o site aparece inteiro. As setas voltam e avançam entre as que você já viu.",
+      },
+      {
+        nome: "Travar",
+        faz: "Segura aquela seção como está. A próxima combinação muda só o resto.",
+      },
+      { nome: "Trocar só esta", faz: "Muda o formato de uma seção e deixa as outras como estão." },
+      {
+        nome: "Comparar três",
+        faz: "Só em tela larga. Mostra três versões lado a lado. Um toque escolhe uma.",
+      },
+      {
+        nome: "Original do template",
+        faz: "Volta ao desenho padrão da personalidade, sem combinação.",
+      },
+      {
+        nome: "Direção",
+        faz: "O gosto do sorteio: Sóbria, Equilibrada ou Marcante. Cada template aceita as que combinam com ele.",
+      },
+      {
+        nome: "Código",
+        faz: "Copie para mandar por mensagem ou repetir a combinação em outra demo do mesmo template. Cole um código e toque em Usar.",
+      },
       { nome: "Subir", faz: "A seta para cima. Troca a seção com a de cima." },
       { nome: "Descer", faz: "A seta para baixo. Troca a seção com a de baixo." },
       { nome: "Ocultar", faz: "Tira a seção da página sem apagar o texto. Exibir traz de volta." },
@@ -138,10 +171,13 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       },
     ],
     notas: [
+      "A combinação só aparece nos templates que a têm. Nada vai ao ar até você tocar em Salvar.",
+      "Por que ficou assim explica a combinação em poucas frases. Serve para conferir e para contar ao dono.",
+      "Se você mudou a ordem das seções à mão, a sua ordem vale mais que a da combinação.",
       "Seção marcada como fixa não muda de lugar nem some.",
       "Esconda a seção que ficou só com texto de exemplo.",
     ],
-    fontes: [`${EDITOR}paineis.tsx`],
+    fontes: [`${EDITOR}paineis.tsx`, `${EDITOR}PainelComposicao.tsx`, `${EDITOR}CompararTres.tsx`],
   },
   simulacao: {
     paraQue:
@@ -169,6 +205,9 @@ export const ABAS: Record<AbaEditor, Verbete> = {
         faz: "Tira as fotos da versão salva. Leva alguns minutos e não gasta cota.",
       },
       { nome: "Refazer", faz: "Tira de novo. Use depois de mudar a demo." },
+    ],
+    notas: [
+      "Prints de antes da mudança quer dizer que a combinação mudou depois das fotos de tela. Elas não se refazem sozinhas.",
     ],
     fontes: ["src/components/capturas/CapturasSecao.tsx"],
   },

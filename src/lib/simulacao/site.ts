@@ -141,14 +141,18 @@ function comNovos(data: DemoData, config: ConfigSite, mudancas: Mudancas): DemoD
     if (fotos) {
       const imagens = { ...nova.imagens };
       const alts = { ...nova.imagensAlt };
+      const focos = { ...nova.imagensFoco };
       fotos.forEach((slot, i) => {
         const de = fotos[i - entram.length];
         imagens[slot] = de ? nova.imagens[de] : espacoVazio(novo.razao ?? 1);
+        const foco = de ? nova.imagensFoco?.[de] : undefined;
+        if (foco) focos[slot] = foco;
+        else delete focos[slot];
         const alt = de ? nova.imagensAlt?.[de] : entram[i].novo.nome;
         if (alt === undefined) delete alts[slot];
         else alts[slot] = alt;
       });
-      nova = { ...nova, imagens, ...(nova.imagensAlt && { imagensAlt: alts }) };
+      nova = { ...nova, imagens, ...(nova.imagensAlt && { imagensAlt: alts }), ...(nova.imagensFoco && { imagensFoco: focos }) };
     }
   }
   return nova;

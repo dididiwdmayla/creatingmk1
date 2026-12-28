@@ -117,7 +117,7 @@ function validaDados(
   for (const chave of Object.keys(value)) {
     const conhecida =
       (CAMPOS_TEXTO as readonly string[]).includes(chave) ||
-      ["lancheria", "servicos", "depoimentos", "secoes", "imagens", "imagensAlt", "imagensModo", "videos", "ordemSecoes"].includes(
+      ["lancheria", "servicos", "depoimentos", "secoes", "imagens", "imagensAlt", "imagensFoco", "imagensModo", "videos", "ordemSecoes"].includes(
         chave,
       );
     if (!conhecida) problemas.push(`dados.${chave}: chave desconhecida`);
@@ -271,6 +271,20 @@ function validaDados(
       validaTexto(alt, `dados.imagensAlt.${slot}`, problemas);
       if (!Object.hasOwn(skin?.demoDataExemplo.imagensAlt ?? {}, slot))
         problemas.push(`dados.imagensAlt.${slot}: slot não declarado pela skin`);
+    }
+  }
+
+  if (value.imagensFoco !== undefined) {
+    if (!isRecord(value.imagensFoco)) problemas.push("dados.imagensFoco deve ser um objeto");
+    else for (const [slot, foco] of Object.entries(value.imagensFoco)) {
+      const caminho = `dados.imagensFoco.${slot}`;
+      const entre = (v: unknown, min: number, max: number) => typeof v === "number" && v >= min && v <= max;
+      if (!isRecord(foco) || !entre(foco.largura, 1, 20000) || !entre(foco.altura, 1, 20000))
+        problemas.push(`${caminho} precisa de largura e altura em pixels`);
+      else if ((foco.x === undefined) !== (foco.y === undefined) || (foco.x !== undefined && !(entre(foco.x, 0, 100) && entre(foco.y, 0, 100))))
+        problemas.push(`${caminho}: x e y vão juntos, de 0 a 100`);
+      else if (Object.keys(foco).some((k) => !["largura", "altura", "x", "y"].includes(k)))
+        problemas.push(`${caminho}: chave desconhecida`);
     }
   }
 

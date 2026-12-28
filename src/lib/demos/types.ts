@@ -1127,6 +1127,11 @@ export interface LeadDemo {
    */
   composicao?: Composicao | null;
   /**
+   * Quando o arranjo mudou pela última vez (ISO), escrito pelo servidor. É o
+   * que diz se os prints são de antes da mudança. Ausente = nunca mudou.
+   */
+  composicaoEm?: string;
+  /**
    * Idioma-alvo (BCP-47) dos textos gerados pela IA — sobrescrita manual do
    * seletor do editor por cima do default derivado do país do endereço do
    * lead (ver `lib/demos/idioma.ts#idiomaPadraoDoLead`). Ausente = usa o
