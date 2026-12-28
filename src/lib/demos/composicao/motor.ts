@@ -85,10 +85,11 @@ interface Contexto {
   opcoes: Record<string, FormatoSecao[]>;
   alturaOriginal: number | undefined;
   cede: ReadonlySet<Regra>;
+  historico: readonly Impressao[];
 }
 
 function opcoesDaSecao(
-  { decl, personalidade, fatos, direcao }: Omit<Contexto, "opcoes" | "alturaOriginal" | "cede">,
+  { decl, personalidade, fatos, direcao }: Omit<Contexto, "opcoes" | "alturaOriginal" | "cede" | "historico">,
   secao: string,
   travado: string | undefined,
 ): FormatoSecao[] {
@@ -154,13 +155,16 @@ function montarCandidata(
         const razao = (altura ?? ctx.alturaOriginal) / ctx.alturaOriginal;
         if (razao < ALTURA_MIN || razao > ALTURA_MAX) return false;
       }
-      for (let tentativa = 0; tentativa < 12; tentativa++) {
+      // O acabamento é o que tira a cara da irmã: vale tentar outro antes de largar a página.
+      let menor = 3;
+      for (let tentativa = 0; tentativa < 12 && menor > 0; tentativa++) {
         const acabamento = sortearAcabamento(ctx, sorteio);
         if (parReprovado(decl, personalidade, formatos, acabamento)) continue;
-        pronta = { formatos, acabamento, ordem };
-        return true;
+        const candidata = { formatos, acabamento, ordem };
+        const cara = mesmaCara(decl, impressaoDe(decl, personalidade, candidata), ctx.historico);
+        if (cara < menor) [pronta, menor] = [candidata, cara];
       }
-      return false;
+      return menor < 3;
     }
     if (!cede.has("pontoAlto") && altos === 0 && !altoAdiante[i]) return false;
     const antes = escolhidos[i - 1];
@@ -229,7 +233,7 @@ export function compor(pedido: PedidoComposicao): ResultadoComposicao {
       ? [fatos.ordemDaPessoa]
       : decl.ordens.filter((o) => cede.has("ordem") || ordemServe(decl, o, fatos));
     if (!ordens.length) return [];
-    const ctx: Contexto = { ...base, opcoes, alturaOriginal, cede };
+    const ctx: Contexto = { ...base, opcoes, alturaOriginal, cede, historico };
     const saida: Candidata[] = [];
     for (let i = 0; i < quantas; i++) {
       const candidata = montarCandidata(ctx, sortear(sorteio, ordens), sorteio);

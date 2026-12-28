@@ -130,6 +130,7 @@ describe("motor da composição", () => {
     expect(mesmaCara(DECL, outra, [base])).toBe(0);
     expect(mesmaCara(DECL, { ...outra, formatos: base.formatos }, [base])).toBe(2);
     expect(mesmaCara(DECL, { ...outra, acabamento: { ...outra.acabamento, canto: "reto" } }, [base])).toBe(2);
+    expect(mesmaCara(DECL, { ...outra, acabamento: { ...outra.acabamento, botao: "cheio" } }, [base])).toBe(2);
     expect(mesmaCara(DECL, { ...outra, personalidade: "noite" }, [base])).toBe(0);
     const meio: Impressao = { ...outra, formatos: { ...outra.formatos, [seguinte]: "mais-um" }, acabamento: { ...outra.acabamento, canto: "redondo", botao: "sublinhado", rotulo: "traco" } };
     expect(mesmaCara(DECL, outra, [{ ...base, acabamento: { ...base.acabamento, canto: "suave" } }, meio])).toBe(1);

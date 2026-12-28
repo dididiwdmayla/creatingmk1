@@ -128,9 +128,10 @@ const ACABAMENTO_QUE_MUDA = 0.6;
 /**
  * A abertura sempre volta um dia. Quando volta, não volta com a mesma cara: a
  * seção logo abaixo é outra, a silhueta é outra (quem a muda é o canto ou, na
- * personalidade que não tem canto a escolher, a divisória) e a maior parte do
- * acabamento também. 2 = a cara da última vez; 1 = a silhueta da penúltima
- * (só dá para fugir dela quando há três valores); 0 = outra cara.
+ * personalidade que não tem canto a escolher, a divisória), o botão é outro e
+ * a maior parte do acabamento também. 2 = a cara da última vez; 1 = lembra a
+ * penúltima, pela silhueta ou pelo conjunto (só dá para fugir dela quando há
+ * três valores); 0 = outra cara.
  */
 export function mesmaCara(
   decl: ComposicaoDaSkin,
@@ -156,11 +157,20 @@ export function mesmaCara(
     return 2;
   const valores = (eixo: EixoAcabamento) => valoresAprovados(decl, eixo, nova.personalidade).length;
   const eixos = EIXOS_ACABAMENTO.filter((eixo) => valores(eixo) > 1);
-  const mudou = eixos.filter((eixo) => ultima.acabamento[eixo] !== nova.acabamento[eixo]);
+  const mudou = (antiga: Impressao) =>
+    eixos.filter((eixo) => antiga.acabamento[eixo] !== nova.acabamento[eixo]);
+  const maioria = Math.ceil(eixos.length * ACABAMENTO_QUE_MUDA);
   const silhueta = eixos.includes("canto") ? "canto" : "divisoria";
-  if (eixos.includes(silhueta) && !mudou.includes(silhueta)) return 2;
-  if (mudou.length < Math.ceil(eixos.length * ACABAMENTO_QUE_MUDA)) return 2;
-  return penultima && penultima.acabamento[silhueta] === nova.acabamento[silhueta] ? 1 : 0;
+  const daUltima = mudou(ultima);
+  // A silhueta e o botão são o acabamento que se vê na primeira tela.
+  if (([silhueta, "botao"] as const).some((eixo) => eixos.includes(eixo) && !daUltima.includes(eixo)))
+    return 2;
+  if (daUltima.length < maioria) return 2;
+  if (!penultima) return 0;
+  return penultima.acabamento[silhueta] === nova.acabamento[silhueta] ||
+    mudou(penultima).length < maioria
+    ? 1
+    : 0;
 }
 
 export function ehNova(

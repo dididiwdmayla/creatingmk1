@@ -91,6 +91,16 @@ export const RISCA_FORMATOS_CSS = [
   & .bs-foto-hero { grid-area: 1 / 3 / 6 / 4; margin-left: -9rem; clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%); }
 }`),
 
+  /* Com o fio na divisória, a foto se solta das bordas e vira uma peça cortada nos quatro lados. */
+  `
+@media (max-width: 999px) {
+  .bs[data-cp][data-cp-divisoria="fio"] .bs-hero .bs-foto-hero { margin-inline: var(--goteira); clip-path: polygon(0 var(--d), 100% 0, 100% calc(100% - var(--d)), 0 100%); }
+  .bs[data-cp][data-cp-divisoria="fio"] .bs-hero:is([data-bs-f="corte"], [data-bs-f="noite"]) .bs-foto-hero { margin-bottom: calc(var(--d) + .4rem); }
+  .bs[data-cp][data-cp-divisoria="fio"] .bs-hero[data-bs-f="foto-inteira"] .bs-foto-hero { margin-right: 0; margin-left: calc(var(--goteira) * 2.4); clip-path: polygon(16% 0, 100% 0, 100% calc(100% - var(--d)), 0 100%); }
+  .bs[data-cp][data-cp-divisoria="fio"] .bs-hero[data-bs-f="tira"] .bs-foto-hero { margin-inline: 0 var(--goteira); clip-path: polygon(26% 0, 100% 0, 74% 100%, 0 100%); }
+}
+`,
+
   formato("manifesto", "escuro", `
 & { --fundo-s: var(--d-accent-2); --tinta-s: var(--d-accent-3); text-align: right; }
 & .bs-lide { max-width: 26rem; margin-left: auto; }`),

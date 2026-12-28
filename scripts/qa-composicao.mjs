@@ -356,7 +356,8 @@ async function comPagina(q, fn, opcoes = {}) {
   try {
     return await abrirPagina(q, fn, opcoes);
   } catch (e) {
-    if (!String(e).includes("sem resposta")) throw e;
+    // Tempo esgotado numa captura é máquina cheia, não defeito da página: vale a segunda tentativa.
+    if (!/sem resposta|TimeoutError/.test(String(e))) throw e;
     console.log(`  página sem resposta, tentando de novo: ${endereco(q)}`);
     return abrirPagina(q, fn, opcoes);
   }
