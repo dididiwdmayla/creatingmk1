@@ -4,12 +4,15 @@ import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao, soMarcas } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
+import { BARBEARIA3_A_VISTA } from "./aVista";
 import { BARBEARIA3_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
 import { diaCivil, FUSO_DA_FOLHA } from "./calendario";
 import { Escolha } from "./interactive/Escolha";
@@ -97,7 +100,19 @@ function urlCss(src: string | undefined): string {
   return src ? `url("${src.replace(/["\\\n\r]/g, encodeURIComponent)}")` : "none";
 }
 
-function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
+function Botao({
+  href,
+  texto,
+  slot,
+  linha,
+  agenda,
+}: {
+  href?: string;
+  texto?: string;
+  slot: string;
+  linha?: boolean;
+  agenda?: SkinProps["agenda"];
+}) {
   if (!href || !texto) return null;
   return (
     <a
@@ -105,6 +120,7 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
       data-demo-slot={slot}
       className={linha ? "bb-link" : "bb-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -151,7 +167,7 @@ function Quadro({
   );
 }
 
-export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
+export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const desenho = theme.barbearia3?.desenho ?? "couro";
@@ -317,7 +333,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                   {data.endereco && <span>{data.endereco}</span>} <span>{data.whatsapp || data.telefone}</span>
                 </p>
               )}
-              <Mes hoje={hoje} idioma={lingua} digitos={digitos} mensagem={mensagem} />
+              <Mes hoje={hoje} idioma={lingua} digitos={digitos} mensagem={mensagem} agenda={soMarcas(agenda)} />
             </>
           )}
           {desenho === "degrade" && (
@@ -344,9 +360,9 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
             </p>
           )}
           <div className="bb-acoes">
-            <Botao href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
+            <Botao agenda={agenda} href={agendar} texto={s.hero?.cta} slot="secoes.hero.cta" />
             {visiveis.includes("servicos") && (
-              <Botao href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
+              <Botao agenda={agenda} href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
             )}
           </div>
         </div>
@@ -372,9 +388,10 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                   digitos={digitos}
                   mensagem={mensagem}
                   cta={s.agendamentoRapido.cta}
+                  agenda={agenda}
                 />
               ) : (
-                <Botao href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
+                <Botao agenda={agenda} href={agendar} texto={s.agendamentoRapido.cta} slot="secoes.agendamentoRapido.cta" />
               )}
             </div>
           </div>
@@ -414,7 +431,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                     <div className="bb-servico-linha">
                       <h3>
                         {digitos ? (
-                          <a href={linkDoWhatsapp(digitos, mensagem, servico.nome)} target="_blank" rel="noopener noreferrer" className="bb-servico-link">
+                          <a href={linkDoWhatsapp(digitos, mensagem, servico.nome)} target="_blank" rel="noopener noreferrer" className="bb-servico-link" {...marcaDoBotao(agenda, agendar)}>
                             {nomeDoServico}
                           </a>
                         ) : (
@@ -443,7 +460,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                 );
               })}
             </ul>
-            <Botao href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" linha />
+            <Botao agenda={agenda} href={agendar} texto={s.servicos.cta} slot="secoes.servicos.cta" linha />
           </div>
         </section>
       ),
@@ -462,7 +479,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
               ))}
             </ul>
             {/* Só existe em demo salva antes do redesenho: o exemplo não traz mais este botão. */}
-            <Botao href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
+            <Botao agenda={agenda} href={agendar} texto={s.equipe.cta} slot="secoes.equipe.cta" linha />
           </div>
         </section>
       ),
@@ -521,7 +538,8 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                 </li>
               ))}
             </ol>
-            <Botao href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
+            <AgendaAVista agenda={agenda} href={agendar} slot={s.agendamento.cta && "secoes.agendamento.cta"} />
+            <Botao agenda={agenda} href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
           </div>
         </section>
       ),
@@ -535,7 +553,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
               {dados.length > 0 && (
                 <dl className="bb-dados">
                   {dados.map((d) => (
-                    <div key={d.slot}>
+                    <div key={d.slot} {...(d.slot === "whatsapp" && marcaDoBotao(agenda, d.href, "zap"))}>
                       <dt>{d.rotulo}</dt>
                       <dd>
                         {d.href ? (
@@ -551,8 +569,8 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
                 </dl>
               )}
               <div className="bb-acoes">
-                <Botao href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
-                <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
+                <Botao agenda={agenda} href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
+                <Botao agenda={agenda} href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
             <Quadro slot="casa" data={data} desenho={desenho} />
@@ -580,7 +598,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="bb"
     >
-      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho], theme.corSite, CORES_DE_OBJETO)}</style>
+      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho] + (agenda?.vista ? BARBEARIA3_A_VISTA[desenho] : ""), theme.corSite, CORES_DE_OBJETO)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {visiveis.map((id) => {

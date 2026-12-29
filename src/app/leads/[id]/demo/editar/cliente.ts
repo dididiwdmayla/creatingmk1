@@ -14,6 +14,7 @@ import { caminhoDemo, envioVigente } from "@/lib/demos/envio";
 import { idiomaPadraoDoLead } from "@/lib/demos/idioma";
 import { moedaDaDemo } from "@/lib/demos/moeda";
 import { montarDemoData } from "@/lib/demos/montar";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao } from "@/lib/demos/composicao/types";
 import { exemploDaSkin } from "@/lib/demos/variantes";
 import type {
@@ -60,6 +61,8 @@ export interface RegistroDemo {
    * apresentação sai dele, e a aba "Simulação" não pergunta o horário.
    */
   horarioReal?: string;
+  /** O mesmo funcionamento em dado, para a prévia mostrar os horários livres. */
+  horarios?: Lead["horarios"];
 }
 
 export interface CorpoSalvar {
@@ -71,6 +74,8 @@ export interface CorpoSalvar {
   simulacao?: SimulacaoDemo;
   /** Ausente = a demo é de antes da composição e segue sem ela. */
   composicao?: Composicao | null;
+  /** Ausente = ninguém escolheu ainda (ver lib/demos/agendaPor). */
+  agendaPor?: ModoAgenda;
 }
 
 export interface ClienteDemo {
@@ -103,6 +108,7 @@ export interface ClienteDemo {
     skin: SkinDefinition,
     themeId?: string,
     composicao?: Composicao | null,
+    agendaPor?: ModoAgenda,
   ): DemoData;
   /** Montagem EFETIVA (a mesma da rota pública) sobre um patch salvo. */
   montar(
@@ -111,6 +117,7 @@ export interface ClienteDemo {
     patch?: DemoDataPatch,
     themeId?: string,
     composicao?: Composicao | null,
+    agendaPor?: ModoAgenda,
   ): DemoData;
 
   /**
@@ -123,6 +130,7 @@ export interface ClienteDemo {
     skinId: string,
     nivel: NivelIA,
     idioma?: string,
+    agendaPor?: ModoAgenda,
   ): Promise<{ sugestao: SugestaoDemo }>;
   traduzir(
     id: string,
@@ -146,6 +154,7 @@ function doLead(lead: Lead): RegistroDemo & { lead: Lead } {
     moeda: moedaDaDemo(lead),
     capturas: lead.capturas,
     horarioReal: resumirHorarios(lead.horarios?.faixas ?? []),
+    horarios: lead.horarios,
     lead,
   };
 }
@@ -186,15 +195,16 @@ const CLIENTE_LEAD: ClienteDemo = {
   uploadVideo: (id, slot, arquivo, skinId) => api.uploadDemoVideo(id, slot, arquivo, skinId),
   removerVideo: async (id, slot, skinId) => doLead((await api.deleteDemoVideo(id, slot, skinId)).lead),
 
-  base: (registro, skin, themeId, composicao) => {
-    const exemplo = exemploDaSkin(skin, themeId, composicao);
+  base: (registro, skin, themeId, composicao, agendaPor) => {
+    const exemplo = exemploDaSkin(skin, themeId, composicao, agendaPor);
     const lead = leadDe(registro);
     return lead ? montarDemoData(exemplo, lead) : exemplo;
   },
-  montar: (registro, skin, patch, themeId, composicao) =>
-    montarDemoData(exemploDaSkin(skin, themeId, composicao), leadDe(registro), patch, skin.id),
+  montar: (registro, skin, patch, themeId, composicao, agendaPor) =>
+    montarDemoData(exemploDaSkin(skin, themeId, composicao, agendaPor), leadDe(registro), patch, skin.id),
 
-  gerarSugestao: (id, skinId, nivel, idioma) => api.gerarSugestaoDemo(id, skinId, nivel, idioma),
+  gerarSugestao: (id, skinId, nivel, idioma, agendaPor) =>
+    api.gerarSugestaoDemo(id, skinId, nivel, idioma, agendaPor),
   traduzir: (id, skinId, idioma, dados) => api.traduzirDemo(id, skinId, idioma, dados),
 
   tokenLink: (registro) => envioVigente(registro.demo, "link")?.token,
@@ -219,10 +229,10 @@ const CLIENTE_AVULSA: ClienteDemo = {
   removerVideo: async (id, slot, skinId) =>
     daAvulsa((await api.deleteVideoAvulsa(id, slot, skinId)).avulsa),
 
-  base: (_registro, skin, themeId, composicao) =>
-    baseDemoDataAvulsa(exemploDaSkin(skin, themeId, composicao), skin.id),
-  montar: (_registro, skin, patch, themeId, composicao) =>
-    montarDemoDataAvulsa(exemploDaSkin(skin, themeId, composicao), patch, skin.id),
+  base: (_registro, skin, themeId, composicao, agendaPor) =>
+    baseDemoDataAvulsa(exemploDaSkin(skin, themeId, composicao, agendaPor), skin.id),
+  montar: (_registro, skin, patch, themeId, composicao, agendaPor) =>
+    montarDemoDataAvulsa(exemploDaSkin(skin, themeId, composicao, agendaPor), patch, skin.id),
 
   traduzir: (id, skinId, idioma, dados) => api.traduzirDemoAvulsa(id, skinId, idioma, dados),
 

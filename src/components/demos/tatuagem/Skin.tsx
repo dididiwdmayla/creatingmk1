@@ -6,6 +6,7 @@ import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Densidade, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
 
+import { TATUAGEM_A_VISTA } from "./aVista";
 import { nomeDe } from "./composicao";
 import { BOTICA } from "./identidades/botica";
 import { BASE_CSS, estilo, type Cena, type Dado, type Identidade } from "./identidades/comum";
@@ -53,7 +54,7 @@ function canalDeContato(data: SkinProps["data"], mensagem: string): string | und
   return telefoneHref(data.telefone);
 }
 
-export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
+export function TatuagemEditorial({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const identidade = theme.tatuagem?.identidade ?? "vitral";
@@ -78,6 +79,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
     theme,
     idioma,
     moeda,
+    agenda,
     identidade,
     m,
     nome,
@@ -137,7 +139,7 @@ export function TatuagemEditorial({ data, theme, idioma, moeda }: SkinProps) {
       data-d-anim={theme.animacao}
       className="ts"
     >
-      <style>{folhaNaCor(BASE_CSS + css, theme.corSite) + objetos}</style>
+      <style>{folhaNaCor(BASE_CSS + css + (agenda?.vista ? TATUAGEM_A_VISTA[identidade] : ""), theme.corSite) + objetos}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <header className="ts-topo">
         <a href="#topo" className="ts-topo-nome">

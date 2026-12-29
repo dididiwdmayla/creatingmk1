@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ferramentaDoSite, MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import { ANTECEDENCIAS, type Ajustes } from "@/lib/simulacao/ajustes";
 import { falasDe, type Falas } from "@/lib/simulacao/falas";
 import { tiposDeCobranca } from "@/lib/simulacao/modulos/pagamento";
@@ -60,7 +61,9 @@ export function AbaAjustes({
   const falas = falasDe(idioma);
   const f = falas.ges;
   const [recusa, setRecusa] = useState<string>();
-  const { agendamento: agenda, pagamento } = estado.config;
+  const { agendamento: agenda, pagamento, modulos } = estado.config;
+  // Só há o que escolher quando o site tem ferramenta E conversa.
+  const ferramenta = modulos.includes("conversa") ? ferramentaDoSite(modulos) : undefined;
   const marca = !!estado.modulos.agendamento;
 
   async function mudar(novo: Ajustes) {
@@ -82,6 +85,18 @@ export function AbaAjustes({
         <p className="apx-alerta" role="status">
           {recusa}
         </p>
+      )}
+      {ferramenta && (
+        <Escolhas
+          titulo={ferramenta === "pedido" ? f.comoPede : ferramenta === "triagem" ? f.comoFala : f.comoAgenda}
+          atual={estado.config.agendaPor ?? MODO_AGENDA_PADRAO}
+          opcoes={[
+            { valor: "site", titulo: f.canalSite, nota: f.canalSiteNota },
+            { valor: "whatsapp", titulo: f.canalZap, nota: f.canalZapNota },
+            { valor: "ambos", titulo: f.canalDois, nota: f.canalDoisNota },
+          ]}
+          aoEscolher={(agendaPor) => mudar({ agendaPor })}
+        />
       )}
       {marca && (
         <Escolhas

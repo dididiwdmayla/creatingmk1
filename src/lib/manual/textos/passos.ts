@@ -10,6 +10,7 @@ export const PASSOS_LEAD: readonly string[] = [
   "Aba Imagens: troque as fotos pelas do comércio. Onde não tiver, a foto de exemplo fica.",
   "Aba Estrutura: esconda as seções que ficaram sem informação de verdade.",
   "Se o template tem combinação, veja a que já veio. Não gostou? Toque em Outra combinação, e em Travar na seção que você quer manter. Original do template desfaz tudo.",
+  "Ainda em Estrutura, veja Como o cliente agenda. Pelo site para quem reclama de responder mensagem, Pelo WhatsApp para quem gosta de conversar, Os dois na dúvida.",
   "Toque em Salvar e espere a faixa dizer Publicado.",
   "Faça a conferência final, logo abaixo.",
   "Volte para a ficha e toque em Gerar capturas. Atenção: lead novo com telefone, demo e capturas prontas pode receber mensagem automática da fila. Só faça isso com a demo conferida.",
@@ -23,7 +24,7 @@ export const PASSOS_AVULSA: readonly string[] = [
   "Se a tela pedir para conferir, compare o endereço com o do comércio certo. Se aparecer Já é lead, toque em Abrir ficha e siga por lá.",
   "Confira os campos. O que ficar em branco some da página.",
   "Toque em Criar e abrir no editor. O link já funciona a partir daqui.",
-  "Siga os passos 7 a 12 do caminho do lead: Conteúdo, Imagens, Estrutura, combinação, Salvar e conferência.",
+  "Siga os passos 7 a 13 do caminho do lead: Conteúdo, Imagens, Estrutura, combinação, como o cliente agenda, Salvar e conferência.",
   "Se for mandar fotos da página, abra a aba Capturas e toque em Gerar capturas.",
 ];
 
@@ -32,7 +33,8 @@ export const CONFERENCIA: readonly string[] = [
   "Toque em Abrir demo ↗ e leia a página inteira, do topo ao rodapé.",
   "Nome, telefone, WhatsApp, endereço e horário são os do comércio.",
   "Não sobrou texto, preço nem depoimento de exemplo que o comércio não confirme.",
-  "O botão de WhatsApp abre a conversa com o número certo.",
+  "O botão de WhatsApp, se houver, abre a conversa com o número certo.",
+  "Toque em Marcar horário e vá até o último botão: ele abre o contato do comércio com o pedido escrito. Se a página mostra horários, confira se batem com o funcionamento.",
   "Nenhuma foto está cortada de um jeito estranho no celular. Use Celular na prévia.",
   "Em Demos, toque na pendência do cartão, se houver, e resolva o que ela lista.",
 ];
@@ -43,6 +45,7 @@ export const PERSONALIZAR: readonly string[] = [
   "Fotos: cada campo listado no template, na aba Imagens.",
   "Personalidade e Cor do site, na aba Tema.",
   "Combinação: o formato das seções e o acabamento, na aba Estrutura. Só nos templates que têm.",
+  "Como o cliente agenda: pelo site, pelo WhatsApp ou pelos dois, na aba Estrutura.",
   "Ordem das seções e quais aparecem, na aba Estrutura. As marcadas como fixas não mudam.",
   "Fontes, cantos, animação e efeitos, na aba Tema. Nos templates marcados como tema fechado, fontes e cantos não mudam.",
 ];

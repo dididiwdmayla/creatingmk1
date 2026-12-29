@@ -16,6 +16,8 @@ const SESSAO = {
   mudou: false,
   canal: "site",
   zap: { motivo: "sem_numero" },
+  agendaPor: "ambos",
+  modulos: ["conversa", "agendamento", "site"],
 };
 const PAINEL = `http://localhost:3000/demo/painel/${SESSAO.segredoPainel}`;
 
@@ -199,4 +201,37 @@ it("tracoDoQr: um retângulo por trecho escuro", () => {
   expect(tracoDoQr([[true, true, false, true], [false, false, true, false]])).toBe(
     "M0 0h2v1H0zM3 0h1v1H3zM2 1h1v1H2z",
   );
+});
+
+describe("como o cliente agenda", () => {
+  const opcao = (nome: string) =>
+    [...document.querySelectorAll("label")].find((l) => l.textContent!.startsWith(nome))!.querySelector("input")!;
+
+  it("troca na hora, sem recomeçar, e a opção do aplicativo se explica em Pelo site", async () => {
+    buscar.mockImplementation(responder({ ...SESSAO, canal: "zap", zap: { numero: "5516999990000" } }));
+    await abrir();
+    expect(texto()).toContain("Como o cliente agenda");
+    expect(opcao("Os dois").checked).toBe(true);
+    expect(opcao("WhatsApp de verdade").checked).toBe(true);
+
+    buscar.mockImplementation(responder({ agendaPor: "site" }));
+    await act(async () => opcao("Pelo site").click());
+    expect(buscar.mock.lastCall![0]).toBe("/api/apresentacoes/agenda");
+    expect(JSON.parse(buscar.mock.lastCall![1].body)).toEqual({ demoId: "lead 1", avulsa: false, agendaPor: "site" });
+    expect(opcao("Pelo site").checked).toBe(true);
+    expect(opcao("WhatsApp de verdade").disabled).toBe(true);
+    expect(opcao("WhatsApp de verdade").checked).toBe(false);
+    expect(texto()).toContain("Em Pelo site não há botão de WhatsApp");
+
+    // Voltou: o canal escolhido antes continua valendo.
+    await act(async () => opcao("Os dois").click());
+    expect(opcao("WhatsApp de verdade").checked).toBe(true);
+  });
+
+  it("o nome acompanha o ramo", async () => {
+    buscar.mockImplementation(responder({ ...SESSAO, modulos: ["pedido", "conversa", "site"] }));
+    await abrir();
+    expect(texto()).toContain("Como o cliente pede");
+    expect(texto()).toContain("abrem o pedido do site");
+  });
 });

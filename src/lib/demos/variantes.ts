@@ -1,5 +1,13 @@
+import { agendaPeloSite, type ModoAgenda } from "./agendaPor";
 import type { Composicao } from "./composicao/types";
-import type { DemoData, DemoSecao, SkinDefinition, SkinSecaoDef, SkinVariante } from "./types";
+import type {
+  AgendaDaVariante,
+  DemoData,
+  DemoSecao,
+  SkinDefinition,
+  SkinSecaoDef,
+  SkinVariante,
+} from "./types";
 
 /**
  * VARIANTE DE SKIN — resolução (ver `SkinVariante` em ./types.ts e
@@ -55,16 +63,46 @@ export function varianteEfetiva(
  *
  * A ORDEM da composição (ver ./composicao) entra aqui, no lugar da ordem da
  * variante: é base, não edição. Quem reordena à mão continua vencendo.
+ *
+ * E a versão "site" dos textos (ver ./agendaPor) também: trocar o modo troca
+ * só o que ninguém escreveu.
  */
 export function exemploDaSkin(
   skin: SkinDefinition,
   themeId: string | undefined,
   composicao?: Pick<Composicao, "ordem"> | null,
+  agendaPor?: ModoAgenda,
 ): DemoData {
-  const exemplo = varianteEfetiva(skin, themeId)?.exemplo ?? skin.demoDataExemplo;
+  const doTemplate = varianteEfetiva(skin, themeId)?.exemplo ?? skin.demoDataExemplo;
+  const exemplo = agendaPeloSite(agendaPor)
+    ? comTextosDoSite(doTemplate, agendaDaVariante(skin, themeId))
+    : doTemplate;
   return skin.composicao && composicao
     ? { ...exemplo, ordemSecoes: ordemSecoesDoArranjo(skin.secoes, composicao.ordem) }
     : exemplo;
+}
+
+/** Botões do WhatsApp e textos do site da personalidade em uso. */
+export function agendaDaVariante(
+  skin: SkinDefinition,
+  themeId: string | undefined,
+): AgendaDaVariante | undefined {
+  return skin.agenda?.[varianteEfetiva(skin, themeId)?.id ?? skin.themeDefault.id];
+}
+
+export function comTextosDoSite(exemplo: DemoData, noSite: AgendaDaVariante | undefined): DemoData {
+  if (!noSite?.slogan && !noSite?.secoes) return exemplo;
+  const secoes = { ...exemplo.secoes };
+  for (const [id, { itens, ...textos }] of Object.entries(noSite.secoes ?? {})) {
+    const antes = secoes[id];
+    if (!antes) continue;
+    secoes[id] = {
+      ...antes,
+      ...textos,
+      ...(itens && { itens: antes.itens?.map((item, i) => ({ ...item, ...itens[i] })) }),
+    };
+  }
+  return { ...exemplo, ...(noSite.slogan && { slogan: noSite.slogan }), secoes };
 }
 
 /**

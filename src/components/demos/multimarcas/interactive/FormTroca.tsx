@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { digitosWhatsapp, mensagemTroca, waHref, type CarroDaTroca } from "./logic";
 
@@ -26,12 +27,14 @@ export function FormTroca({
   cta,
   marcas,
   idioma,
+  agenda,
 }: {
   whatsapp?: string;
   cta?: string;
   /** As marcas da seção (`secoes.avaliacao.itens`) — sugestões do campo marca. */
   marcas: readonly string[];
   idioma?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const m = microcopiaDemo(idioma);
   const [carro, setCarro] = useState<CarroDaTroca>({});
@@ -64,6 +67,7 @@ export function FormTroca({
     <form
       action={`https://wa.me/${digitos}`}
       method="get"
+      {...marcaDoBotao(agenda, "https://wa.me/", "avaliacao.cta")}
       target="_blank"
       onSubmit={enviar}
       className="mm-troca grid gap-4 sm:grid-cols-2"

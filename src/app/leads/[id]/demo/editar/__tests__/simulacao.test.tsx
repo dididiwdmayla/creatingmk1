@@ -149,10 +149,17 @@ describe("aba Simulação", () => {
     expect(gravado()).toMatchObject({ confirmacao: "hora", modulos: ["conversa", "agendamento", "tempo"] });
   });
 
-  it("dá para escolher o que os botões do site abrem", async () => {
+  it("com mais de uma ferramenta, dá para escolher a primeira que o site abre; o canal não entra", async () => {
+    await montar({ modulos: ["conversa", "agendamento", "orcamento"] });
+    const primeira = lista("No site, abre primeiro");
+    expect([...primeira.options].map((o) => o.value)).toEqual(["agendamento", "orcamento"]);
+    await preencher(primeira, "orcamento");
+    expect(gravado()!.modulos).toEqual(["orcamento", "conversa", "agendamento"]);
+  });
+
+  it("com uma ferramenta só, não pergunta", async () => {
     await montar();
-    await preencher(lista("Os botões do site abrem"), "agendamento");
-    expect(gravado()!.modulos![0]).toBe("agendamento");
+    expect(document.body.textContent).not.toContain("No site, abre primeiro");
   });
 
   it("no máximo seis profissionais", async () => {

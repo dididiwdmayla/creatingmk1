@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
 import { itemDoToque, itensNaOrdem } from "@/lib/simulacao/itens";
+import { mensagemDeProposta } from "@/lib/simulacao/mensagemPublica";
 import { limitesDaProposta, naMesa, negociavel, vezDe, type Negociacao } from "@/lib/simulacao/modulos/proposta";
 import { preencher } from "@/lib/simulacao/texto";
 
@@ -11,6 +12,7 @@ import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type PropsFolha } from "../comum";
 import { diferencaEmTexto, emDinheiroRedondo, EscolherValor } from "../EscolherValor";
 import { PrecoDoItem } from "../PrecoDoItem";
+import { Confirmar } from "../publico/Confirmar";
 import { Lances, Responder } from "./Mesa";
 
 /**
@@ -20,7 +22,7 @@ import { Lances, Responder } from "./Mesa";
 export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao } = useCanal(canal);
   const nome = useNome(estado, ambientacao.idioma);
-  const { textos } = ambientacao;
+  const { textos, saida } = ambientacao;
   const config = estado.config.proposta!;
   const { itens, vocabulario } = estado.config.agendamento!;
   const { negociacoes } = estado.modulos.proposta!;
@@ -137,9 +139,28 @@ export function FolhaProposta({ canal, ambientacao, abertura, aoRegistrar, aoAbr
             {recusa}
           </p>
         )}
-        <button type="button" className="apx-botao" disabled={!anunciado || enviando} onClick={propor}>
-          {enviando ? textos.enviando : f.enviar}
-        </button>
+        {saida ? (
+          <Confirmar
+            saida={saida}
+            idioma={config.idioma}
+            negocio={ambientacao.negocio}
+            conferir={nome.conferir}
+            mensagem={
+              alvo?.preco && anunciado
+                ? mensagemDeProposta(config.idioma, {
+                    item: alvo.nome,
+                    preco: alvo.preco,
+                    valor: emDinheiroRedondo(cent, config),
+                    nome: nome.dados.nome,
+                  })
+                : undefined
+            }
+          />
+        ) : (
+          <button type="button" className="apx-botao" disabled={!anunciado || enviando} onClick={propor}>
+            {enviando ? textos.enviando : f.enviar}
+          </button>
+        )}
         {agenda && (
           <button type="button" className="apx-botao" data-leve="" onClick={() => marcar(item)}>
             {agenda.acao}

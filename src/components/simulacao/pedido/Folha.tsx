@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
 import { itemDoToque, itensNaOrdem, linhasDoCarrinho, type LinhaDoCarrinho } from "@/lib/simulacao/itens";
+import { mensagemDePedido } from "@/lib/simulacao/mensagemPublica";
 import { cobrancaAprovada } from "@/lib/simulacao/modulos/pagamento";
 import {
   etapasDo,
@@ -21,6 +22,7 @@ import { preencher } from "@/lib/simulacao/texto";
 import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type Abertura, type PropsFolha } from "../comum";
 import { emDinheiro } from "../pagamento/pecas";
+import { Confirmar } from "../publico/Confirmar";
 import { nomeDoStatus } from "./pecas";
 
 /** Quantos de cada item do cardápio, e os lanches que vieram montados do carrinho da skin. */
@@ -111,7 +113,7 @@ function Montar({
   aoPedir(id: string): void;
 }) {
   const { estado } = useCanal(canal);
-  const { textos } = ambientacao;
+  const { textos, saida } = ambientacao;
   const config = estado.config.pedido!;
   const { itens, aberto } = estado.config.agendamento!;
   const falas = falasDe(config.idioma);
@@ -173,7 +175,8 @@ function Montar({
                 </button>
               ))}
             </div>
-            {modo === "entrega" && (
+            {modo === "entrega" && saida && <p className="apx-det">{falas.pub.endereco}</p>}
+            {modo === "entrega" && !saida && (
               <div className="apx-cartao apx-pilha">
                 <p className="apx-det">{f.enderecoNota}</p>
                 <p className="apx-oque">{f.endereco}</p>
@@ -221,7 +224,7 @@ function Montar({
           </>
         )}
       </div>
-      <div className="apx-pe">
+      <div className={etapaFinal && saida ? "apx-pe apx-pilha" : "apx-pe"}>
         <div aria-live="polite">
           {(parado || recusa) && <p className="apx-alerta">{parado ?? recusa}</p>}
           {espera && !parado && <p className="apx-det">{falas.gestor.esperaFaixa.replace("{n}", String(espera))}</p>}
@@ -230,7 +233,25 @@ function Montar({
             <b>{emDinheiro(total, config)}</b>
           </p>
         </div>
-        {etapaFinal ? (
+        {etapaFinal && saida ? (
+          <>
+            <Confirmar
+              saida={saida}
+              idioma={config.idioma}
+              negocio={ambientacao.negocio}
+              conferir={nome.conferir}
+              mensagem={mensagemDePedido(config.idioma, {
+                linhas: [...escolhidos.map((x) => ({ nome: x.nome, qtd: qtd[x.i] })), ...montados],
+                total: emDinheiro(total, config),
+                modo: f[modo],
+                nome: nome.dados.nome,
+              })}
+            />
+            <button type="button" className="apx-botao" data-leve="" onClick={() => setFechando(false)}>
+              {f.mudar}
+            </button>
+          </>
+        ) : etapaFinal ? (
           <div className="apx-botoes">
             <button type="button" className="apx-botao" data-leve="" onClick={() => setFechando(false)}>
               {f.mudar}

@@ -71,7 +71,7 @@ function textoAindaNoIdiomaDoTemplate(
 export function pendenciasProntidao(lead: Lead, skin: SkinDefinition): PendenciaProntidao[] {
   if (!lead.demo) return [];
   return pendenciasDaDemo(
-    montarDemoData(exemploDaSkin(skin, lead.demo.themeId, lead.demo.composicao), lead, lead.demo.dados, skin.id),
+    montarDemoData(exemploDaSkin(skin, lead.demo.themeId, lead.demo.composicao, lead.demo.agendaPor), lead, lead.demo.dados, skin.id),
     lead.demo.dados,
     idiomaEfetivoDemo(lead),
     skin,

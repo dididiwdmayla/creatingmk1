@@ -5,6 +5,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useRef, type ChangeEvent, type ReactNode } from "react";
 
 import { CorDoSite } from "@/components/demos/CorDoSite";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import { amostraDaBarra, corDaBarraPaleta } from "@/lib/demos/barra/modos";
 import { pintarPaleta } from "@/lib/demos/corSite";
 import { FUMACA_COLORIDA, resolverCoresAura } from "@/lib/demos/efeitos/aura/cores";
@@ -65,12 +66,15 @@ function Campo({
   valor,
   onChange,
   area,
+  aviso,
 }: {
   slot: string;
   rotulo: string;
   valor: string;
   onChange: (valor: string) => void;
   area?: boolean;
+  /** Dito embaixo do campo. Nunca mexe no texto. */
+  aviso?: string;
 }) {
   return (
     <label className={LABEL_CLS}>
@@ -90,6 +94,11 @@ function Campo({
           onChange={(e) => onChange(e.target.value)}
           className={INPUT_CLS}
         />
+      )}
+      {aviso && (
+        <span role="note" className="text-[11px] text-warning">
+          {aviso}
+        </span>
       )}
     </label>
   );
@@ -193,6 +202,7 @@ export function PainelConteudo({
   atualizar,
   idioma,
   moeda,
+  avisoDoTexto,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
@@ -201,6 +211,8 @@ export function PainelConteudo({
   atualizar: Atualizar;
   idioma?: string;
   moeda?: string;
+  /** O que dizer ao lado de um texto (ver `avisoDeWhatsapp`, em lib/demos/agendaNaPagina.ts). */
+  avisoDoTexto?: (slot: string, valor: string | undefined) => string | undefined;
 }) {
   if (dados.lancheria) return <PainelLancheria dados={dados} atualizar={atualizar} />;
   const setSecaoCampo = (id: string, campo: string, valor: string) =>
@@ -237,6 +249,7 @@ export function PainelConteudo({
             slot={chave}
             rotulo={rotulo}
             valor={dados[chave] ?? ""}
+            aviso={chave === "slogan" ? avisoDoTexto?.(chave, dados.slogan) : undefined}
             onChange={(valor) => atualizar((d) => ({ ...d, [chave]: valor }))}
           />
         ))}
@@ -447,6 +460,7 @@ export function PainelConteudo({
                   slot={`secoes.${def.id}.${chave}`}
                   rotulo={rotulo}
                   valor={secao?.[chave] ?? ""}
+                  aviso={avisoDoTexto?.(`secoes.${def.id}.${chave}`, secao?.[chave] ?? "")}
                   // Título principal (hero): aceita quebra de linha — as
                   // skins renderizam com white-space respeitado (ver
                   // Skin.tsx de cada nicho).
@@ -473,6 +487,7 @@ export function PainelConteudo({
                       slot={`secoes.${def.id}.itens.${i}.${chave}`}
                       rotulo={rotulo}
                       valor={item[chave] ?? ""}
+                      aviso={avisoDoTexto?.(`secoes.${def.id}.itens.${i}.${chave}`, item[chave] ?? "")}
                       area={"area" in extra}
                       onChange={(valor) => setItem(def.id, i, chave, valor)}
                     />
@@ -2191,6 +2206,8 @@ export function PainelEstrutura({
   atualizar,
   tema,
   setTema,
+  agendaPor,
+  escolhaAgenda,
 }: {
   dados: DemoData;
   skin: SkinDefinition;
@@ -2200,6 +2217,9 @@ export function PainelEstrutura({
   atualizar: Atualizar;
   tema: TemaPatch;
   setTema(patch: TemaPatch): void;
+  agendaPor?: ModoAgenda;
+  /** O bloco "Como o cliente agenda", o mesmo da aba Simulação. */
+  escolhaAgenda?: ReactNode;
 }) {
   const naoFixas = skin.secoes.filter((def) => !def.fixa);
   // Ordem atual das não-fixas, extraída da ordem efetiva completa.
@@ -2247,10 +2267,17 @@ export function PainelEstrutura({
         O template segue responsivo — sem posicionamento livre.
       </p>
 
-      <label className="flex min-h-11 cursor-pointer gap-2.5 rounded border border-line px-3 py-2.5">
+      {escolhaAgenda}
+
+      <label
+        className={`flex min-h-11 gap-2.5 rounded border border-line px-3 py-2.5 ${
+          agendaPor === "site" ? "" : "cursor-pointer"
+        }`}
+      >
         <input
           type="checkbox"
-          checked={tema.botaoWhatsapp !== false}
+          checked={agendaPor !== "site" && tema.botaoWhatsapp !== false}
+          disabled={agendaPor === "site"}
           onChange={(e) => {
             const novo = { ...tema };
             delete novo.botaoWhatsapp;
@@ -2261,8 +2288,11 @@ export function PainelEstrutura({
         <span>
           <span className="block text-sm text-foreground">Botão de WhatsApp</span>
           <span className="block text-[11px] text-ink-muted">
-            Fica no canto da tela o tempo todo.
-            {!dados.whatsapp &&
+            {agendaPor === "site"
+              ? "Desligado porque esta demo está em Pelo site. Volta sozinho nos outros dois modos."
+              : "Fica no canto da tela o tempo todo."}
+            {agendaPor !== "site" &&
+              !dados.whatsapp &&
               " Esta demo está sem número: o WhatsApp abre com a mensagem pronta, sem destinatário. O número se preenche na aba Conteúdo."}
           </span>
         </span>

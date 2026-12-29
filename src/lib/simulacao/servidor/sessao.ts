@@ -4,7 +4,7 @@ import { idiomaEfetivoAvulsa, moedaDaAvulsa } from "@/lib/demos/avulsas/idioma";
 import { getDemoAvulsa } from "@/lib/demos/avulsas/repo";
 import { dadosEfetivos } from "@/lib/demos/fonte";
 import { idiomaEfetivoDemo } from "@/lib/demos/idioma";
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { moedaDaDemo } from "@/lib/demos/moeda";
 import { getSkin, getTheme } from "@/lib/demos/registry";
 import type { LeadDemo } from "@/lib/demos/types";
@@ -121,6 +121,7 @@ export async function configDaDemo(
     idioma,
     moeda,
     simulacao: demo.simulacao,
+    agendaPor: demo.agendaPor,
     faixasReais: lead?.horarios?.faixas,
     offsetMin: lead?.horarios?.utcOffsetMinutes ?? offsetAparelho,
     generico: textos.atendimento,

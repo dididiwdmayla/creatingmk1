@@ -1,4 +1,4 @@
-import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 
 import type { AparenciaSimulacao } from "./aparencia";
 import type { EstadoApresentacao, RotulosRecursos } from "./tipos";
@@ -33,6 +33,8 @@ export interface DadosDaApresentacao extends DadosDaCamada {
   um: boolean;
   /** O dono olhando o site pelo painel: a camada mostra as mudanças e nada abre. */
   ver?: true;
+  /** Os horários que a página mostra: a camada some com o tomado e o que passou. */
+  aVista?: readonly number[];
   /** As mudanças de "Meu site" que esta página já traz escritas. */
   sitePintado: string;
 }

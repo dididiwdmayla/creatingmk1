@@ -5,6 +5,7 @@ import { type CSSProperties, useRef, useState } from "react";
 import { useEntrada } from "@/lib/demos/animacao/useEntrada";
 import { useSaida } from "@/lib/demos/animacao/useSaida";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import type { AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Animacao, ChapaComposicao, DemoServico } from "@/lib/demos/types";
@@ -39,6 +40,7 @@ export function BurgerCard({
   whatsapp,
   idioma,
   moeda,
+  agenda,
 }: {
   servico: DemoServico;
   index: number;
@@ -53,6 +55,7 @@ export function BurgerCard({
   whatsapp: string | undefined;
   idioma?: string;
   moeda?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const m = microcopiaDemo(idioma);
   // Frases decorativas da lente: cromo, não conteúdo — não têm slot e
@@ -238,6 +241,7 @@ export function BurgerCard({
         <OrderCta
           whatsapp={whatsapp}
           mensagem={m.pedidoDoItem(servico.nome)}
+          agenda={agenda}
           idioma={idioma}
           aria-label={m.escolherItem(servico.nome)}
           className="ch-prato-cta d-cta-pill"

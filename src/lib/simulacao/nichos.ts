@@ -1,7 +1,7 @@
 import { normalizar } from "./atendente/texto";
 import type { Vocabulario } from "./modulos/agendamento";
 import type { Medida } from "./modulos/orcamento";
-import type { FuncionamentoSimulacao, ModuloId } from "./tipos";
+import type { FuncionamentoSimulacao, ModuloId, SimulacaoDemo } from "./tipos";
 
 /**
  * O PADRÃO POR NICHO: que módulo os botões do site abrem, como o nicho chama
@@ -104,4 +104,11 @@ export const NICHOS_MAPEADOS = Object.keys(POR_NICHO);
 export function padraoDoNicho(nicho: string): PadraoNicho {
   const chave = normalizar(nicho);
   return { ...PADRAO, ...(Object.hasOwn(POR_NICHO, chave) ? POR_NICHO[chave] : undefined) };
+}
+
+/** Os módulos que esta demo pede, sem os que a profissão não aceita. */
+export function modulosDaDemo(nicho: string, simulacao?: Pick<SimulacaoDemo, "modulos">): ModuloId[] {
+  const padrao = padraoDoNicho(nicho);
+  const pedidos = simulacao?.modulos?.length ? simulacao.modulos : padrao.modulos;
+  return pedidos.filter((m) => !padrao.proibidos.includes(m));
 }

@@ -1,8 +1,10 @@
 import type { Tema as TemaLancheria, DadosLancheria, Casa } from "@radar/lancheria-rx/contrato";
 import type { ComponentType } from "react";
 
-import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import type { ModuloId, SimulacaoDemo } from "@/lib/simulacao/tipos";
+import type { ModoAgenda } from "./agendaPor";
 import type { Composicao, ComposicaoDaSkin, ComposicaoNoTema } from "./composicao/types";
+import type { AgendaNaSkin } from "./marcaAgenda";
 
 /**
  * Contratos centrais da Forja de Demos.
@@ -718,6 +720,39 @@ export interface SkinProps {
    * `MOEDA_PADRAO` ("BRL", `@/lib/moeda`) — mesmo espírito de `idioma`.
    */
   moeda?: string;
+  /**
+   * Como o cliente agenda, quando a página tem o que aplicar (ver
+   * ./agendaNaPagina). Ausente = a página de sempre, byte a byte. A skin só
+   * marca os botões com `marcaDoBotao` (./marcaAgenda) e desenha a agenda à
+   * vista; o que cada botão abre se decide fora dela.
+   */
+  agenda?: AgendaNaSkin;
+}
+
+/** Os textos de uma seção na versão "site": só o que muda. `itens` é por posição. */
+export type SecaoNoSite = Partial<
+  Pick<DemoSecao, "rotulo" | "titulo" | "texto" | "cta" | "ctaSecundaria">
+> & { itens?: Readonly<Record<number, Partial<DemoItem>>> };
+
+/**
+ * O que muda numa personalidade quando o cliente agenda pelo site (ver
+ * ./agendaPor): a camada de EXEMPLO na versão "site", abaixo do lead e do que
+ * a pessoa escreveu, e que botões dela são do WhatsApp.
+ */
+export interface AgendaDaVariante {
+  /**
+   * Slots (`secao.cta`, `secao.ctaSecundaria`) cujo texto padrão nomeia o
+   * WhatsApp como CONVERSA. Todo outro botão que leva ao contato é de agendar.
+   */
+  botoesZap?: readonly string[];
+  /**
+   * Slots de agendar que dizem QUAL ferramenta abrem ("Agendar consulta" abre
+   * a agenda num ramo que começa pela triagem). Os outros abrem a primeira. Se
+   * a pessoa trocou a primeira ferramenta da demo, vale a escolha dela.
+   */
+  abre?: Readonly<Record<string, ModuloId>>;
+  slogan?: string;
+  secoes?: Readonly<Record<string, SecaoNoSite>>;
 }
 
 /**
@@ -1078,6 +1113,14 @@ export interface SkinDefinition {
    * nada e a tela não mostra o bloco.
    */
   composicao?: ComposicaoDaSkin;
+  /**
+   * Por id de variante (ou do tema default, na skin sem variantes): os textos
+   * na versão "site" e a classe dos botões (ver ./agendaPor). Toda skin nova
+   * traz; o teste `agenda-textos` reprova quem ainda manda ao WhatsApp.
+   */
+  agenda?: Readonly<Record<string, AgendaDaVariante>>;
+  /** Desenha os próximos horários na página (`AgendaAVista`), num modo com site. */
+  agendaAVista?: true;
   /** Leva os formatos aos knobs da skin (`theme.advocacia`…). Vem junto de `composicao`. */
   comporTema?: (theme: Theme) => Theme;
 }
@@ -1131,6 +1174,12 @@ export interface LeadDemo {
    * que diz se os prints são de antes da mudança. Ausente = nunca mudou.
    */
   composicaoEm?: string;
+  /**
+   * Como o cliente agenda: pelo site, pelo WhatsApp ou pelos dois (ver
+   * ./agendaPor). Ausente = ninguém escolheu: a página pública é a de sempre,
+   * e a apresentação usa "ambos".
+   */
+  agendaPor?: ModoAgenda;
   /**
    * Idioma-alvo (BCP-47) dos textos gerados pela IA — sobrescrita manual do
    * seletor do editor por cima do default derivado do país do endereço do

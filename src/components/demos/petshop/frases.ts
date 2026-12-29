@@ -25,6 +25,8 @@ export interface FrasesDoPet {
   qualPorte: string;
   qualServico: string;
   suaMensagem: string;
+  /** O rótulo no lugar de `suaMensagem` quando se agenda pelo site. */
+  seuPedido: string;
   /** Legendas do par de fotos da abertura da `visita`. */
   banho: string;
   tosa: string;
@@ -33,6 +35,8 @@ export interface FrasesDoPet {
   /** "Para um cachorro de porte médio"; vazio quando nada foi escolhido. */
   para: (e: Pick<EscolhaDoPet, "bicho" | "porte">) => string;
   mensagem: (e: EscolhaDoPet) => string;
+  /** O que foi tocado, sem frase de mensagem. Vazio enquanto não há nada. */
+  resumo: (e: EscolhaDoPet) => string;
 }
 
 /** "Banho e tosa" → "banho e tosa"; "SPA" continua "SPA". */
@@ -52,9 +56,9 @@ function lista(nomes: readonly string[], e: string, minusculas = true): string {
 
 const maiuscula = (texto: string) => texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
 
-/** Monta `para` e `mensagem` a partir de como a língua diz o bicho e a frase. */
+/** Monta `para`, `mensagem` e `resumo` a partir de como a língua diz o bicho e a frase. */
 function comFrase(
-  base: Omit<FrasesDoPet, "para" | "mensagem">,
+  base: Omit<FrasesDoPet, "para" | "mensagem" | "resumo">,
   e: string,
   alvo: (e: Pick<EscolhaDoPet, "bicho" | "porte">) => string,
   frase: (servicos: string, alvo: string) => string,
@@ -65,6 +69,7 @@ function comFrase(
     ...base,
     para: (x) => maiuscula(dizer(x)),
     mensagem: (x) => frase(lista(x.servicos, e, minusculas), dizer(x) && ` ${dizer(x)}`),
+    resumo: (x) => maiuscula([lista(x.servicos, e, minusculas), dizer(x)].filter(Boolean).join(" ")),
   };
 }
 
@@ -77,6 +82,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Qual o porte?",
       qualServico: "Qual serviço?",
       suaMensagem: "Sua mensagem",
+      seuPedido: "Seu pedido",
       banho: "Banho",
       tosa: "Tosa",
       ligar: "Ligar para marcar",
@@ -94,6 +100,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "What size?",
       qualServico: "Which service?",
       suaMensagem: "Your message",
+      seuPedido: "Your request",
       banho: "Bath",
       tosa: "Haircut",
       ligar: "Call to book",
@@ -111,6 +118,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "¿Qué tamaño?",
       qualServico: "¿Qué servicio?",
       suaMensagem: "Tu mensaje",
+      seuPedido: "Tu pedido",
       banho: "Baño",
       tosa: "Corte",
       ligar: "Llamar para reservar",
@@ -128,6 +136,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Quelle taille ?",
       qualServico: "Quel service ?",
       suaMensagem: "Votre message",
+      seuPedido: "Votre demande",
       banho: "Bain",
       tosa: "Coupe",
       ligar: "Appeler pour réserver",
@@ -145,6 +154,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Welche Größe?",
       qualServico: "Welche Leistung?",
       suaMensagem: "Ihre Nachricht",
+      seuPedido: "Ihre Anfrage",
       banho: "Bad",
       tosa: "Schnitt",
       ligar: "Anrufen und buchen",
@@ -165,6 +175,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Che taglia?",
       qualServico: "Quale servizio?",
       suaMensagem: "Il tuo messaggio",
+      seuPedido: "La tua richiesta",
       banho: "Bagno",
       tosa: "Tosatura",
       ligar: "Chiama per prenotare",
@@ -182,6 +193,7 @@ const FRASES: Record<string, FrasesDoPet> = {
       qualPorte: "Welk formaat?",
       qualServico: "Welke behandeling?",
       suaMensagem: "Je bericht",
+      seuPedido: "Je aanvraag",
       banho: "Wassen",
       tosa: "Knippen",
       ligar: "Bel voor een afspraak",

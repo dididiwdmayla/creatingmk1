@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
+import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica } from "@/lib/demos/agendaNaPagina";
+import { modoAgendaValido } from "@/lib/demos/agendaPor";
 import { BarraNavegador } from "@/lib/demos/barra/BarraNavegador";
 import { barraModoEfetivo, barraModoValido, corDaBarra } from "@/lib/demos/barra/modos";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
@@ -20,6 +22,8 @@ import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
 import type { Alinhamento, CoresModoValor, DemoData, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
+import { agendaDaPagina, comAgendaAVista } from "@/app/demo/publica";
+import { AgendaDaPagina } from "@/components/simulacao/publico/AgendaDaPagina";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
 
@@ -82,6 +86,11 @@ import { composicaoDoHarness, dadosDificeis } from "./composicao";
  *   heroEspacamento=<num> `heroTitulo.espacamento` (entre-letras em em, somado ao da skin)
  *   heroAlinhamento=esquerda|centro|direita
  *   site=<hex>           cor do site (`TemaPatch.corSite`), com ou sem "#"
+ *   agenda=site|whatsapp|ambos   como o cliente agenda (LeadDemo.agendaPor)
+ *   horas=0|HH:MM-HH:MM  funcionamento conhecido (default ter a sáb, 9h às 19h; 0 = nenhum)
+ *   dias=0123456         em que dias ele abre
+ *   contato=telefone     sem WhatsApp, só o telefone
+ *   idioma=, moeda=      da folha e dos rótulos fixos
  *   comp=…               composição: código, trocas ou sorteio (ver ./composicao.ts)
  *   servicos, semPreco, fotos   dados difíceis (idem)
  *   video=<url>          `videos.titulo` — vídeo-no-título sem precisar de upload/lead
@@ -288,10 +297,12 @@ export default async function DemoQaPage({ searchParams }: Props) {
     comoAvulsa
       ? montarDemoDataAvulsa(base, patchDados, skin.id)
       : montarDemoData(base, undefined, patchDados, skin.id);
+  const agendaPor = modoAgendaValido(query.agenda) ? query.agenda : undefined;
   const { theme, exemplo, composicao, fontesExtras } = resolverVisual(skin, {
     // `preset` no harness é o id da VARIANTE quando a skin tem o eixo.
     themeId: texto(query.preset),
     tema: patch,
+    agendaPor,
     composicao: composicaoDoHarness(
       skin,
       texto(query.preset),
@@ -300,7 +311,29 @@ export default async function DemoQaPage({ searchParams }: Props) {
       () => montarCom(exemploDaSkin(skin, texto(query.preset))),
     ),
   });
-  const dados = montarCom(exemplo);
+  const montados = montarCom(exemplo);
+  const dados = texto(query.contato) === "telefone" ? { ...montados, whatsapp: "" } : montados;
+  const marcas = contatoDaPagina(dados)
+    ? agendaParaSkin(skin, texto(query.preset), modoNaPublica(agendaPor))
+    : undefined;
+  const idioma = skin.localeFixo?.idioma ?? texto(query.idioma) ?? "pt-BR";
+  const [abre, fecha] = (texto(query.horas) ?? "09:00-19:00").split("-");
+  const semVista = agendaDaPagina(skin, marcas, {
+    demo: {
+      themeId: texto(query.preset),
+      ...(fecha && {
+        simulacao: { funcionamento: { dias: [...(texto(query.dias) ?? "23456")].map(Number), abre, fecha } },
+      }),
+    },
+    data: dados,
+    theme,
+    idioma,
+    moeda: skin.localeFixo?.moeda ?? texto(query.moeda) ?? "BRL",
+    nome: dados.nome,
+  });
+  // `agora=`: um relógio parado, para a captura e a altura saírem sempre iguais.
+  const parado = Date.parse(texto(query.agora) ?? "");
+  const { agenda, publica } = comAgendaAVista(skin, marcas, semVista, Number.isNaN(parado) ? undefined : parado);
 
   const efeitoFundo = resolverEfeitoFundo(
     theme.fundoEfeito,
@@ -337,8 +370,9 @@ export default async function DemoQaPage({ searchParams }: Props) {
       {/* Mesma cadeia da rota pública — ver lib/demos/barra/plano.ts. */}
       <style>{cssPlanoDaPagina(corDaBarra(theme))}</style>
       <FocoDasFotos data={dados} />
-      <Skin data={dados} theme={theme} />
-      <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} />
+      {agenda?.modo === "site" && <style>{CSS_SEM_ZAP}</style>}
+      <Skin data={dados} theme={theme} agenda={agenda} {...(query.idioma && { idioma })} {...(texto(query.moeda) && { moeda: texto(query.moeda) })} />
+      <BotaoWhatsapp skinId={skin.id} theme={theme} whatsapp={dados.whatsapp} agenda={agenda} />
       {barraModoEfetivo(theme) === "automatico" && (
         <BarraNavegador corInicial={corDaBarra(theme)} />
       )}
@@ -354,6 +388,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
           coresAnimacao={camada.coresAnimacao}
         />
       )}
+      {publica && <AgendaDaPagina dados={publica} classeDeFontes="" />}
     </div>
   );
 }

@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { formatarValorMoeda } from "@/lib/demos/precos";
+import { SegueOPedido } from "../../SegueOPedido";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 
 /**
@@ -22,6 +24,7 @@ interface Estado {
   marcados: readonly number[];
   alternar: (i: number) => void;
   href: string;
+  agenda?: AgendaNaSkin;
 }
 
 const Contexto = createContext<Estado | null>(null);
@@ -31,6 +34,7 @@ export function ProvedorDoPedido({
   digitos,
   mensagem,
   padrao,
+  agenda,
   children,
 }: {
   servicos: readonly ServicoDoPedido[];
@@ -38,6 +42,7 @@ export function ProvedorDoPedido({
   digitos?: string;
   mensagem: string;
   padrao: string;
+  agenda?: AgendaNaSkin;
   children: ReactNode;
 }) {
   const [marcados, setMarcados] = useState<readonly number[]>([]);
@@ -49,8 +54,9 @@ export function ProvedorDoPedido({
       alternar: (i) =>
         setMarcados((antes) => (antes.includes(i) ? antes.filter((x) => x !== i) : [...antes, i].sort((a, b) => a - b))),
       href: digitos !== undefined && nomes.length > 0 ? linkDoWhatsapp(digitos, mensagem, nomes.join(" + ")) : padrao,
+      agenda,
     };
-  }, [servicos, marcados, digitos, mensagem, padrao]);
+  }, [servicos, marcados, digitos, mensagem, padrao, agenda]);
   return <Contexto.Provider value={estado}>{children}</Contexto.Provider>;
 }
 
@@ -77,6 +83,7 @@ export function BotaoDoPedido({ slot, children }: { slot: string; children: Reac
       href={pedido.href}
       data-demo-slot={slot}
       className="bs-botao"
+      {...marcaDoBotao(pedido.agenda, pedido.href, slot)}
       {...(pedido.href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {children}
@@ -96,6 +103,7 @@ export function BarraDoPedido({ cta, idioma, moeda }: { cta: string; idioma?: st
     <a
       href={pedido.href}
       className="bs-barra"
+      {...marcaDoBotao(pedido.agenda, pedido.href)}
       {...(pedido.href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
       <span className="bs-barra-itens">
@@ -105,4 +113,10 @@ export function BarraDoPedido({ cta, idioma, moeda }: { cta: string; idioma?: st
       <span className="bs-barra-cta">{cta}</span>
     </a>
   );
+}
+
+/** Os próximos horários, com o que já foi marcado dentro da mensagem. */
+export function VistaDoPedido({ children }: { children: ReactNode }) {
+  const pedido = useContext(Contexto);
+  return <SegueOPedido href={pedido?.href}>{children}</SegueOPedido>;
 }

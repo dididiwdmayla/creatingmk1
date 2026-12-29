@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 
+import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica } from "@/lib/demos/agendaNaPagina";
+import type { ModoAgenda } from "@/lib/demos/agendaPor";
 import { lerAncora, secaoAVista, voltarAncora, type Ancora } from "@/lib/demos/ancora";
 import { resolverCamadaEfeito } from "@/lib/demos/efeitos/camada";
 import { EfeitoCamada } from "@/lib/demos/efeitos/EfeitoCamada";
@@ -19,6 +21,9 @@ import {
 } from "@/lib/demos/mensagensPrevia";
 import { getSkin } from "@/lib/demos/registry";
 import type { DemoData, SkinProps, TemaPatch, Theme } from "@/lib/demos/types";
+import type { Lead } from "@/lib/leads/types";
+import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
+import { agendaDaPagina, comAgendaAVista } from "../demo/publica";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "../demo/fonts";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
@@ -52,6 +57,11 @@ interface PreviewState {
   moeda?: string;
   /** Fontes que só algum formato da composição pede (ver lib/demos/visual.ts). */
   fontesExtras?: string[];
+  /** Como o cliente agenda: muda que botões aparecem. */
+  agendaPor?: ModoAgenda;
+  /** De onde saem os horários à vista na página. */
+  simulacao?: SimulacaoDemo;
+  horarios?: Lead["horarios"];
   /** Ver `ModoPrevia`. Ausente = edição. */
   modo?: ModoPrevia;
   /** Seção com contorno, no modo sorteio. */
@@ -143,6 +153,9 @@ export default function DemoPreviewPage() {
           idioma: msg.idioma,
           moeda: msg.moeda,
           fontesExtras: msg.fontesExtras,
+          agendaPor: msg.agendaPor,
+          simulacao: msg.simulacao,
+          horarios: msg.horarios,
           modo: msg.modo,
           secaoMarcada: msg.secaoMarcada,
         });
@@ -262,6 +275,25 @@ export default function DemoPreviewPage() {
     efeitoCores: estado.theme.efeitoCores,
     auraCores: estado.tema?.auraCores,
   });
+  const marcas = contatoDaPagina(estado.data)
+    ? agendaParaSkin(skin, estado.theme.id, modoNaPublica(estado.agendaPor))
+    : undefined;
+  // Os horários à vista saem da mesma conta da página publicada.
+  const { agenda } = comAgendaAVista(
+    skin,
+    marcas,
+    skin.agendaAVista
+      ? agendaDaPagina(skin, marcas, {
+          demo: { themeId: estado.theme.id, simulacao: estado.simulacao },
+          lead: { horarios: estado.horarios },
+          data: estado.data,
+          theme: estado.theme,
+          idioma: estado.idioma ?? "pt-BR",
+          moeda: estado.moeda ?? "BRL",
+          nome: estado.data.nome,
+        })
+      : undefined,
+  );
   return (
     <div className={`${demoCoreFontsClassName} ${extraFontClassName} ${varianteFontClassName}`}>
       {/* Affordance de edição: qualquer slot clicável ganha contorno no hover. */}
@@ -282,9 +314,16 @@ export default function DemoPreviewPage() {
         }`}</style>
       )}
       <FocoDasFotos data={estado.data} />
-      <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} />
+      {agenda?.modo === "site" && <style>{CSS_SEM_ZAP}</style>}
+      <Skin data={estado.data} theme={estado.theme} idioma={estado.idioma} moeda={estado.moeda} agenda={agenda} />
       {modo !== "leve" && (
-        <BotaoWhatsapp skinId={skin.id} theme={estado.theme} whatsapp={estado.data.whatsapp} idioma={estado.idioma} />
+        <BotaoWhatsapp
+          skinId={skin.id}
+          theme={estado.theme}
+          whatsapp={estado.data.whatsapp}
+          idioma={estado.idioma}
+          agenda={agenda}
+        />
       )}
       {efeitoFundo && modo !== "leve" && (
         <EfeitoCamada

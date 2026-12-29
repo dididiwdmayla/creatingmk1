@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { loadConfig } from "@/lib/config";
+import { agendaAoSalvar } from "@/lib/demos/agendaPor";
 import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
 import { removerImagensDoLead } from "@/lib/demos/imagens";
 import { getSkin } from "@/lib/demos/registry";
@@ -38,15 +39,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     // "Demo criada" registra o usuário do primeiro save (criadoPor).
     const usuario = await usuarioDaRequest(db, req);
     const atual = await getLead(db, id);
+    const config = await loadConfig(db);
     const composicao = atual && (await composicaoAoSalvar(db, {
       id,
       skin: getSkin(demo.skinId)!,
       entrada: demo,
       lead: atual,
       anterior: atual.demo,
-      config: (await loadConfig(db)).composicao,
+      config: config.composicao,
     }));
-    const lead = await saveDemo(db, id, { ...demo, composicao }, undefined, usuario?.id);
+    const agendaPor = agendaAoSalvar(demo, !!atual?.demo, config.agendaPor);
+    const lead = await saveDemo(db, id, { ...demo, composicao, agendaPor }, undefined, usuario?.id);
     return NextResponse.json({ lead });
   } catch (error) {
     return handleRouteError(error);

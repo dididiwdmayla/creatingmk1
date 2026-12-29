@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { MetaProgresso } from "@/components/MetaProgresso";
 import { SeloContato } from "@/components/SeloContato";
+import { SeloDaAgenda } from "@/components/SeloDaAgenda";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ApiError, api, type FrasesResponse, type HojeResponse } from "@/lib/api-client";
 import { penetracaoParaLead } from "@/lib/buscas/penetracao";
@@ -13,7 +14,7 @@ import { envioVigente } from "@/lib/demos/envio";
 import type { NomesUsuarios } from "@/lib/contato-selo";
 import { formatDateTime, formatInt, formatTempoRelativo } from "@/lib/format";
 import { comIndiceAtualizado, resolverMensagem } from "@/lib/frases/resolver";
-import { ultimaAberturaNaoInterna } from "@/lib/leads/hoje";
+import { sinalDaAgenda, ultimaAberturaNaoInterna } from "@/lib/leads/hoje";
 import { melhorMomento } from "@/lib/leads/horarios";
 import { barraDoDia, linhaEstadoContato } from "@/lib/leads/barraDoDia";
 import { cidadeDoEndereco } from "@/lib/leads/cidade";
@@ -329,9 +330,12 @@ export default function HojePage() {
               nomes={nomes}
               onWhatsAppClick={clicar}
               extra={
-                <span className="rounded-full bg-good/15 px-1.5 py-0.5 text-[10px] font-semibold text-good">
-                  abriu {formatTempoRelativo(ultimaAberturaNaoInterna(lead) ?? lead.criadoEm, agora)}
-                </span>
+                <>
+                  <span className="rounded-full bg-good/15 px-1.5 py-0.5 text-[10px] font-semibold text-good">
+                    abriu {formatTempoRelativo(ultimaAberturaNaoInterna(lead) ?? lead.criadoEm, agora)}
+                  </span>
+                  <SeloDaAgenda sinal={sinalDaAgenda(lead)} />
+                </>
               }
             />
           ))}

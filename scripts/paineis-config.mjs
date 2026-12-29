@@ -38,6 +38,7 @@ export const PAINEIS_CONFIG = [
   { id: "mensagem-padrao", titulo: "Mensagem padrão", nivel: 2 },
   { id: "operacao-diaria", titulo: "Operação diária", nivel: 2 },
   { id: "composicao-demos", titulo: "Composição das demos", nivel: 2 },
+  { id: "como-o-cliente-agenda", titulo: "Como o cliente agenda", nivel: 2 },
   { id: "tetos-sku", titulo: "Tetos mensais por SKU", nivel: 2 },
   { id: "precos-cambio", titulo: "Preços e câmbio", nivel: 2 },
   { id: "precificacao", titulo: "Precificação", nivel: 2 },

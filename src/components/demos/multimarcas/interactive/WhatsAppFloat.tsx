@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { assinarRolagem } from "@/lib/demos/animacao/rolagem";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { waHref } from "./logic";
 
@@ -11,7 +12,15 @@ import { waHref } from "./logic";
  * (`scrollY > 75vh`) e pulsa um anel a cada 8s enquanto visível — fiel ao
  * `loop`/`setupWaPulse` do material bruto.
  */
-export function WhatsAppFloat({ whatsapp, idioma }: { whatsapp?: string; idioma?: string }) {
+export function WhatsAppFloat({
+  whatsapp,
+  idioma,
+  agenda,
+}: {
+  whatsapp?: string;
+  idioma?: string;
+  agenda?: AgendaNaSkin;
+}) {
   const [visivel, setVisivel] = useState(false);
   const ringRef = useRef<HTMLSpanElement>(null);
   const href = waHref(whatsapp, microcopiaDemo(idioma).maisInformacoes);
@@ -49,6 +58,7 @@ export function WhatsAppFloat({ whatsapp, idioma }: { whatsapp?: string; idioma?
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp"
+      {...marcaDoBotao(agenda, href, "zap")}
       className="fixed z-[800] flex h-[60px] w-[60px] items-center justify-center rounded-full transition-[opacity,transform] duration-[450ms]"
       style={{
         right: "calc(18px + env(safe-area-inset-right))",

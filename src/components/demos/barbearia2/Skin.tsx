@@ -5,20 +5,23 @@ import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/dem
 import { botaoNoBloco } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao, soMarcas } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
 import { linkDoWhatsapp } from "../barbearia3/mensagem";
 import { medirNome } from "../barbearia3/nome";
+import { BARBEARIA2_A_VISTA } from "./aVista";
 import { BARBEARIA2_ACABAMENTO_CSS } from "./acabamento";
 import { BARBEARIA2_DESENHOS } from "./desenhos";
 import { BARBEARIA2_FORMATOS } from "./formatos";
 import { BARBEARIA2_FORMATOS_CSS } from "./desenhos/formatos";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
-import { BarraDoPedido, BotaoDoPedido, CaixaDoServico, ProvedorDoPedido } from "./interactive/Pedido";
+import { BarraDoPedido, BotaoDoPedido, CaixaDoServico, ProvedorDoPedido, VistaDoPedido } from "./interactive/Pedido";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { BARBEARIA2_SECOES } from "./secoes";
 
@@ -126,7 +129,19 @@ function canalDeAgendamento(data: SkinProps["data"], mensagem: string): { href: 
   return telefone ? { href: telefone } : { href: linkDoWhatsapp(digitos, mensagem), digitos };
 }
 
-function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; slot: string; linha?: boolean }) {
+function Botao({
+  href,
+  texto,
+  slot,
+  linha,
+  agenda,
+}: {
+  href?: string;
+  texto?: string;
+  slot: string;
+  linha?: boolean;
+  agenda?: SkinProps["agenda"];
+}) {
   if (!href || !texto) return null;
   return (
     <a
@@ -134,6 +149,7 @@ function Botao({ href, texto, slot, linha }: { href?: string; texto?: string; sl
       data-demo-slot={slot}
       className={linha ? "bs-link" : "bs-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {texto}
     </a>
@@ -181,7 +197,7 @@ function Quadro({
   );
 }
 
-export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
+export function BarbeariaSul({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const desenho = theme.barbearia2?.desenho ?? "parede";
@@ -225,6 +241,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
   const { href: agendar, digitos } = canalDeAgendamento(data, mensagem);
   /** Link com a escolha escrita na mensagem; sem WhatsApp não há onde escrevê-la. */
   const pedir = (escolha: string) => (digitos === undefined ? undefined : linkDoWhatsapp(digitos, mensagem, escolha));
+  const proximos = <AgendaAVista agenda={agenda} href={agendar} slot={s.agendamento?.cta && "secoes.agendamento.cta"} />;
   const visiveis = secoesVisiveis(BARBEARIA2_SECOES, data);
   const marcas = marcasDasSecoes(BARBEARIA2_FORMATOS, theme.composicao, visiveis);
   const apoio = linhaDeApoio(s.hero?.titulo, nome);
@@ -315,7 +332,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     (desenho === "pedido" ? (
       <BotaoDoPedido slot={slot}>{texto}</BotaoDoPedido>
     ) : (
-      <Botao href={agendar} texto={texto} slot={slot} />
+      <Botao agenda={agenda} href={agendar} texto={texto} slot={slot} />
     ));
 
   const secoes: Record<string, () => ReactNode> = {
@@ -384,7 +401,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
         <div className="bs-acoes">
           {botaoAgendar("secoes.hero.cta", s.hero?.cta)}
           {visiveis.includes("servicos") && (
-            <Botao href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
+            <Botao agenda={agenda} href="#servicos" texto={s.hero?.ctaSecundaria} slot="secoes.hero.ctaSecundaria" linha />
           )}
         </div>
       </section>
@@ -429,7 +446,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                       {desenho === "pedido" ? (
                         <label htmlFor={`bs-servico-${i}`}>{nomeDoServico}</label>
                       ) : link ? (
-                        <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque">
+                        <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque" {...marcaDoBotao(agenda, link)}>
                           {nomeDoServico}
                         </a>
                       ) : (
@@ -450,7 +467,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                 );
               })}
             </ul>
-            <Botao href={agendar} texto={s.servicos?.cta} slot="secoes.servicos.cta" linha />
+            <Botao agenda={agenda} href={agendar} texto={s.servicos?.cta} slot="secoes.servicos.cta" linha />
           </div>
         </section>
       ),
@@ -502,7 +519,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
                         )}
                         <h3>
                           {link ? (
-                            <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque">
+                            <a href={link} target="_blank" rel="noopener noreferrer" className="bs-toque" {...marcaDoBotao(agenda, link)}>
                               {nomeDoCorte}
                             </a>
                           ) : (
@@ -549,6 +566,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
           <div className="bs-caixa">
             {titulo("agendamento")}
             {lide("agendamento")}
+            {desenho === "pedido" && agenda?.vista ? <VistaDoPedido>{proximos}</VistaDoPedido> : proximos}
             {botaoAgendar("secoes.agendamento.cta", s.agendamento.cta)}
           </div>
         </section>
@@ -564,7 +582,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               {dados.length > 0 && (
                 <dl className="bs-dados">
                   {dados.map((d) => (
-                    <div key={d.slot} data-bs-dado={d.slot}>
+                    <div key={d.slot} data-bs-dado={d.slot} {...(d.slot === "whatsapp" && marcaDoBotao(agenda, d.href, "zap"))}>
                       <dt>{d.rotulo}</dt>
                       <dd>
                         {d.href ? (
@@ -581,9 +599,9 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
               )}
               <div className="bs-acoes">
                 {digitos !== undefined && (
-                  <Botao href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
+                  <Botao agenda={agenda} href={agendar} texto={s.contato.ctaSecundaria} slot="secoes.contato.ctaSecundaria" />
                 )}
-                <Botao href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
+                <Botao agenda={agenda} href={mapa || undefined} texto={s.contato.cta} slot="secoes.contato.cta" linha />
               </div>
             </div>
           </div>
@@ -631,7 +649,8 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
     >
       <style>
         {BARBEARIA2_DESENHOS[desenho] +
-          (theme.composicao ? BARBEARIA2_FORMATOS_CSS[desenho] + BARBEARIA2_ACABAMENTO_CSS[desenho] : "")}
+          (theme.composicao ? BARBEARIA2_FORMATOS_CSS[desenho] + BARBEARIA2_ACABAMENTO_CSS[desenho] : "") +
+          (agenda?.vista ? BARBEARIA2_A_VISTA[desenho] : "")}
       </style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       {desenho === "pedido" ? (
@@ -640,6 +659,7 @@ export function BarbeariaSul({ data, theme, idioma, moeda }: SkinProps) {
           digitos={digitos}
           mensagem={mensagem}
           padrao={agendar}
+          agenda={soMarcas(agenda)}
         >
           {pagina}
           {s.hero?.cta && <BarraDoPedido cta={s.hero.cta} idioma={idioma} moeda={moeda} />}

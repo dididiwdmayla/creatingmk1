@@ -2,11 +2,12 @@
 
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 
-import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import type { AparenciaSimulacao } from "@/lib/simulacao/aparencia";
 import { falasDe } from "@/lib/simulacao/falas";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import { agoraDaSessao } from "@/lib/simulacao/relogio";
+import type { SaidaPublica } from "@/lib/simulacao/publico";
 import type { CanalSimulacao, InstantaneoCanal } from "@/lib/simulacao/sincronia";
 import type { ConfigPorModulo, EstadoApresentacao, EstadoPorModulo, ModuloId, MotivoRecusa, RotulosRecursos } from "@/lib/simulacao/tipos";
 
@@ -25,6 +26,8 @@ export interface Ambientacao {
   paginaVer?: string;
   /** Ver `DadosDaCamada`. */
   paginaCara?: string;
+  /** Página pública: não há sistema por trás, e o último botão é o contato de verdade. */
+  saida?: SaidaPublica;
 }
 
 /** Um recado curto: a notificação do dono e a resposta que chega ao cliente. */
@@ -201,10 +204,10 @@ export function IconeFechar() {
   );
 }
 
-/** Topo da folha: a etiqueta fica sempre à vista, em qualquer tela dela. */
+/** Topo da folha: na apresentação, a etiqueta fica sempre à vista. Na página pública não há demonstração a avisar. */
 export function TopoDaFolha({
   titulo,
-  ambientacao: { textos, negocio },
+  ambientacao: { textos, negocio, saida },
   aoFechar,
 }: {
   titulo: string;
@@ -216,7 +219,7 @@ export function TopoDaFolha({
       <Tarja />
       <div className="apx-topo">
         <div className="apx-barra">
-          <span className="apx-etiqueta">{textos.demonstracao}</span>
+          {saida ? <span /> : <span className="apx-etiqueta">{textos.demonstracao}</span>}
           <button type="button" className="apx-x" aria-label={textos.fechar} onClick={aoFechar}>
             <IconeFechar />
           </button>

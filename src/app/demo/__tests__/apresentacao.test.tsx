@@ -147,10 +147,13 @@ describe("sem segredo válido, a demo é a de sempre", () => {
 
 describe("com o segredo do cliente", () => {
   it("a página inteira da demo continua lá, igual, e a camada vem depois", async () => {
+    // "Pelo WhatsApp" não troca texto nenhum: sobra a marca de cada botão.
+    await saveDemo(db, "A", { ...CONFIG, dados: {}, agendaPor: "whatsapp" });
     const comum = await html(lead());
     const ap = await abrir("A", false);
     const aberta = await html(lead({ ap: ap.segredoCliente }));
-    expect(aberta.startsWith(comum)).toBe(true);
+    expect(aberta).toContain('data-ag="agendar"');
+    expect(aberta.replace(/ data-ag(-\w+)?="[^"]*"/g, "").startsWith(comum)).toBe(true);
     expect(aberta).toContain(SCRIPT_INTERCEPTACAO);
     // O outro segredo não sai daqui para lugar nenhum.
     const elemento = await lead({ ap: ap.segredoCliente });
@@ -201,15 +204,16 @@ describe("sem WhatsApp no lead", () => {
 
     const ap = await abrir("A", false);
     const aberta = await html(lead({ ap: ap.segredoCliente }));
-    const links = [...aberta.matchAll(/https:\/\/wa\.me\/(\d*)/g)];
+    // Só os links da página: o script da camada também cita o endereço.
+    const links = [...aberta.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/https:\/\/wa\.me\/(\d*)/g)];
     expect(links.length, "nenhum botão de WhatsApp na página").toBeGreaterThan(0);
     for (const [, digitos] of links) expect(digitos).toHaveLength(1);
 
-    // Texto à vista que só existe aqui: nada que pareça telefone.
+    // Texto à vista que só existe aqui: nada que pareça telefone. A agenda à vista mostra horas ("13:30").
     const visivel = (pagina: string) =>
       pagina.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, "\n");
     const antes = new Set(visivel(comum).split("\n"));
-    const novos = visivel(aberta).split("\n").filter((linha) => !antes.has(linha));
+    const novos = visivel(aberta).split("\n").filter((linha) => !antes.has(linha) && !/^\d{1,2}:\d{2}$/.test(linha));
     for (const linha of novos) expect(linha.replace(/\D/g, "").length, linha).toBeLessThan(4);
     // E nada foi gravado no lead.
     expect(JSON.stringify(db.getDoc("leads/A"))).not.toContain("Agende em 1 minuto");

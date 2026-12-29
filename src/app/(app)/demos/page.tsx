@@ -114,7 +114,7 @@ function itemDeAvulsa(avulsa: DemoAvulsa): ItemDemo {
     printsAntigos: printsDeAntesDaMudanca(avulsa.capturas, avulsa.demo.composicaoEm),
     pendencias: skin
       ? pendenciasDaDemo(
-          montarDemoDataAvulsa(exemploDaSkin(skin, avulsa.demo.themeId, avulsa.demo.composicao), avulsa.demo.dados, skin.id),
+          montarDemoDataAvulsa(exemploDaSkin(skin, avulsa.demo.themeId, avulsa.demo.composicao, avulsa.demo.agendaPor), avulsa.demo.dados, skin.id),
           avulsa.demo.dados,
           idiomaEfetivoAvulsa(avulsa),
           skin,

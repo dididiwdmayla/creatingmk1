@@ -2444,7 +2444,7 @@ A seção Demo da ficha virou só um resumo + atalho; a edição acontece nesta 
 - **Painel em abas**: Conteúdo (negócio, serviços, depoimentos e cada seção do contrato da skin, com listas add/remove), Imagens (trocar/remover por slot de imagem + seção "Vídeo no título" quando a skin declara `videoSlots`, com aviso de peso/fallback), Tema (skin, **presets — ou VARIANTES, quando a skin tem o eixo: mesma fileira, com o rótulo claro/escuro de cada uma**, **cor do site** (ver a seção com esse nome), cor dos botões com amostra do ink calculado, fontes display/corpo da lista curada, raio, densidade, animação, toggle da Intro, hover, animação de clique, efeito de fundo, **cor do efeito** e **cor do LED** (os cinco modos — ver "Modos de cor"), **LED** e o bloco **Título principal (hero)** — fonte/escala/alinhamento) e Estrutura (drag-and-drop via `Reorder` do `motion`, ocultar/exibir, alinhamento, **animação de entrada** onde a skin oferece e o liga/desliga de **animação por seção**, presente também nas seções fixas).
   A aba Tema **esconde o que a skin não pode honrar**, em vez de oferecer controle morto: numa skin de tema calibrado (`temaCalibrado` — tipografia/raio/densidade/animação vêm do pacote dela) somem cor dos botões, fontes, raio, densidade, animação, hover, clique e o bloco do título hero, e entram no lugar os papéis de cor que aquela skin realmente tem; idioma e país somem quando a skin declara `localeFixo`. Na aba Estrutura, o liga/desliga de animação por seção some quando a skin declara `animacaoPorSecao: false` (componente externo, sem wrapper de entrada onde pendurar a animação).
 - **Botão de WhatsApp** (aba Estrutura, `components/demos/BotaoWhatsapp.tsx`): toda demo mostra um botão fixo no canto, montado por `PaginaDemo` por cima da skin, e não por ela. Esconder grava `tema.botaoWhatsapp: false`; ausente é mostrar. Sem número, abre o WhatsApp com a mensagem pronta e sem destinatário, e o editor avisa. `multimarcas-vortice` tem o dela e obedece à mesma chave; skin de pedido, com barra fixa embaixo e "+" na ponta de cada item, entra em `ALTURA_DA_BARRA`: ali o botão sobe, vai para a esquerda e é só o ícone. Nas capturas ele segue a regra dos fixos (`capturas/dom.mjs`): fica na primeira tela.
-- **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação. Cada recurso é um cartão que diz o que é e quando mostrar; as opções dele só aparecem ligado, e ligar ou desligar leva junto o que depende dele. Três jeitos prontos no alto, e o que os botões do site abrem. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
+- **Aba Simulação** (lead e avulsa): o que a demo faz no modo Apresentação. Cada recurso é um cartão que diz o que é e quando mostrar; as opções dele só aparecem ligado, e ligar ou desligar leva junto o que depende dele. Três jeitos prontos no alto, "Como o cliente agenda" (o mesmo campo da aba Estrutura) e qual ferramenta abre primeiro. Grava em `LeadDemo.simulacao`, opcional: em branco, nada é gravado e vale o padrão do nicho. Lead com `horarios.faixas` não vê o campo de horário, só o texto do horário real que será usado. Ver "Modo Apresentação".
 - **Persistência explícita**: "Salvar" faz o PUT (diff mínimo + tema); "Excluir demo" pede confirmação inline, chama o DELETE e volta pra ficha. Aviso de alterações não salvas no header + `beforeunload`.
 - **Estado de salvar** (`EstadoSalvar.tsx`): uma faixa sob o cabeçalho, em qualquer largura, com um texto por vez e `role="status"`: "Alterações não salvas" → "Salvando…" → "Publicado às 14:32", ou "Não salvou. <motivo>" em vermelho com "Tentar de novo". Reaberto, mostra "Publicado em 28/12 às 14:32"; sem demo salva, "Ainda não publicada". A hora é o `demo.atualizadoEm` que o servidor devolveu, no fuso de São Paulo. Toda edição passa por `marcarEdicao`, que apaga o erro e conta: o que se edita durante o "Salvando…" continua não salvo. Erro de excluir, copiar link e trocar país não fala da demo estar salva e aparece no rodapé do painel. A altura é fixa: erro comprido cresce por cima da prévia.
 - **Subir e descer seção** (aba Estrutura): dois botões por seção, com a posição no nome acessível ("Subir Serviços (posição 3 de 7)"), ao lado da alça de arrastar. O foco volta para o botão apertado depois da troca; na ponta, vai para o outro.
@@ -2493,6 +2493,24 @@ Feita do zero (não há material bruto). Quatro variantes sobre o mesmo contrato
 - **Não confundir com `estetica-estudio-nove`** (pele e unhas): pasta, chave de tema (`theme.automotiva`) e nicho são separados, e nenhum sinônimo cruza.
 - **Teste próprio**: `automotiva-contrato.test.tsx`. A janela de contato cai na família genérica.
 
+### Como o cliente agenda (`src/lib/demos/agendaPor.ts`)
+
+Um campo por demo, `LeadDemo.agendaPor`: `site`, `whatsapp` ou `ambos`. Escolhe-se na aba Estrutura, na aba Simulação e na janela Apresentar (`EscolhaAgenda.tsx`, a mesma peça); o dono troca ao vivo no painel. O padrão das demos novas é `config.agendaPor`.
+
+**Quem não escolheu não muda.** Sem o campo, a página pública sai byte a byte como antes (`scripts/qa-identica.mjs`), e a apresentação usa `ambos`. `agendaPorNoSave` é a regra única de gravação: salvar sem o campo mantém o gravado. Captura e prévia do link ignoram o modo.
+
+**Cada botão faz o que diz.** A skin marca na origem, com `marcaDoBotao` (`marcaAgenda.ts`): `data-ag="agendar"` ou `"zap"`, e `data-ag-abre` quando o texto promete uma ferramenta certa. `moduloDoToque` (`simulacao/toque.ts`) decide o que abre, igual na apresentação e na página pública. O canal nunca decide qual ferramenta do site vem primeiro: `ferramentaDoSite` pula conversa, pagamento e lembrete.
+
+**Os textos** da versão "site" moram em `<skin>/agenda.ts`, camada de exemplo abaixo do lead e do que a pessoa escreveu.
+
+**Na página pública** (`components/simulacao/publico/`): a mesma folha da apresentação, com canal local, sem sessão, painel, conversa nem pagamento. Nada é gravado. O último botão abre o contato do comércio com o pedido escrito (`mensagemPublica.ts`); nunca aparece "Agendado". Só um script inline e `Entrada` vão no carregamento; a folha vem no ocioso ou no toque, e se não vier, o link segue para o WhatsApp. O horário é o real do lead ou o digitado, nunca o padrão do ramo.
+
+**A agenda à vista** (`AgendaAVista.tsx`, `simulacao/aVista.ts`, `<skin>/aVista.ts`): skins com `agendaAVista: true` mostram três dias e até seis horários, prontos do servidor. O que passou some com `visibility`, sem mexer no resto. Peça nova dela não pode ser importada por componente de cliente: use `soMarcas(agenda)`.
+
+**Sinal de interesse** (`sinalAgenda.ts`): a visita guarda só "abriu" ou "confirmou", nunca o que a pessoa escolheu.
+
+Conferência: `node scripts/qa-agenda.mjs` (toda personalidade × 3 modos na página pública, casos difíceis e peso) e `node scripts/qa-apresentacao.mjs --so=botoes,modos,canais`. A tabela de botões das 13 skins e as decisões: `docs/plano-agendamento-site.md`.
+
 ### Padrão para adicionar uma nova skin
 
 1. Clone o material bruto **fora da árvore do repositório** (ex.: `~/skins-raw/<nicho>/`, nunca `creatingmk1/skins-raw/<nicho>/`). Se por qualquer motivo o clone cair dentro da árvore, rode `rm -rf` no `.git` aninhado **imediatamente após o clone**, antes de qualquer outro comando (`git clone <url> skins-raw/<nicho> && rm -rf skins-raw/<nicho>/.git`) — um `.git` aninhado virar gitlink (`mode 160000`) no índice do repo principal quebra merge/rebase de quem clonar depois. `skins-raw/` está no `.gitignore` e **nunca é commitada**: é só referência de leitura durante a conversão, descartável ao final. Leia **todos** os componentes e estilos antes de converter, não só os principais — animações e interações (hover, scroll, cursor, máquina de escrever, intro) fazem parte do que precisa ser fielmente portado, não só o layout estático.
@@ -2508,6 +2526,7 @@ Feita do zero (não há material bruto). Quatro variantes sobre o mesmo contrato
    Se a skin tem variantes, precisa de **ao menos uma de fundo claro e uma de fundo escuro** — o mesmo espírito da "regra dos 4 mundos" dos presets, e é testado.
    Se cada variante tem foto própria, declare em `imagensPadrao` (ver "Fotos por variante"); nunca escolha o arquivo dentro do `Skin.tsx`.
    **Toda skin nova nasce com composição** (`formatos.ts` + `acabamento.ts`, ver "Composição das demos" e `docs/receita-composicao.md`). Prefira um HTML só com desenhos que se misturam entre as variantes; se cada variante é uma folha própria, faça os formatos dentro dela.
+   **E nasce sabendo como o cliente agenda**: todo link de contato com `marcaDoBotao`, e `agenda.ts` com os textos da versão "site" (ver "Como o cliente agenda").
 7. Acrescente a entrada em `src/lib/demos/registry.ts` (incluindo `heroEscalaLimites`, `thumbnail` e **`sinonimos`, todos obrigatórios**) — rota pública, ficha e editor passam a conhecê-la sem mais mudanças. `sinonimos` é a lista de como o OPERADOR digita esse nicho na busca além do próprio `nicho` (ex.: "hamburgueria" para `lancheria`) — escrita à mão, nunca por IA (ver "Casamento de nicho com skin" abaixo); `[]` quando não há nenhum sinônimo conhecido ainda, nunca campo ausente. Skin de nicho já existente no registro REUSA a mesma lista das irmãs (uma constante por nicho em `registry.ts`) — o teste de contrato reprova sinônimo que colide entre skins de nichos DIFERENTES.
 8. **Entre nas listas que os laços leem.** `ANCORAS_PADRAO` (`capturas/padrao.mjs`) e `SECOES_POR_SKIN` (`capturas/ancoras.ts`) são obrigatórias e têm teste de contrato contra o registro; se a skin tem variantes, `VARIANTES_POR_SKIN` (`capturas/variantes.mjs`) também. Essas cópias em `.mjs` existem porque os laços de verificação não compilam TypeScript, e **é por isso que elas têm teste**: `qa-visual.mjs` tinha uma lista de skins escrita à mão, o registro cresceu para doze e as quatro lancherias ficaram fora de `--so=colapso`, `--so=barra` e `--so=avulsa` por uma rodada inteira, sem nada acusar. Um portão que não visita a skin passa sempre. Hoje `BARRA_SKINS` é derivada de `ANCORAS_PADRAO` e o portão de colapso REPROVA skin com zero slots de imagem.
 9. Rode os testes: o teste de contrato do registro (`registry.test.ts`) valida ids únicos, default entre os presets, exemplo completo, existência física dos placeholders e da miniatura, `heroEscalaLimites` coerentes, `heroTitulo`/`led` resolvidos em todo preset, `videos` ausente no exemplo (vídeo nunca tem placeholder) e o contrato de seções (ids únicos, presentes no exemplo, `alignOptions` válidos, ao menos uma seção reordenável). `nicho.test.ts` valida que nenhum sinônimo normalizado da skin nova colide com o de uma skin de OUTRO nicho. Com variantes, some a trava (`variantes.test.tsx`) e o contrato de identidade por variante (`lead-data-contract.test.tsx` percorre skin × variante).
@@ -3082,7 +3101,7 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 ### Os módulos
 
-`nichos.ts` é o mapa único: quais cada nicho liga, em que ordem e com que palavras. O primeiro é o que os botões do site abrem; nicho desconhecido cai no padrão, então skin nova funciona sem código. `proibidos` vence o editor.
+`nichos.ts` é o mapa único: quais cada nicho liga, em que ordem e com que palavras. A primeira ferramenta (fora conversa, pagamento e lembrete) é a que os botões de agendar abrem, ver "Como o cliente agenda"; nicho desconhecido cai no padrão, então skin nova funciona sem código. `proibidos` vence o editor.
 
 | Nicho | Principal | Também |
 | --- | --- | --- |
@@ -3111,7 +3130,7 @@ A camada captura o toque por fora da skin (`interceptacao.ts`): links `wa.me` e 
 
 ### O painel do dono e como o negócio trabalha
 
-O painel (`components/simulacao/painel/`) são seis abas: Hoje, Agenda, Clientes, Caixa, Site e Ajustes. Agenda só existe com o módulo, e Caixa só com pagamento. Clientes não tem cadastro: `clientes.ts` tira tudo do que já aconteceu na sessão. O dono também marca (`agendamento.marcar`, com nome obrigatório) e dá baixa no balcão (`pagamento.receber`, do que falta).
+O painel (`components/simulacao/painel/`) são seis abas: Hoje, Agenda, Clientes, Caixa, Site e Ajustes. Agenda só existe com o módulo, e Caixa só com pagamento. Clientes não tem cadastro: `clientes.ts` tira tudo do que já aconteceu na sessão. O dono também marca (`agendamento.marcar`, com nome obrigatório) e dá baixa no balcão (`pagamento.receber`, do que falta). Cada horário leva o selo de onde veio (`origemDoHorario`): pelo site, pela conversa ou por você.
 
 `ajustes.ts` guarda as escolhas de como o negócio trabalha, com os mesmos valores no editor (como começa) e na aba Ajustes (muda ao vivo, no módulo `site`, aplicado por `comSite`):
 
@@ -3119,6 +3138,7 @@ O painel (`components/simulacao/painel/`) são seis abas: Hoje, Agenda, Clientes
 | --- | --- |
 | `confirmacao` | `dono` (padrão) espera o toque; `hora` já nasce confirmado; `pago` confirma quando o pagamento entra |
 | `cobranca` | `escolhe` (padrão), `sinal`, `total`; ao vivo também `nada` |
+| `agendaPor` | como o cliente agenda, nos três modos; ao vivo, vale em todo ramo e refaz os botões da página do cliente |
 | `metodos`, `sinalPct`, `antecedenciaMin`, `folgaMin`, `pedirNome`, `agendaVazia` | ver o tipo |
 
 "Confirma quando pagar" num serviço sem preço confirma na hora: não há o que esperar. A antecedência vale para o cliente, nunca para o dono. Em carro e imóvel o preço é o da compra, então a visita não tem conta a receber.
@@ -3152,7 +3172,7 @@ Conferência: `node scripts/qa-apresentacao.mjs --so=abaSite,cara,caraUm,site,si
 
 ### WhatsApp de verdade
 
-Na janela "Apresentar", o canal "WhatsApp de verdade" faz os botões do site abrirem o WhatsApp no `numeroApresentacao` de quem está logado, com a mensagem pronta e um código, "(cód. 7K2P)". **Nunca no número do lead**: sem número gravado a opção fica desligada, e número igual ao do lead é recusado.
+Na janela "Apresentar", o canal "WhatsApp de verdade" faz os botões de WhatsApp (e, em "Pelo WhatsApp", todos) abrirem o aplicativo no `numeroApresentacao` de quem está logado, com a mensagem pronta e um código, "(cód. 7K2P)". **Nunca no número do lead**: sem número gravado a opção fica desligada, e número igual ao do lead é recusado.
 
 O aparelho manda a mensagem para `POST /api/fila/mensagem-recebida`, como qualquer outra. `atenderPeloZap` (`servidor/zap.ts`) é conferido **antes de toda a fila**: código válido, ou remetente que já o mandou, vai para o MESMO atendente da conversa, e a resposta HTTP ganha `responder`, o texto que a macro devolve na notificação (`docs/macrodroid-apresentacao.md`). Qualquer outra mensagem segue o caminho de sempre, com a resposta idêntica byte a byte. Se o dono já for lead, nada muda no lead: sem rascunho, status ou histórico.
 
@@ -3171,7 +3191,7 @@ Começar por `MODULOS_IDS` (`src/lib/simulacao/tipos.ts`): os registros são tip
 3. **Telas**: `src/components/simulacao/<id>/` com `Folha`, `Painel`, `chegou` e `respondeu` (contrato `TelaModulo`, em `comum.tsx`), registrado em `telas.ts`. Som, notificação e aviso no site saem de `chegou`/`respondeu`, sem mexer na base. Use as classes `apx-*` de `estilo.ts`; cor e fonte só por variável.
 4. **Aba do editor**: o nome em `NOMES_MODULOS` (`PainelSimulacao.tsx`) e em `NOMES_RECURSOS` (`uso.ts`), que é o da ficha e da `/config`. Opção nova é campo opcional de `SimulacaoDemo`, validado em `validaSimulacao` e mantido em `limparSimulacao` (`config.ts`).
 5. **Config da sessão**: monte a do módulo em `montarConfigSessao` (`config.ts`), a partir da demo.
-6. **Nichos**: em `nichos.ts`, inclua o id nos nichos que o usam. A ordem é prioridade: o primeiro é o que os botões do site abrem; o painel mostra todos.
+6. **Nichos**: em `nichos.ts`, inclua o id nos nichos que o usam. A ordem é prioridade: a primeira ferramenta do site é a que os botões de agendar abrem; o painel mostra todos.
 7. **Textos** em `microcopiaSimulacao` (`microcopy.ts`) ou, nos módulos da parte 2, em `falas/`, nas sete línguas: o tipo `Falas` cobra cada uma. A frase de "O que você viu" vai em `falas/resumo.ts`.
 8. **Testes**: as regras contra `aplicarEvento`, o papel de cada evento, e um passo em `scripts/qa-apresentacao.mjs`. Sessão aberta antes do deploy não tem o módulo novo na config: a tela só monta o que está em `config.modulos`.
 

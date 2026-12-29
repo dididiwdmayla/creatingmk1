@@ -1,3 +1,5 @@
+import { MODOS_AGENDA, type ModoAgenda } from "@/lib/demos/agendaPor";
+
 import { inteiro, soTemChaves, umDe } from "./modulos/dados";
 import { METODOS, SINAL_LIMITES, type Metodo } from "./modulos/pagamento";
 import type { ConfigSessao } from "./tipos";
@@ -33,6 +35,8 @@ export interface Ajustes {
   sinalPct?: number;
   metodos?: Metodo[];
   antecedenciaMin?: number;
+  /** Como o cliente agenda: muda os botões do site no outro celular. */
+  agendaPor?: ModoAgenda;
 }
 
 const umNumeroDe = (valor: unknown, opcoes: readonly number[]) => opcoes.find((o) => o === valor);
@@ -49,7 +53,7 @@ export function metodosValidos(valor: unknown): Metodo[] | undefined {
 
 /** O que o painel mandou mudar, ou `undefined` se algo ali não vale. */
 export function lerAjustes(dados: Record<string, unknown>, config: ConfigSessao): Ajustes | undefined {
-  if (!soTemChaves(dados, ["confirmacao", "cobranca", "sinalPct", "metodos", "antecedenciaMin"])) return undefined;
+  if (!soTemChaves(dados, ["confirmacao", "cobranca", "sinalPct", "metodos", "antecedenciaMin", "agendaPor"])) return undefined;
   const { pagamento } = config;
   const novo: Ajustes = {};
   if (dados.confirmacao !== undefined) {
@@ -79,16 +83,24 @@ export function lerAjustes(dados: Record<string, unknown>, config: ConfigSessao)
     if (minutos === undefined) return undefined;
     novo.antecedenciaMin = minutos;
   }
+  if (dados.agendaPor !== undefined) {
+    const modo = umDe(dados.agendaPor, MODOS_AGENDA);
+    if (!modo) return undefined;
+    novo.agendaPor = modo;
+  }
   return Object.keys(novo).length > 0 ? novo : undefined;
 }
 
 /** A configuração da sessão com o que o dono mudou por cima. */
 export function comAjustes(config: ConfigSessao, ajustes: Ajustes | undefined): ConfigSessao {
-  if (!ajustes || !config.agendamento) return config;
-  const { confirmacao, cobranca, sinalPct, metodos, antecedenciaMin } = ajustes;
+  if (!ajustes) return config;
+  const { confirmacao, cobranca, sinalPct, metodos, antecedenciaMin, agendaPor } = ajustes;
+  // O canal vale em todo ramo; o resto é de quem tem agenda.
+  const comCanal = agendaPor ? { ...config, agendaPor } : config;
+  if (!config.agendamento) return comCanal;
   const { pagamento } = config;
   return {
-    ...config,
+    ...comCanal,
     agendamento: {
       ...config.agendamento,
       ...(confirmacao && { confirmacao }),

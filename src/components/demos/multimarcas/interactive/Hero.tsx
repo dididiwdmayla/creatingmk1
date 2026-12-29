@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
 
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Alinhamento, DemoSecao, MultimarcasComposicao } from "@/lib/demos/types";
 import { useIntroDone } from "./introContext";
@@ -26,6 +27,7 @@ export function Hero({
   hero,
   alinhamento,
   waHref,
+  agenda,
   idioma,
   abertura = "tipografica",
   foto,
@@ -38,6 +40,7 @@ export function Hero({
   alinhamento: Alinhamento;
   /** Link do wa.me — ausente quando não há WhatsApp; o CTA some junto. */
   waHref?: string;
+  agenda?: AgendaNaSkin;
   idioma?: string;
   /** O desenho da abertura (knob `abertura` da composição, §6). */
   abertura?: MultimarcasComposicao["abertura"];
@@ -278,6 +281,7 @@ export function Hero({
           {hero?.ctaSecundaria?.trim() && waHref && (
             <a
               href={waHref}
+              {...marcaDoBotao(agenda, waHref, "hero.ctaSecundaria")}
               target="_blank"
               rel="noopener noreferrer"
               data-demo-slot="secoes.hero.ctaSecundaria"

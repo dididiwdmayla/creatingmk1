@@ -33,6 +33,7 @@
  * original. O fundo do texto é lido do PIXEL, com a letra apagada: foto,
  * degradê e desenho entram na conta.
  *
+ * `--agenda=site|ambos` mede as mesmas páginas com os horários à vista.
  * `--servidor=<json>` usa um servidor já de pé ({ base, cookie }), para iterar.
  */
 import fs from "node:fs/promises";
@@ -350,7 +351,7 @@ await fs.mkdir(PASTA, { recursive: true });
 
 const navegador = await chromium.launch({ executablePath: CHROMIUM });
 const endereco = (q) =>
-  `${base}/interno/demo-qa?${new URLSearchParams({ intro: "0", efeito: "nenhum", led: "desligado", avulsa: "1", ...q })}`;
+  `${base}/interno/demo-qa?${new URLSearchParams({ intro: "0", efeito: "nenhum", led: "desligado", avulsa: "1", ...(args.agenda && { agenda: args.agenda, identidade: "cheia" }), ...q })}`;
 
 /** Uma página que não responde em 90 s é aberta de novo uma vez; na segunda, a rodada para com o endereço dela. */
 const LIMITE_DA_PAGINA = 90000;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { atualizarVisitaAvulsa } from "@/lib/demos/avulsas/repo";
+import { SINAIS_AGENDA } from "@/lib/demos/sinalAgenda";
 import { deviceIdValido } from "@/lib/device";
 import { ValidationError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
@@ -24,7 +25,7 @@ const DURACAO_MAX_SEGUNDOS = 24 * 60 * 60;
 export async function POST(req: Request) {
   try {
     const body = await readJsonBody(req);
-    const { leadId, avulsaId, visitaId, duracaoSegundos, scrollPercent, deviceId } = body;
+    const { leadId, avulsaId, visitaId, duracaoSegundos, scrollPercent, deviceId, agenda } = body;
 
     const problemas: string[] = [];
     const temLead = typeof leadId === "string" && leadId !== "";
@@ -46,12 +47,15 @@ export async function POST(req: Request) {
     ) {
       problemas.push("scrollPercent deve ser número entre 0 e 100");
     }
+    const sinal = SINAIS_AGENDA.find((s) => s === agenda);
+    if (agenda !== undefined && !sinal) problemas.push(`agenda deve ser: ${SINAIS_AGENDA.join(", ")}`);
     if (problemas.length > 0) throw new ValidationError(problemas);
 
     const dados = {
       duracaoSegundos: duracaoSegundos as number | undefined,
       scrollPercent: scrollPercent as number | undefined,
       marcadorDispositivo: deviceIdValido(typeof deviceId === "string" ? deviceId : undefined),
+      ...(sinal && { agenda: sinal }),
     };
     if (temAvulsa) {
       await atualizarVisitaAvulsa(getDb(), avulsaId as string, visitaId as string, dados);

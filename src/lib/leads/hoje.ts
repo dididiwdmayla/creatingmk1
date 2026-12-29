@@ -1,3 +1,5 @@
+import { maiorSinal, type SinalAgenda } from "@/lib/demos/sinalAgenda";
+
 import { calculaScore } from "./score";
 import type { Lead } from "./types";
 
@@ -33,6 +35,13 @@ export function ultimaAberturaNaoInterna(lead: Lead): string | undefined {
     .map((visita) => visita.em)
     .sort()
     .at(-1);
+}
+
+/** O maior sinal entre as visitas de fora: a pessoa mexeu na agenda do site? */
+export function sinalDaAgenda(lead: Pick<Lead, "demoVisitas">): SinalAgenda | undefined {
+  return (lead.demoVisitas ?? [])
+    .filter((v) => !v.interna)
+    .reduce<SinalAgenda | undefined>((maior, v) => maiorSinal(maior, v.agenda), undefined);
 }
 
 const DIA_MS = 24 * 60 * 60 * 1000;

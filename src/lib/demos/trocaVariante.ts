@@ -1,3 +1,4 @@
+import { comTextosDoSite } from "./variantes";
 import { igualJson, montarPatch } from "./patch";
 import { migrarPrecos } from "./precos";
 import type { DemoData, DemoDataPatch, DemoSecao, SkinDefinition } from "./types";
@@ -29,11 +30,19 @@ function comparavel(campo: (typeof CAMPOS_INTEIROS)[number], dados: DemoDataPatc
 
 /**
  * O patch sem o que é TEXTO DE TEMPLATE: todo valor idêntico ao exemplo de
- * alguma variante da mesma skin, no mesmo campo. Identidade (nome, endereço,
+ * alguma variante da mesma skin, no mesmo campo, nas duas versões (a comum e
+ * a de quem agenda pelo site). Identidade (nome, endereço,
  * contato), imagem e vídeo nunca saem, nem são comparados.
  */
 export function semTextoDeTemplate(skin: SkinDefinition, patch: DemoDataPatch): DemoDataPatch {
-  const exemplos = skin.variantes?.map((v) => v.exemplo) ?? [skin.demoDataExemplo];
+  const exemplos = (
+    skin.variantes?.map((v) => ({ id: v.id, exemplo: v.exemplo })) ?? [
+      { id: skin.themeDefault.id, exemplo: skin.demoDataExemplo },
+    ]
+  ).flatMap(({ id, exemplo }) => {
+    const noSite = skin.agenda?.[id];
+    return noSite ? [exemplo, comTextosDoSite(exemplo, noSite)] : [exemplo];
+  });
   const limpo: DemoDataPatch = { ...patch };
 
   for (const campo of CAMPOS_INTEIROS) {
@@ -101,15 +110,43 @@ export function trocarVariante<R>({
     skin,
     montarPatch(montagem.base(registro, skin, de), dados, skin),
   );
-  // Seção que o operador mandou EXIBIR numa variante que a esconde: nas que
-  // já a mostram isso não é diferença e some do patch. Sem levar a escolha
-  // adiante, ir a outra variante e voltar esconderia a seção de novo.
+  return montagem.montar(registro, skin, comExibidas(patch, dados), para);
+}
+
+/**
+ * Os dados do editor quando muda SÓ como o cliente agenda: outra base, o mesmo
+ * patch. Ao contrário da troca de variante, nada do que está no patch sai.
+ */
+export function trocarAgenda<R>({
+  antes,
+  depois,
+  registro,
+  skin,
+  dados,
+  themeId,
+}: {
+  antes: MontagemDemo<R>;
+  depois: MontagemDemo<R>;
+  registro: R;
+  skin: SkinDefinition;
+  dados: DemoData;
+  themeId: string;
+}): DemoData {
+  const patch = montarPatch(antes.base(registro, skin, themeId), dados, skin);
+  return depois.montar(registro, skin, comExibidas(patch, dados), themeId);
+}
+
+/**
+ * Seção que o operador mandou EXIBIR numa variante que a esconde: nas que já a
+ * mostram isso não é diferença e some do patch. Sem levar a escolha adiante, ir
+ * a outra variante e voltar esconderia a seção de novo.
+ */
+function comExibidas(patch: DemoDataPatch, dados: DemoData): DemoDataPatch {
+  const secoes = { ...patch.secoes };
   for (const [id, secao] of Object.entries(dados.secoes)) {
-    if (secao.oculta === false) {
-      patch.secoes = { ...patch.secoes, [id]: { ...patch.secoes?.[id], oculta: false } };
-    }
+    if (secao.oculta === false) secoes[id] = { ...secoes[id], oculta: false };
   }
-  return montagem.montar(registro, skin, patch, para);
+  return Object.keys(secoes).length > 0 ? { ...patch, secoes } : patch;
 }
 
 /** O patch sem as ocultações, que são arranjo e não texto. */

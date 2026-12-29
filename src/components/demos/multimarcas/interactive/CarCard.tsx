@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico } from "@/lib/demos/types";
 import { StatCounter } from "./StatCounter";
@@ -30,6 +31,7 @@ export function CarCard({
   simulavel = false,
   parcela,
   sizes,
+  agenda,
 }: {
   servico: DemoServico;
   index: number;
@@ -40,6 +42,7 @@ export function CarCard({
   ctaInteresse?: string;
   textoGarantia?: string;
   whatsapp?: string;
+  agenda?: AgendaNaSkin;
   idioma?: string;
   moeda?: string;
   /**
@@ -187,6 +190,7 @@ export function CarCard({
               {ctaInteresse && linkInteresse && (
                 <a
                   href={linkInteresse}
+                  {...marcaDoBotao(agenda, linkInteresse, "estoque.cta")}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}

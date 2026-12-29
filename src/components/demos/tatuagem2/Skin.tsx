@@ -6,10 +6,13 @@ import { luminancia } from "@/lib/demos/contraste";
 import { destaqueDeTexto } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Alinhamento, Animacao, Densidade, PigmentoComposicao, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
+import { PIGMENTO_A_VISTA } from "./aVista";
 import { PIGMENTO_ACABAMENTO_CSS } from "./acabamento";
 import {
   atributosDaComposicao,
@@ -185,7 +188,7 @@ function larguraDaFoto(portfolio: PigmentoComposicao["portfolio"], i: number): s
 /** Contraste pedido à tinta contra os planos lisos: sobra para o cartão com 16% de mancha por cima. */
 const TINTA_SOBRE_MANCHA = 6.2;
 
-export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) {
+export function TatuagemPigmentoVivo({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes } = theme;
   const m = microcopiaDemo(idioma);
   // Tons legíveis (tinta) — texto, número, estrela e ícone. Nunca fundo de
@@ -412,7 +415,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
 
           {s.hero?.cta && agendar && (
             <FadeUp animacao={theme.animacao} delay={0.5} className="pv-hero-cta mt-10">
-              <a href={agendar} data-demo-slot="secoes.hero.cta" className="d-cta-pill d-cta-solida">
+              <a href={agendar} {...marcaDoBotao(agenda, agendar, "hero.cta")} data-demo-slot="secoes.hero.cta" className="d-cta-pill d-cta-solida">
                 {s.hero.cta}
               </a>
             </FadeUp>
@@ -864,15 +867,16 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
             corDestaque="currentColor"
             className="pv-agendar-titulo mb-12 font-[family-name:var(--d-display)] text-[clamp(2.5rem,9vw,7.5rem)] leading-[1]"
           />
+          <AgendaAVista agenda={agenda} href={agendar} slot={s.agendar?.cta && "secoes.agendar.cta"} />
           {agendar && (
             <div className="pv-agendar-acoes flex flex-wrap justify-center gap-4">
               {s.agendar?.cta && (
-                <a href={agendar} data-demo-slot="secoes.agendar.cta" className="d-cta-pill d-cta-clara">
+                <a href={agendar} {...marcaDoBotao(agenda, agendar, "agendar.cta")} data-demo-slot="secoes.agendar.cta" className="d-cta-pill d-cta-clara">
                   {s.agendar.cta}
                 </a>
               )}
               {s.agendar?.ctaSecundaria && (
-                <a href={agendar} data-demo-slot="secoes.agendar.ctaSecundaria" className="d-cta-pill d-cta-contorno">
+                <a href={agendar} {...marcaDoBotao(agenda, agendar, "agendar.ctaSecundaria")} data-demo-slot="secoes.agendar.ctaSecundaria" className="d-cta-pill d-cta-contorno">
                   {s.agendar.ctaSecundaria}
                 </a>
               )}
@@ -1064,6 +1068,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
 
       `}</style>
       {theme.composicao && <style>{PIGMENTO_ACABAMENTO_CSS}</style>}
+      {agenda?.vista && <style>{PIGMENTO_A_VISTA}</style>}
 
       <LedEdges
         preset={theme.led}
@@ -1074,7 +1079,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda }: SkinProps) 
 
       <PigmentTracker>
         <IntroExperience nome={data.nome} ativa={theme.intro === true}>
-          <Nav nome={data.nome} links={links} ctaHref={agendar} ctaLabel={s.hero?.cta} />
+          <Nav nome={data.nome} links={links} ctaHref={agendar} ctaLabel={s.hero?.cta} agenda={agenda} />
 
           <div className="relative z-10">
             {visiveis.map((id) => {

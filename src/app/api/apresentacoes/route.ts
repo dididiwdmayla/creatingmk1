@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
+import { MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import { UnauthorizedError, ValidationError } from "@/lib/errors";
 import { getDb } from "@/lib/firebase/admin";
 import { handleRouteError, readJsonBody } from "@/lib/http";
+import { comSite } from "@/lib/simulacao/modulos/site";
 import { abrirApresentacao, apresentacoesDoLead, encerrarApresentacao } from "@/lib/simulacao/servidor/repo";
 import { alvoDoCorpo } from "@/lib/simulacao/servidor/corpo";
 import { configDaDemo, numeroParaApresentar } from "@/lib/simulacao/servidor/sessao";
@@ -16,7 +18,7 @@ import { usuarioDaRequest } from "@/lib/usuarios";
  *
  * POST   { demoId, avulsa, utcOffsetMinutes, nova? } → segredos e validade.
  *        Com uma aberta, devolve a mesma; `nova: true` encerra e recomeça.
- *        `zap` diz se o WhatsApp de verdade está disponível, ou por que não.
+ *        `agendaPor` é o modo em uso (ver ./agenda), e `zap` diz se o WhatsApp de verdade está disponível, ou por que não.
  * DELETE { demoId, avulsa }
  * GET    ?demoId= → o que já foi apresentado a este lead (ficha do lead).
  *
@@ -46,6 +48,7 @@ export async function POST(req: Request) {
       criadoPor: usuario.id,
     });
     const zap = await numeroParaApresentar(db, { demoId, avulsa }, usuario, apresentacao.estado.config);
+    const { agendaPor, modulos } = comSite(apresentacao.estado).config;
     return NextResponse.json({
       segredoCliente: apresentacao.segredoCliente,
       segredoPainel: apresentacao.segredoPainel,
@@ -55,6 +58,8 @@ export async function POST(req: Request) {
       mudou,
       canal: apresentacao.estado.zap ? "zap" : "site",
       zap,
+      agendaPor: agendaPor ?? MODO_AGENDA_PADRAO,
+      modulos,
     });
   } catch (error) {
     return handleRouteError(error);

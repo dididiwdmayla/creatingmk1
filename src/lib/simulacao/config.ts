@@ -1,3 +1,4 @@
+import { MODO_AGENDA_PADRAO, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { DemoData } from "@/lib/demos/types";
 import type { FaixaHorario } from "@/lib/places/client";
 
@@ -70,6 +71,8 @@ export interface FonteSimulacao {
   idioma: string;
   moeda: string;
   simulacao?: SimulacaoDemo;
+  /** A escolha da demo; ausente, a apresentação usa os dois. */
+  agendaPor?: ModoAgenda;
   /** Faixas reais do lead; ausente ou vazio cai no digitado, depois no nicho. */
   faixasReais?: readonly FaixaHorario[];
   offsetMin: number;
@@ -101,6 +104,33 @@ function modulosPossiveis(pedidos: readonly ModuloId[], { proibidos }: PadraoNic
       (m !== "orcamento" || tem("agendamento")) &&
       (m !== "tempo" || (tem("agendamento") && tem("conversa"))),
   );
+}
+
+function escolhidos(simulacao: Pick<SimulacaoDemo, "modulos">, padrao: PadraoNicho, temPreco: boolean): ModuloId[] {
+  const possiveis = modulosPossiveis(simulacao.modulos?.length ? simulacao.modulos : padrao.modulos, padrao, temPreco);
+  return possiveis.length > 0 ? possiveis : ["agendamento"];
+}
+
+/** Os módulos que a sessão desta demo teria, sem montar a sessão. */
+export function modulosDaSessao({
+  nicho,
+  data,
+  semPreco,
+  simulacao = {},
+  idioma,
+  moeda,
+}: Pick<FonteSimulacao, "nicho" | "data" | "semPreco" | "idioma" | "moeda"> & {
+  simulacao?: Pick<SimulacaoDemo, "modulos">;
+}): ModuloId[] {
+  const padrao = padraoDoNicho(nicho);
+  const itens = itensComOrigem(data, {
+    idioma,
+    moeda,
+    generico: "",
+    semPreco: semPreco || padrao.semPreco,
+    cardapio: padrao.cardapio,
+  });
+  return escolhidos(simulacao, padrao, itens.some((i) => i.valorCent));
 }
 
 /** Pix é do Brasil: vale quando a demo cobra em real. */
@@ -158,12 +188,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
     cardapio: padrao.cardapio,
   });
   const itens = semOrigem(doSite);
-  const possiveis = modulosPossiveis(
-    simulacao.modulos?.length ? simulacao.modulos : padrao.modulos,
-    padrao,
-    itens.some((i) => i.valorCent),
-  );
-  const modulos: ModuloId[] = [...(possiveis.length > 0 ? possiveis : (["agendamento"] as const)), "site"];
+  const modulos: ModuloId[] = [...escolhidos(simulacao, padrao, itens.some((i) => i.valorCent)), "site"];
   const cidade = textoSeguro((data.cidade ?? "").split(/\s+-\s+|,/)[0], 40);
   const endereco = textoSeguro(data.endereco ?? "", 160);
   // O horário escrito na página vence o suposto; o do Google já é o real.
@@ -173,6 +198,7 @@ export function montarConfigSessao(fonte: FonteSimulacao): ConfigSessao {
       : (data.horarios ?? "").split("\n").map((l) => textoSeguro(l, 80)).filter(Boolean).slice(0, 8);
   return {
     modulos,
+    agendaPor: fonte.agendaPor ?? MODO_AGENDA_PADRAO,
     ...(modulos.includes("conversa") && {
       conversa: {
         negocio: textoSeguro(negocio, 60),

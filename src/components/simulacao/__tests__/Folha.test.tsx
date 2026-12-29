@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { SKINS } from "@/lib/demos/registry";
 import { AGORA, evento, sessao } from "@/lib/simulacao/__tests__/apoio";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";

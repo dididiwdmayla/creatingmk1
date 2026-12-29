@@ -1,6 +1,6 @@
 "use client";
 
-import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { diaDe, diasAbertos, horariosLivres, minutoLocal } from "@/lib/simulacao/agenda";
 import { fichaDoDia, formatarDia, formatarHora } from "@/lib/simulacao/formato";
 import type { Agendamento, ConfigAgendamento } from "@/lib/simulacao/modulos/agendamento";
@@ -46,27 +46,7 @@ export function SeletorHorario({
 
   return (
     <>
-      <section className="apx-secao" role="group" aria-label={textos.dia}>
-        <h3 className="apx-rotulo">{textos.dia}</h3>
-        <div className="apx-trilho">
-          {dias.map((d) => {
-            const { nome, numero } = fichaDoDia(d, hoje, idioma, textos);
-            return (
-              <button
-                key={d}
-                type="button"
-                className="apx-dia"
-                aria-pressed={d === ativo}
-                aria-label={formatarDia(d, hoje, idioma, textos)}
-                onClick={() => aoEscolherDia(d)}
-              >
-                <span>{nome}</span>
-                <b>{numero}</b>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <EscolherDia dias={dias} ativo={ativo} hoje={hoje} aoEscolher={aoEscolherDia} textos={textos} idioma={idioma} />
       <section className="apx-secao" role="group" aria-label={textos.hora}>
         <h3 className="apx-rotulo">{textos.hora}</h3>
         {livres.length === 0 ? (
@@ -94,4 +74,45 @@ export function SeletorHorario({
 /** O dia mostrado: o escolhido enquanto ele estiver aberto, senão o primeiro. */
 export function diaAtivo(dias: readonly number[], escolhido: number | null): number | undefined {
   return escolhido !== null && dias.includes(escolhido) ? escolhido : dias[0];
+}
+
+/** A fila de dias, igual onde se escolhe hora e onde só se escolhe o período. */
+export function EscolherDia({
+  dias,
+  ativo,
+  hoje,
+  aoEscolher,
+  textos,
+  idioma,
+}: {
+  dias: readonly number[];
+  ativo: number | undefined;
+  hoje: number;
+  aoEscolher(dia: number): void;
+  textos: MicrocopiaSimulacao;
+  idioma: string;
+}) {
+  return (
+    <section className="apx-secao" role="group" aria-label={textos.dia}>
+      <h3 className="apx-rotulo">{textos.dia}</h3>
+      <div className="apx-trilho">
+        {dias.map((d) => {
+          const { nome, numero } = fichaDoDia(d, hoje, idioma, textos);
+          return (
+            <button
+              key={d}
+              type="button"
+              className="apx-dia"
+              aria-pressed={d === ativo}
+              aria-label={formatarDia(d, hoje, idioma, textos)}
+              onClick={() => aoEscolher(d)}
+            >
+              <span>{nome}</span>
+              <b>{numero}</b>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
 }

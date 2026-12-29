@@ -2,7 +2,8 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { atalhoPedido } from "@/lib/simulacao/atendente/atalhos";
+import { MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
+import { foraDaVista } from "@/lib/simulacao/aVista";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
@@ -12,6 +13,7 @@ import {
   type CanalSimulacao,
 } from "@/lib/simulacao/sincronia";
 import type { ModuloId } from "@/lib/simulacao/tipos";
+import { moduloDoToque } from "@/lib/simulacao/toque";
 import { linkDaApresentacao } from "@/lib/simulacao/zap";
 
 import { Janela, useAgoraDaSessao, useCanal, type Abertura, type Ambientacao, type Recado } from "./comum";
@@ -23,6 +25,7 @@ import { useContarUsoLocal } from "./resumo/usoLocal";
 import { SiteNaPagina } from "./site/NaPagina";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
+import { VistaEmDia } from "./VistaEmDia";
 
 /** Tempo para a pessoa ler "Agendado" antes de a notificação descer. */
 const NOTIFICA_APOS_MS = 1_100;
@@ -69,6 +72,7 @@ function SoMostra({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={canal} />
+      {dados.aVista && <VistaDaSessao canal={canal} minutos={dados.aVista} />}
       <SiteNaPagina canal={canal} dados={dados} />
     </>
   );
@@ -116,14 +120,14 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   const aoTocarNoSite = useEffectEvent((toque: ToqueNoSite) => {
     if (pilha.length > 0) return;
     const { zap, config } = cliente.ler().estado;
-    // O carrinho da skin já é um pedido montado: no aplicativo, ele se perderia.
-    const carrinho = toque.formulario && config.pedido;
-    if (zap && config.conversa && !carrinho) {
+    // O estado de agora: o dono pode ter trocado o modo no painel.
+    const modulo = moduloDoToque(toque, config.modulos, config.agendaPor ?? MODO_AGENDA_PADRAO);
+    if (zap && config.conversa && modulo === "conversa") {
       abrirAplicativo(linkDaApresentacao(zap, toque.pronta ?? "", config.conversa.idioma));
       void cliente.enviar("conversa", "zapAberto", {});
       return;
     }
-    abrir(moduloDoToque(toque, dados.estado.config.modulos), { toque });
+    abrir(modulo, { toque });
   });
 
   // Os toques do site chegam pelo script inline — inclusive o que veio antes
@@ -184,6 +188,7 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={cliente} />
+      {dados.aVista && <VistaDaSessao canal={cliente} minutos={dados.aVista} />}
       <SiteNaPagina canal={cliente} dados={dados} coberta={painelAberto || pilha.length > 0} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
@@ -245,23 +250,19 @@ function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
   return <FaixaDoSite avisos={avisosDoSite(estado, useAgoraDaSessao(canal))} />;
 }
 
+/** Marcou aqui ou na conversa, no outro celular ou neste: o horário some da página. */
+function VistaDaSessao({ canal, minutos }: { canal: CanalSimulacao; minutos: readonly number[] }) {
+  const { config, modulos } = useCanal(canal).estado;
+  const agora = useAgoraDaSessao(canal);
+  if (!config.agendamento) return null;
+  return <VistaEmDia fora={foraDaVista(minutos, config.agendamento, modulos.agendamento?.lista ?? [], agora)} />;
+}
+
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */
 function abrirAplicativo(url: string): void {
   const aba = (window.__radarAbrir ?? window.open)(url, "_blank");
   if (aba) aba.opener = null;
   else window.location.assign(url);
-}
-
-/** O que resolve o pedido de quem preenche um formulário, em ordem. */
-const DE_FORMULARIO: readonly ModuloId[] = ["pedido", "triagem", "orcamento", "agendamento"];
-
-/**
- * O módulo que um toque abre: o que o botão pede com todas as letras
- * ("Pedir orçamento"), o que resolve um formulário, ou o principal do ramo.
- */
-function moduloDoToque({ formulario, mensagem }: ToqueNoSite, modulos: readonly ModuloId[]): ModuloId {
-  const doFormulario = formulario && DE_FORMULARIO.find((m) => modulos.includes(m));
-  return doFormulario || atalhoPedido(mensagem, modulos) || (modulos.find((m) => TELAS[m].Folha && m !== "pagamento") ?? modulos[0]);
 }
 
 /**

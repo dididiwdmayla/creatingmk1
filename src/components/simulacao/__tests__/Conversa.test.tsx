@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { SKINS } from "@/lib/demos/registry";
 import { AGORA, sessaoCompleta } from "@/lib/simulacao/__tests__/apoio";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
@@ -94,7 +94,7 @@ async function escrever(valor: string) {
   await act(async () => void el.dispatchEvent(new Event("input", { bubbles: true })));
 }
 const abrir = (pronta = "Olá! Quero agendar") =>
-  act(async () => ligar!({ mensagem: pronta, entorno: "", pronta }));
+  act(async () => ligar!({ mensagem: pronta, entorno: "", pronta, botao: "zap" }));
 const irAoPainel = async (toque: string) => {
   await passar(1_200);
   await tocar(textos.notificacaoToque);

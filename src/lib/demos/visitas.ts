@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { maiorSinal, type SinalAgenda } from "./sinalAgenda";
 import { canalDoEnvio, envioVigente, gerarEnvioToken } from "./envio";
 import type { EnvioDemo, LeadDemo } from "./types";
 
@@ -27,6 +28,8 @@ export interface VisitaDemo {
   /** 0–100, maior profundidade de scroll atingida na visita. */
   scrollPercent?: number;
   geo?: { pais?: string; regiao?: string; cidade?: string };
+  /** Abriu a agenda do site, ou chegou a confirmar. Nunca o que escolheu. */
+  agenda?: SinalAgenda;
 }
 
 export interface EntradaVisita {
@@ -88,6 +91,7 @@ export interface CompletarVisita {
   scrollPercent?: number;
   /** Marcador de dispositivo válido — promove a visita a interna, nunca o contrário. */
   marcadorDispositivo?: boolean;
+  agenda?: SinalAgenda;
 }
 
 /**
@@ -108,6 +112,7 @@ export function completarVisita<T extends VisitaDemo>(
     ...atualizadas[idx],
     ...(dados.duracaoSegundos !== undefined && { duracaoSegundos: dados.duracaoSegundos }),
     ...(dados.scrollPercent !== undefined && { scrollPercent: dados.scrollPercent }),
+    ...(dados.agenda && { agenda: maiorSinal(visitas[idx].agenda, dados.agenda) }),
     // Só PARA CIMA: um beacon sem marcador nunca derruba uma visita que o
     // carregamento já classificou como interna.
     ...(dados.marcadorDispositivo && { interna: true }),

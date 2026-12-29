@@ -1,5 +1,7 @@
 "use client";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
+
 /**
  * Nav fixa com fundo translúcido desde o início (ao contrário das outras
  * skins, o material bruto NÃO espera o usuário rolar — o blur/fundo já
@@ -12,12 +14,14 @@ export function Nav({
   links,
   ctaHref,
   ctaLabel,
+  agenda,
 }: {
   nome: string;
   links: { href: string; label: string }[];
   /** Ausente (sem canal de agendamento) ou sem rótulo: o CTA não renderiza. */
   ctaHref?: string;
   ctaLabel?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const mostraCta = Boolean(ctaHref && ctaLabel);
   return (
@@ -42,7 +46,7 @@ export function Nav({
             </a>
           ))}
           {mostraCta && (
-            <a href={ctaHref} className="d-nav-cta inline-flex">
+            <a href={ctaHref} {...marcaDoBotao(agenda, ctaHref, "hero.cta")} className="d-nav-cta inline-flex">
               <span className="d-nav-cta-grad" aria-hidden="true" />
               <span className="relative">{ctaLabel}</span>
             </a>
@@ -50,7 +54,7 @@ export function Nav({
         </nav>
 
         {mostraCta && (
-          <a href={ctaHref} className="d-nav-cta inline-flex text-sm md:hidden">
+          <a href={ctaHref} {...marcaDoBotao(agenda, ctaHref, "hero.cta")} className="d-nav-cta inline-flex text-sm md:hidden">
             <span className="d-nav-cta-grad" aria-hidden="true" />
             <span className="relative">{ctaLabel}</span>
           </a>

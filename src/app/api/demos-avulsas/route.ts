@@ -10,6 +10,7 @@ import {
 } from "@/lib/demos/avulsas/repo";
 import { patchIdentidadeAvulsa } from "@/lib/demos/avulsas/identidade";
 import { configDoCorpo, validarIdentidadeAvulsa } from "@/lib/demos/avulsas/validate";
+import { agendaAoSalvar } from "@/lib/demos/agendaPor";
 import { composicaoAoSalvar } from "@/lib/demos/composicaoServidor";
 import { getSkin } from "@/lib/demos/registry";
 import { validateLeadDemoInput } from "@/lib/demos/validate";
@@ -59,18 +60,19 @@ export async function POST(req: Request) {
     const config = validateLeadDemoInput(configDoCorpo(body));
     // O id nasce aqui porque é a semente da composição.
     const id = randomUUID();
+    const casa = await loadConfig(db);
     const composicao = await composicaoAoSalvar(db, {
       id,
       skin: getSkin(config.skinId)!,
       // A identidade digitada pesa no arranjo (o tamanho do nome, por exemplo).
       entrada: { ...config, dados: { ...config.dados, ...patchIdentidadeAvulsa(identidade) } },
-      config: (await loadConfig(db)).composicao,
+      config: casa.composicao,
     });
 
     const avulsa = await criarDemoAvulsa(
       db,
       identidade,
-      { ...config, composicao },
+      { ...config, composicao, agendaPor: agendaAoSalvar(config, false, casa.agendaPor) },
       undefined,
       usuario.id,
       () => id,

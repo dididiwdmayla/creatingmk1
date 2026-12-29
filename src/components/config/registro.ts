@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { PAINEL_AUTOMACAO, AutomacaoSection } from "./paineis/Automacao";
 import { PAINEL_BUSCA, PainelBusca } from "./paineis/Busca";
+import { PAINEL_COMO_AGENDA, PainelComoAgenda } from "./paineis/ComoAgenda";
 import { PAINEL_COMPOSICAO, PainelComposicao } from "./paineis/Composicao";
 import { PAINEL_CONTEXTO_COMERCIAL, ContextoComercialSection } from "./paineis/ContextoComercial";
 import { PAINEL_COTAS, CotasUsuariosSection } from "./paineis/CotasUsuarios";
@@ -75,6 +76,7 @@ export const PAINEIS_CONFIG: PainelConfig[] = [
   { id: PAINEL_MENSAGEM, posicao: "formulario", Componente: PainelMensagemPadrao },
   { id: PAINEL_OPERACAO, posicao: "formulario", Componente: PainelOperacaoDiaria },
   { id: PAINEL_COMPOSICAO, posicao: "formulario", Componente: PainelComposicao },
+  { id: PAINEL_COMO_AGENDA, posicao: "formulario", Componente: PainelComoAgenda },
   { id: PAINEL_TETOS, posicao: "formulario", Componente: PainelTetosSku },
   { id: PAINEL_PRECOS, posicao: "formulario", Componente: PainelPrecosCambio },
   { id: PAINEL_PRECIFICACAO, posicao: "formulario", Componente: PainelPrecificacao },

@@ -1,3 +1,15 @@
+import { BARBEARIA_AGENDA } from "@/components/demos/barbearia/agenda";
+import { BARBEARIA2_AGENDA } from "@/components/demos/barbearia2/agenda";
+import { BARBEARIA3_AGENDA } from "@/components/demos/barbearia3/agenda";
+import { TATUAGEM_AGENDA } from "@/components/demos/tatuagem/agenda";
+import { TATUAGEM2_AGENDA } from "@/components/demos/tatuagem2/agenda";
+import { LANCHERIA_AGENDA } from "@/components/demos/lancheria/agenda";
+import { IMOBILIARIA_AGENDA } from "@/components/demos/imobiliaria/agenda";
+import { MULTIMARCAS_AGENDA } from "@/components/demos/multimarcas/agenda";
+import { PETSHOP_AGENDA } from "@/components/demos/petshop/agenda";
+import { ADVOCACIA_AGENDA } from "@/components/demos/advocacia/agenda";
+import { ESTETICA_AGENDA } from "@/components/demos/estetica/agenda";
+import { AUTOMOTIVA_AGENDA } from "@/components/demos/automotiva/agenda";
 import { idThemeAtual } from "./variantes";
 import { ADVOCACIA_REGRAS_TEXTO } from "@/components/demos/advocacia/regras";
 import { fontesAdvocacia } from "@/components/demos/advocacia/fontes";
@@ -141,6 +153,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: BARBEARIA_VARIANTES[0].theme,
     themePresets: BARBEARIA_VARIANTES.map(v => v.theme),
     demoDataExemplo: BARBEARIA_VARIANTES[0].exemplo,
+    agenda: BARBEARIA_AGENDA,
+    agendaAVista: true,
     secoes: BARBEARIA_SECOES,
     heroEscalaLimites: { min: 0.8, max: 1.2 },
     thumbnail: "/demos/barbearia/thumb.svg",
@@ -164,6 +178,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: BARBEARIA2_VARIANTES[0].theme,
     themePresets: BARBEARIA2_VARIANTES.map((v) => v.theme),
     demoDataExemplo: BARBEARIA2_VARIANTES[0].exemplo,
+    agenda: BARBEARIA2_AGENDA,
+    agendaAVista: true,
     composicao: BARBEARIA2_FORMATOS,
     secoes: BARBEARIA2_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
@@ -183,6 +199,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: BARBEARIA3_VARIANTES[0].theme,
     themePresets: BARBEARIA3_VARIANTES.map((v) => v.theme),
     demoDataExemplo: BARBEARIA3_VARIANTES[0].exemplo,
+    agenda: BARBEARIA3_AGENDA,
+    agendaAVista: true,
     secoes: BARBEARIA3_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.2 },
     thumbnail: "/demos/barbearia3/thumb.svg",
@@ -204,6 +222,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: TATUAGEM_VARIANTES[0].theme,
     themePresets: TATUAGEM_VARIANTES.map((v) => v.theme),
     demoDataExemplo: TATUAGEM_VARIANTES[0].exemplo,
+    agenda: TATUAGEM_AGENDA,
+    agendaAVista: true,
     secoes: TATUAGEM_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.7 },
     thumbnail: "/demos/tatuagem/thumb.svg",
@@ -227,6 +247,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: TATUAGEM2_VARIANTES[0].theme,
     themePresets: TATUAGEM2_VARIANTES.map((v) => v.theme),
     demoDataExemplo: TATUAGEM2_VARIANTES[0].exemplo,
+    agenda: TATUAGEM2_AGENDA,
+    agendaAVista: true,
     secoes: TATUAGEM2_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/tatuagem2/thumb.svg",
@@ -260,6 +282,7 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: LANCHERIA_VARIANTES[0].theme,
     themePresets: LANCHERIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: LANCHERIA_VARIANTES[0].exemplo,
+    agenda: LANCHERIA_AGENDA,
     secoes: LANCHERIA_SECOES,
     heroEscalaLimites: { min: 0.7, max: 1.25 },
     thumbnail: "/demos/lancheria/thumb.svg",
@@ -284,6 +307,7 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: IMOBILIARIA_VARIANTES[0].theme,
     themePresets: IMOBILIARIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: IMOBILIARIA_VARIANTES[0].exemplo,
+    agenda: IMOBILIARIA_AGENDA,
     // CRECI.
     camposIdentidade: ["registroProfissional"],
     secoes: IMOBILIARIA_SECOES,
@@ -310,6 +334,7 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: MULTIMARCAS_VARIANTES[0].theme,
     themePresets: MULTIMARCAS_VARIANTES.map((v) => v.theme),
     demoDataExemplo: MULTIMARCAS_VARIANTES[0].exemplo,
+    agenda: MULTIMARCAS_AGENDA,
     secoes: MULTIMARCAS_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/multimarcas/thumb.svg",
@@ -331,6 +356,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: PETSHOP_VARIANTES[0].theme,
     themePresets: PETSHOP_VARIANTES.map((v) => v.theme),
     demoDataExemplo: PETSHOP_VARIANTES[0].exemplo,
+    agenda: PETSHOP_AGENDA,
+    agendaAVista: true,
     secoes: PETSHOP_SECOES,
     heroEscalaLimites: { min: 0.75, max: 1.25 },
     thumbnail: "/demos/petshop/thumb.svg",
@@ -351,6 +378,7 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: ADVOCACIA_VARIANTES[0].theme,
     themePresets: ADVOCACIA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: ADVOCACIA_VARIANTES[0].exemplo,
+    agenda: ADVOCACIA_AGENDA,
     camposIdentidade: ["registroProfissional"],
     composicao: ADVOCACIA_FORMATOS,
     comporTema: comporAdvocacia,
@@ -376,6 +404,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: ESTETICA_VARIANTES[0].theme,
     themePresets: ESTETICA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: ESTETICA_VARIANTES[0].exemplo,
+    agenda: ESTETICA_AGENDA,
+    agendaAVista: true,
     camposIdentidade: ["registroProfissional"],
     regrasTexto: ESTETICA_REGRAS_TEXTO,
     secoes: ESTETICA_SECOES,
@@ -395,6 +425,8 @@ export const SKINS: SkinDefinition[] = [
     themeDefault: AUTOMOTIVA_VARIANTES[0].theme,
     themePresets: AUTOMOTIVA_VARIANTES.map((v) => v.theme),
     demoDataExemplo: AUTOMOTIVA_VARIANTES[0].exemplo,
+    agenda: AUTOMOTIVA_AGENDA,
+    agendaAVista: true,
     composicao: AUTOMOTIVA_FORMATOS,
     comporTema: comporAutomotiva,
     secoes: AUTOMOTIVA_SECOES,

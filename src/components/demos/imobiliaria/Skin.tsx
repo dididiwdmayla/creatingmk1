@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
+import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
@@ -70,7 +71,19 @@ function telefoneHref(telefone: string | undefined): string | undefined {
   return limpo ? `tel:${limpo}` : undefined;
 }
 
-function Botao({ href, slot, linha, children }: { href?: string; slot: string; linha?: boolean; children?: ReactNode }) {
+function Botao({
+  href,
+  slot,
+  linha,
+  agenda,
+  children,
+}: {
+  href?: string;
+  slot: string;
+  linha?: boolean;
+  agenda?: SkinProps["agenda"];
+  children?: ReactNode;
+}) {
   if (!href || !children) return null;
   return (
     <a
@@ -78,6 +91,7 @@ function Botao({ href, slot, linha, children }: { href?: string; slot: string; l
       data-demo-slot={slot}
       className={linha ? "im-link" : "im-botao"}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
+      {...marcaDoBotao(agenda, href, slot)}
     >
       {children}
     </a>
@@ -122,7 +136,7 @@ function Quadro({
   );
 }
 
-export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
+export function ImobiliariaCurada({ data, theme, idioma, moeda, agenda }: SkinProps) {
   const { paleta, fontes, heroTitulo } = theme;
   const m = microcopiaDemo(idioma);
   const t = textosImobiliaria(idioma);
@@ -318,7 +332,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
     );
     const extras = imovel.extras.length > 0 && <p className="im-extras">{imovel.extras.join(" · ")}</p>;
     const botao = (
-      <Botao href={falar(mensagemDo(imovel))} slot="secoes.imoveis.ctaSecundaria">
+      <Botao agenda={agenda} href={falar(mensagemDo(imovel))} slot="secoes.imoveis.ctaSecundaria">
         {s.imoveis?.ctaSecundaria}
       </Botao>
     );
@@ -399,12 +413,12 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
   const acoesDaAbertura = (
     <div className="im-acoes">
       {visiveis.includes("imoveis") && imoveis.length > 0 && (
-        <Botao href="#imoveis" slot="secoes.hero.cta">
+        <Botao agenda={agenda} href="#imoveis" slot="secoes.hero.cta">
           {s.hero?.cta}
         </Botao>
       )}
       {visiveis.includes("anunciar") && (
-        <Botao href="#anunciar" slot="secoes.hero.ctaSecundaria" linha>
+        <Botao agenda={agenda} href="#anunciar" slot="secoes.hero.ctaSecundaria" linha>
           {s.hero?.ctaSecundaria}
         </Botao>
       )}
@@ -469,9 +483,10 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
     );
   };
 
-  const fimDaLista = (
+  // "Não achei, me avisa" é conversa: em "Pelo site" a caixa inteira sai, e não só o link.
+  const fimDaLista = agenda?.modo !== "site" && (
     <div className="im-fim">
-      <Botao href={falar(t.procurar(nome))} slot="secoes.imoveis.cta" linha>
+      <Botao agenda={agenda} href={falar(t.procurar(nome))} slot="secoes.imoveis.cta" linha>
         {s.imoveis?.cta}
       </Botao>
     </div>
@@ -602,6 +617,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                         className="im-toque"
                         data-demo-slot={`secoes.bairros.itens.${i}.titulo`}
                         {...(!soTelefone && { target: "_blank", rel: "noopener noreferrer" })}
+                        {...marcaDoBotao(agenda, falar(""), "bairros")}
                       >
                         {it.titulo}
                       </a>
@@ -643,7 +659,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
             <div className="im-anunciar-texto">
               {titulo("anunciar")}
               {lide("anunciar")}
-              <Botao href={falar(t.anunciar(nome))} slot="secoes.anunciar.cta">
+              <Botao agenda={agenda} href={falar(t.anunciar(nome))} slot="secoes.anunciar.cta">
                 {s.anunciar.cta}
               </Botao>
             </div>
@@ -684,7 +700,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
             <div className="im-cabeca">
               {titulo("contato")}
               {lide("contato")}
-              <Botao href={falar(t.procurar(nome))} slot="secoes.contato.cta">
+              <Botao agenda={agenda} href={falar(t.procurar(nome))} slot="secoes.contato.cta">
                 {s.contato.cta}
               </Botao>
             </div>
@@ -696,7 +712,7 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda }: SkinProps) {
                 parte.length > 0 && (
                   <dl key={lado} className="im-dados" data-lado={desenho === "lados" ? "ab"[lado] : undefined}>
                     {parte.map((d) => (
-                      <div key={d.slot} data-im-dado={d.slot}>
+                      <div key={d.slot} data-im-dado={d.slot} {...(d.slot === "whatsapp" && marcaDoBotao(agenda, d.href, "zap"))}>
                         <dt>{d.rotulo}</dt>
                         <dd>
                           {d.href ? (

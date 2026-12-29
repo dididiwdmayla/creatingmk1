@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import type { Theme } from "@/lib/demos/types";
 
@@ -55,12 +56,16 @@ export function BotaoWhatsapp({
   theme,
   whatsapp,
   idioma,
+  agenda,
 }: {
   skinId: string;
   theme: Pick<Theme, "botaoWhatsapp">;
   whatsapp?: string;
   idioma?: string;
+  /** Em "Pelo site" ele não existe. */
+  agenda?: AgendaNaSkin;
 }) {
+  if (agenda?.modo === "site") return null;
   if (!mostraBotaoWhatsapp(skinId, theme, whatsapp)) return null;
   const m = microcopiaDemo(idioma);
   const digitos = (whatsapp ?? "").replace(/\D/g, "");
@@ -75,6 +80,7 @@ export function BotaoWhatsapp({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={m.conversarNoWhatsapp}
+        {...marcaDoBotao(agenda, "https://wa.me/", "zap")}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
           <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 11h.01M12 11h.01M16 11h.01" />

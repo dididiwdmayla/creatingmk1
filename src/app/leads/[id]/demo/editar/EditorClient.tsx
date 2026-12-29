@@ -13,6 +13,9 @@ import type { ConteudoTraduzivel } from "@/lib/ai/traducaoDemo";
 import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
 import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
+import { EscolhaAgenda } from "@/components/demos/EscolhaAgenda";
+import { avisoDeWhatsapp, faltaParaAgendar } from "@/lib/demos/agendaNaPagina";
+import { MODO_AGENDA_PADRAO, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao } from "@/lib/demos/composicao";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
 import { demoUrlComToken } from "@/lib/demos/envio";
@@ -36,6 +39,7 @@ import { migrarTemaPatch } from "@/lib/demos/tema";
 import { aplicarTraducaoDemo } from "@/lib/demos/traducaoTexto";
 import {
   temTextoDeOutraVariante,
+  trocarAgenda,
   trocarVariante,
   type MontagemDemo,
 } from "@/lib/demos/trocaVariante";
@@ -44,6 +48,7 @@ import { formatBRL } from "@/lib/format";
 import { IDIOMA_PADRAO, idiomaLabelRegional } from "@/lib/idioma";
 import { MOEDA_PADRAO } from "@/lib/moeda";
 import { limparSimulacao } from "@/lib/simulacao/config";
+import { modulosDaDemo } from "@/lib/simulacao/nichos";
 import type { SimulacaoDemo } from "@/lib/simulacao/tipos";
 import { CompararTres } from "./CompararTres";
 import { clienteDaDemo, type ClienteDemo, type RegistroDemo, type TipoDemo } from "./cliente";
@@ -95,7 +100,12 @@ const NIVEL_INFO: Record<NivelIA, { rotulo: string; descricao: string }> = {
 };
 
 /** Estado inicial do editor a partir do registro (ou ao trocar de skin). */
-async function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinPedida?: string) {
+async function estadoInicial(
+  cliente: ClienteDemo,
+  registro: RegistroDemo,
+  agendaPor: ModoAgenda | undefined,
+  skinPedida?: string,
+) {
   const skin = getSkin(skinPedida ?? registro.demo?.skinId) ?? DEFAULT_SKIN;
   const daSkin = registro.demo?.skinId === skin.id;
   const themeSalvo = daSkin ? registro.demo?.themeId : undefined;
@@ -112,8 +122,8 @@ async function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinP
         themeId,
         registro.id,
         contexto,
-        cliente.montar(registro, skin, patch, themeId),
-        cliente.base(registro, skin, themeId),
+        cliente.montar(registro, skin, patch, themeId, undefined, agendaPor),
+        cliente.base(registro, skin, themeId, undefined, agendaPor),
       );
   return {
     contexto,
@@ -124,7 +134,7 @@ async function estadoInicial(cliente: ClienteDemo, registro: RegistroDemo, skinP
     // abre já apontando pro substituto (ver EFEITOS_MIGRADOS), então o
     // seletor mostra a escolha certa e o próximo Salvar grava o id novo.
     tema: migrarTemaPatch((daSkin ? registro.demo?.tema : undefined) ?? {}),
-    dados: cliente.montar(registro, skin, patch, themeId, composicao),
+    dados: cliente.montar(registro, skin, patch, themeId, composicao, agendaPor),
     idioma: skin.localeFixo?.idioma ?? registro.demo?.idioma ?? registro.idiomaPadrao,
   };
 }
@@ -154,6 +164,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   // Fora de `estadoInicial`: a simulação é do negócio, não da skin, e
   // trocar de skin não a desfaz.
   const [simulacao, setSimulacao] = useState<SimulacaoDemo>({});
+  // Também do comércio, não da skin. `undefined` = demo de antes desta escolha,
+  // que segue como está até alguém escolher.
+  const [agendaPor, setAgendaPor] = useState<ModoAgenda | undefined>();
   const [sujo, setSujo] = useState(false);
   // A demo SALVA chegou com textos de outra variante (ver
   // `temTextoDeOutraVariante`). Só o que veio do banco conta: o aviso nunca
@@ -248,15 +261,23 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         // vale pra demo NOVA; uma já salva mantém o skin dela (a troca
         // continua disponível na aba Tema).
         const skinDaUrl = !carregado.demo ? searchParams.get("skin") : null;
-        const inicial = await estadoInicial(cliente, carregado, skinDaUrl ?? undefined);
+        // Demo que nasce aqui já nasce com o padrão da casa, à vista.
+        const modo = carregado.demo
+          ? carregado.demo.agendaPor
+          : await api
+              .getConfig()
+              .then(({ config }) => config.agendaPor)
+              .catch(() => MODO_AGENDA_PADRAO);
+        const inicial = await estadoInicial(cliente, carregado, modo, skinDaUrl ?? undefined);
         if (ignore) return;
         setRegistro(carregado);
+        setAgendaPor(modo);
         abrir(inicial);
         setSimulacao(carregado.demo?.simulacao ?? {});
         setAbriuMisturada(
           Boolean(carregado.demo) &&
             temTextoDeOutraVariante({
-              montagem: montagemCom(() => inicial.composicao),
+              montagem: montagemCom(() => inicial.composicao, modo),
               registro: carregado,
               skin: getSkin(inicial.skinId) ?? DEFAULT_SKIN,
               dados: inicial.dados,
@@ -315,8 +336,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   /** A base do diff com uma dada composição: a ordem das seções vem dela. */
   function baseDe(escolha: Escolha): DemoData {
     return registro
-      ? cliente.base(registro, skin, themeId, escolha)
-      : exemploDaSkin(skin, themeId, escolha);
+      ? cliente.base(registro, skin, themeId, escolha, agendaPor)
+      : exemploDaSkin(skin, themeId, escolha, agendaPor);
   }
   const comp = useComposicao({
     demoId: id,
@@ -340,9 +361,9 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     // variante nova entraria no patch como se fosse edição do operador.
     () =>
       registro
-        ? cliente.base(registro, skin, themeId, escolha)
-        : exemploDaSkin(skin, themeId, escolha),
-    [cliente, skin, registro, themeId, escolha],
+        ? cliente.base(registro, skin, themeId, escolha, agendaPor)
+        : exemploDaSkin(skin, themeId, escolha, agendaPor),
+    [cliente, skin, registro, themeId, escolha, agendaPor],
   );
   // Some assim que os textos deixam de estar misturados, por qualquer caminho
   // (o botão do aviso, trocar de variante, reescrever tudo).
@@ -353,15 +374,15 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       dados !== null &&
       temTextoDeOutraVariante({
         montagem: {
-          base: (r, s, t) => cliente.base(r, s, t, escolha),
-          montar: (r, s, p, t) => cliente.montar(r, s, p, t, escolha),
+          base: (r, s, t) => cliente.base(r, s, t, escolha, agendaPor),
+          montar: (r, s, p, t) => cliente.montar(r, s, p, t, escolha, agendaPor),
         },
         registro,
         skin,
         dados,
         themeId,
       }),
-    [abriuMisturada, cliente, registro, skin, dados, themeId, escolha],
+    [abriuMisturada, cliente, registro, skin, dados, themeId, escolha, agendaPor],
   );
   // Moeda deriva do país (do endereço do lead ou do que foi digitado na
   // avulsa), como o idioma — mas sem sobrescrita manual: ao contrário do
@@ -384,6 +405,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     [marcarEdicao],
   );
 
+  const horarios = registro?.horarios;
   const enviarPreview = useCallback(() => {
     if (!dados) return;
     iframeRef.current?.contentWindow?.postMessage(
@@ -396,12 +418,15 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         idioma,
         moeda,
         fontesExtras,
+        agendaPor,
+        simulacao,
+        horarios,
         modo: sorteando ? "sorteio" : "edicao",
         secaoMarcada: sorteando && secaoSorteio?.tocada ? secaoSorteio.id : undefined,
       },
       window.location.origin,
     );
-  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, sorteando, secaoSorteio]);
+  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, agendaPor, simulacao, horarios, sorteando, secaoSorteio]);
 
   /** O que a prévia desenha para outra composição, sem trocar a do editor. */
   const estadoDaPrevia = useCallback(
@@ -412,8 +437,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         data: dados && registro
           ? seguirOrdem(
               dados,
-              cliente.base(registro, skin, themeId, escolha),
-              cliente.base(registro, skin, themeId, composicao),
+              cliente.base(registro, skin, themeId, escolha, agendaPor),
+              cliente.base(registro, skin, themeId, composicao, agendaPor),
             )
           : dados,
         theme: { ...visual.theme, animacao: "nenhuma" as const },
@@ -421,9 +446,12 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         idioma,
         moeda,
         fontesExtras: visual.fontesExtras,
+        agendaPor,
+        simulacao,
+        horarios,
       };
     },
-    [cliente, dados, registro, skin, themeId, tema, escolha, idioma, moeda],
+    [cliente, dados, registro, skin, themeId, tema, escolha, agendaPor, simulacao, horarios, idioma, moeda],
   );
 
   /** "Outra combinação": no celular o painel sai da frente e fica a barra. */
@@ -495,13 +523,13 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     iaAutoDisparadaRef.current = true;
     setMostrarIA(true);
     setGerandoIA(true);
-    gerar(registro.id, skinId, nivelIA, idioma)
+    gerar(registro.id, skinId, nivelIA, idioma, agendaPor)
       .then(({ sugestao: nova }) => setSugestao(nova))
       .catch((error) =>
         setIaErro(error instanceof ApiError ? error.message : "Falha ao gerar sugestões."),
       )
       .finally(() => setGerandoIA(false));
-  }, [cliente, iaAuto, iaDisponivel, registro, skinId, nivelResolvido, nivelIA, idioma]);
+  }, [cliente, iaAuto, iaDisponivel, registro, skinId, nivelResolvido, nivelIA, idioma, agendaPor]);
 
   // Rede de segurança contra fechar a aba com edição não salva.
   useEffect(() => {
@@ -526,7 +554,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   async function handleSkinChange(novaSkinId: string) {
     if (!registro) return;
     const pedido = ++pedidoSkinRef.current;
-    const inicial = await estadoInicial(cliente, registro, novaSkinId);
+    const inicial = await estadoInicial(cliente, registro, agendaPor, novaSkinId);
     // Dois toques seguidos: só o último vale.
     if (pedidoSkinRef.current !== pedido) return;
     abrir(inicial);
@@ -534,10 +562,13 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
   }
 
   /** O cliente com a composição de cada variante já dentro (a ordem vem dela). */
-  function montagemCom(composicaoEm: (themeId?: string) => Escolha): MontagemDemo<RegistroDemo> {
+  function montagemCom(
+    composicaoEm: (themeId?: string) => Escolha,
+    modo = agendaPor,
+  ): MontagemDemo<RegistroDemo> {
     return {
-      base: (r, s, t) => cliente.base(r, s, t, composicaoEm(t)),
-      montar: (r, s, p, t) => cliente.montar(r, s, p, t, composicaoEm(t)),
+      base: (r, s, t) => cliente.base(r, s, t, composicaoEm(t), modo),
+      montar: (r, s, p, t) => cliente.montar(r, s, p, t, composicaoEm(t), modo),
     };
   }
 
@@ -566,6 +597,22 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     setThemeId(para);
   }
 
+  /** Outro jeito de agendar: o texto que ninguém escreveu acompanha. */
+  function handleAgendaPorChange(novo: ModoAgenda) {
+    if (!registro || novo === agendaPor) return;
+    atualizar((d) =>
+      trocarAgenda({
+        antes: montagemCom(() => escolha),
+        depois: montagemCom(() => escolha, novo),
+        registro,
+        skin,
+        dados: d,
+        themeId,
+      }),
+    );
+    setAgendaPor(novo);
+  }
+
   function handleVarianteChange(para: string) {
     if (para !== themeId) trocarPersonalidade(para);
   }
@@ -590,6 +637,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         ...(idioma !== idiomaPadrao && { idioma }),
         ...(simulacaoLimpa && { simulacao: simulacaoLimpa }),
         ...(comp.paraSalvar !== undefined && { composicao: comp.paraSalvar }),
+        ...(agendaPor && { agendaPor }),
       });
       setRegistro(atualizado);
       setSalvouAgora(true);
@@ -774,7 +822,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       /* preferência não salvou — não impede a geração desta vez. */
     });
     cliente
-      .gerarSugestao?.(id, skin.id, nivelIA, idioma)
+      .gerarSugestao?.(id, skin.id, nivelIA, idioma, agendaPor)
       .then(({ sugestao: nova }) => setSugestao(nova))
       .catch((error) =>
         setIaErro(error instanceof ApiError ? error.message : "Falha ao gerar sugestões."),
@@ -905,6 +953,19 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       : null;
   const idiomaEhPortugues = idioma === IDIOMA_PADRAO;
 
+  // Uma peça só, nas abas Estrutura e Simulação: é o mesmo campo.
+  const escolhaAgenda = (
+    <EscolhaAgenda
+      modulos={modulosDaDemo(skin.nicho, simulacao)}
+      valor={agendaPor}
+      nota={
+        agendaPor
+          ? faltaParaAgendar(skin, agendaPor, dados, !!horarios?.faixas?.length || !!simulacao?.funcionamento)
+          : "Ainda não escolhido: a página pública segue como sempre foi, e a apresentação usa Os dois."
+      }
+      onChange={handleAgendaPorChange}
+    />
+  );
   const abas = ABAS_EDITOR.filter((tab) => !tab.soAvulsa || tipo === "avulsa");
 
   return (
@@ -1039,6 +1100,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 atualizar={atualizar}
                 idioma={idioma}
                 moeda={moeda}
+                avisoDoTexto={(slot, valor) => avisoDeWhatsapp(skin, themeId, agendaPor, slot, valor)}
               />
             )}
             {aba === "imagens" && skin.themeDefault.lancheria && (
@@ -1125,6 +1187,8 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                   setTema(patch);
                   marcarEdicao();
                 }}
+                agendaPor={agendaPor}
+                escolhaAgenda={escolhaAgenda}
               />
             )}
             {aba === "simulacao" && (
@@ -1132,6 +1196,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
                 nicho={skin.nicho}
                 simulacao={simulacao}
                 horarioReal={registro.horarioReal}
+                escolhaAgenda={escolhaAgenda}
                 onChange={(nova) => {
                   setSimulacao(nova);
                   marcarEdicao();

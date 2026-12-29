@@ -77,6 +77,11 @@ export const GESTAO = colunas({
   pelaConversa: ["Marcou por mensagem", "Booked by message", "Reservó por mensaje", "Réservé par message", "Per Nachricht gebucht", "Prenotato per messaggio", "Via bericht geboekt"],
   porVoce: ["Marcado por você", "Booked by you", "Reservado por ti", "Ajouté par vous", "Von Ihnen eingetragen", "Inserito da te", "Door u ingepland"],
 
+  // De onde veio, no selo de cada horário.
+  veioDoSite: ["pelo site", "on the site", "por el sitio", "par le site", "über die Website", "dal sito", "via de site"],
+  veioDaConversa: ["pela conversa", "in the chat", "por la conversación", "par la discussion", "im Chat", "dalla chat", "via het gesprek"],
+  veioDoDono: ["por você", "by you", "por ti", "par vous", "von Ihnen", "da te", "door u"],
+
   // Ficha.
   atendimento: ["Atendimento", "Appointment", "Cita", "Rendez-vous", "Termin", "Appuntamento", "Afspraak"],
   origem: ["Como chegou", "How it came in", "Cómo llegó", "Origine", "Herkunft", "Come è arrivato", "Hoe binnengekomen"],
@@ -122,6 +127,15 @@ export const GESTAO = colunas({
     "Quello che cambi qui vale subito, anche sul telefono del cliente.",
     "Wat u hier wijzigt geldt direct, ook op de telefoon van de klant.",
   ],
+  comoAgenda: ["Como o cliente agenda", "How clients book", "Cómo reserva el cliente", "Comment le client réserve", "Wie Kunden buchen", "Come prenota il cliente", "Hoe de klant boekt"],
+  comoPede: ["Como o cliente pede", "How clients order", "Cómo pide el cliente", "Comment le client commande", "Wie Kunden bestellen", "Come ordina il cliente", "Hoe de klant bestelt"],
+  comoFala: ["Como o cliente fala com vocês", "How clients reach you", "Cómo te contacta el cliente", "Comment le client vous contacte", "Wie Kunden Sie erreichen", "Come ti contatta il cliente", "Hoe de klant contact opneemt"],
+  canalSite: ["Pelo site", "On the site", "Por el sitio", "Par le site", "Über die Website", "Dal sito", "Via de site"],
+  canalSiteNota: ["Ele resolve tudo no site, e o botão do WhatsApp some.", "They do it all on the site, and the WhatsApp button goes away.", "Resuelve todo en el sitio y el botón de WhatsApp desaparece.", "Il fait tout sur le site, et le bouton WhatsApp disparaît.", "Alles läuft über die Website, der WhatsApp-Button verschwindet.", "Fa tutto sul sito e il pulsante WhatsApp sparisce.", "Alles gaat via de site en de WhatsApp-knop verdwijnt."],
+  canalZap: ["Pelo WhatsApp", "On WhatsApp", "Por WhatsApp", "Par WhatsApp", "Über WhatsApp", "Su WhatsApp", "Via WhatsApp"],
+  canalZapNota: ["Todo botão abre a conversa.", "Every button opens the chat.", "Todos los botones abren la conversación.", "Chaque bouton ouvre la discussion.", "Jeder Button öffnet den Chat.", "Ogni pulsante apre la chat.", "Elke knop opent het gesprek."],
+  canalDois: ["Os dois", "Both", "Los dos", "Les deux", "Beides", "Tutti e due", "Allebei"],
+  canalDoisNota: ["Ele escolhe: resolve no site ou chama no WhatsApp.", "They choose: do it on the site or message on WhatsApp.", "Elige: lo resuelve en el sitio o escribe por WhatsApp.", "Il choisit : sur le site ou par WhatsApp.", "Die Kunden wählen: Website oder WhatsApp.", "Sceglie lui: sul sito o su WhatsApp.", "De klant kiest: op de site of via WhatsApp."],
   quemConfirma: ["Quem confirma o horário", "Who confirms the booking", "Quién confirma la cita", "Qui confirme le rendez-vous", "Wer bestätigt den Termin", "Chi conferma l'appuntamento", "Wie bevestigt de afspraak"],
   donoConfirma: ["Eu confirmo", "I confirm", "Confirmo yo", "Je confirme", "Ich bestätige", "Confermo io", "Ik bevestig"],
   donoConfirmaNota: ["O pedido chega e espera o seu toque.", "The request arrives and waits for your tap.", "El pedido llega y espera tu toque.", "La demande arrive et attend votre accord.", "Die Anfrage wartet auf Ihr Tippen.", "La richiesta arriva e aspetta il tuo tocco.", "De aanvraag wacht op uw tik."],

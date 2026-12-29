@@ -1,4 +1,5 @@
 import type { LeadCapturas } from "@/lib/demos/capturas/estado";
+import type { SinalAgenda } from "@/lib/demos/sinalAgenda";
 import type { EnvioCanal, LeadDemo } from "@/lib/demos/types";
 import type { DetalhesLugar, FaixaHorario } from "@/lib/places/client";
 
@@ -269,6 +270,8 @@ export interface DemoVisita {
   duracaoSegundos?: number;
   /** 0–100, maior profundidade de scroll atingida na visita. */
   scrollPercent?: number;
+  /** Abriu a agenda do site, ou chegou a confirmar. Nunca o que escolheu. */
+  agenda?: SinalAgenda;
   /**
    * Geolocalização por IP dos cabeçalhos `x-vercel-ip-*` (só em produção na
    * Vercel — ausente em dev/self-host). Puramente INFORMATIVO na timeline

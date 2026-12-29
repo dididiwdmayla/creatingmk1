@@ -170,23 +170,45 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       { nome: "Ocultar", faz: "Tira a seção da página sem apagar o texto. Exibir traz de volta." },
       { nome: "Animação ligada", faz: "Toque para desligar o movimento daquela seção." },
       {
+        nome: "Como o cliente agenda",
+        faz: "Pelo site: Marcar horário abre a agenda da página, e os botões de WhatsApp somem. Pelo WhatsApp: todo botão abre a conversa. Os dois: cada botão faz o que diz. Em lancheria o nome é Como o cliente pede; em advocacia, Como o cliente fala com vocês.",
+      },
+      {
         nome: "Botão de WhatsApp",
-        faz: "O botão fixo no canto da página. Sem WhatsApp preenchido em Conteúdo, ele abre a conversa sem destinatário.",
+        faz: "O botão fixo no canto da página. Sem WhatsApp preenchido em Conteúdo, ele abre a conversa sem destinatário. Em Pelo site ele fica desligado.",
       },
     ],
     notas: [
+      "Qual modo escolher? Pelo site para o dono que reclama de responder mensagem. Pelo WhatsApp para quem gosta de conversar. Os dois na dúvida.",
+      "Trocar o modo troca também os textos de exemplo que falavam em mensagem. O que você escreveu fica como está: se ainda fala em WhatsApp, o campo avisa.",
+      "Na página publicada nada é agendado sozinho. O cliente escolhe serviço, dia e hora, e o último botão, Confirmar pelo WhatsApp, manda o pedido pronto para o comércio. Sem WhatsApp, vira Ligar para confirmar.",
+      "Os horários saem do funcionamento do comércio. Sem horário cadastrado, a página pergunta o dia e o período. Sem WhatsApp nem telefone, os botões da página ficam como estavam. Nos dois casos, o editor avisa embaixo da escolha. Barbearia, tatuagem, pet shop, estética e automotiva mostram os próximos horários na própria página.",
+      "Demo que já existia continua como estava até alguém escolher um modo e salvar.",
       "A combinação só aparece nos templates que a têm. Nada vai ao ar até você tocar em Salvar. O capítulo Combinações diz quando sortear e quando travar.",
       "Por que ficou assim explica a combinação em poucas frases. Serve para conferir e para contar ao dono.",
       "Se você mudou a ordem das seções à mão, a sua ordem vale mais que a da combinação.",
       "Seção marcada como fixa não muda de lugar nem some.",
       "Esconda a seção que ficou só com texto de exemplo.",
     ],
-    fontes: [`${EDITOR}paineis.tsx`, `${EDITOR}PainelComposicao.tsx`, `${EDITOR}CompararTres.tsx`],
+    fontes: [
+      `${EDITOR}paineis.tsx`,
+      `${EDITOR}PainelComposicao.tsx`,
+      `${EDITOR}CompararTres.tsx`,
+      "src/lib/demos/agendaPor.ts",
+    ],
   },
   simulacao: {
     paraQue:
-      "O que acontece quando você usa Apresentar: agenda, pagamento, orçamento. Não muda a página publicada. Em branco, já funciona com o padrão do ramo.",
+      "O que acontece quando você usa Apresentar: agenda, pagamento, orçamento. Em branco, já funciona com o padrão do ramo. Só Como o cliente agenda e o horário digitado aparecem também na página publicada.",
     acoes: [
+      {
+        nome: "Como o cliente agenda",
+        faz: "A mesma escolha da aba Estrutura. Mudou numa, mudou na outra.",
+      },
+      {
+        nome: "No site, abre primeiro",
+        faz: "Aparece quando o site tem mais de uma ferramenta, como agenda e orçamento. Diz qual os botões abrem.",
+      },
       {
         nome: "Começar por um jeito pronto",
         faz: "Rápido confirma na hora. Com sinal confirma quando o cliente paga. Dono decide espera o dono.",
@@ -198,7 +220,7 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       },
     ],
     notas: ["Vale depois de Salvar, na próxima apresentação que você abrir."],
-    fontes: [`${EDITOR}PainelSimulacao.tsx`],
+    fontes: [`${EDITOR}PainelSimulacao.tsx`, "src/lib/demos/agendaPor.ts"],
   },
   capturas: {
     paraQue:

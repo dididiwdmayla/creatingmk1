@@ -2,6 +2,9 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
+import { agendaPeloSite } from "@/lib/demos/agendaPor";
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
+import { SegueOPedido } from "../../SegueOPedido";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 import { frasesDoPet, type Bicho, type EscolhaDoPet, type Porte } from "../frases";
 
@@ -22,7 +25,10 @@ interface Estado {
   /** Link com o que já foi escolhido; `servico` acrescenta o da linha tocada. */
   href: (servico?: number) => string;
   mensagem: string;
+  /** O que foi tocado, para mostrar a quem agenda pelo site. */
+  resumo: string;
   para: string;
+  agenda?: AgendaNaSkin;
 }
 
 const Contexto = createContext<Estado | null>(null);
@@ -32,6 +38,7 @@ export function ProvedorDoPedido({
   digitos,
   telefone,
   idioma,
+  agenda,
   children,
 }: {
   servicos: readonly string[];
@@ -39,6 +46,7 @@ export function ProvedorDoPedido({
   /** Só quando não há WhatsApp: aí todo botão liga. */
   telefone?: string;
   idioma?: string;
+  agenda?: AgendaNaSkin;
   children: ReactNode;
 }) {
   const [bicho, setBicho] = useState<Bicho>();
@@ -63,9 +71,11 @@ export function ProvedorDoPedido({
       alternar: (i) => setMarcados((antes) => (antes.includes(i) ? antes.filter((x) => x !== i) : [...antes, i])),
       href: (servico) => telefone ?? linkDoWhatsapp(digitos, frases.mensagem(escolha(servico))),
       mensagem: frases.mensagem(escolha()),
+      resumo: frases.resumo(escolha()),
       para: frases.para({ bicho, porte }),
+      agenda,
     };
-  }, [servicos, digitos, telefone, idioma, bicho, porte, marcados]);
+  }, [servicos, digitos, telefone, idioma, agenda, bicho, porte, marcados]);
 
   return <Contexto.Provider value={estado}>{children}</Contexto.Provider>;
 }
@@ -123,6 +133,7 @@ export function LinkDoPedido({
       className={classe}
       data-demo-slot={slot}
       aria-label={rotulo}
+      {...marcaDoBotao(pedido.agenda, href, slot)}
       {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}
     >
       {children}
@@ -135,7 +146,7 @@ export function MensagemDoPedido() {
   const pedido = useContext(Contexto);
   return (
     <p className="pf-mensagem" aria-live="polite">
-      {pedido?.mensagem}
+      {agendaPeloSite(pedido?.agenda?.modo) ? pedido?.resumo || "…" : pedido?.mensagem}
     </p>
   );
 }
@@ -148,4 +159,10 @@ export function ParaQuem() {
       {pedido?.para}
     </p>
   );
+}
+
+/** Os próximos horários, com o que já foi marcado dentro da mensagem. */
+export function VistaDoPedido({ children }: { children: ReactNode }) {
+  const pedido = useContext(Contexto);
+  return <SegueOPedido href={pedido?.href()}>{children}</SegueOPedido>;
 }

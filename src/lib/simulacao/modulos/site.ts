@@ -443,7 +443,11 @@ export function itensDoSite({ itens, idioma, moeda, ramo }: ConfigSite, estado: 
  */
 export function comSite(estado: EstadoApresentacao): EstadoApresentacao {
   const { config, modulos } = estado;
-  if (!config.site || !modulos.site || !config.agendamento) return estado;
+  if (!config.site || !modulos.site || !config.agendamento) {
+    // O canal vale mesmo no ramo sem agenda, ou com o site fora dos módulos.
+    const novo = comAjustes(config, modulos.site?.ajustes);
+    return novo === config ? estado : { ...estado, config: novo };
+  }
   const { aberto, folga, agendaDesde, horario, ajustes } = modulos.site;
   const agenda = { ...config.agendamento };
   for (const doDono of ["aberto", "folgaDoDia", "desde", "excecao"] as const) delete agenda[doDono];

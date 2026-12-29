@@ -55,6 +55,16 @@ describe("POST /api/demo-visita", () => {
     ]);
   });
 
+  it("guarda só o sinal da agenda, e recusa qualquer outra coisa ali", async () => {
+    const salvo = await saveDemo(db, "A", { skinId: DEFAULT_SKIN.id, themeId: DEFAULT_SKIN.themeDefault.id, dados: {} });
+    const token = salvo.demo?.envios?.[0].token as string;
+    const { visitaId } = await registrarVisitaDemo(db, "A", { token, interna: false });
+    expect((await post({ leadId: "A", visitaId, agenda: "abriu" })).status).toBe(204);
+    expect((await post({ leadId: "A", visitaId, agenda: "confirmou" })).status).toBe(204);
+    expect(db.getDoc("leads/A")?.demoVisitas).toMatchObject([{ id: visitaId, agenda: "confirmou" }]);
+    expect((await post({ leadId: "A", visitaId, agenda: "Corte às 14h" })).status).toBe(400);
+  });
+
   it("400 para tipos inválidos", async () => {
     const res = await post({ leadId: "A", visitaId: "v1", duracaoSegundos: "muito" });
     expect(res.status).toBe(400);

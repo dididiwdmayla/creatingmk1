@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { linkDoWhatsapp } from "../mensagem";
 
 /**
@@ -14,12 +15,14 @@ export function Escolha({
   digitos,
   mensagem,
   cta,
+  agenda,
 }: {
   titulo: string;
   opcoes: { titulo: string; texto?: string }[];
   digitos: string;
   mensagem: string;
   cta?: string;
+  agenda?: AgendaNaSkin;
 }) {
   const [escolhida, setEscolhida] = useState<number>();
   return (
@@ -38,6 +41,7 @@ export function Escolha({
       </fieldset>
       {digitos && cta && (
         <a
+          {...marcaDoBotao(agenda, "https://wa.me/", "agendamentoRapido.cta")}
           href={linkDoWhatsapp(digitos, mensagem, escolhida === undefined ? undefined : opcoes[escolhida]?.titulo)}
           data-demo-slot="secoes.agendamentoRapido.cta"
           className="bb-botao"
