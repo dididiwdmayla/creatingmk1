@@ -10,6 +10,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { CotaIndicador, cotaEsgotada } from "@/components/CotaIndicador";
 import { PrecificacaoCard } from "@/components/PrecificacaoCard";
 import { SeloContato } from "@/components/SeloContato";
+import { SeloDaAgenda } from "@/components/SeloDaAgenda";
 import { SeloProntidaoLead } from "@/components/SeloProntidao";
 import { Skeleton, SkeletonRows } from "@/components/Skeleton";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -975,6 +976,7 @@ export function LeadDetailClient({ id }: { id: string }) {
                         .join(" · ")}
                     </p>
                   )}
+                  <SeloDaAgenda sinal={visita.agenda} />
                 </div>
                 <div className="text-right text-xs text-ink-secondary">
                   <p>

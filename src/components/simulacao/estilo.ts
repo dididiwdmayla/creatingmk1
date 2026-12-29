@@ -143,7 +143,9 @@ export const ESTILO_SIMULACAO = `
 .apx-bilhete>div+div{border-top:1px dashed var(--b)}
 .apx-quando{font-family:var(--corpo);font-weight:700;letter-spacing:-.01em;font-size:28px;line-height:1.12;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
 .apx-oque{font-weight:500;overflow-wrap:anywhere}
-.apx-det{font-size:14px;color:var(--s);overflow-wrap:anywhere}
+.apx-det{font-size:14px;color:var(--s);overflow-wrap:anywhere;text-wrap:pretty}
+.apx-recado{padding:12px 14px;font-size:15px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+.apx-centro{text-align:center}
 .apx-status{display:flex;align-items:center;gap:10px;font-weight:600}
 .apx-status i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--a)}
 .apx-status[data-s=confirmado] i,.apx-status[data-s=remarcado] i{background:var(--a)}

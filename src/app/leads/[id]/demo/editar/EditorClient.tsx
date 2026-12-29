@@ -524,7 +524,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         setIaErro(error instanceof ApiError ? error.message : "Falha ao gerar sugestões."),
       )
       .finally(() => setGerandoIA(false));
-  }, [cliente, iaAuto, iaDisponivel, registro, skinId, nivelResolvido, nivelIA, idioma]);
+  }, [cliente, iaAuto, iaDisponivel, registro, skinId, nivelResolvido, nivelIA, idioma, agendaPor]);
 
   // Rede de segurança contra fechar a aba com edição não salva.
   useEffect(() => {

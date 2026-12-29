@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { SKINS } from "@/lib/demos/registry";
 import { exemploDaSkin } from "@/lib/demos/variantes";
 import { validateLeadDemoInput } from "@/lib/demos/validate";

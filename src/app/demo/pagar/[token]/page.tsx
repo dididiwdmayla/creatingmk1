@@ -4,7 +4,7 @@ import { cache } from "react";
 import { Ambiente } from "@/components/simulacao/Ambiente";
 import { PaginaPagar, type DadosDaPagina } from "@/components/simulacao/pagamento/Pagina";
 import { cssPlanoDaPagina } from "@/lib/demos/barra/plano";
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { formatarValorMoeda } from "@/lib/demos/precos";
 import { getDb } from "@/lib/firebase/admin";
 import { IDIOMA_PADRAO } from "@/lib/idioma";

@@ -13,6 +13,7 @@ import { ORCAMENTO } from "./orcamento";
 import { PEDIDO, type FalasPedido } from "./pedido";
 import { PT } from "./pt";
 import { PROPOSTA } from "./proposta";
+import { PUBLICO } from "./publico";
 import { FRASES_RESUMO, RESUMO } from "./resumo";
 import { SITE } from "./site";
 import type { Falas as FalasBase } from "./tipos";
@@ -29,6 +30,8 @@ export interface Falas extends FalasBase {
   ges: (typeof GESTAO)[RaizFalas];
   /** A aba "Site": a área do dono. */
   gestor: FalasGestor;
+  /** A folha na página pública, e a mensagem que ela deixa pronta. */
+  pub: (typeof PUBLICO)[RaizFalas];
   /** Uma por recurso, em "O que você viu". */
   frases: (typeof FRASES_RESUMO)[RaizFalas];
 }
@@ -46,6 +49,7 @@ const juntar = (raiz: RaizFalas): Falas => ({
   res: RESUMO[raiz],
   ges: GESTAO[raiz],
   gestor: GESTOR[raiz],
+  pub: PUBLICO[raiz],
   frases: FRASES_RESUMO[raiz],
 });
 

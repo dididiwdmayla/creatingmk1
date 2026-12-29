@@ -1,4 +1,4 @@
-import type { MicrocopiaSimulacao } from "@/lib/demos/microcopy";
+import type { MicrocopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 
 import type { AparenciaSimulacao } from "./aparencia";
 import type { EstadoApresentacao, RotulosRecursos } from "./tipos";

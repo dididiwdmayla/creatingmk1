@@ -1,6 +1,6 @@
 import type { FiltroPresenca } from "@/lib/config";
 import { enviosIncompletos, garantirEnviosCanais } from "@/lib/demos/envio";
-import { aplicarVisita, completarVisita } from "@/lib/demos/visitas";
+import { aplicarVisita, completarVisita, type CompletarVisita } from "@/lib/demos/visitas";
 import type { Composicao } from "@/lib/demos/composicao/types";
 import { agendaPorNoSave, type ModoAgenda } from "@/lib/demos/agendaPor";
 import { composicaoNoSave } from "@/lib/demos/composicaoServidor";
@@ -663,7 +663,7 @@ export async function atualizarVisitaDemo(
   db: AppDb,
   placeId: string,
   visitaId: string,
-  dados: { duracaoSegundos?: number; scrollPercent?: number; marcadorDispositivo?: boolean },
+  dados: CompletarVisita,
 ): Promise<Lead | undefined> {
   return modificarLead(
     db,

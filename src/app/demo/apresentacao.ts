@@ -2,7 +2,7 @@ import { cookies, headers } from "next/headers";
 
 import { ferramentaDoSite, MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import type { DemoData, Theme } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";

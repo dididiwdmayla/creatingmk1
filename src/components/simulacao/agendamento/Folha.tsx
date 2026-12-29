@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { diaDe, minutoLocal, vagaEm } from "@/lib/simulacao/agenda";
+import { diaDe, minutoLocal, situacaoDoHorario, vagaEm } from "@/lib/simulacao/agenda";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque, itemUnico, itensNaOrdem } from "@/lib/simulacao/itens";
+import { mensagemDeHorario, type Periodo } from "@/lib/simulacao/mensagemPublica";
 import { clienteDoHorario, nomeDoHorario, ocupaHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal, type PropsFolha } from "../comum";
 import { useNome } from "../CampoNome";
 import { PrecoDoItem } from "../PrecoDoItem";
+import { Confirmar } from "../publico/Confirmar";
+import { diaDoPedido, SeletorPeriodo } from "../publico/SeletorPeriodo";
 import { precoDoHorario } from "./preco";
 import { sinalDe, type SinalDoHorario } from "./sinal";
 import { SeletorHorario } from "./SeletorHorario";
@@ -63,6 +66,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
     <Escolha
       item={item}
       setItem={setItem}
+      minuto={"toque" in abertura ? abertura.toque.minuto : undefined}
       canal={canal}
       agora={agora}
       ambientacao={ambientacao}
@@ -78,6 +82,7 @@ export function FolhaAgendamento({ canal, ambientacao, abertura, aoRegistrar, ao
 function Escolha({
   item,
   setItem,
+  minuto,
   canal,
   agora,
   ambientacao,
@@ -86,11 +91,13 @@ function Escolha({
 }: Pick<PropsFolha, "canal" | "ambientacao" | "aoFechar"> & {
   item: number | null;
   setItem(item: number | null): void;
+  /** O horário tocado na agenda à vista: já chega escolhido. */
+  minuto?: number;
   agora: number;
   aoAgendar(id: string): void;
 }) {
   const { estado } = useCanal(canal);
-  const { textos, idioma } = ambientacao;
+  const { textos, idioma, saida } = ambientacao;
   const config = estado.config.agendamento!;
   // Enquanto envia, a agenda fica como estava no toque: o pedido já ocupa o
   // horário no estado local, e ele sumiria da grade antes da resposta.
@@ -101,13 +108,20 @@ function Escolha({
   const palavras = textos.vocabulario[vocabulario];
 
   const [pedido, setPedido] = useState<number | undefined>(undefined);
-  const [dia, setDia] = useState<number | null>(null);
-  const [escolhida, setEscolhida] = useState<number | null>(null);
+  // Tocado e já tomado (ou passado): entra assim mesmo, e a folha diz por quê.
+  const [tocado] = useState(() =>
+    minuto !== undefined && situacaoDoHorario(config, minuto, agora) !== "invalido" ? minuto : null,
+  );
+  const [dia, setDia] = useState<number | null>(tocado === null ? null : diaDe(tocado));
+  const [escolhida, setEscolhida] = useState<number | null>(tocado);
+  // Comércio sem horário conhecido: a pessoa diz o dia e o período, e ninguém promete vaga.
+  const semHoras = saida?.horas === false;
+  const [periodo, setPeriodo] = useState<Periodo>();
   const [recusa, setRecusa] = useState<string | null>(null);
   const nome = useNome(estado, idioma);
   const lugarDoNome = useRef<HTMLDivElement>(null);
   // Escolhido o horário, só falta o nome: ele sobe para a vista sozinho.
-  const mostrarNome = nome.falta && escolhida !== null;
+  const mostrarNome = nome.falta && (escolhida !== null || periodo !== undefined);
   useEffect(() => {
     if (mostrarNome) lugarDoNome.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }, [mostrarNome]);
@@ -119,6 +133,12 @@ function Escolha({
   const passou = escolhida !== null && escolhida <= minutoLocal(agora, config.offsetMin);
   const hora = tomado || passou ? null : escolhida;
   const alerta = tomado ? textos.preenchido : passou ? textos.passou : recusa;
+
+  const quando = semHoras
+    ? periodo && { dia: diaDoPedido(dia, agora, config.offsetMin), periodo }
+    : hora === null
+      ? undefined
+      : { minuto: hora };
 
   const resumo = [
     item === null ? undefined : itens[item].nome,
@@ -193,28 +213,41 @@ function Escolha({
           </section>
         )}
 
-        <SeletorHorario
-          config={config}
-          lista={lista}
-          agora={agora}
-          dia={dia}
-          hora={hora}
-          filtro={{ pedido }}
-          aoEscolherDia={(novo) => {
-            setDia(novo);
-            setEscolhida(null);
-            setRecusa(null);
-          }}
-          aoEscolherHora={(nova) => {
-            setEscolhida(nova);
-            setRecusa(null);
-          }}
-          textos={textos}
-          idioma={idioma}
-        />
+        {semHoras ? (
+          <SeletorPeriodo
+            agora={agora}
+            offsetMin={config.offsetMin}
+            dia={dia}
+            periodo={periodo}
+            aoEscolherDia={setDia}
+            aoEscolherPeriodo={setPeriodo}
+            textos={textos}
+            idioma={idioma}
+          />
+        ) : (
+          <SeletorHorario
+            config={config}
+            lista={lista}
+            agora={agora}
+            dia={dia}
+            hora={hora}
+            filtro={{ pedido }}
+            aoEscolherDia={(novo) => {
+              setDia(novo);
+              setEscolhida(null);
+              setRecusa(null);
+            }}
+            aoEscolherHora={(nova) => {
+              setEscolhida(nova);
+              setRecusa(null);
+            }}
+            textos={textos}
+            idioma={idioma}
+          />
+        )}
         <div ref={lugarDoNome}>{nome.campo}</div>
       </div>
-      <div className="apx-pe">
+      <div className={saida ? "apx-pe apx-pilha" : "apx-pe"}>
         <div aria-live="polite">
           {alerta ? (
             <p className="apx-alerta">{alerta}</p>
@@ -222,14 +255,35 @@ function Escolha({
             <p className="apx-resumo">{resumo.join(" · ")}</p>
           )}
         </div>
-        <button
-          type="button"
-          className="apx-botao"
-          disabled={item === null || hora === null || enviando}
-          onClick={agendar}
-        >
-          {enviando ? textos.enviando : palavras.acao}
-        </button>
+        {saida ? (
+          <Confirmar
+            saida={saida}
+            idioma={idioma}
+            negocio={ambientacao.negocio}
+            conferir={nome.conferir}
+            mensagem={
+              item === null || !quando
+                ? undefined
+                : mensagemDeHorario(idioma, {
+                    vocabulario,
+                    // O item que só existe porque a demo não tem lista não se diz.
+                    item: itens[item].nome === textos.atendimento ? undefined : itens[item].nome,
+                    quem: pedido === undefined ? undefined : profissionais[pedido],
+                    quando,
+                    nome: nome.dados.nome,
+                  })
+            }
+          />
+        ) : (
+          <button
+            type="button"
+            className="apx-botao"
+            disabled={item === null || hora === null || enviando}
+            onClick={agendar}
+          >
+            {enviando ? textos.enviando : palavras.acao}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { EVENTO_AGENDA, maiorSinal, type SinalAgenda } from "@/lib/demos/sinalAgenda";
 import { DEVICE_STORAGE_KEY, deviceIdValido } from "@/lib/device";
 
 /**
@@ -29,6 +30,7 @@ export function VisitaTracker({
 }) {
   const inicioRef = useRef(0);
   const scrollMaxRef = useRef(0);
+  const agendaRef = useRef<SinalAgenda>(undefined);
 
   useEffect(() => {
     inicioRef.current = Date.now();
@@ -55,6 +57,7 @@ export function VisitaTracker({
         visitaId,
         duracaoSegundos,
         scrollPercent: scrollMaxRef.current,
+        ...(agendaRef.current && { agenda: agendaRef.current }),
         ...(deviceId && { deviceId }),
       });
       navigator.sendBeacon("/api/demo-visita", new Blob([payload], { type: "application/json" }));
@@ -64,11 +67,18 @@ export function VisitaTracker({
       if (document.visibilityState === "hidden") enviarBeacon();
     }
 
+    // Só QUE abriu e se confirmou (ver lib/demos/sinalAgenda.ts), no mesmo aviso de sempre.
+    function aoUsarAgenda(e: Event) {
+      agendaRef.current = maiorSinal(agendaRef.current, (e as CustomEvent<SinalAgenda>).detail);
+    }
+
     medirScroll();
+    window.addEventListener(EVENTO_AGENDA, aoUsarAgenda);
     window.addEventListener("scroll", medirScroll, { passive: true });
     document.addEventListener("visibilitychange", aoTrocarVisibilidade);
     window.addEventListener("pagehide", enviarBeacon);
     return () => {
+      window.removeEventListener(EVENTO_AGENDA, aoUsarAgenda);
       window.removeEventListener("scroll", medirScroll);
       document.removeEventListener("visibilitychange", aoTrocarVisibilidade);
       window.removeEventListener("pagehide", enviarBeacon);

@@ -6,6 +6,7 @@ import { diaDe, minutoLocal } from "@/lib/simulacao/agenda";
 import { falasDe } from "@/lib/simulacao/falas";
 import { formatarQuando } from "@/lib/simulacao/formato";
 import { itemDoToque, itemUnico, itensNaOrdem } from "@/lib/simulacao/itens";
+import { mensagemDeOrcamento } from "@/lib/simulacao/mensagemPublica";
 import { MAX_SERVICOS, PORTES, type Orcamento, type Porte } from "@/lib/simulacao/modulos/orcamento";
 
 import { useNome } from "../CampoNome";
@@ -13,6 +14,7 @@ import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useAgoraDaSessao, useCanal,
 import { prepararFoto } from "../conversa/foto";
 import { emDinheiro } from "../pagamento/pecas";
 import { PrecoDoItem } from "../PrecoDoItem";
+import { Confirmar } from "../publico/Confirmar";
 import { Foto, nomeDoPorte } from "./pecas";
 
 /** O pedido de orçamento: serviços, tamanho e uma foto. A resposta chega aqui. */
@@ -54,7 +56,7 @@ export function FolhaOrcamento(props: PropsFolha) {
 function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado } = useCanal(canal);
   const nome = useNome(estado, ambientacao.idioma);
-  const { textos } = ambientacao;
+  const { textos, saida } = ambientacao;
   const config = estado.config.orcamento!;
   const { itens } = estado.config.agendamento!;
   const falas = falasDe(config.idioma);
@@ -108,33 +110,36 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
             ))}
           </div>
         </section>
-        <section className="apx-secao">
-          <h3 className="apx-rotulo">{tituloFoto}</h3>
-          {foto && <Foto id={foto} arquivos={canal.arquivos} falas={falas} />}
-          {/* Não é um campo de texto: abre a câmera ou a galeria. */}
-          <input
-            ref={campo}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              void escolherFoto(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <button type="button" className="apx-botao" data-leve="" disabled={subindo} onClick={() => campo.current?.click()}>
-            {subindo ? f.preparando : foto ? f.trocar : f.adicionar}
-          </button>
-          {foto ? (
-            <div className="apx-links">
-              <button type="button" onClick={() => setFoto(undefined)}>
-                {f.tirar}
-              </button>
-            </div>
-          ) : (
-            <p className="apx-det">{f.opcional}</p>
-          )}
-        </section>
+        {/* Na página pública não há para onde subir a foto: ela vai na conversa. */}
+        {!saida && (
+          <section className="apx-secao">
+            <h3 className="apx-rotulo">{tituloFoto}</h3>
+            {foto && <Foto id={foto} arquivos={canal.arquivos} falas={falas} />}
+            {/* Não é um campo de texto: abre a câmera ou a galeria. */}
+            <input
+              ref={campo}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                void escolherFoto(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <button type="button" className="apx-botao" data-leve="" disabled={subindo} onClick={() => campo.current?.click()}>
+              {subindo ? f.preparando : foto ? f.trocar : f.adicionar}
+            </button>
+            {foto ? (
+              <div className="apx-links">
+                <button type="button" onClick={() => setFoto(undefined)}>
+                  {f.tirar}
+                </button>
+              </div>
+            ) : (
+              <p className="apx-det">{f.opcional}</p>
+            )}
+          </section>
+        )}
         <section className="apx-secao" role="group" aria-label={f.servicos}>
           <h3 className="apx-rotulo">{f.servicos}</h3>
           <ul className="apx-lista">
@@ -172,7 +177,7 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
           </div>
         )}
       </div>
-      <div className="apx-pe">
+      <div className="apx-pe apx-pilha">
         <div aria-live="polite">
           {recusa ? (
             <p className="apx-alerta">{recusa}</p>
@@ -184,14 +189,33 @@ function Pedir({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }:
             </p>
           )}
         </div>
-        <button
-          type="button"
-          className="apx-botao"
-          disabled={porte === undefined || servicos.length === 0 || subindo || enviando}
-          onClick={pedir}
-        >
-          {enviando ? textos.enviando : f.enviar}
-        </button>
+        {saida ? (
+          <Confirmar
+            saida={saida}
+            idioma={config.idioma}
+            negocio={ambientacao.negocio}
+            conferir={nome.conferir}
+            mensagem={
+              porte === undefined || servicos.length === 0
+                ? undefined
+                : mensagemDeOrcamento(config.idioma, {
+                    servicos: servicos.map((i) => itens[i].nome),
+                    medida: f[config.medida],
+                    porte: nomeDoPorte(porte, config, f),
+                    nome: nome.dados.nome,
+                  })
+            }
+          />
+        ) : (
+          <button
+            type="button"
+            className="apx-botao"
+            disabled={porte === undefined || servicos.length === 0 || subindo || enviando}
+            onClick={pedir}
+          >
+            {enviando ? textos.enviando : f.enviar}
+          </button>
+        )}
       </div>
     </div>
   );

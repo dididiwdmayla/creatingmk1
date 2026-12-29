@@ -8,7 +8,7 @@ import { encode } from "uqr";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tracoDoQr } from "@/components/apresentar/QrCode";
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { SKINS } from "@/lib/demos/registry";
 import { AGORA, evento, sessaoCompleta } from "@/lib/simulacao/__tests__/apoio";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";

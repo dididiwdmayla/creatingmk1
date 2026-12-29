@@ -7,7 +7,7 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 - [x] 1. A escolha (campo, editor, Config, Apresentar)
 - [x] 2. Cada botão faz o que diz (classe na origem)
 - [x] 3. Os textos acompanham
-- [ ] 4. Na página pública
+- [x] 4. Na página pública
 - [ ] 5. A agenda à vista
 - [ ] 6. Na apresentação
 - [ ] 7. Regra da casa, ARCHITECTURE.md e manual
@@ -42,6 +42,12 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 Demo sem o módulo de conversa: o botão de WhatsApp cai na ferramenta do site, como hoje.
 
 **Na página pública.** Só há camada em `site` e `ambos`, e só se houver contato (WhatsApp ou telefone). Ela não tem sessão, painel, pagamento nem conversa, e não grava nada. O último botão é o contato de verdade, com o resumo pronto.
+
+O caminho do toque: um script inline segura só `a[data-ag="agendar"]`; `Entrada` (a única peça que vai no pacote de toda demo) busca quem recebe o toque; a folha vem quando a página fica ociosa ou no toque. Falhou a busca, o link segue para onde sempre foi. A folha é a mesma da apresentação com `ambientacao.saida`, que troca o último botão. Peças em `src/components/simulacao/publico/`, conta em `src/lib/simulacao/publico.ts` e mensagens em `mensagemPublica.ts`.
+
+O sinal de interesse (`src/lib/demos/sinalAgenda.ts`) sai da folha como evento da janela e viaja no aviso que a visita já mandava. Só "abriu" ou "confirmou".
+
+**Peso, medido com `node scripts/qa-agenda.mjs --so=peso --base=<cópia da branch padrão>`** (barbearia-editorial, comprimido): antes, 194,0 KB de JS e 369,7 KB no total; demo sem escolha, 195,1 e 370,8; pelo site, 196,2 e 371,6. A folha são 105,5 KB, só quando a página já está ociosa ou no toque.
 
 **Horário que se mostra ao público.** Só o real do lead ou o digitado na aba Simulação. O padrão do ramo é suposição: serve à apresentação, nunca a um cliente de verdade. Sem horário conhecido não há agenda à vista, e a folha pergunta o dia e o período sem dizer que há vaga.
 

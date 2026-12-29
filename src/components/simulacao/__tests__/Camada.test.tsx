@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { falasDe } from "@/lib/simulacao/falas";
-import { microcopiaSimulacao } from "@/lib/demos/microcopy";
+import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import { SKINS } from "@/lib/demos/registry";
 import { AGORA, sessao } from "@/lib/simulacao/__tests__/apoio";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";

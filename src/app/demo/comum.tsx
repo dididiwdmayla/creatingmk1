@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 
 import { CamadaApresentacao } from "@/components/simulacao/CamadaApresentacao";
+import { AgendaDaPagina } from "@/components/simulacao/publico/AgendaDaPagina";
 import { appPassword, lerSessaoToken, SESSION_COOKIE } from "@/lib/auth";
 import { classificarVisitaInterna, DEVICE_COOKIE } from "@/lib/device";
 import { agendaParaSkin, contatoDaPagina, CSS_SEM_ZAP, modoNaPublica, temFerramentaDoSite } from "@/lib/demos/agendaNaPagina";
@@ -29,6 +30,7 @@ import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import { getUsuario } from "@/lib/usuarios/repo";
 
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
+import { agendaDaPagina } from "./publica";
 import { SeloVisitaInterna } from "./SeloVisitaInterna";
 import { VisitaTracker } from "./VisitaTracker";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
@@ -121,6 +123,9 @@ export async function resolverDemo(
       : undefined);
   if (agendaPeloSite(modo)) data = comModo(modo);
   const agenda = agendaParaSkin(skin, fonte.demo.themeId, modo, fonte.demo.simulacao);
+  const publica = agendaPor
+    ? undefined
+    : agendaDaPagina(skin, agenda, { ...fonte, data, theme });
 
   // Só busca (import dinâmico) as fontes curadas que o editor de fato
   // escolheu — o resto da lista nunca chega a ser fetched pelo cliente.
@@ -167,7 +172,7 @@ export async function resolverDemo(
   // comentário de `SkinDefinition.componente` em lib/demos/types.ts).
   const Componente = await skin.componente();
 
-  return { skin, theme, data, agenda, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente };
+  return { skin, theme, data, agenda, publica, extraFontClassName, varianteFontClassName, efeitoFundo, camada, fonte, Componente };
 }
 
 /**
@@ -400,7 +405,16 @@ export function PaginaDemo({
       {visitaId && <VisitaTracker id={fonte.id} avulsa={fonte.avulsa} visitaId={visitaId} />}
     </div>
   );
-  if (!apresentacao) return pagina;
+  if (!apresentacao) {
+    const { publica } = resolvida;
+    if (!publica || parada) return pagina;
+    return (
+      <>
+        {pagina}
+        <AgendaDaPagina dados={publica} classeDeFontes={classeDeFontes(resolvida)} />
+      </>
+    );
+  }
   return (
     <>
       {pagina}

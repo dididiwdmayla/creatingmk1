@@ -4,20 +4,22 @@ import { useState } from "react";
 
 import { falasDe } from "@/lib/simulacao/falas";
 import { itemDoToque, itensNaOrdem } from "@/lib/simulacao/itens";
+import { mensagemDeTriagem } from "@/lib/simulacao/mensagemPublica";
 import { LUGARES, URGENCIAS, type Ficha, type Lugar, type Urgencia } from "@/lib/simulacao/modulos/triagem";
 import { preencher } from "@/lib/simulacao/texto";
 
 import { useNome } from "../CampoNome";
 import { FolhaEncerrada, TopoDaFolha, textoDaRecusa, useCanal, type PropsFolha } from "../comum";
+import { Confirmar } from "../publico/Confirmar";
 import { nomeDoLugar } from "./pecas";
 
 const OUTRO = -1;
 
-/** Três perguntas, três toques. O terceiro já envia: não há botão a mais. */
+/** Três perguntas, três toques. O terceiro já envia: só a página pública tem um botão a mais, o do contato. */
 export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbrir, aoFechar }: PropsFolha) {
   const { estado, situacao } = useCanal(canal);
   const nome = useNome(estado, ambientacao.idioma);
-  const { textos } = ambientacao;
+  const { textos, saida } = ambientacao;
   const config = estado.config.triagem!;
   const { itens } = estado.config.agendamento!;
   const falas = falasDe(config.idioma);
@@ -27,6 +29,8 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
     "toque" in abertura ? itemDoToque(abertura.toque, itens) : undefined,
   );
   const [cidade, setCidade] = useState<Lugar>();
+  /** Só na página pública, onde o terceiro toque escolhe e o contato é que envia. */
+  const [prazo, setPrazo] = useState<Urgencia>();
   const [enviando, setEnviando] = useState(false);
   const [recusa, setRecusa] = useState<string>();
 
@@ -67,12 +71,16 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
   }
 
   const passo = assunto === undefined ? 1 : cidade === undefined ? 2 : 3;
-  const opcoes: { rotulo: string; aoTocar(): void }[] =
+  const opcoes: { rotulo: string; aoTocar(): void; escolhido?: boolean }[] =
     passo === 1
       ? [...itensNaOrdem(itens).map(({ item, i }) => ({ rotulo: item.nome, aoTocar: () => setAssunto(i) })), { rotulo: f.outro, aoTocar: () => setAssunto(OUTRO) }]
       : passo === 2
         ? LUGARES.map((l) => ({ rotulo: nomeDoLugar(l, config, f), aoTocar: () => setCidade(l) }))
-        : URGENCIAS.map((u) => ({ rotulo: f[u], aoTocar: () => void enviar(u) }));
+        : URGENCIAS.map((u) =>
+            saida
+              ? { rotulo: f[u], aoTocar: () => setPrazo(u), escolhido: prazo === u }
+              : { rotulo: f[u], aoTocar: () => void enviar(u) },
+          );
   const pergunta = [f.assunto, f.cidade, f.urgencia][passo - 1];
 
   return (
@@ -91,7 +99,14 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
         <ul className="apx-lista" aria-label={pergunta}>
           {opcoes.map((o) => (
             <li key={o.rotulo}>
-              <button type="button" className="apx-item" disabled={enviando} onClick={o.aoTocar}>
+              <button
+                type="button"
+                className="apx-item"
+                data-escolhido={o.escolhido ? "" : undefined}
+                aria-pressed={o.escolhido}
+                disabled={enviando}
+                onClick={o.aoTocar}
+              >
                 <b>{o.rotulo}</b>
               </button>
             </li>
@@ -120,6 +135,25 @@ export function FolhaTriagem({ canal, ambientacao, abertura, aoRegistrar, aoAbri
           )}
         </div>
       </div>
+      {saida && passo === 3 && (
+        <div className="apx-pe apx-pilha">
+          <Confirmar
+            saida={saida}
+            idioma={config.idioma}
+            negocio={ambientacao.negocio}
+            conferir={nome.conferir}
+            mensagem={
+              prazo &&
+              mensagemDeTriagem(config.idioma, {
+                assunto: assunto === OUTRO ? undefined : nomeDo(assunto),
+                lugar: nomeDoLugar(cidade!, config, f),
+                prazo: f[prazo],
+                nome: nome.dados.nome,
+              })
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }
