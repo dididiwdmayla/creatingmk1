@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { falasDe } from "@/lib/simulacao/falas";
 import { formatarHora } from "@/lib/simulacao/formato";
 import { clienteDoHorario, nomeDoHorario, type Agendamento } from "@/lib/simulacao/modulos/agendamento";
 import { iniciais } from "@/lib/simulacao/nome";
@@ -34,6 +35,13 @@ export function detalheDoHorario({ config }: EstadoApresentacao, a: Agendamento)
   return [nomeDoHorario(agenda, a), quem].filter(Boolean).join(" · ");
 }
 
+/** Por onde o horário entrou. O de exemplo não veio de lugar nenhum. */
+export function origemDoHorario({ modulos }: EstadoApresentacao, a: Agendamento): "dono" | "conversa" | "site" | undefined {
+  if (a.exemplo) return undefined;
+  if (a.doDono) return "dono";
+  return modulos.conversa?.agendamentos.includes(a.id) ? "conversa" : "site";
+}
+
 export function SelosDoHorario({
   estado,
   agendamento: a,
@@ -44,10 +52,13 @@ export function SelosDoHorario({
   ambientacao: Ambientacao;
 }) {
   const pagamento = seloDoPagamento(estado, a, ambientacao.idioma);
+  const f = falasDe(ambientacao.idioma).ges;
+  const origem = origemDoHorario(estado, a);
   return (
     <span className="apx-selos">
       <Selo tom={TOM_DO_STATUS[a.status]}>{textoDoStatus(estado, a, ambientacao)}</Selo>
       {pagamento && <Selo tom={pagamento.tom}>{pagamento.texto}</Selo>}
+      {origem && <Selo>{{ dono: f.veioDoDono, conversa: f.veioDaConversa, site: f.veioDoSite }[origem]}</Selo>}
       {a.exemplo && <Selo>{ambientacao.textos.painel.exemplo}</Selo>}
     </span>
   );

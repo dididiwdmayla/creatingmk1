@@ -9,6 +9,7 @@ import { comSite } from "../modulos/site";
 import { iniciais, nomeDigitado, pareceNome } from "../nome";
 import { aplicarEvento } from "../nucleo";
 import type { EstadoApresentacao, EventoSimulacao } from "../tipos";
+import { origemDoHorario } from "@/components/simulacao/painel/pecas";
 import { AGORA, H, TERCA, evento, sessaoCompleta } from "./apoio";
 
 const AS_15 = TERCA + 15 * H;
@@ -277,5 +278,67 @@ describe("a aba do editor", () => {
     const problemas: string[] = [];
     expect(validaSimulacao(valor, problemas)).toBeUndefined();
     expect(problemas).toHaveLength(1);
+  });
+});
+
+describe("como o cliente agenda, trocado ao vivo", () => {
+  const modo = (estado: EstadoApresentacao) => comSite(estado).config.agendaPor;
+
+  it("vale na hora e não mexe no resto dos ajustes", () => {
+    const estado = aplicar(sessao(), ajustar({ antecedenciaMin: 60 }), ajustar({ agendaPor: "site" }));
+    expect(modo(estado)).toBe("site");
+    expect(comSite(estado).config.agendamento!.antecedenciaMin).toBe(60);
+    expect(modo(aplicar(estado, ajustar({ agendaPor: "whatsapp" })))).toBe("whatsapp");
+  });
+
+  it("só o painel troca, e só para um dos três", () => {
+    expect(motivo(sessao(), ajustar({ agendaPor: "telefone" }))).toBe("invalido");
+    expect(motivo(sessao(), { ...ajustar({ agendaPor: "site" }), autor: "cliente" })).toBeTruthy();
+  });
+
+  it("vale também em ramo sem agenda", () => {
+    const { config, ...resto } = aplicar(sessao(), ajustar({ agendaPor: "site" }));
+    expect(modo({ ...resto, config: { ...config, agendamento: undefined } })).toBe("site");
+  });
+
+  it("desfazer o site não desfaz a escolha", () => {
+    const estado = aplicar(sessao(), ajustar({ agendaPor: "site" }), evento("painel", "desfazer", {}, { modulo: "site" }));
+    expect(modo(estado)).toBe("site");
+  });
+});
+
+describe("site e conversa na mesma agenda", () => {
+  const texto = (t: string) => evento("cliente", "texto", { texto: t }, { modulo: "conversa" });
+  /** Conversa até o automático oferecer horários, e devolve o toque no primeiro. */
+  function ateOferecer(estado: EstadoApresentacao) {
+    let atual = aplicar(estado, texto("quero marcar um corte hoje"));
+    for (let i = 0; i < 4; i += 1) {
+      const fala = atual.modulos.conversa!.mensagens.findLast((m) => m.opcoes?.length);
+      const n = fala!.opcoes!.findIndex((o) => "inicio" in o.acao);
+      const toque = evento("cliente", "toque", { mensagem: fala!.id, opcao: Math.max(n, 0) }, { modulo: "conversa" });
+      if (n >= 0) return { atual, toque, inicio: (fala!.opcoes![n].acao as unknown as { inicio: number }).inicio };
+      atual = aplicar(atual, toque);
+    }
+    throw new Error("o automático não ofereceu horário");
+  }
+
+  it("cada horário diz por onde entrou", () => {
+    const { atual, toque } = ateOferecer(sessao());
+    const estado = aplicar(atual, toque, marcar(0, AS_16));
+    const [daConversa, doSite] = [estado.modulos.agendamento!.lista.find((a) => a.id === toque.id)!, estado.modulos.agendamento!.lista.find((a) => a.inicio === AS_16)!];
+    expect(origemDoHorario(estado, daConversa)).toBe("conversa");
+    expect(origemDoHorario(estado, doSite)).toBe("site");
+  });
+
+  it("disputando o mesmo horário, o primeiro fica e o site deixa de oferecer", () => {
+    const { atual, toque, inicio } = ateOferecer(sessao());
+    // Pela conversa primeiro: a folha recebe "ocupado".
+    const pelaConversa = aplicar(atual, toque);
+    expect(motivo(pelaConversa, marcar(0, inicio))).toBe("ocupado");
+    expect(horariosLivres(pelaConversa.config.agendamento!, pelaConversa.modulos.agendamento!.lista, diaDe(inicio), AGORA)).not.toContain(inicio);
+    // Pelo site primeiro: a conversa responde com outros, sem marcar em cima.
+    const peloSite = aplicar(atual, marcar(0, inicio), toque);
+    expect(peloSite.modulos.agendamento!.lista.filter((a) => a.inicio === inicio)).toHaveLength(1);
+    expect(origemDoHorario(peloSite, peloSite.modulos.agendamento!.lista.find((a) => a.inicio === inicio)!)).toBe("site");
   });
 });

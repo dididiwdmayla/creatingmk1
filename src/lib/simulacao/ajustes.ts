@@ -93,12 +93,14 @@ export function lerAjustes(dados: Record<string, unknown>, config: ConfigSessao)
 
 /** A configuração da sessão com o que o dono mudou por cima. */
 export function comAjustes(config: ConfigSessao, ajustes: Ajustes | undefined): ConfigSessao {
-  if (!ajustes || !config.agendamento) return config;
+  if (!ajustes) return config;
   const { confirmacao, cobranca, sinalPct, metodos, antecedenciaMin, agendaPor } = ajustes;
+  // O canal vale em todo ramo; o resto é de quem tem agenda.
+  const comCanal = agendaPor ? { ...config, agendaPor } : config;
+  if (!config.agendamento) return comCanal;
   const { pagamento } = config;
   return {
-    ...config,
-    ...(agendaPor && { agendaPor }),
+    ...comCanal,
     agendamento: {
       ...config.agendamento,
       ...(confirmacao && { confirmacao }),

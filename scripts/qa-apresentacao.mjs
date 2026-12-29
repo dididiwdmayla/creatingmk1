@@ -52,6 +52,10 @@
  *   --so=dono     o painel como produto: confirmação na hora e ao pagar, nome
  *                 completo, agenda, ficha, clientes, caixa e horário marcado
  *                 pelo dono, em toda skin clara e escura.
+ *   --so=botoes   as 13 skins × 3 modos de "Como o cliente agenda": cada botão.
+ *   --so=modos    dois celulares: marcar pelo site e pela conversa, a troca ao
+ *                 vivo sem recarregar, e o "WhatsApp de verdade" em cada modo.
+ *   --so=canais   site e conversa disputando o mesmo horário.
  *   --so=orcamento  automotiva e tatuagem: foto reduzida no aparelho, valor e horário.
  *
  * As demos dos passos antigos têm só o agendamento ligado; as dos novos
@@ -71,6 +75,7 @@ import path from "node:path";
 
 import { chromium } from "playwright-core";
 
+import { criarPassosDaAgenda } from "./qa-apresentacao-agenda.mjs";
 import { criarPassosDoDono } from "./qa-apresentacao-dono.mjs";
 import { criarPassosDosModulos } from "./qa-apresentacao-modulos.mjs";
 import { criarPassosDoGestor } from "./qa-apresentacao-gestor.mjs";
@@ -685,6 +690,7 @@ const FERRAMENTAS = {
   exigir,
   emParalelo,
   conferirLayout,
+  escolherServico,
   agendar,
   PASTA,
   ALVOS,
@@ -707,6 +713,7 @@ const PASSOS = {
   ...criarPassosDosRamos(FERRAMENTAS),
   ...criarPassosDoDono(FERRAMENTAS),
   ...criarPassosDoGestor(FERRAMENTAS),
+  ...criarPassosDaAgenda(FERRAMENTAS),
 };
 
 semear();

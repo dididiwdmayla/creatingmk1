@@ -13,7 +13,7 @@ import { textoDaRecusa, TopoDaFolha, useCanal, type PropsPainelModulo } from "..
 import { emDinheiro } from "../pagamento/pecas";
 import { precoDoHorario } from "../agendamento/preco";
 import { SeletorHorario } from "../agendamento/SeletorHorario";
-import { detalheDoHorario, Rosto, SelosDoHorario } from "./pecas";
+import { detalheDoHorario, origemDoHorario, Rosto, SelosDoHorario } from "./pecas";
 
 /** Tudo sobre um horário, e tudo o que dá para fazer com ele. */
 export function FichaDoHorario({
@@ -35,10 +35,10 @@ export function FichaDoHorario({
   const nome = clienteDoHorario(agenda, a);
   const conta = contaDoHorario(estado, a);
   const moeda = estado.config.pagamento;
-  const pelaConversa = estado.modulos.conversa?.agendamentos.includes(a.id);
+  const origem = origemDoHorario(estado, a);
   const preco = precoDoHorario(estado, a);
   const linhas: [string, string][] = [
-    ...(a.exemplo ? [] : [[f.origem, a.doDono ? f.porVoce : pelaConversa ? f.pelaConversa : f.peloSite] as [string, string]]),
+    ...(origem ? [[f.origem, { dono: f.porVoce, conversa: f.pelaConversa, site: f.peloSite }[origem]] as [string, string]] : []),
     ...(preco ? [[f.valor, preco] as [string, string]] : []),
     ...(conta && moeda && conta.pagoCent > 0
       ? [
