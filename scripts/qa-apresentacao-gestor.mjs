@@ -477,6 +477,9 @@ export function criarPassosDoGestor(f) {
         // 4. Na folha do cliente: o novo em primeiro, o marcado sem escolha.
         await tocarNoSite(a, ".apx-folha, .msg-tela");
         if (await a.locator(".apx-folha").count()) {
+          // O botão ao lado de um serviço chega com ele escolhido, e a lista recolhida.
+          const escolhido = a.locator(".apx-folha .apx-item[data-escolhido]:enabled");
+          if (await escolhido.count()) await escolhido.first().tap();
           await foto(a, "f1-folha", false);
           const lista = (await a.locator(".apx-folha").innerText()).toLowerCase();
           const naLista = lista.indexOf(NOVO.toLowerCase());

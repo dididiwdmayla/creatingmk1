@@ -45,6 +45,19 @@ export function criarPassosDosRamos(f) {
     await botao(pagina, qual).tap();
   }
 
+  /**
+   * A ferramenta do ramo: pelo botão do site que a abre ou, onde nenhum abre,
+   * pedindo na conversa.
+   */
+  async function abrirFerramenta(a, modulo, pedido, atalho) {
+    if (await tocarNoSite(a, ".apx-folha", { abre: modulo })) return;
+    await tocarNoSite(a, ".msg-tela");
+    await a.locator(".msg-barra textarea").fill(pedido);
+    await a.locator(".msg-manda").tap();
+    await a.locator(".msg-opcao:enabled", { hasText: atalho }).last().tap();
+    await a.locator(".apx-folha").waitFor();
+  }
+
   /** O fecho de todo roteiro: "Ver o que aconteceu", com a etiqueta sempre à vista. */
   async function resumir({ b, foto, nome }, espera) {
     while (await b.locator(".apx-x").count()) {
@@ -118,7 +131,7 @@ export function criarPassosDosRamos(f) {
       await r.page.getByRole("button", { name: /Recursos da apresentação/ }).scrollIntoViewIfNeeded();
       await foto("config");
       await dupla(browser, alvo, async (d) => {
-        await tocarNoSite(d.a, ".apx-folha, .msg-tela");
+        await tocarNoSite(d.a, ".msg-tela");
         await d.a.locator(".msg-barra textarea").fill("quanto custa?");
         await d.a.locator(".msg-manda").tap();
         await d.a.locator(".msg-opcao:enabled").first().waitFor();
@@ -208,7 +221,7 @@ export function criarPassosDosRamos(f) {
     console.log("\n── Multimarcas e imobiliária: proposta, contraproposta, visita ──");
     await deRamo(browser, ["multimarcas", "imobiliaria"], async (r) => {
       const { a, b, foto } = r;
-      await tocarNoSite(a);
+      await abrirFerramenta(a, "proposta", "quero fazer uma proposta", "Fazer uma proposta");
       if (await a.locator(".apx-ajuste").count() === 0) {
         await foto(a, "1-itens");
         await a.locator(".apx-item:enabled").first().tap();
@@ -244,7 +257,7 @@ export function criarPassosDosRamos(f) {
     console.log("\n── Advocacia: três toques, ficha, conversa marcada ──");
     await deRamo(browser, ["advocacia"], async (r) => {
       const { a, b, foto, nome } = r;
-      await tocarNoSite(a);
+      await abrirFerramenta(a, "triagem", "quero contar meu caso", "Contar o que preciso");
       const passos = [];
       for (let i = 0; (await a.locator(".apx-passos").count()) > 0 && i < 4; i += 1) {
         await foto(a, `${i + 1}-passo`);
@@ -277,17 +290,8 @@ export function criarPassosDosRamos(f) {
   async function orcamento(browser) {
     console.log("\n── Estética automotiva e tatuagem: orçamento com foto ──");
     await deRamo(browser, ["automotiva", "tatuagem"], async (r) => {
-      const { a, b, foto, nome, alvo } = r;
-      if (alvo.skin.startsWith("tatuagem")) {
-        // Ali o orçamento é o segundo caminho: um toque dentro da conversa.
-        await tocarNoSite(a, ".apx-folha, .msg-tela");
-        if (await a.locator(".msg-tela").count()) {
-          await a.locator(".msg-barra textarea").fill("quero um orçamento");
-          await a.locator(".msg-manda").tap();
-          await a.locator(".msg-opcao:enabled", { hasText: "Pedir orçamento" }).last().tap();
-          await a.locator(".apx-folha").waitFor();
-        }
-      } else await tocarNoSite(a);
+      const { a, b, foto, nome } = r;
+      await abrirFerramenta(a, "orcamento", "quero um orçamento", "Pedir orçamento");
       await a.locator(".apx-tres .apx-opcao").nth(2).tap();
       // Uma foto de câmera de verdade: grande, e tem de sair reduzida.
       const grande = await a.evaluate(async () => {

@@ -222,14 +222,18 @@ async function abrirSite(page, url) {
 }
 
 /**
- * Toca no primeiro botão de WhatsApp que um dedo alcança. Há skin que guarda
+ * Toca no primeiro botão de contato que um dedo alcança. Há skin que guarda
  * links dentro de linha recolhida: existem, têm tamanho e estão cobertos.
+ * Cada botão abre uma coisa: quem espera a conversa toca num de WhatsApp, quem
+ * espera a folha toca num de agendar, e `abre` pede uma ferramenta pelo nome.
  */
-async function tocarNoSite(page, espera = ".apx-folha") {
-  const indice = await page.evaluate(async () => {
+async function tocarNoSite(page, espera = ".apx-folha", { zap = /^\.msg/.test(espera ?? ""), abre } = {}) {
+  const indice = await page.evaluate(async ({ zap, abre }) => {
     document.documentElement.style.scrollBehavior = "auto";
     const links = [...document.querySelectorAll('a[href*="wa.me"]')];
     for (const [i, link] of links.entries()) {
+      if (zap !== !!link.closest('[data-ag="zap"],[data-lancheria-app] #rodape')) continue;
+      if (abre && link.dataset.agAbre !== abre) continue;
       link.scrollIntoView({ block: "center" });
       await new Promise((r) => setTimeout(r, 120));
       const r = link.getBoundingClientRect();
@@ -237,10 +241,14 @@ async function tocarNoSite(page, espera = ".apx-folha") {
       if (r.width && topo && link.contains(topo)) return i;
     }
     return -1;
-  });
-  if (indice < 0) throw new Error("nenhum botão de WhatsApp ao alcance do dedo");
+  }, { zap, abre });
+  if (indice < 0 && abre) return false;
+  // A lancheria-2 pede pelo carrinho: ali o único link é o do rodapé.
+  if (indice < 0 && !zap) return tocarNoSite(page, espera, { zap: true });
+  if (indice < 0) throw new Error("nenhum botão de contato ao alcance do dedo");
   await page.locator('a[href*="wa.me"]').nth(indice).tap();
   if (espera) await page.waitForSelector(espera);
+  return true;
 }
 
 /** Três páginas por vez: não serve para `fps`, que precisa da máquina só para si. */

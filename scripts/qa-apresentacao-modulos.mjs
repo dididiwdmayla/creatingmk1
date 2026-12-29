@@ -220,7 +220,7 @@ export function criarPassosDosModulos(f) {
     await a.ctx.route(/wa\.me|whatsapp/, (r) => r.fulfill({ body: "ok" }));
     await Promise.all([abrirSite(a.page, urls.cliente), b.page.goto(urls.painel, { waitUntil: "load" })]);
     const aba = a.ctx.waitForEvent("page");
-    await tocarNoSite(a.page, null);
+    await tocarNoSite(a.page, null, { zap: true });
     const link = new URL((await aba).url());
     exigir(link.href.startsWith("https://wa.me/5544999990000?"), `o botão abre o número da apresentação: ${link.pathname}`);
     const texto = link.searchParams.get("text");
@@ -326,11 +326,7 @@ export function criarPassosDosModulos(f) {
         const m = await marcarPelaApi(segredoDe(urls.cliente));
         if (ultimaDe(m).opcoes?.some((o) => o.acao.t === "pagar")) {
           await abrirSite(page, urls.cliente);
-          await tocarNoSite(page, ".apx-folha, .msg-tela");
-          if (!(await page.locator(".msg-tela").count())) {
-            await page.getByRole("button", { name: "Prefiro conversar" }).tap();
-            await page.waitForSelector(".msg-tela");
-          }
+          await tocarNoSite(page, ".msg-tela");
           await page.locator(".msg-opcao[data-cheia]").last().tap();
           await page.waitForSelector(".apx-paga");
           await passo("1-escolha");
