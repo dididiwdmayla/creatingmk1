@@ -1,11 +1,13 @@
 import { cookies, headers } from "next/headers";
 
-import { ferramentaDoSite, MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
+import { agendaPeloSite, ferramentaDoSite, MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
 import { CAPTURA_HEADER } from "@/lib/demos/capturas/seguranca.mjs";
-import { microcopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
+import type { AgendaAVista } from "@/lib/demos/marcaAgenda";
+import { microcopiaSimulacao, type MicrocopiaSimulacao } from "@/lib/demos/microcopiaSimulacao";
 import type { DemoData, Theme } from "@/lib/demos/types";
 import type { AppDb } from "@/lib/firestore-like";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
+import { minutosDaVista, montarVista } from "@/lib/simulacao/aVista";
 import { iniciarEstado } from "@/lib/simulacao/nucleo";
 import type { DadosDaApresentacao, DadosDaCamada } from "@/lib/simulacao/pagina";
 import { acessar, encerrada, PRESENCA_VALE_MS, type AcessoApresentacao } from "@/lib/simulacao/servidor/repo";
@@ -17,6 +19,7 @@ import {
   CARA_QUERY_PARAM,
   UM_CELULAR_QUERY_PARAM,
   VER_QUERY_PARAM,
+  type EstadoApresentacao,
   type RotulosRecursos,
 } from "@/lib/simulacao/tipos";
 import { composicaoDaCara } from "@/lib/simulacao/versoes";
@@ -136,8 +139,13 @@ export async function abrirComoApresentacao(
     ? editada
     : { ...editada, whatsapp: camada.textos.semWhatsapp };
   const pronta = comWhatsapp === naVersao.data ? naVersao : { ...naVersao, data: comWhatsapp };
+  const sessao = um
+    ? iniciarEstado(camada.estado.config, { agora, expiraEm: camada.estado.expiraEm, semente: segredo })
+    : camada.estado;
+  const vista = vistaDaSessao(naVersao, sessao, fonte.idioma, camada.textos, agora);
+  const comHoras = vista ? { ...pronta, agenda: { ...pronta.agenda!, vista } } : pronta;
   if (miniatura !== undefined) {
-    return { resolvida: { ...pronta, theme: { ...theme, animacao: "nenhuma", intro: false } }, parada: true };
+    return { resolvida: { ...comHoras, theme: { ...theme, animacao: "nenhuma", intro: false } }, parada: true };
   }
   return {
     apresentacao: {
@@ -150,13 +158,30 @@ export async function abrirComoApresentacao(
       ...(um && {
         paginaPagar: undefined,
         paginaCara: caminhoDaCara(acesso.apresentacao, segredo, { um: true }),
-        estado: iniciarEstado(camada.estado.config, {
-          agora,
-          expiraEm: camada.estado.expiraEm,
-          semente: segredo,
-        }),
+        estado: sessao,
       }),
+      ...(vista && { aVista: minutosDaVista(vista) }),
     },
-    resolvida: pronta,
+    resolvida: comHoras,
   };
+}
+
+/** Os próximos horários livres DESTA sessão, para a skin que os mostra na página. */
+function vistaDaSessao(
+  { skin, agenda }: DemoResolvida,
+  { config, modulos }: EstadoApresentacao,
+  idioma: string,
+  textos: MicrocopiaSimulacao,
+  agora: number,
+): AgendaAVista | undefined {
+  if (!agendaPeloSite(agenda?.modo) || !skin.agendaAVista || !config.modulos.includes("agendamento")) return undefined;
+  if (!config.agendamento) return undefined;
+  return montarVista({
+    config: config.agendamento,
+    lista: modulos.agendamento?.lista,
+    horas: true,
+    idioma,
+    palavras: textos,
+    agora,
+  });
 }

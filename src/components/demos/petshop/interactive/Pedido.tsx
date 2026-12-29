@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 
 import { agendaPeloSite } from "@/lib/demos/agendaPor";
 import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
+import { SegueOPedido } from "../../SegueOPedido";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 import { frasesDoPet, type Bicho, type EscolhaDoPet, type Porte } from "../frases";
 
@@ -158,4 +159,10 @@ export function ParaQuem() {
       {pedido?.para}
     </p>
   );
+}
+
+/** Os próximos horários, com o que já foi marcado dentro da mensagem. */
+export function VistaDoPedido({ children }: { children: ReactNode }) {
+  const pedido = useContext(Contexto);
+  return <SegueOPedido href={pedido?.href()}>{children}</SegueOPedido>;
 }

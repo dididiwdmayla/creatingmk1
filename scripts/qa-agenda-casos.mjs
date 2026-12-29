@@ -5,6 +5,16 @@ import { subirServidor } from "./qa-servidor.mjs";
 
 const HOJE = new Date(Date.now() - 3 * 3_600_000).getUTCDay();
 const TODOS = "0123456";
+const A_VISTA = [
+  "barbearia-editorial",
+  "barbearia2-sul",
+  "barbearia-brasileira",
+  "petshop-focinho-feliz",
+  "estetica-estudio-nove",
+  "tatuagem-editorial",
+  "tatuagem-pigmento-vivo",
+  "automotiva-reflexo",
+];
 const BARBEARIA = { skin: "barbearia-editorial", agenda: "site" };
 
 export async function casos({ celular, endereco, exigir, fechar, emParalelo, PASTA }) {
@@ -57,6 +67,57 @@ export async function casos({ celular, endereco, exigir, fechar, emParalelo, PAS
       await escreverNome(page);
       exigir(/de manhã\. Meu nome/.test(await mensagem(page)), `período na mensagem: ${await mensagem(page)}`);
       await foto(page, "sem-horario");
+    },
+    /** Um horário à vista na página: a folha abre com o dia e a hora marcados. */
+    async aVista(page) {
+      for (const skin of A_VISTA) {
+        const query = { skin, agenda: "ambos", horas: "09:00-19:00", dias: TODOS };
+        await page.goto(endereco(query), { waitUntil: "load" });
+        const oferta = await page.locator(".agv-hora[data-ag-min]").evaluateAll((l) => l.map((a) => [a.textContent, a.getAttribute("aria-label")]));
+        exigir(oferta.length === 6, `${skin}: seis horários à vista (${oferta.length})`);
+        const [hora] = oferta[3] ?? [];
+        await abrir(page, query, `.agv-dia:nth-child(2) .agv-hora >> nth=1`);
+        exigir((await page.locator(".apx-dia[aria-pressed=true],.apx-dia[data-escolhido]").count()) === 1, `${skin}: o dia tocado já vem escolhido`);
+        const marcada = await page.locator(".apx-hora[aria-pressed=true],.apx-hora[data-escolhido]").allInnerTexts();
+        exigir(marcada.length === 1 && marcada[0].trim() === hora, `${skin}: a hora tocada já vem escolhida (${hora} × ${marcada})`);
+        await fechar(page);
+      }
+    },
+    /** O que se marca na página vai junto com o horário tocado. */
+    async aVistaComPedido(page) {
+      for (const [skin, preset, caixa] of [["petshop-focinho-feliz", "escolha", "#pf-pedido-servico-0"], ["barbearia2-sul", "pedido", "#servicos input[type=checkbox]"]]) {
+        await page.goto(endereco({ skin, preset, agenda: "ambos", dias: TODOS }), { waitUntil: "load" });
+        await page.waitForFunction(() => !!window.__radarAg);
+        const hora = page.locator(".agv-hora").first();
+        const antes = await hora.getAttribute("href");
+        await page.locator(caixa).first().evaluate((el) => el.click());
+        await page.waitForTimeout(150);
+        const texto = (h) => new URL(h).searchParams.get("text");
+        const [a, b] = [texto(antes), texto(await hora.getAttribute("href"))];
+        exigir(a !== b && b.endsWith(a.slice(-20)), `${skin}: o link do horário leva o que foi marcado: ${b}`);
+        await hora.evaluate((el) => el.click());
+        await page.locator(".apx-folha").waitFor();
+        exigir((await page.locator(".apx-item[data-escolhido]").count()) === 1, `${skin}: a folha abre com o serviço marcado`);
+        await fechar(page);
+      }
+    },
+    /** Passou da hora com a página aberta: some sem mexer no resto. */
+    async aVistaPassou(page) {
+      const manha = new Date(Date.UTC(2026, 0, 8, 12, 0));
+      await page.clock.install({ time: manha });
+      await page.goto(endereco({ ...BARBEARIA, horas: "09:00-19:00", dias: TODOS, agora: manha.toISOString() }), { waitUntil: "load" });
+      const ler = () =>
+        page.evaluate(() => ({
+          visiveis: [...document.querySelectorAll(".agv-hora")].filter((a) => getComputedStyle(a).visibility === "visible").length,
+          altura: document.querySelector(".agv").offsetHeight,
+          pagina: document.documentElement.scrollHeight,
+        }));
+      const antes = await ler();
+      await page.waitForFunction(() => !!window.__radarAg);
+      await page.clock.runFor(3 * 3_600_000);
+      const depois = await ler();
+      exigir(antes.visiveis === 6 && depois.visiveis < 6, `horário que passou some: ${antes.visiveis} → ${depois.visiveis}`);
+      exigir(antes.altura === depois.altura && antes.pagina === depois.pagina, "e nada muda de lugar");
     },
     async fechadoHoje(page) {
       await abrir(page, { ...BARBEARIA, horas: "09:00-19:00", dias: TODOS.replace(String(HOJE), "") });
@@ -201,7 +262,8 @@ export async function peso({ celular, endereco, exigir }) {
     for (const [nome, url] of linhas) {
       const m = await medir(url);
       console.log(`${skin} ${nome}: JS ${kb(m.js)}, HTML ${kb(m.html)}, total ${kb(m.total)}; folha, com a página ociosa: ${kb(m.folha)}`);
-      if (antes) exigir(m.js - antes.js < 2 * 1024, `${skin} ${nome}: o primeiro carregamento cresceu ${kb(m.js - antes.js)} de JS`);
+      const limite = nome === "sem escolha" ? 1.5 : 3;
+      if (antes) exigir(m.js - antes.js < limite * 1024, `${skin} ${nome}: o primeiro carregamento cresceu ${kb(m.js - antes.js)} de JS`);
     }
   }
   antiga?.encerrar();

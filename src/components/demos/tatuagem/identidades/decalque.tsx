@@ -5,6 +5,7 @@ import {
   Dados,
   Depoimentos,
   Foto,
+  Horarios,
   Item,
   Legenda,
   n1,
@@ -262,6 +263,7 @@ function Contato({ cena }: { cena: Cena }) {
         <div className="ts-caixa de-contato-grade">
           <div className="de-chamada">
             <Cabeca cena={cena} id="contato" />
+            <Horarios cena={cena} />
             <Botao cena={cena} texto={zap ? s.cta : cena.data.secoes.hero?.cta} slot={zap ? "secoes.contato.cta" : "secoes.hero.cta"} />
           </div>
           <Dados cena={cena} />

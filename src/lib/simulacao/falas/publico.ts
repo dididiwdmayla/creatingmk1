@@ -45,6 +45,7 @@ export const PUBLICO = colunas({
   proximos: ["Próximos horários", "Next times", "Próximos horarios", "Prochains créneaux", "Nächste Termine", "Prossimi orari", "Eerstvolgende tijden"],
   outroDia: ["Ver outros dias", "See other days", "Ver otros días", "Voir d'autres jours", "Weitere Tage", "Altri giorni", "Andere dagen"],
 
+  mPode: ["Pode ser {quando}?", "Would it work {quando}?", "¿Puede ser {quando}?", "Est-ce possible {quando} ?", "Ginge es {quando}?", "Va bene {quando}?", "Kan het {quando}?"],
   mOi: ["Olá!", "Hi!", "¡Hola!", "Bonjour !", "Guten Tag!", "Buongiorno!", "Hallo!"],
   mNome: ["Meu nome é {nome}.", "My name is {nome}.", "Mi nombre es {nome}.", "Je m'appelle {nome}.", "Mein Name ist {nome}.", "Mi chiamo {nome}.", "Mijn naam is {nome}."],
   mCom: ["com {quem}", "with {quem}", "con {quem}", "avec {quem}", "bei {quem}", "con {quem}", "bij {quem}"],

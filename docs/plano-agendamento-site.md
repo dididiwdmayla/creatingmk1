@@ -8,8 +8,8 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 - [x] 2. Cada botão faz o que diz (classe na origem)
 - [x] 3. Os textos acompanham
 - [x] 4. Na página pública
-- [ ] 5. A agenda à vista
-- [ ] 6. Na apresentação
+- [x] 5. A agenda à vista
+- [x] 6. Na apresentação
 - [ ] 7. Regra da casa, ARCHITECTURE.md e manual
 - [ ] Verificação e PR
 
@@ -47,11 +47,15 @@ O caminho do toque: um script inline segura só `a[data-ag="agendar"]`; `Entrada
 
 O sinal de interesse (`src/lib/demos/sinalAgenda.ts`) sai da folha como evento da janela e viaja no aviso que a visita já mandava. Só "abriu" ou "confirmou".
 
-**Peso, medido com `node scripts/qa-agenda.mjs --so=peso --base=<cópia da branch padrão>`** (barbearia-editorial, comprimido): antes, 194,0 KB de JS e 369,7 KB no total; demo sem escolha, 195,1 e 370,8; pelo site, 196,2 e 371,6. A folha são 105,5 KB, só quando a página já está ociosa ou no toque.
+**Peso, medido com `node scripts/qa-agenda.mjs --so=peso --base=<cópia da branch padrão>`** (barbearia-editorial, comprimido): antes, 194,0 KB de JS e 369,7 KB no total; demo sem escolha, 195,3 e 371,0; pelo site, com a agenda à vista, 196,6 e 373,7. A folha são 107,2 KB, só quando a página já está ociosa ou no toque.
 
 **Horário que se mostra ao público.** Só o real do lead ou o digitado na aba Simulação. O padrão do ramo é suposição: serve à apresentação, nunca a um cliente de verdade. Sem horário conhecido não há agenda à vista, e a folha pergunta o dia e o período sem dizer que há vaga.
 
-**Ao vivo.** A troca no painel do dono é um ajuste da sessão (`site/ajustar`), entra na assinatura da página, e a página se refaz pelo caminho que "Meu site" já usa. Trocar na janela Apresentar grava na demo e ajusta a sessão aberta.
+**A agenda à vista.** `lib/simulacao/aVista.ts` monta no servidor os três próximos dias com vaga e até seis horários; `components/demos/AgendaAVista.tsx` desenha; cada skin veste em `<skin>/aVista.ts`. Só nas oito skins com `agendaAVista: true`. Cada horário é um link com `data-ag-min`: com JavaScript abre a folha no dia e na hora, sem JavaScript abre o WhatsApp com a frase pronta. Passou ou foi tomado: `VistaEmDia` esconde o botão com `visibility`, e nada muda de lugar. Nas skins com carrinho, `SegueOPedido` põe o que já foi escolhido na mensagem de cada horário. Os horários nunca vão no pacote de JavaScript.
+
+**Ao vivo.** A troca no painel do dono é um ajuste da sessão (`site/ajustar`), entra na assinatura da página, e a página se refaz pelo caminho que "Meu site" já usa. Trocar na janela Apresentar grava na demo e ajusta a sessão aberta. Vale também em ramo sem agenda (pedido, triagem).
+
+**De onde veio.** Cada horário do painel leva o selo "pelo site", "pela conversa" ou "por você" (`origemDoHorario`): quem marcou pela conversa está em `modulos.conversa.agendamentos`. As duas portas escrevem na mesma lista, na mesma transação, e a segunda a chegar recebe `ocupado`.
 
 **Textos.** A versão "site" de cada personalidade mora em `src/components/demos/<skin>/agenda.ts`, ao lado de `botoesZap`: só o que muda, por seção e por posição do item. É camada de exemplo, então vale para quem não editou. Em outro idioma, a demo traduzida guarda a tradução como texto escrito: a troca de modo não mexe nela, e o editor avisa ao lado do campo que ainda diz WhatsApp. A IA (sugestão e tradução) parte da versão em uso e recebe a instrução de não mandar escrever. O que não tem campo no editor (rótulos do petshop) acompanha o modo nos sete idiomas.
 

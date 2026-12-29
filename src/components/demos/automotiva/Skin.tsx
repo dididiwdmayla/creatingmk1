@@ -10,7 +10,9 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
+import { AUTOMOTIVA_A_VISTA } from "./aVista";
 import { AUTOMOTIVA_ACABAMENTO_CSS } from "./acabamento";
 import { ARTES, caminhoArte, DONA, FOTOS, larguraDaFoto, origemDaImagem, SEM_DONA, type SlotAutomotiva } from "./artes";
 import { atributosDaComposicao, AUTOMOTIVA_COMPOSICAO_CSS } from "./composicao";
@@ -388,6 +390,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda, agenda }: SkinPr
           <div className="ea-caixa">
             <div className="ea-contato-chamada">
               {titulo("contato")}
+              <AgendaAVista agenda={agenda} href={href} slot={whats ? "secoes.contato.cta" : "secoes.hero.cta"} />
               <Botao
                 agenda={agenda}
                 href={href}
@@ -423,7 +426,7 @@ export function AutomotivaReflexo({ data, theme, idioma, moeda, agenda }: SkinPr
       data-ea-cor={theme.corSite ? "" : undefined}
       className="ea"
     >
-      <style>{AUTOMOTIVA_COMPOSICAO_CSS + (theme.composicao ? AUTOMOTIVA_ACABAMENTO_CSS : "")}</style>
+      <style>{AUTOMOTIVA_COMPOSICAO_CSS + (theme.composicao ? AUTOMOTIVA_ACABAMENTO_CSS : "") + (agenda?.vista ? AUTOMOTIVA_A_VISTA : "")}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {composicao.abertura === "pista" && <span className="ea-rastro" aria-hidden="true" />}

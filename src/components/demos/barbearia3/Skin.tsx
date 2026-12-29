@@ -4,13 +4,15 @@ import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
-import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
+import { marcaDoBotao, soMarcas } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
+import { BARBEARIA3_A_VISTA } from "./aVista";
 import { BARBEARIA3_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
 import { diaCivil, FUSO_DA_FOLHA } from "./calendario";
 import { Escolha } from "./interactive/Escolha";
@@ -331,7 +333,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
                   {data.endereco && <span>{data.endereco}</span>} <span>{data.whatsapp || data.telefone}</span>
                 </p>
               )}
-              <Mes hoje={hoje} idioma={lingua} digitos={digitos} mensagem={mensagem} agenda={agenda} />
+              <Mes hoje={hoje} idioma={lingua} digitos={digitos} mensagem={mensagem} agenda={soMarcas(agenda)} />
             </>
           )}
           {desenho === "degrade" && (
@@ -536,6 +538,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
                 </li>
               ))}
             </ol>
+            <AgendaAVista agenda={agenda} href={agendar} slot={s.agendamento.cta && "secoes.agendamento.cta"} />
             <Botao agenda={agenda} href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
           </div>
         </section>
@@ -595,7 +598,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
       data-d-anim={theme.animacao}
       className="bb"
     >
-      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho], theme.corSite, CORES_DE_OBJETO)}</style>
+      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho] + (agenda?.vista ? BARBEARIA3_A_VISTA[desenho] : ""), theme.corSite, CORES_DE_OBJETO)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {visiveis.map((id) => {

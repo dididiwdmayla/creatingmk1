@@ -5,18 +5,21 @@ import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
 import { agendaPeloSite } from "@/lib/demos/agendaPor";
-import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
+import { marcaDoBotao, soMarcas } from "@/lib/demos/marcaAgenda";
 import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico, formatarValorMoeda } from "@/lib/demos/precos";
 import type { DemoItem, DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 
+import { AgendaAVista } from "../AgendaAVista";
+import { linkDoWhatsapp } from "../barbearia3/mensagem";
 import { medirNome } from "../barbearia3/nome";
+import { PETSHOP_A_VISTA } from "./aVista";
 import { PETSHOP_DESENHOS } from "./desenhos";
 import { BICHOS, PORTES, frasesDoPet } from "./frases";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
-import { CaixaDoServico, LinkDoPedido, MensagemDoPedido, Opcao, ParaQuem, ProvedorDoPedido } from "./interactive/Pedido";
+import { CaixaDoServico, LinkDoPedido, MensagemDoPedido, Opcao, ParaQuem, ProvedorDoPedido, VistaDoPedido } from "./interactive/Pedido";
 import { SectionReveal, type RevealTipo } from "./interactive/SectionReveal";
 import { PETSHOP_SECOES } from "./secoes";
 
@@ -202,6 +205,8 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: Skin
   // a mensagem pronta para a pessoa escolher o contato (o mesmo do botão fixo).
   const digitos = digitosDe(data.whatsapp);
   const telefone = digitos ? undefined : telefoneHref(data.telefone);
+  /** O link antes de qualquer escolha, igual ao que os botões do pedido levam. */
+  const agendar = telefone ?? linkDoWhatsapp(digitos, f.mensagem({ servicos: [] }));
   /** Botão que diz "WhatsApp" e só tem telefone diria uma coisa e faria outra. */
   const dizer = (texto: string) => (telefone && /whats/i.test(texto) ? f.ligar : texto);
 
@@ -580,6 +585,11 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: Skin
             <div className="pf-envio">
               <p className="pf-envio-rotulo">{agendaPeloSite(agenda?.modo) ? f.seuPedido : f.suaMensagem}</p>
               <MensagemDoPedido />
+              {agenda?.vista && (
+                <VistaDoPedido>
+                  <AgendaAVista agenda={agenda} href={agendar} slot={s.pedido?.cta && "secoes.pedido.cta"} />
+                </VistaDoPedido>
+              )}
               {botao("pedido")}
             </div>
           </div>
@@ -770,7 +780,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: Skin
       data-d-anim={theme.animacao}
       className="pf"
     >
-      <style>{folhaNaCor(PETSHOP_DESENHOS[desenho], theme.corSite)}</style>
+      <style>{folhaNaCor(PETSHOP_DESENHOS[desenho] + (agenda?.vista ? PETSHOP_A_VISTA[desenho] : ""), theme.corSite)}</style>
       <noscript>
         <style>{".pf .pf-escolhas,.pf .pf-input,.pf .pf-visto{display:none}"}</style>
       </noscript>
@@ -780,7 +790,7 @@ export function PetshopFocinhoFeliz({ data, theme, idioma, moeda, agenda }: Skin
         digitos={digitos}
         telefone={telefone}
         idioma={idioma}
-        agenda={agenda}
+        agenda={soMarcas(agenda)}
       >
         <main>
           {visiveis.map((id) => {

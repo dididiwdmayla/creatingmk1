@@ -30,7 +30,7 @@ import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import { getUsuario } from "@/lib/usuarios/repo";
 
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "./fonts";
-import { agendaDaPagina } from "./publica";
+import { agendaDaPagina, comAgendaAVista } from "./publica";
 import { SeloVisitaInterna } from "./SeloVisitaInterna";
 import { VisitaTracker } from "./VisitaTracker";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
@@ -122,10 +122,13 @@ export async function resolverDemo(
       ? modoNaPublica(fonte.demo.agendaPor)
       : undefined);
   if (agendaPeloSite(modo)) data = comModo(modo);
-  const agenda = agendaParaSkin(skin, fonte.demo.themeId, modo, fonte.demo.simulacao);
-  const publica = agendaPor
-    ? undefined
-    : agendaDaPagina(skin, agenda, { ...fonte, data, theme });
+  const marcas = agendaParaSkin(skin, fonte.demo.themeId, modo, fonte.demo.simulacao);
+  // Na apresentação os horários são os da sessão (ver ./apresentacao.ts).
+  const { agenda, publica } = comAgendaAVista(
+    skin,
+    marcas,
+    agendaPor ? undefined : agendaDaPagina(skin, marcas, { ...fonte, data, theme }),
+  );
 
   // Só busca (import dinâmico) as fontes curadas que o editor de fato
   // escolheu — o resto da lista nunca chega a ser fetched pelo cliente.

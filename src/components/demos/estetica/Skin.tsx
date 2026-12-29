@@ -9,7 +9,9 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
+import { ESTETICA_A_VISTA } from "./aVista";
 import { ESTETICA_DESENHOS } from "./desenhos";
 import { CanvasPauta } from "./interactive/CanvasPauta";
 import { LedEdges } from "./interactive/LedEdges";
@@ -571,6 +573,11 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda, agenda }: Skin
           <div className="es-caixa es-contato-grade">
             <div className="es-contato-chamada">
               {cabeca("contato")}
+              <AgendaAVista
+                agenda={agenda}
+                href={agendar}
+                slot={agendar?.startsWith("https:") ? "secoes.contato.cta" : "secoes.hero.cta"}
+              />
               <Agendar
                 agenda={agenda}
                 href={agendar}
@@ -637,7 +644,7 @@ export function EsteticaEstudioNove({ data, theme, idioma, moeda, agenda }: Skin
       data-d-anim={theme.animacao}
       className="es"
     >
-      <style>{folhaNaCor(ESTETICA_DESENHOS[desenho], theme.corSite)}</style>
+      <style>{folhaNaCor(ESTETICA_DESENHOS[desenho] + (agenda?.vista ? ESTETICA_A_VISTA[desenho] : ""), theme.corSite)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <Nav nome={nome} links={links} menuTexto={m.menu} />
       <main>

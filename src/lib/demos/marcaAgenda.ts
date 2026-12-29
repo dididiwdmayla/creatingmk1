@@ -18,6 +18,25 @@ export interface AgendaNaSkin {
   zap: readonly string[];
   /** Slots que abrem uma ferramenta certa, e não a primeira (`AgendaDaVariante.abre`). */
   abre?: Readonly<Record<string, ModuloId>>;
+  /** Só nas skins com `agendaAVista`, e só se o ramo tem agenda. */
+  vista?: AgendaAVista;
+}
+
+/** Os próximos horários, prontos do servidor (ver lib/simulacao/aVista.ts). */
+export interface AgendaAVista {
+  /** Vazio: não se sabe quando o comércio abre, e a página só oferece o botão. */
+  dias: readonly DiaAVista[];
+  titulo: string;
+  outroDia: string;
+  escolher: string;
+}
+
+export interface DiaAVista {
+  /** "Hoje", "Amanhã" ou "Quinta". */
+  nome: string;
+  /** "8 de jan." */
+  data: string;
+  horas: readonly { minuto: number; texto: string; rotulo: string; frase: string }[];
 }
 
 export const ATRIBUTO_AGENDA = "data-ag";
@@ -55,3 +74,7 @@ export function marcaDoBotao(
   const abre = nome ? agenda.abre?.[nome] : undefined;
   return { "data-ag": "agendar", ...(abre && { "data-ag-abre": abre }) };
 }
+
+/** Só as marcas, para um componente de cliente: os horários já foram no HTML. */
+export const soMarcas = (agenda: AgendaNaSkin | undefined): AgendaNaSkin | undefined =>
+  agenda?.vista ? { ...agenda, vista: undefined } : agenda;

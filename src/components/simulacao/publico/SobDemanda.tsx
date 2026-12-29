@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useState, type ComponentType } from "react";
 
 import type { DadosPublicos } from "@/lib/simulacao/publico";
 
+import { VistaEmDia } from "../VistaEmDia";
+
 /**
  * Quem recebe o toque: busca a folha e a abre. Ela também é buscada quando a página fica ociosa, para o
  * toque já a encontrar pronta.
@@ -64,5 +66,23 @@ export function AgendaSobDemanda({ dados }: { dados: DadosPublicos }) {
     };
   }, []);
 
-  return Camada && link ? <Camada dados={dados} link={link} aoFechar={() => setLink(undefined)} /> : null;
+  return (
+    <>
+      {dados.aVista && <VistaQuePassa dados={dados} minutos={dados.aVista} />}
+      {Camada && link && <Camada dados={dados} link={link} aoFechar={() => setLink(undefined)} />}
+    </>
+  );
+}
+
+/** A página ficou aberta: o horário que passou some do lugar dele. */
+function VistaQuePassa({ dados, minutos }: { dados: DadosPublicos; minutos: readonly number[] }) {
+  const [agora, setAgora] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  // A conta de `primeiroMinuto`, sem trazer a agenda inteira para a página.
+  const { offsetMin, antecedenciaMin = 0 } = dados.config.agendamento!;
+  const corte = Math.floor(agora / 60_000) + offsetMin + antecedenciaMin;
+  return <VistaEmDia fora={minutos.filter((m) => m <= corte)} />;
 }

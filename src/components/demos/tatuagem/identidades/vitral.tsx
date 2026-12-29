@@ -5,6 +5,7 @@ import {
   Dados,
   Depoimentos,
   Foto,
+  Horarios,
   Item,
   Legenda,
   n1,
@@ -322,6 +323,7 @@ function Contato({ cena }: { cena: Cena }) {
       <div className="ts-caixa vi-contato-grade">
         <div className="vi-chamada">
           <Cabeca cena={cena} id="contato" />
+          <Horarios cena={cena} />
           <Botao cena={cena} texto={cena.agendar?.startsWith("https:") ? s.cta : cena.data.secoes.hero?.cta} slot={cena.agendar?.startsWith("https:") ? "secoes.contato.cta" : "secoes.hero.cta"} />
         </div>
         <Dados cena={cena} />

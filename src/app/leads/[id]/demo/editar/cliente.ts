@@ -61,6 +61,8 @@ export interface RegistroDemo {
    * apresentação sai dele, e a aba "Simulação" não pergunta o horário.
    */
   horarioReal?: string;
+  /** O mesmo funcionamento em dado, para a prévia mostrar os horários livres. */
+  horarios?: Lead["horarios"];
 }
 
 export interface CorpoSalvar {
@@ -152,6 +154,7 @@ function doLead(lead: Lead): RegistroDemo & { lead: Lead } {
     moeda: moedaDaDemo(lead),
     capturas: lead.capturas,
     horarioReal: resumirHorarios(lead.horarios?.faixas ?? []),
+    horarios: lead.horarios,
     lead,
   };
 }

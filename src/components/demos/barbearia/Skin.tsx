@@ -10,7 +10,9 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
+import { BARBEARIA_A_VISTA } from "./aVista";
 import { BARBEARIA_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
 import { LedEdges } from "./interactive/LedEdges";
 import { Nav } from "./interactive/Nav";
@@ -579,6 +581,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinP
               </li>
             ))}
           </ol>
+          <AgendaAVista agenda={agenda} href={agendar} slot={s.agendamento.cta && "secoes.agendamento.cta"} />
           <Botao agenda={agenda} href={agendar} texto={s.agendamento.cta} slot="secoes.agendamento.cta" />
         </>,
       ),
@@ -645,7 +648,7 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinP
       data-d-anim={theme.animacao}
       className="be"
     >
-      <style>{folhaNaCor(BARBEARIA_DESENHOS[desenho], theme.corSite, CORES_DE_OBJETO)}</style>
+      <style>{folhaNaCor(BARBEARIA_DESENHOS[desenho] + (agenda?.vista ? BARBEARIA_A_VISTA[desenho] : ""), theme.corSite, CORES_DE_OBJETO)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <Nav nome={nome} links={links} menuTexto={m.menu} />
       <main>

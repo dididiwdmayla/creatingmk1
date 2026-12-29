@@ -405,6 +405,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
     [marcarEdicao],
   );
 
+  const horarios = registro?.horarios;
   const enviarPreview = useCallback(() => {
     if (!dados) return;
     iframeRef.current?.contentWindow?.postMessage(
@@ -418,12 +419,14 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         moeda,
         fontesExtras,
         agendaPor,
+        simulacao,
+        horarios,
         modo: sorteando ? "sorteio" : "edicao",
         secaoMarcada: sorteando && secaoSorteio?.tocada ? secaoSorteio.id : undefined,
       },
       window.location.origin,
     );
-  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, agendaPor, sorteando, secaoSorteio]);
+  }, [dados, skin.id, themeEfetivo, tema, idioma, moeda, fontesExtras, agendaPor, simulacao, horarios, sorteando, secaoSorteio]);
 
   /** O que a prévia desenha para outra composição, sem trocar a do editor. */
   const estadoDaPrevia = useCallback(
@@ -444,9 +447,11 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
         moeda,
         fontesExtras: visual.fontesExtras,
         agendaPor,
+        simulacao,
+        horarios,
       };
     },
-    [cliente, dados, registro, skin, themeId, tema, escolha, agendaPor, idioma, moeda],
+    [cliente, dados, registro, skin, themeId, tema, escolha, agendaPor, simulacao, horarios, idioma, moeda],
   );
 
   /** "Outra combinação": no celular o painel sai da frente e fica a barra. */

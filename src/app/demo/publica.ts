@@ -4,6 +4,7 @@ import { getTheme } from "@/lib/demos/registry";
 import type { DemoData, LeadDemo, SkinDefinition, Theme } from "@/lib/demos/types";
 import type { Lead } from "@/lib/leads/types";
 import { aparenciaDoTema } from "@/lib/simulacao/aparencia";
+import { minutosDaVista, montarVista } from "@/lib/simulacao/aVista";
 import { dadosPublicos, type DadosPublicos } from "@/lib/simulacao/publico";
 
 /**
@@ -53,4 +54,27 @@ export function agendaDaPagina(
     },
     aparenciaDoTema(theme),
   );
+}
+
+/** Os próximos horários vão à página, nas skins que os desenham. */
+export function comAgendaAVista(
+  skin: SkinDefinition,
+  agenda: AgendaNaSkin | undefined,
+  publica: DadosPublicos | undefined,
+  agora: number = Date.now(),
+): { agenda?: AgendaNaSkin; publica?: DadosPublicos } {
+  if (!agenda || !publica || !skin.agendaAVista || !publica.config.modulos.includes("agendamento")) {
+    return { agenda, publica };
+  }
+  const vista = montarVista({
+    config: publica.config.agendamento!,
+    horas: publica.saida.horas && publica.fuso,
+    idioma: publica.idioma,
+    palavras: microcopiaSimulacao(publica.idioma),
+    agora,
+  });
+  return {
+    agenda: { ...agenda, vista },
+    publica: { ...publica, ...(vista.dias.length > 0 && { aVista: minutosDaVista(vista) }) },
+  };
 }

@@ -209,11 +209,11 @@ describe("sem WhatsApp no lead", () => {
     expect(links.length, "nenhum botão de WhatsApp na página").toBeGreaterThan(0);
     for (const [, digitos] of links) expect(digitos).toHaveLength(1);
 
-    // Texto à vista que só existe aqui: nada que pareça telefone.
+    // Texto à vista que só existe aqui: nada que pareça telefone. A agenda à vista mostra horas ("13:30").
     const visivel = (pagina: string) =>
       pagina.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, "\n");
     const antes = new Set(visivel(comum).split("\n"));
-    const novos = visivel(aberta).split("\n").filter((linha) => !antes.has(linha));
+    const novos = visivel(aberta).split("\n").filter((linha) => !antes.has(linha) && !/^\d{1,2}:\d{2}$/.test(linha));
     for (const linha of novos) expect(linha.replace(/\D/g, "").length, linha).toBeLessThan(4);
     // E nada foi gravado no lead.
     expect(JSON.stringify(db.getDoc("leads/A"))).not.toContain("Agende em 1 minuto");

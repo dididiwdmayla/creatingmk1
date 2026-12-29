@@ -11,6 +11,8 @@ import { microcopiaDemo } from "@/lib/demos/microcopy";
 import { linhaDeApoio, quebrarTitulo } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { Alinhamento, Animacao, Densidade, PigmentoComposicao, SkinProps } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
+import { PIGMENTO_A_VISTA } from "./aVista";
 import { PIGMENTO_ACABAMENTO_CSS } from "./acabamento";
 import {
   atributosDaComposicao,
@@ -865,6 +867,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda, agenda }: Ski
             corDestaque="currentColor"
             className="pv-agendar-titulo mb-12 font-[family-name:var(--d-display)] text-[clamp(2.5rem,9vw,7.5rem)] leading-[1]"
           />
+          <AgendaAVista agenda={agenda} href={agendar} slot={s.agendar?.cta && "secoes.agendar.cta"} />
           {agendar && (
             <div className="pv-agendar-acoes flex flex-wrap justify-center gap-4">
               {s.agendar?.cta && (
@@ -1065,6 +1068,7 @@ export function TatuagemPigmentoVivo({ data, theme, idioma, moeda, agenda }: Ski
 
       `}</style>
       {theme.composicao && <style>{PIGMENTO_ACABAMENTO_CSS}</style>}
+      {agenda?.vista && <style>{PIGMENTO_A_VISTA}</style>}
 
       <LedEdges
         preset={theme.led}

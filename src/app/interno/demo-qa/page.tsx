@@ -22,7 +22,7 @@ import { modoValido } from "@/lib/demos/cores/modos";
 import { ALINHAMENTOS } from "@/lib/demos/types";
 import type { Alinhamento, CoresModoValor, DemoData, ImagensModo, LedPreset, TemaPatch } from "@/lib/demos/types";
 import { demoCoreFontsClassName, resolveExtraFontClassNames } from "@/app/demo/fonts";
-import { agendaDaPagina } from "@/app/demo/publica";
+import { agendaDaPagina, comAgendaAVista } from "@/app/demo/publica";
 import { AgendaDaPagina } from "@/components/simulacao/publico/AgendaDaPagina";
 import { BotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 import { FocoDasFotos } from "@/components/demos/FocoDasFotos";
@@ -313,12 +313,12 @@ export default async function DemoQaPage({ searchParams }: Props) {
   });
   const montados = montarCom(exemplo);
   const dados = texto(query.contato) === "telefone" ? { ...montados, whatsapp: "" } : montados;
-  const agenda = contatoDaPagina(dados)
+  const marcas = contatoDaPagina(dados)
     ? agendaParaSkin(skin, texto(query.preset), modoNaPublica(agendaPor))
     : undefined;
   const idioma = skin.localeFixo?.idioma ?? texto(query.idioma) ?? "pt-BR";
   const [abre, fecha] = (texto(query.horas) ?? "09:00-19:00").split("-");
-  const publica = agendaDaPagina(skin, agenda, {
+  const semVista = agendaDaPagina(skin, marcas, {
     demo: {
       themeId: texto(query.preset),
       ...(fecha && {
@@ -331,6 +331,9 @@ export default async function DemoQaPage({ searchParams }: Props) {
     moeda: skin.localeFixo?.moeda ?? texto(query.moeda) ?? "BRL",
     nome: dados.nome,
   });
+  // `agora=`: um relógio parado, para a captura e a altura saírem sempre iguais.
+  const parado = Date.parse(texto(query.agora) ?? "");
+  const { agenda, publica } = comAgendaAVista(skin, marcas, semVista, Number.isNaN(parado) ? undefined : parado);
 
   const efeitoFundo = resolverEfeitoFundo(
     theme.fundoEfeito,

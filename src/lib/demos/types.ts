@@ -1119,6 +1119,8 @@ export interface SkinDefinition {
    * traz; o teste `agenda-textos` reprova quem ainda manda ao WhatsApp.
    */
   agenda?: Readonly<Record<string, AgendaDaVariante>>;
+  /** Desenha os próximos horários na página (`AgendaAVista`), num modo com site. */
+  agendaAVista?: true;
   /** Leva os formatos aos knobs da skin (`theme.advocacia`…). Vem junto de `composicao`. */
   comporTema?: (theme: Theme) => Theme;
 }

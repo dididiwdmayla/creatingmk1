@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { MODO_AGENDA_PADRAO } from "@/lib/demos/agendaPor";
+import { foraDaVista } from "@/lib/simulacao/aVista";
 import type { ToqueNoSite } from "@/lib/simulacao/itens";
 import type { DadosDaApresentacao } from "@/lib/simulacao/pagina";
 import {
@@ -24,6 +25,7 @@ import { useContarUsoLocal } from "./resumo/usoLocal";
 import { SiteNaPagina } from "./site/NaPagina";
 import { ativarSom, tocarChegada, tocarMensagem, vibrar } from "./som";
 import { TELAS } from "./telas";
+import { VistaEmDia } from "./VistaEmDia";
 
 /** Tempo para a pessoa ler "Agendado" antes de a notificação descer. */
 const NOTIFICA_APOS_MS = 1_100;
@@ -70,6 +72,7 @@ function SoMostra({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={canal} />
+      {dados.aVista && <VistaDaSessao canal={canal} minutos={dados.aVista} />}
       <SiteNaPagina canal={canal} dados={dados} />
     </>
   );
@@ -185,6 +188,7 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
   return (
     <>
       <SiteAvisa canal={cliente} />
+      {dados.aVista && <VistaDaSessao canal={cliente} minutos={dados.aVista} />}
       <SiteNaPagina canal={cliente} dados={dados} coberta={painelAberto || pilha.length > 0} />
       {pilha.map(({ n, modulo, abertura }, i) => {
         const Folha = TELAS[modulo].Folha;
@@ -244,6 +248,14 @@ function CamadaDoCliente({ dados }: { dados: DadosDaApresentacao }) {
 function SiteAvisa({ canal }: { canal: CanalSimulacao }) {
   const { estado } = useCanal(canal);
   return <FaixaDoSite avisos={avisosDoSite(estado, useAgoraDaSessao(canal))} />;
+}
+
+/** Marcou aqui ou na conversa, no outro celular ou neste: o horário some da página. */
+function VistaDaSessao({ canal, minutos }: { canal: CanalSimulacao; minutos: readonly number[] }) {
+  const { config, modulos } = useCanal(canal).estado;
+  const agora = useAgoraDaSessao(canal);
+  if (!config.agendamento) return null;
+  return <VistaEmDia fora={foraDaVista(minutos, config.agendamento, modulos.agendamento?.lista ?? [], agora)} />;
 }
 
 /** Aba nova, como o botão do site faria; barrada pelo navegador, vai nesta. */

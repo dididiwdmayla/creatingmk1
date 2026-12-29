@@ -5,6 +5,7 @@ import { marcaDoBotao } from "@/lib/demos/marcaAgenda";
 import type { DemoMicrocopia } from "@/lib/demos/microcopy";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, SkinProps, TatuagemComposicao } from "@/lib/demos/types";
+import { AgendaAVista } from "@/components/demos/AgendaAVista";
 
 import { limiteDeLuz, nomeDe } from "../composicao";
 import { medidaDe, palavraMaisLarga } from "../medidas";
@@ -133,6 +134,12 @@ export function Botao({ cena, texto, slot }: { cena: Cena; texto?: string; slot:
       {texto}
     </a>
   );
+}
+
+/** Os próximos horários, no contato. O botão da seção é o do WhatsApp quando há um. */
+export function Horarios({ cena: { agenda, agendar } }: { cena: Cena }) {
+  const zap = agendar?.startsWith("https:");
+  return <AgendaAVista agenda={agenda} href={agendar} slot={zap ? "secoes.contato.cta" : "secoes.hero.cta"} />;
 }
 
 /** O convite do hero: slogan, texto, botão e cidade. Cada um some sozinho. */

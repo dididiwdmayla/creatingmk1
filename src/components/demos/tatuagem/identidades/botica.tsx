@@ -4,6 +4,7 @@ import {
   Dados,
   Depoimentos,
   Foto,
+  Horarios,
   Item,
   Legenda,
   Nome, NomeServico,
@@ -230,6 +231,7 @@ function Contato({ cena }: { cena: Cena }) {
       <Onda />
       <div className="bo-receita">
         <Cabeca cena={cena} id="contato" />
+        <Horarios cena={cena} />
         <Dados cena={cena} />
         <Botao cena={cena} texto={zap ? s.cta : cena.data.secoes.hero?.cta} slot={zap ? "secoes.contato.cta" : "secoes.hero.cta"} />
       </div>

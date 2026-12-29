@@ -34,6 +34,8 @@ export interface DadosPublicos {
   /** Sem fuso conhecido, a folha usa o do aparelho. */
   config: Omit<ConfigSessao, "agendaPor">;
   fuso: boolean;
+  /** Os horários que a página já mostra: a camada some com o que passou. */
+  aVista?: readonly number[];
 }
 
 /** Conversa, pagamento e lembretes não existem aqui; o resto é escolha e resumo. */

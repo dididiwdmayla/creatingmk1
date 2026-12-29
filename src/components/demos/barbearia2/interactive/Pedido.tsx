@@ -4,6 +4,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 
 import { marcaDoBotao, type AgendaNaSkin } from "@/lib/demos/marcaAgenda";
 import { formatarValorMoeda } from "@/lib/demos/precos";
+import { SegueOPedido } from "../../SegueOPedido";
 import { linkDoWhatsapp } from "../../barbearia3/mensagem";
 
 /**
@@ -112,4 +113,10 @@ export function BarraDoPedido({ cta, idioma, moeda }: { cta: string; idioma?: st
       <span className="bs-barra-cta">{cta}</span>
     </a>
   );
+}
+
+/** Os próximos horários, com o que já foi marcado dentro da mensagem. */
+export function VistaDoPedido({ children }: { children: ReactNode }) {
+  const pedido = useContext(Contexto);
+  return <SegueOPedido href={pedido?.href}>{children}</SegueOPedido>;
 }
