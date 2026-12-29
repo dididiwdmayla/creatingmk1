@@ -22,6 +22,15 @@ Duas demos da mesma personalidade não podem parecer irmãs. A skin declara os *
 - **Medição**: `node scripts/qa-composicao.mjs --skin=<id>`, sem achado. E olhe as folhas (`--so=folhas`, e `--cinza` a 120 px: se não dá para distinguir dois formatos, são um só).
 - Regra de composição fica presa a `data-cp-*`: demo publicada não muda. Prova: `node scripts/qa-identica.mjs --base=<árvore da branch padrão com build>`.
 
+# Skins: todo botão de contato tem classe, e os textos têm duas versões
+
+O cliente agenda pelo site, pelo WhatsApp ou pelos dois (`LeadDemo.agendaPor`; ARCHITECTURE.md, "Como o cliente agenda"). Toda skin nova ou refeita já nasce pronta para os três.
+
+- **Botões**: todo link que leva ao contato recebe `{...marcaDoBotao(agenda, href, "secao.slot")}`. É de agendar, a não ser que o texto padrão mande **conversar** no WhatsApp: aí o slot entra em `botoesZap`. O botão flutuante e a linha "WhatsApp" do contato são sempre `"zap"`. Nunca adivinhe pelo texto.
+- **Textos**: `src/components/demos/<skin>/agenda.ts` traz, por personalidade, a versão "site" do que fala em mensagem ou WhatsApp, no tom dela e dentro das `regrasTexto`. Não prometa que o horário já está marcado: na página pública quem confirma é o comércio.
+- **Sem sobra**: em "Pelo site" os botões de WhatsApp somem. Nenhuma caixa vazia, linha ou espaço pode ficar no lugar.
+- **Medição**: `npx vitest run src/lib/demos/__tests__/agenda-botoes.test.tsx src/lib/demos/__tests__/agenda-textos.test.ts` e `node scripts/qa-agenda.mjs --skin=<id>`, sem falha.
+
 # Manual do Radar (`/manual`): em dia no mesmo PR
 
 Todo PR que muda o que o usuário vê (tela, componente, editor, skin) atualiza o capítulo em `src/lib/manual/textos/` **e** acrescenta uma entrada no topo de `mudancas.ts`, no mesmo PR.

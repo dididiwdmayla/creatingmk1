@@ -4,7 +4,7 @@ import type { AgendaDaVariante } from "@/lib/demos/types";
 export const BARBEARIA_AGENDA: Record<string, AgendaDaVariante> = {
   cadeira: {
     secoes: {
-      agendamentoRapido: { texto: "Toque no serviço, no dia e na hora. A cadeira fica separada para você." },
+      agendamentoRapido: { texto: "Toque no serviço, no dia e na hora. É tudo aqui mesmo." },
       agendamento: {
         titulo: "Da tela à cadeira.",
         itens: {

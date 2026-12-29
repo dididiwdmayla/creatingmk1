@@ -16,6 +16,14 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "como-o-cliente-agenda",
+    data: "2026-12-29",
+    titulo: "O cliente pode agendar pelo próprio site",
+    texto:
+      "Na aba Estrutura, escolha em Como o cliente agenda: Pelo site, Pelo WhatsApp ou Os dois. A mesma escolha está na janela Apresentar e no painel do dono. Demo nova nasce em Os dois. Demo que já existia só muda se você escolher.",
+    capitulo: "aba-estrutura",
+  },
+  {
     id: "cara-do-site",
     data: "2026-12-28",
     titulo: "O dono escolhe a cara do site",

@@ -21,7 +21,7 @@ export const TELAS: Record<string, VerbeteTela> = {
   "/hoje": {
     id: "tela-hoje",
     paraQue:
-      "O começo do dia. Mostra os leads novos desde a sua última visita, quem está sem responder, as demos prontas que ninguém enviou e quem abriu a demo e não respondeu.",
+      "O começo do dia. Mostra os leads novos desde a sua última visita, quem está sem responder, as demos prontas que ninguém enviou e quem abriu a demo e não respondeu, com o aviso Testou o agendamento em quem mexeu na agenda.",
     acoes: [
       {
         nome: "WhatsApp",
@@ -184,7 +184,7 @@ export const TELAS: Record<string, VerbeteTela> = {
       "Prints de antes da mudança aparece quando a combinação da demo mudou depois das capturas. Toque em Refazer se for mandar as fotos.",
       "A faixa com o nome de alguém e já contatou este lead é o selo de contato. Ela existe para duas pessoas não falarem com o mesmo comércio.",
       "Precificação sugere um preço para a região. O índice de uma cidade nova é calculado por IA na primeira vez e conta no total do mês da equipe.",
-      "Visitas à demo mostra quando alguém de fora abriu o link, por quanto tempo e até onde rolou. As nossas aberturas não entram.",
+      "Visitas à demo mostra quando alguém de fora abriu o link, por quanto tempo e até onde rolou. As nossas aberturas não entram. Testou o agendamento quer dizer que a pessoa abriu a agenda da página; até confirmar, que ela chegou ao último botão. O que ela escolheu não fica guardado.",
     ],
     fontes: [
       `${APP}leads/[id]/LeadDetailClient.tsx`,
@@ -384,12 +384,17 @@ export const JANELAS: readonly (VerbeteTela & { nome: string })[] = [
     id: "janela-apresentar",
     nome: "Apresentar",
     paraQue:
-      "Mostra a demo funcionando ao vivo para o dono do comércio: um celular é o cliente no site, e o outro é o painel do dono. Usa a última versão salva, e nada do que acontece ali muda a demo.",
+      "Mostra a demo funcionando ao vivo para o dono do comércio: um celular é o cliente no site, e o outro é o painel do dono. Usa a última versão salva. O que os dois celulares fazem não muda a demo.",
     acoes: [
+      {
+        nome: "Como o cliente agenda",
+        faz: "A mesma escolha do editor: Pelo site, Pelo WhatsApp ou Os dois. Troque ali na porta do comércio: grava na demo, e a página publicada muda junto.",
+        efeitos: ["publica"],
+      },
       { nome: "Atendente do site", faz: "A conversa do cliente abre dentro do próprio site." },
       {
         nome: "WhatsApp de verdade",
-        faz: "A conversa vai para um WhatsApp real que responde sozinho. Fica desligado para quem não tem número cadastrado.",
+        faz: "A conversa vai para um WhatsApp real que responde sozinho. Em Os dois, só o botão do WhatsApp sai da página; Marcar horário abre a agenda do site. Fica desligado em Pelo site e para quem não tem número cadastrado.",
       },
       { nome: "Testar agora", faz: "Confere se o WhatsApp de verdade está respondendo." },
       {
@@ -410,10 +415,13 @@ export const JANELAS: readonly (VerbeteTela & { nome: string })[] = [
       },
     ],
     notas: [
+      "Qual modo escolher? Pelo site para o dono que reclama de responder mensagem. Pelo WhatsApp para quem gosta de conversar. Os dois na dúvida.",
+      "No painel do dono, a aba Ajustes tem a mesma escolha. Ele troca, e os botões do site mudam no outro celular na hora. Vale só naquela apresentação.",
+      "Cada horário do painel diz de onde veio: pelo site, pela conversa ou por você. É uma agenda só: horário tomado por um lado some do outro.",
       "No painel do dono, a aba Site deixa ele trocar foto, preço e aviso e ver no site na hora. Vale só naquela apresentação.",
       "Na mesma aba, A cara do seu site mostra três versões com o nome e as fotos dele. Ele toca em uma e o site muda no outro celular. Nada é publicado: depois, no editor, aparece O dono escolheu esta versão. Só nos templates que têm combinação.",
     ],
-    fontes: ["src/components/apresentar/JanelaApresentar.tsx"],
+    fontes: ["src/components/apresentar/JanelaApresentar.tsx", "src/lib/demos/agendaPor.ts"],
   },
 ];
 

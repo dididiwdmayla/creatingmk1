@@ -10,7 +10,7 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 - [x] 4. Na página pública
 - [x] 5. A agenda à vista
 - [x] 6. Na apresentação
-- [ ] 7. Regra da casa, ARCHITECTURE.md e manual
+- [x] 7. Regra da casa, ARCHITECTURE.md e manual
 - [ ] Verificação e PR
 
 ## Contrato
