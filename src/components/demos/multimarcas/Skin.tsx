@@ -778,7 +778,8 @@ export function MultimarcasVortice({ data, theme, idioma, moeda, agenda }: SkinP
               ) : undefined
             }
             ctaTroca={
-              comp.abertura === "dividida" && visiveis.includes("avaliacao") && s.avaliacao?.cta?.trim()
+              // O atalho leva ao botão de avaliar, que é do WhatsApp: em "Pelo site" somem juntos.
+              comp.abertura === "dividida" && agenda?.modo !== "site" && visiveis.includes("avaliacao") && s.avaliacao?.cta?.trim()
                 ? { rotulo: s.avaliacao.cta, href: "#avaliacao" }
                 : undefined
             }

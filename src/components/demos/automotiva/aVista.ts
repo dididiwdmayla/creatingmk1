@@ -4,9 +4,11 @@ import { CSS_AGENDA_A_VISTA, emColunas } from "../AgendaAVista";
  * Os próximos horários da automotiva. O desenho é da ARTE (farol, prancha,
  * faixa, gota) e a cor sai da tinta do bloco: o contato muda de fundo conforme
  * o formato, e nada aqui depende de qual. Canto e botão são os da composição.
+ * A luz fica na beirada do botão: atrás do número ela comeria o contraste quando
+ * a cor do site é um meio-tom.
  */
 const arte = (id: string) => `.ea[data-ea-arte="${id}"]`;
-const luz = "color-mix(in srgb, currentColor 24%, transparent)";
+const luz = "color-mix(in srgb, currentColor 14%, transparent)";
 
 export const AUTOMOTIVA_A_VISTA = `${CSS_AGENDA_A_VISTA}${emColunas(arte("prancha"))}${emColunas(arte("gota"))}
 .ea .agv { margin-top: 32px; }
@@ -18,8 +20,8 @@ export const AUTOMOTIVA_A_VISTA = `${CSS_AGENDA_A_VISTA}${emColunas(arte("pranch
 .ea [data-cp-eixo="centro"] .agv { margin-inline: auto; }
 
 ${arte("farol")} .agv .agv-dia { padding-top: 12px; background: linear-gradient(90deg, currentColor, transparent 85%) top / 100% 1px no-repeat; }
-${arte("farol")} .agv .agv-hora { border: 0; border-bottom: 2px solid currentColor; background: radial-gradient(ellipse at 50% 110%, ${luz}, transparent 72%); }
-${arte("farol")} .agv .agv-hora:is(:hover, :active) { background: radial-gradient(ellipse at 50% 110%, color-mix(in srgb, currentColor 48%, transparent), transparent 80%); }
+${arte("farol")} .agv .agv-hora { border: 0; border-bottom: 2px solid currentColor; background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, currentColor 34%, transparent), transparent 46%); }
+${arte("farol")} .agv .agv-hora:is(:hover, :active) { background: radial-gradient(ellipse at 50% 110%, color-mix(in srgb, currentColor 44%, transparent), transparent 72%); }
 
 ${arte("prancha")} .agv .agv-dias { gap: 0; border: 1px solid currentColor; }
 ${arte("prancha")} .agv .agv-dia, ${arte("prancha")} .agv .agv-horas { gap: 0; }
@@ -36,7 +38,7 @@ ${arte("faixa")} .agv .agv-hora:is(:hover, :active) { background: linear-gradien
 
 ${arte("gota")} .agv { margin-inline: auto; text-align: center; justify-items: center; }
 ${arte("gota")} .agv .agv-dias { width: 100%; }
-${arte("gota")} .agv .agv-hora { border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 999px; background: radial-gradient(ellipse at 34% 12%, ${luz}, color-mix(in srgb, currentColor 6%, transparent) 62%); font-weight: 600; }
+${arte("gota")} .agv .agv-hora { border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 999px; background: radial-gradient(75% 40% at 50% 0%, color-mix(in srgb, currentColor 24%, transparent), transparent); font-weight: 600; }
 ${arte("gota")} .agv :is(.agv-mais, .agv-todos) { justify-self: center; }
 ${arte("gota")} .agv .agv-todos { padding-inline: 28px; }
 

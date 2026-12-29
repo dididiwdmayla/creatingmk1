@@ -117,6 +117,20 @@ async function tocarTudo(alvo, modo) {
         };
       }),
     );
+    if (modo === "site") {
+      // O botão do WhatsApp some, e nada pode ficar no lugar dele.
+      const sobras = await page.evaluate(() => {
+        const cheio = (el) => [...el.querySelectorAll("img,svg,video,canvas,input,button,iframe")].some((x) => x.getClientRects().length) || el.innerText.trim() !== "";
+        return [...document.querySelectorAll('[data-ag="zap"]')].flatMap((zap) => {
+          let vazio = null;
+          for (let e = zap.parentElement; e && e !== document.body && !cheio(e); e = e.parentElement) vazio = e;
+          return vazio && vazio.getBoundingClientRect().height > 1 ? [`${vazio.tagName.toLowerCase()}.${vazio.className} (${Math.round(vazio.getBoundingClientRect().height)} px)`] : [];
+        });
+      });
+      const dizem = await page.evaluate(() => document.body.innerText.split("\n").filter((l) => /whats/i.test(l)).slice(0, 3));
+      exigir(dizem.length === 0, `${nome}: ainda fala em WhatsApp: ${dizem.join(" | ")}`);
+      exigir(sobras.length === 0, `${nome}: sobrou caixa vazia: ${sobras.join(" | ")}`);
+    }
     if (modo === "whatsapp") exigir(botoes.every((b) => b.classe === null || b.classe === "zap"), `${nome}: página como sempre foi, sem marca`);
     let abertas = 0;
     for (const b of botoes) {

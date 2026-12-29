@@ -483,7 +483,8 @@ export function ImobiliariaCurada({ data, theme, idioma, moeda, agenda }: SkinPr
     );
   };
 
-  const fimDaLista = (
+  // "Não achei, me avisa" é conversa: em "Pelo site" a caixa inteira sai, e não só o link.
+  const fimDaLista = agenda?.modo !== "site" && (
     <div className="im-fim">
       <Botao agenda={agenda} href={falar(t.procurar(nome))} slot="secoes.imoveis.cta" linha>
         {s.imoveis?.cta}
