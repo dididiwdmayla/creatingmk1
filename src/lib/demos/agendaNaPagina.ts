@@ -25,6 +25,21 @@ export const temFerramentaDoSite = (
   local: { idioma: string; moeda: string },
 ): boolean => ferramentaDoSite(modulosDaSessao({ nicho: skin.nicho, semPreco: skin.semPreco, simulacao, data, ...local })) !== undefined;
 
+/** O que falta ao comércio para a escolha aparecer inteira na página pública: vai embaixo dela, no editor. */
+export function faltaParaAgendar(
+  skin: Pick<SkinDefinition, "agendaAVista">,
+  modo: ModoAgenda | undefined,
+  data: Pick<DemoData, "whatsapp" | "telefone">,
+  temHorario: boolean,
+): string | undefined {
+  if (!agendaPeloSite(modo)) return undefined;
+  if (!contatoDaPagina(data))
+    return "Falta o WhatsApp ou o telefone, na aba Conteúdo. Sem contato, os botões da página pública ficam como estavam; na apresentação, tudo funciona.";
+  if (skin.agendaAVista && !temHorario)
+    return "Falta o horário de funcionamento, na aba Simulação. Sem ele, a página não mostra os próximos horários, e o cliente escolhe só o dia e o período.";
+  return undefined;
+}
+
 /** A prop `agenda` da skin: sai em toda demo com modo do site, e sempre na apresentação. */
 export function agendaParaSkin(
   skin: SkinDefinition,

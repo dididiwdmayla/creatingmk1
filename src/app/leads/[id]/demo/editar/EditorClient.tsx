@@ -14,7 +14,7 @@ import { ApiError, api } from "@/lib/api-client";
 import type { AppConfig } from "@/lib/config";
 import { ABAS_EDITOR, type AbaEditor } from "@/lib/demos/abasEditor";
 import { EscolhaAgenda } from "@/components/demos/EscolhaAgenda";
-import { avisoDeWhatsapp } from "@/lib/demos/agendaNaPagina";
+import { avisoDeWhatsapp, faltaParaAgendar } from "@/lib/demos/agendaNaPagina";
 import { MODO_AGENDA_PADRAO, type ModoAgenda } from "@/lib/demos/agendaPor";
 import type { Composicao } from "@/lib/demos/composicao";
 import { projecaoTraducaoDemo } from "@/lib/demos/custoTraducaoDemo";
@@ -960,7 +960,7 @@ export function DemoEditorClient({ id, tipo = "lead" }: { id: string; tipo?: Tip
       valor={agendaPor}
       nota={
         agendaPor
-          ? undefined
+          ? faltaParaAgendar(skin, agendaPor, dados, !!horarios?.faixas?.length || !!simulacao?.funcionamento)
           : "Ainda não escolhido: a página pública segue como sempre foi, e a apresentação usa Os dois."
       }
       onChange={handleAgendaPorChange}

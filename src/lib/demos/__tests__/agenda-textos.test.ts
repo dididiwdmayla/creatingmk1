@@ -4,7 +4,7 @@ import { frasesDoPet } from "@/components/demos/petshop/frases";
 import { montarPromptSugestao } from "@/lib/ai/sugestao";
 import type { Lead } from "@/lib/leads/types";
 
-import { avisoDeWhatsapp } from "../agendaNaPagina";
+import { avisoDeWhatsapp, faltaParaAgendar } from "../agendaNaPagina";
 import { getSkin, SKINS } from "../registry";
 import type { DemoData, SkinDefinition } from "../types";
 import { agendaDaVariante, exemploDaSkin } from "../variantes";
@@ -123,5 +123,22 @@ describe("a IA sabe por onde se agenda", () => {
   it("a restrição da profissão continua sendo a última palavra", () => {
     const p = montarPromptSugestao(getSkin("advocacia-acervo")!, lead, "completo", "pt-BR", "ambos");
     expect(p.indexOf("RESTRIÇÕES OBRIGATÓRIAS")).toBeGreaterThan(p.indexOf("COMO O CLIENTE AGENDA"));
+  });
+});
+
+describe("o que falta para a escolha aparecer na página", () => {
+  const comVista = { agendaAVista: true } as const;
+  const zap = { whatsapp: "44 99999-0000" };
+  it("sem contato, diz que os botões ficam como estavam", () => {
+    expect(faltaParaAgendar(comVista, "site", {}, true)).toMatch(/WhatsApp ou o telefone/);
+    expect(faltaParaAgendar(comVista, "ambos", { telefone: "44 3222-1111" }, true)).toBeUndefined();
+  });
+  it("sem horário, só avisa a skin que mostra os próximos", () => {
+    expect(faltaParaAgendar(comVista, "site", zap, false)).toMatch(/horário de funcionamento/);
+    expect(faltaParaAgendar({}, "site", zap, false)).toBeUndefined();
+  });
+  it("fora do site, nada falta", () => {
+    expect(faltaParaAgendar(comVista, "whatsapp", {}, false)).toBeUndefined();
+    expect(faltaParaAgendar(comVista, undefined, {}, false)).toBeUndefined();
   });
 });

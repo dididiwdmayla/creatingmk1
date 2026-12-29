@@ -11,7 +11,7 @@ Ponto de retomada desta entrega. Cada item é commitado e enviado ao terminar; a
 - [x] 5. A agenda à vista
 - [x] 6. Na apresentação
 - [x] 7. Regra da casa, ARCHITECTURE.md e manual
-- [ ] Verificação e PR
+- [x] Verificação e PR
 
 ## Contrato
 
@@ -47,9 +47,9 @@ O caminho do toque: um script inline segura só `a[data-ag="agendar"]`; `Entrada
 
 O sinal de interesse (`src/lib/demos/sinalAgenda.ts`) sai da folha como evento da janela e viaja no aviso que a visita já mandava. Só "abriu" ou "confirmou".
 
-**Peso, medido com `node scripts/qa-agenda.mjs --so=peso --base=<cópia da branch padrão>`** (barbearia-editorial, comprimido): antes, 194,0 KB de JS e 369,7 KB no total; demo sem escolha, 195,3 e 371,0; pelo site, com a agenda à vista, 196,6 e 373,7. A folha são 107,2 KB, só quando a página já está ociosa ou no toque.
+**Peso, medido com `node scripts/qa-agenda.mjs --so=peso --base=<cópia da branch padrão>`** (barbearia-editorial, comprimido): antes, 194,0 KB de JS e 369,7 KB no total; demo sem escolha, 195,3 e 371,0; pelo site, com a agenda à vista, 196,6 e 373,7. A folha são 107,9 KB, só quando a página já está ociosa ou no toque.
 
-**Horário que se mostra ao público.** Só o real do lead ou o digitado na aba Simulação. O padrão do ramo é suposição: serve à apresentação, nunca a um cliente de verdade. Sem horário conhecido não há agenda à vista, e a folha pergunta o dia e o período sem dizer que há vaga.
+**Horário que se mostra ao público.** Só o real do lead ou o digitado na aba Simulação. O padrão do ramo é suposição: serve à apresentação, nunca a um cliente de verdade. Sem horário conhecido não há agenda à vista, e a folha pergunta o dia e o período sem dizer que há vaga. O editor avisa embaixo da escolha quando falta o contato ou o horário (`faltaParaAgendar`).
 
 **A agenda à vista.** `lib/simulacao/aVista.ts` monta no servidor os três próximos dias com vaga e até seis horários; `components/demos/AgendaAVista.tsx` desenha; cada skin veste em `<skin>/aVista.ts`. Só nas oito skins com `agendaAVista: true`. Cada horário é um link com `data-ag-min`: com JavaScript abre a folha no dia e na hora, sem JavaScript abre o WhatsApp com a frase pronta. Passou ou foi tomado: `VistaEmDia` esconde o botão com `visibility`, e nada muda de lugar. Nas skins com carrinho, `SegueOPedido` põe o que já foi escolhido na mensagem de cada horário. Os horários nunca vão no pacote de JavaScript.
 

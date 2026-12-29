@@ -182,7 +182,7 @@ export const ABAS: Record<AbaEditor, Verbete> = {
       "Qual modo escolher? Pelo site para o dono que reclama de responder mensagem. Pelo WhatsApp para quem gosta de conversar. Os dois na dúvida.",
       "Trocar o modo troca também os textos de exemplo que falavam em mensagem. O que você escreveu fica como está: se ainda fala em WhatsApp, o campo avisa.",
       "Na página publicada nada é agendado sozinho. O cliente escolhe serviço, dia e hora, e o último botão, Confirmar pelo WhatsApp, manda o pedido pronto para o comércio. Sem WhatsApp, vira Ligar para confirmar.",
-      "Os horários saem do funcionamento do comércio. Sem horário cadastrado, a página pergunta o dia e o período. Barbearia, tatuagem, pet shop, estética e automotiva mostram os próximos horários na própria página.",
+      "Os horários saem do funcionamento do comércio. Sem horário cadastrado, a página pergunta o dia e o período. Sem WhatsApp nem telefone, os botões da página ficam como estavam. Nos dois casos, o editor avisa embaixo da escolha. Barbearia, tatuagem, pet shop, estética e automotiva mostram os próximos horários na própria página.",
       "Demo que já existia continua como estava até alguém escolher um modo e salvar.",
       "A combinação só aparece nos templates que a têm. Nada vai ao ar até você tocar em Salvar. O capítulo Combinações diz quando sortear e quando travar.",
       "Por que ficou assim explica a combinação em poucas frases. Serve para conferir e para contar ao dono.",
