@@ -142,7 +142,7 @@ porque são quase o dobro de formatos novos.
 | Escrever, ligar, olhar e passar nos portões de célula e acabamento | 32 min |
 | Portões de abertura e sorteio, sozinhos | cerca de 30 min |
 | Aceite: três rodadas e consertos | 15 min |
-| Portões de novo, documentos e PR | @@FIM@@ |
+| Portões de novo, documentos e PR | a medir no fechamento |
 
 O aceite pediu zero abertura nova: começar com oito por personalidade, metade
 delas da foto, poupou a volta que o piloto precisou dar.

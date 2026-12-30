@@ -33,3 +33,7 @@ node scripts/qa-barbearia.mjs --skin=barbearia-brasileira --sem-build
 node scripts/qa-visual.mjs --so=colapso,barra --skin=barbearia-brasileira --sem-build
 node scripts/qa-visual.mjs --so=fps --skin=barbearia-brasileira --sem-build   # sozinho
 ```
+
+## Composição (30/12/2026)
+
+Medição em andamento; a tabela entra no fechamento.

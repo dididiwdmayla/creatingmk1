@@ -597,7 +597,7 @@ async function aberturaDeHoje(skin) {
         for (const [width, height] of TELAS) {
           await page.setViewportSize({ width, height });
           // A letra do nome só pesa quando a fonte dela chegou.
-          await page.evaluate(async () => { document.body.offsetHeight; await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+          await page.evaluate(async () => { void document.body.offsetHeight; await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
           const achados = await page.evaluate(medirPrimeiraTela);
           registrar("aberturas", skin, `${p} [${nome}]`, width, COBRADAS.includes(skin.id) ? achados : achados.map((a) => ({ ...a, soLista: true })));
         }
