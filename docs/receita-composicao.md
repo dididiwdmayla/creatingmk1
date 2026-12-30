@@ -104,6 +104,9 @@ barato e varia mais.
   `.bb-acoes .bb-botao`, o botão do acabamento precisa de mais força que isso.
 - **Fio de moldura é `::after` da foto**: sem `isolation: isolate` no quadro, ele
   risca o que estiver por cima da foto. O portão não vê; o aceite vê.
+- **`min-width` vence `max-width`.** Um botão com largura mínima ignora o limite
+  que o tira de baixo do WhatsApp. Conserto do aceite também passa pelos portões:
+  este veio de um.
 - **Teste serviço sem descrição e sem preço.** O comércio de verdade manda assim,
   o exemplo da skin não.
 - **Mostre os depoimentos** (`depoimentos=3` no harness): a seção nasce vazia.
@@ -141,7 +144,7 @@ porque são quase o dobro de formatos novos.
 | Consertos nas três barbearias (fora da receita) | 41 min |
 | Escrever, ligar, olhar e passar nos portões de célula e acabamento | 32 min |
 | Portões de abertura e sorteio, sozinhos | cerca de 30 min |
-| Aceite: três rodadas e consertos | 15 min |
+| Aceite: quatro rodadas e consertos | 15 min |
 | Portões de novo, documentos e PR | a medir no fechamento |
 
 O aceite pediu zero abertura nova: começar com oito por personalidade, metade

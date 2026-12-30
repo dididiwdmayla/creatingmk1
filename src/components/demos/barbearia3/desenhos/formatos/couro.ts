@@ -72,7 +72,7 @@ ${TOPO_NA_FOTO}${NOME_NA_PAREDE}
   /* O nome de fora a fora na parede; embaixo, a foto em pé vai até o pé da tela, com a tira estreita na beira. */
   formato("hero", "retrato", `
 ${NOME_NA_PAREDE}
-& { grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr) 54%; padding: 4.4rem 0 0; }
+& { grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr) 50%; padding: 4.4rem 0 0; }
 & .bb-peca { grid-area: 1 / 1 / 2 / 3; margin-bottom: 1.1rem; }
 & .bb-nome { --base: min(5.6rem, 16svh / var(--linhas)); }
 & > .bb-quadro { grid-area: 2 / 2; margin: 0 var(--foto-m) var(--foto-m) 0; }

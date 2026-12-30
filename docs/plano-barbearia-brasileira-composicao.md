@@ -76,17 +76,23 @@ colado na grade (`degrade`). Os quatro corrigidos.
 
 **Rodada 3.** O pesponto da moldura riscava o nome da ferramenta nas etiquetas
 do `couro`. O portão não viu: a linha é um `::after` da foto, por baixo na conta
-e por cima na tela. Agora o fio nunca sai de dentro da foto. Refeita e aprovada.
+e por cima na tela. Agora o fio nunca sai de dentro da foto.
 
-**O que continua parecido, e por quê.** São oito aberturas para doze comércios:
-quatro voltam. Voltam com outro canto, outro botão e outra seção embaixo, e
-quase sempre longe da primeira. Os pares mais próximos são 4 e 11, e 3 e 10, na
-`degrade`: a mesma abertura com a mesma foto de teste. Com a foto de cada
-comércio a distância cresce, mas a abertura é a mesma. Na `folhinha` o mês aparece nas doze,
+**Rodada 4.** Os portões, refeitos depois da rodada 3, pegaram o que o conserto
+da rodada 1 criou: a largura mínima do botão sublinhado vencia o limite da
+coluna, e a 360 px o traço entrava embaixo do WhatsApp (`degrade`, abertura
+original; `folhinha`, foto inteira). E, no olho, o botão encostava nos dentes da
+foto em pé (`pente`) e quebrava em duas linhas (`couro`): a foto cedeu cinco e
+quatro pontos de largura. Refeita e aprovada.
+
+**O que continua parecido, e por quê.** São oito aberturas para doze comércios,
+então algumas voltam, com outro canto, outro botão e outra seção embaixo. O par
+mais próximo é o 3 e o 10, que no `pente`, na `degrade` e no `couro` repetiram a
+abertura com a mesma foto de teste. Na `folhinha` o mês aparece nas doze,
 porque é ele que marca o horário. O que muda é se ele vem primeiro ou na
-segunda dobra. Nas quatro personalidades a cor é a mesma nas doze: a cor é da
-personalidade, e a Cor do site resolve quando duas forem para a mesma rua.
+segunda dobra. A cor é a mesma nas doze: é da personalidade, e a Cor do site
+resolve quando duas forem para a mesma rua.
 
 **A prova da rua** (`node scripts/aceite-composicao.mjs --rua`): seis portas
-seguidas, três da Sul e três da Brasileira, alternadas. Aprovada nas três
+seguidas, três da Sul e três da Brasileira, alternadas. Aprovada nas quatro
 rodadas. Folha em `docs/qa/composicao/rua-barbearias.webp`.

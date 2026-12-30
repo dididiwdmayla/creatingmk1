@@ -75,11 +75,11 @@ ${TOPO_NA_FOTO}${NOME_SOLTO}
   /* Nome de fora a fora; a foto em pé entra pela direita, com a beira cortada em dentes. */
   formato("hero", "retrato", `
 ${NOME_SOLTO}
-& { grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr) 57%; padding: 4.6rem 0 0; }
+& { grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr) 52%; padding: 4.6rem 0 0; }
 & .bb-peca { grid-area: 1 / 1 / 2 / 3; margin-bottom: 1rem; }
 & .bb-nome { --base: min(8.4rem, 19svh / var(--linhas)); }
 & > .bb-quadro { grid-area: 2 / 2; margin: 0 0 var(--foto-m); border-radius: 0; ${mask(deLado("esquerda", 1.7, 1.1, 3.4))} }
-& .bb-hero-texto { grid-area: 2 / 1; padding: 0 0 1.5rem var(--goteira); gap: .8rem; }
+& .bb-hero-texto { grid-area: 2 / 1; padding: 0 .8rem 1.5rem var(--goteira); gap: .8rem; }
 & .bb-slogan { font-size: clamp(1.7rem, 7.8vw, 4rem); }
 @media (max-width: 63.99rem) { & .bb-acoes, & .bb-acoes > * { width: 100%; max-width: none; } & .bb-acoes .bb-botao { padding-inline: .5rem; } & .bb-hero-p { font-size: .95rem; line-height: 1.4; } }
 @media (min-width: 64rem) {
