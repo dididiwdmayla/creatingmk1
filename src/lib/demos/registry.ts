@@ -33,6 +33,7 @@ import { BARBEARIA3_SECOES } from "@/components/demos/barbearia3/secoes";
 import { BARBEARIA3_VARIANTES } from "@/components/demos/barbearia3/variantes";
 import { fontesBarbearia2 } from "@/components/demos/barbearia2/fontes";
 import { BARBEARIA2_FORMATOS } from "@/components/demos/barbearia2/formatos";
+import { BARBEARIA3_FORMATOS } from "@/components/demos/barbearia3/formatos";
 import { BARBEARIA2_SECOES } from "@/components/demos/barbearia2/secoes";
 import { BARBEARIA2_VARIANTES } from "@/components/demos/barbearia2/variantes";
 import { fontesImobiliaria } from "@/components/demos/imobiliaria/fontes";
@@ -202,6 +203,7 @@ export const SKINS: SkinDefinition[] = [
     agenda: BARBEARIA3_AGENDA,
     agendaAVista: true,
     secoes: BARBEARIA3_SECOES,
+    composicao: BARBEARIA3_FORMATOS,
     heroEscalaLimites: { min: 0.7, max: 1.2 },
     thumbnail: "/demos/barbearia3/thumb.svg",
     fontesVariante: fontesBarbearia3,

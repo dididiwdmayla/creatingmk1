@@ -9,7 +9,7 @@
  */
 
 /** Fios caindo de uma passada na outra; vira máscara, então a cor é da folha. */
-function franja(): string {
+export function franja(): string {
   let n = 11;
   const sorteio = () => (n = (n * 16807) % 2147483647) / 2147483647;
   let d = "M0 0H360V2H0Z";

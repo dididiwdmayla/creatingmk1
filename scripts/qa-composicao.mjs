@@ -497,7 +497,7 @@ async function medirVarias(parte, skin, itens) {
 
 /* ── Partes ───────────────────────────────────────────────────────────── */
 
-const DADOS = { nome: "Moura e Prado", identidade: "cheia" };
+const DADOS = { nome: "Moura e Prado", identidade: "cheia", depoimentos: "3" };
 
 async function celulas(skin) {
   const itens = personalidades(skin).flatMap((p) =>

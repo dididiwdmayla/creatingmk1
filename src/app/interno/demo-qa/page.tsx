@@ -278,7 +278,7 @@ export default async function DemoQaPage({ searchParams }: Props) {
       ...identidadeAvulsa,
       ...dadosDificeis(
         exemploDaSkin(skin, texto(query.preset)),
-        { servicos: texto(query.servicos), semPreco: texto(query.semPreco), fotos: texto(query.fotos) },
+        { servicos: texto(query.servicos), semPreco: texto(query.semPreco), fotos: texto(query.fotos), depoimentos: texto(query.depoimentos) },
         `http://${(await headers()).get("host")}`,
       ),
       // O título hero da query (se houver) vence a quebra automática do

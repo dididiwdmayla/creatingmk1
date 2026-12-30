@@ -6,14 +6,14 @@
  * Os dentes são fundo repetido (haste + ponta redonda), sem marcação extra.
  * `dentes(passo, dente, cor, ponta)` devolve as duas camadas em rem.
  */
-const OSSO = "#f2ead6";
-function dentes(passo: number, dente: number, ponta: "baixo" | "cima" = "baixo", caixa = ""): string {
+export const OSSO = "#f2ead6";
+export function dentes(passo: number, dente: number, ponta: "baixo" | "cima" = "baixo", caixa = ""): string {
   const r = dente / 2;
   const [borda, haste, centro] = ponta === "baixo" ? ["100%", "0", "0"] : ["0", "100%", "100%"];
   return `radial-gradient(circle at ${r}rem ${centro}, #eee4ca ${r - 0.02}rem, transparent ${r}rem) 0 ${borda} / ${passo}rem ${r}rem repeat-x ${caixa}, linear-gradient(90deg, #fffaec, ${OSSO} 28%, #d5c69f ${dente}rem, transparent ${dente}rem) 0 ${haste} / ${passo}rem calc(100% - ${r}rem + 1px) repeat-x ${caixa}`;
 }
 /** Máscara: bloco cheio em cima e dentes na altura `altura` embaixo. */
-function mascara(passo: number, dente: number, altura: number): string {
+export function mascara(passo: number, dente: number, altura: number): string {
   const r = dente / 2;
   return `linear-gradient(#000 0 0) 0 0 / 100% calc(100% - ${altura}rem) no-repeat, radial-gradient(circle at ${r}rem ${r}rem, #000 ${r - 0.02}rem, transparent ${r}rem) 0 100% / ${passo}rem ${dente}rem repeat-x, linear-gradient(90deg, #000 ${dente}rem, transparent ${dente}rem) 0 0 / ${passo}rem calc(100% - ${r}rem) repeat-x`;
 }
