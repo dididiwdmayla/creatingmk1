@@ -36,4 +36,17 @@ node scripts/qa-visual.mjs --so=fps --skin=barbearia-brasileira --sem-build   # 
 
 ## Composição (30/12/2026)
 
-Medição em andamento; a tabela entra no fechamento.
+Plano e rodadas em [docs/plano-barbearia-brasileira-composicao.md](../../docs/plano-barbearia-brasileira-composicao.md).
+
+| Portão | Resultado |
+|---|---|
+| Células (153, em 360/390/768/1280; agenda no site, nos dois e no WhatsApp) | 0 achado |
+| Cada acabamento que a personalidade aceita, 360 e 1280 | 0 achado |
+| Aberturas (toda abertura em toda silhueta, nome de 40, 21 e 4 letras) | 0 achado |
+| Sorteio (60 páginas por personalidade, dados difíceis) | 0 achado |
+| Fps e deslocamento, composição mais pesada de cada uma | 60 fps, 0,000 |
+| Contrato no navegador | 64 de 64 |
+| Agenda: cada botão abre o que diz, nos três modos | sem falha |
+| Ponto principal da foto | 112 recortes, todos com o ponto à vista |
+| Colapso, desenho grande, Cor do site | ok |
+| Demo sem composição, contra a branch padrão | só mudam os consertos da primeira tela, em 390 px |

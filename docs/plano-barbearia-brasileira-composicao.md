@@ -25,6 +25,9 @@ segundo embaixo do WhatsApp. Reprova nas três barbearias; nas outras, só lista
 | Editorial, Rolo, Tabela e Cadeira | Botões empilhados, texto corrido depois deles em tela baixa, e a mesma régua no nome |
 | Sul, Lateral | Botões no alto do andar deles |
 
+- Sul, Lateral com a tira à esquerda (só em demo com combinação): o segundo
+  botão caía embaixo do WhatsApp em 360 px. Achado pela medição nova; o andar
+  dos botões subiu.
 - Com o agendamento "Pelo site" não há botão flutuante: a abertura não reserva
   o canto (`data-bb-sem-zap`).
 - 30 nomes × 3 telas × 11 personalidades: zero achado.

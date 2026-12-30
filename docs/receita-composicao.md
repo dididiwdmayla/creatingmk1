@@ -136,16 +136,19 @@ gente: olhar as folhas e dizer o que não presta.
 ### A segunda: `barbearia-brasileira`
 
 153 células (36 originais e 117 novas), com 32 aberturas desde o começo.
-Relógio lido na sessão; a escrita e o olhar foram mais longos que no piloto
-porque são quase o dobro de formatos novos.
+Relógio lido na sessão, sem contar a pausa entre turnos.
 
 | Etapa | Relógio |
 |---|---|
 | Consertos nas três barbearias (fora da receita) | 41 min |
 | Escrever, ligar, olhar e passar nos portões de célula e acabamento | 32 min |
-| Portões de abertura e sorteio, sozinhos | cerca de 30 min |
+| Primeira volta de abertura e sorteio | 15 min |
 | Aceite: quatro rodadas e consertos | 15 min |
-| Portões de novo, documentos e PR | a medir no fechamento |
+| Fila completa de portões, duas voltas (4 processos em 4 núcleos) | 54 e 40 min |
+| Últimos consertos, documentos e PR | cerca de 15 min |
+
+Duas voltas porque os consertos do aceite mexeram em peça comum (o botão). Deixe
+a fila completa para depois da última rodada.
 
 O aceite pediu zero abertura nova: começar com oito por personalidade, metade
 delas da foto, poupou a volta que o piloto precisou dar.
