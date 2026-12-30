@@ -11,6 +11,7 @@ import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 import { AgendaAVista } from "@/components/demos/AgendaAVista";
+import { mostraBotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
 import { BARBEARIA3_A_VISTA } from "./aVista";
 import { BARBEARIA3_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
@@ -25,6 +26,7 @@ import type { Fase } from "./lua";
 import { linkDoWhatsapp } from "./mensagem";
 import { niveisDoCorte, type NivelDoCorte } from "./niveis";
 import { larguraDe, medirNome } from "./nome";
+import { letrasQueCabem } from "./regua";
 import { BARBEARIA3_SECOES } from "./secoes";
 
 /**
@@ -73,6 +75,11 @@ function larguraDoQuadro(slot: string, desenho: Desenho): string {
 
 /** Faixas do nome no `degrade`: a altura que sobra das letras em cada passada, em em. */
 const PASSADAS = [0.5, 0.36, 0.24, 0.14, 0.07] as const;
+
+/** O `--av` de cada folha: quanto ela conta por letra do nome, em em. */
+const LETRA_MEDIA: Record<Desenho, number> = { couro: 0.6, folhinha: 0.665, pente: 0.335, degrade: 0.52 };
+/** Espaço entre letras que a folha já escreve no nome, em em. */
+const ENTRE_LETRAS: Partial<Record<Desenho, number>> = { degrade: -0.025 };
 
 /** "R$ 99,00" partido em símbolo, inteiro e centavos; preço em texto livre volta sem partes. */
 function partesDoPreco(preco: string): [antes: string, numero: string, resto: string] | undefined {
@@ -174,15 +181,19 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
   const s = data.secoes;
 
   const nome = data.nome.trim();
-  // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
-  const medido = medirNome(
-    nome,
-    desenho === "couro" ? [16, 34] : desenho === "folhinha" ? [8, 24] : undefined,
-    desenho === "pente" ? (texto) => larguraDe(texto.toLocaleUpperCase()) : undefined,
-  );
   // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
   const fonteDoNome = heroTitulo.fonte || fontes.display;
   const fonteTrocada = !fonteDoNome.includes("--font-bb-display");
+  const medido = medirNome(
+    nome,
+    desenho === "couro" ? [16, 34] : desenho === "folhinha" ? [8, 24] : undefined,
+    (linha) => {
+      // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
+      const texto = desenho === "pente" ? linha.toLocaleUpperCase() : linha;
+      const estimada = larguraDe(texto);
+      return desenho === "degrade" && !fonteTrocada ? letrasQueCabem(desenho, texto, LETRA_MEDIA[desenho], estimada, ENTRE_LETRAS[desenho]) : estimada;
+    },
+  );
 
   const vars = {
     "--d-bg": paleta.fundo,
@@ -209,6 +220,8 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
     "--foto": urlCss(data.imagens.hero),
   } as CSSProperties;
 
+  /** Sem o botão flutuante, a abertura não reserva o canto dele. */
+  const semZap = agenda?.modo === "site" || !mostraBotaoWhatsapp("barbearia-brasileira", theme, data.whatsapp);
   const mensagem = m.horarioMensagem(nome);
   const digitos = digitosDe(data.whatsapp);
   const agendar = canalDeAgendamento(data, mensagem);
@@ -592,6 +605,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
       data-bb-desenho={desenho}
       data-bb-fonte={fontes.display.includes("--font-bb-display") ? undefined : "trocada"}
       data-bb-alinha={heroTitulo.alinhamento}
+      data-bb-sem-zap={semZap ? "" : undefined}
       data-bb-porte={medido.linhas.length > 1 ? "linhas" : medido.maior <= 6 ? "curto" : "medio"}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}

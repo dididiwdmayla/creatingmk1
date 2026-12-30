@@ -44,6 +44,8 @@ export const PENTE_CSS = `
 .bb .bb-hero-texto > p { text-wrap: balance; }
 .bb .bb-hero-p { color: var(--d-muted); }
 .bb .bb-hero .bb-acoes { margin-top: .3rem; }
+/* O botão flutuante mora embaixo, à direita: os dois botões terminam antes, e quem cede é o comprimento dos dentes. */
+@media (max-width: 63.99rem) { .bb:not([data-bb-sem-zap]) .bb-hero { padding-bottom: 4.9rem; } }
 
 /* Serviços: o pente em pé. A espinha à esquerda, um dente por serviço. */
 .bb .bb-servicos { background: var(--d-bg-alt); }

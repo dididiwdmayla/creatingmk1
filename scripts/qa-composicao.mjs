@@ -17,7 +17,11 @@
  *   sorteio      60 páginas do motor por personalidade (`--quantas=`), com nome
  *                de 40 e de 4 letras, identidade mínima, 3 e 14 serviços, sem
  *                preço, foto deitada em espaço em pé, site amarelo/vermelho/preto
- *   aberturas    a primeira tela em 360×740: toda abertura em toda silhueta (canto,
+ *   aberturas    a primeira tela de TODA skin, em 360×740, 390×844 e 412×915, com
+ *                nomes de letreiro (`--nomes=30`: a lista comprida): nome inteiro,
+ *                botão principal à vista e nenhum dos dois embaixo do WhatsApp.
+ *                Reprova nas barbearias; nas outras, só lista. E, onde há
+ *                composição, em 360×740: toda abertura em toda silhueta (canto,
  *                divisória, moldura), com nome de 40, 21 e 4 letras e foto própria
  *                em pé (grava a folha); e em 1280×800, o nome inteiro à vista
  *   movimento    fps e CLS da composição mais pesada de cada skin
@@ -213,16 +217,59 @@ function medirPagina({ celular }) {
   return { problemas, textos: [...textos], guardados: [...guardados], secoes, altura: raiz.scrollHeight };
 }
 
-/** 360×740, no alto: o botão principal cabe e o WhatsApp não cai em cima dele. */
+/**
+ * No alto da página: o botão principal cabe inteiro, o WhatsApp não cai em cima
+ * dele nem do segundo, e o nome sai inteiro, sem corte nem palavra partida.
+ */
 function medirPrimeiraTela() {
-  const botao = document.querySelector('[data-d-secao="hero"] [data-demo-slot="secoes.hero.cta"]');
-  if (!botao) return [];
-  const r = botao.getBoundingClientRect();
   const achados = [];
-  if (r.bottom > innerHeight + 1 || r.top < 0) achados.push({ tipo: "botão fora da primeira tela", secao: "hero", detalhe: `${Math.round(r.bottom)} de ${innerHeight}` });
+  const hero = document.querySelector('[data-d-secao="hero"]') ?? document;
   const z = document.querySelector(".d-zap")?.getBoundingClientRect();
-  if (z && z.width && r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top)
-    achados.push({ tipo: "botão embaixo do WhatsApp", secao: "hero", detalhe: `${Math.round(r.top)}–${Math.round(r.bottom)}` });
+  const tapa = (r) => z && z.width && r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top;
+  const botao = hero.querySelector('[data-demo-slot="secoes.hero.cta"]')?.getBoundingClientRect();
+  if (botao?.width) {
+    if (botao.bottom > innerHeight + 1 || botao.top < 0) achados.push({ tipo: "botão fora da primeira tela", secao: "hero", detalhe: `${Math.round(botao.bottom)} de ${innerHeight}` });
+    if (tapa(botao)) achados.push({ tipo: "botão embaixo do WhatsApp", secao: "hero", detalhe: `${Math.round(botao.top)}–${Math.round(botao.bottom)}` });
+  }
+  const segundo = hero.querySelector('[data-demo-slot="secoes.hero.ctaSecundaria"]')?.getBoundingClientRect();
+  if (segundo?.width && tapa(segundo)) achados.push({ tipo: "segundo botão embaixo do WhatsApp", secao: "hero", detalhe: `${Math.round(segundo.top)}–${Math.round(segundo.bottom)}` });
+
+  // O nome, no h1 e onde a abertura o repete como enfeite (aí só a largura conta).
+  const h1 = document.querySelector("h1");
+  const limpo = (t) => t.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  const nome = limpo(h1?.textContent ?? "");
+  const anda = document.createTreeWalker(hero === document ? document.body : hero, NodeFilter.SHOW_TEXT);
+  for (let no = anda.nextNode(); no; no = anda.nextNode()) {
+    const el = no.parentElement;
+    const texto = limpo(no.textContent);
+    if (!texto || !nome.includes(texto) || el.closest("style, script, nav, header")) continue;
+    const noTitulo = h1.contains(el);
+    if (!noTitulo && !el.closest("[aria-hidden=true]")) continue;
+    if (!el.checkVisibility() || el instanceof SVGElement && !el.getBoundingClientRect().width) continue;
+    const faixa = document.createRange();
+    faixa.selectNodeContents(no);
+    const emPe = getComputedStyle(el).writingMode.startsWith("vertical");
+    // Letra de SVG esticada por `textLength`: só a caixa do elemento sabe a largura final.
+    for (const r of el instanceof SVGElement ? [el.getBoundingClientRect()] : faixa.getClientRects()) {
+      if (r.width < 2) continue;
+      // Em pé, os lados da linha são a sobra da caixa da letra, e não a letra.
+      const lado = emPe ? r.width * 0.3 : 0;
+      let sobra = Math.max(-r.left, r.right - innerWidth) - lado;
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const c = getComputedStyle(e), b = e.getBoundingClientRect();
+        if (c.overflowX !== "visible") sobra = Math.max(sobra, b.left - r.left - lado, r.right - b.right - lado);
+        if (emPe && c.overflowY !== "visible") sobra = Math.max(sobra, b.top - r.top, r.bottom - b.bottom);
+      }
+      if (sobra > 1) { achados.push({ tipo: noTitulo ? "nome cortado" : "nome repetido cortado", secao: "hero", detalhe: `${texto.slice(0, 24)} ${Math.round(sobra)}px` }); break; }
+    }
+    if (noTitulo && !(el instanceof SVGElement))
+      for (const m of no.textContent.matchAll(/\S+/g)) {
+        faixa.setStart(no, m.index);
+        faixa.setEnd(no, m.index + m[0].length);
+        const linhas = new Set([...faixa.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(emPe ? r.left : r.top)));
+        if (linhas.size > 1) achados.push({ tipo: "nome com palavra partida", secao: "hero", detalhe: m[0] });
+      }
+  }
   return achados;
 }
 
@@ -345,8 +392,8 @@ const { skins } = await (
   await fetch(`${base}/interno/demo-qa/registro`, { headers: { cookie: `${cookie.name}=${cookie.value}` } })
 ).json();
 const alvo = lista(args.skin);
-const comComposicao = skins.filter((s) => s.composicao && (!alvo || alvo.includes(s.id)));
-if (comComposicao.length === 0) throw new Error("nenhuma skin com composição no filtro");
+const escolhidas = skins.filter((s) => !alvo || alvo.includes(s.id));
+if (escolhidas.length === 0) throw new Error("nenhuma skin no filtro");
 await fs.mkdir(PASTA, { recursive: true });
 
 const navegador = await chromium.launch({ executablePath: CHROMIUM });
@@ -520,8 +567,52 @@ async function sorteio(skin) {
   await medirVarias("sorteio", skin, itens.filter((_, i) => i % FATIAS === FATIA - 1));
 }
 
+/** As três telas em que se mede o alto da página. */
+const TELAS = [[360, 740], [390, 844], [412, 915]];
+const NOMES_COMUNS = ["Corte Certo", "WM Barber", "Mr. Beard", "Barbearia do Zeca", "Navalha 12", "Zé", "Dom Ramon Barbershop", "Oficina e Escritório Bartolomeu Vasconce"];
+/** `--nomes=30`: o que se lê em letreiro de barbearia, do mais curto ao mais comprido. */
+const NOMES_DE_LETREIRO = [
+  ...NOMES_COMUNS, "JB", "Oito", "MAMMA", "Moura", "Bigode", "Dom Bigode", "El Patrón", "Vila Rica", "Seu Antônio", "Barba & Prosa", "Ponta Grossa Barber", "Studio Nogueira", "Tesoura de Ouro",
+  "Barbearia Santa Rita", "BARBEARIA WMW", "Gentlemen's Cut", "MM Barbearia Masculina", "Corte Certo Barbearia", "Barbearia do Seu Antônio e Filhos", "Navalhinha", "Constantinopolitano", "Willmar Emmanuel Wommack", "Barbearia & Estética Guimarães Mendonça",
+];
+/** Barbearias: aqui o achado reprova. Nas outras a medida é nova e só lista (ver `soLista`). */
+const COBRADAS = ["barbearia-editorial", "barbearia2-sul", "barbearia-brasileira"];
+
+/** A abertura de hoje, sem composição, em toda skin: três telas, com nomes de letreiro. */
+async function aberturaDeHoje(skin) {
+  const nomes = args.nomes === "30" ? NOMES_DE_LETREIRO : NOMES_COMUNS;
+  const itens = personalidades(skin).flatMap((p) => nomes.map((nome) => ({ p, nome })));
+  // Uma aba por fio, sempre a mesma: fonte e foto vêm do cache, e cada nome custa só a página dele.
+  const fios = Array.from({ length: Math.min(PARALELO, itens.length) }, async () => {
+    const contexto = await navegador.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" });
+    await contexto.addCookies([cookie]);
+    const page = await contexto.newPage();
+    page.setDefaultTimeout(45000);
+    try {
+      for (let item = itens.shift(); item; item = itens.shift()) {
+        const { p, nome } = item;
+        const q = { skin: skin.id, preset: p, ...DADOS, nome };
+        const r = await page.goto(endereco(q), { waitUntil: "domcontentloaded" });
+        if (!r.ok() || page.url().includes("/login")) throw new Error(`HTTP ${r.status()} em ${endereco(q)}`);
+        for (const [width, height] of TELAS) {
+          await page.setViewportSize({ width, height });
+          // A letra do nome só pesa quando a fonte dela chegou.
+          await page.evaluate(async () => { document.body.offsetHeight; await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+          const achados = await page.evaluate(medirPrimeiraTela);
+          registrar("aberturas", skin, `${p} [${nome}]`, width, COBRADAS.includes(skin.id) ? achados : achados.map((a) => ({ ...a, soLista: true })));
+        }
+      }
+    } finally {
+      await contexto.close();
+    }
+  });
+  await Promise.all(fios);
+}
+
 /** Só a primeira tela, que é onde nome comprido empurra o botão para fora ou para baixo do WhatsApp. */
 async function aberturas(skin) {
+  await aberturaDeHoje(skin);
+  if (!skin.composicao || args["so-hoje"]) return;
   const NOMES = ["Oficina e Escritório Bartolomeu Vasconce", "Ateliê Constantinopla", "Lume", "Nove e Meia"];
   const foto = skin.composicao.secoes.hero.fotos?.[0];
   const itens = personalidades(skin).flatMap((p) => {
@@ -658,7 +749,7 @@ async function alturas(skin) {
     const porItem = s.lista === "servicos" ? (m[conta[1]] - m[conta[0]]) / (conta[1] - conta[0]) : 0;
     return [[f.id, [Math.round(m[conta[0]] - porItem * conta[0]), Math.round(porItem)]]];
   }))]))]));
-  const pasta = { "advocacia-acervo": "advocacia", "tatuagem-pigmento-vivo": "tatuagem2", "automotiva-reflexo": "automotiva", "barbearia2-sul": "barbearia2" }[skin.id];
+  const pasta = { "advocacia-acervo": "advocacia", "tatuagem-pigmento-vivo": "tatuagem2", "automotiva-reflexo": "automotiva", "barbearia2-sul": "barbearia2", "barbearia-brasileira": "barbearia3" }[skin.id];
   const destino = path.join(RAIZ, "src/components/demos", pasta, "alturas.json");
   await fs.writeFile(destino, `${JSON.stringify(tabela, null, 1).replace(/\[\s+(-?\d+),\s+(-?\d+)\s+\]/g, "[$1, $2]")}\n`);
   console.log(`  ${path.relative(RAIZ, destino)}`);
@@ -668,9 +759,11 @@ async function alturas(skin) {
 
 const FAZ = { celulas, acabamento, sorteio, aberturas, movimento, folhas, alturas };
 try {
-  for (const skin of comComposicao)
+  for (const skin of escolhidas)
     for (const parte of PARTES) {
       if (!FAZ[parte]) throw new Error(`parte desconhecida: ${parte}`);
+      // A primeira tela se mede em toda skin; o resto, só onde há composição.
+      if (!skin.composicao && parte !== "aberturas") continue;
       const t = Date.now();
       await FAZ[parte](skin);
       console.log(`[composicao] ${skin.id} · ${parte}: ${relatorio.filter((r) => r.skin === skin.id && r.parte === parte).length} achado(s) em ${Math.round((Date.now() - t) / 1000)}s`);
@@ -683,13 +776,15 @@ try {
 if (relatorio.length > 0) {
   const grupos = new Map();
   for (const r of relatorio) {
-    const chave = `${r.skin} · ${r.parte} · ${r.tipo} · ${r.secao} · ${r.detalhe}${r.por ? ` (por ${r.por})` : ""}`;
+    const chave = `${r.soLista ? "(só lista) " : ""}${r.skin} · ${r.parte} · ${r.tipo} · ${r.secao}${r.parte === "aberturas" ? ` · ${r.onde.split(" ")[0]} @${r.largura}` : ` · ${r.detalhe}${r.por ? ` (por ${r.por})` : ""}`}`;
     if (!grupos.has(chave)) grupos.set(chave, []);
-    grupos.get(chave).push(`${r.onde} @${r.largura}`);
+    // Na primeira tela o número muda a cada nome: agrupa por personalidade e tela, e o número vai no exemplo.
+    grupos.get(chave).push(r.parte === "aberturas" ? `${r.onde.split(" ").slice(1).join(" ")} ${r.detalhe}` : `${r.onde} @${r.largura}`);
   }
   for (const [chave, onde] of grupos) console.log(`  ✗ ${chave}\n      ${onde.slice(0, Number(args.exemplos ?? 3)).join("\n      ")}${onde.length > 3 ? `\n      … ${onde.length} no total` : ""}`);
   await fs.writeFile(path.join(PASTA, `relatorio-${process.pid}.json`), JSON.stringify(relatorio, null, 1));
-  console.error(`[composicao] ${relatorio.length} achado(s) em ${grupos.size} grupo(s)`);
-  process.exit(1);
+  const reprovados = relatorio.filter((r) => !r.soLista).length;
+  console.error(`[composicao] ${reprovados} achado(s) que reprovam, ${relatorio.length - reprovados} só listado(s), em ${grupos.size} grupo(s)`);
+  if (reprovados > 0) process.exit(1);
 }
 console.log("[composicao] tudo passou");

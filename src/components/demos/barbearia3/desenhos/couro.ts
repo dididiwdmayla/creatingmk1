@@ -31,6 +31,11 @@ export const COURO_CSS = `
 .bb .bb-slogan { font-family: var(--d-display); font-size: clamp(1.45rem, 6.4vw, 2.6rem); line-height: 1.08; }
 .bb .bb-hero-p, .bb .bb-apoio { font-size: 1rem; line-height: 1.45; color: var(--d-muted); }
 .bb .bb-hero .bb-botao { width: 100%; padding-inline: .75rem; }
+/* O botão flutuante mora embaixo, à direita, na coluna do texto: ela termina antes, e quem cede é a foto. */
+@media (max-width: 63.99rem) {
+  .bb:not([data-bb-sem-zap]) .bb-hero { grid-template-rows: minmax(8rem, 1fr) auto; padding-bottom: 5rem; }
+  .bb:not([data-bb-sem-zap]) .bb-hero > .bb-quadro { height: 100%; max-height: min(44svh, 24rem); }
+}
 
 /* O avesso da tira: lona crua. */
 .bb .bb-filosofia { background: repeating-linear-gradient(0deg, rgb(120 90 60 / .1) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(120 90 60 / .1) 0 1px, transparent 1px 4px), var(--lona); color: var(--d-text); }

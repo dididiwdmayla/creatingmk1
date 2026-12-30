@@ -47,6 +47,9 @@ export const CADEIRA_CSS = `
 .be .be-hero-texto { padding-block: 1rem 2.5rem; }
 .be .be-hero-slogan, .be .be-hero-apoio { font-family: var(--d-display); font-size: clamp(1.5rem, 6.3vw, 2.4rem); line-height: 1.12; text-wrap: balance; }
 .be .be-hero-cidade { color: var(--d-muted); }
+/* Celular: os botões ficam um embaixo do outro, à esquerda, longe do botão flutuante. Em tela baixa, o texto corrido espera por eles. */
+@media (max-width: 40rem) { .be .be-hero .be-acoes { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 40rem) and (max-height: 50rem) { .be .be-hero-texto :is(.be-hero-p, .be-hero-cidade) { order: 1; } }
 
 .be .be-servicos { background: var(--d-bg-alt); }
 .be .be-servicos > .be-caixa { display: flex; flex-direction: column; align-items: flex-start; }

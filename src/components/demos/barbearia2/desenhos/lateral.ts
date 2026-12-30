@@ -34,6 +34,8 @@ export const LATERAL_CSS = `
 .bs .bs-hero-p { margin-top: .8rem; color: var(--d-muted); }
 .bs .bs-hero .bs-acoes { grid-area: 3 / 1; align-self: stretch; align-content: center; display: grid; justify-items: start; gap: .5rem; padding: 1.4rem var(--ar); border-top: 1px solid var(--d-border); }
 .bs .bs-botao { padding-inline: 1.3rem; }
+/* Em tela baixa, centrado no andar de baixo, o botão encostava no flutuante. */
+@media (max-width: 719px) { .bs .bs-hero .bs-acoes { align-content: start; } }
 .bs .bs-hero .bs-botao { width: 100%; min-height: 4.25rem; font-size: 1.15rem; }
 .bs .bs-foto-hero { grid-area: 1 / 2; }
 .bs .bs-foto-b { grid-area: 2 / 2; }

@@ -8,7 +8,8 @@
  *
  * `--skin=` e `--preset=` recortam. `--comp=original` compara a página com a
  * composição ligada nos formatos de hoje. Diferença sai com a faixa da página
- * em que está; `--guardar=<pasta>` grava as duas capturas.
+ * em que está; `--guardar=<pasta>` grava as duas capturas. `--completa` mede a
+ * demo de um comércio (nome e telefone), que tem os botões que a vitrine não tem.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,11 +24,15 @@ const RAIZ_BASE = path.resolve(opcao("base") ?? "../base-composicao");
 const GUARDAR = opcao("guardar");
 const LARGURAS = (opcao("larguras") ?? "390,1280").split(",").map(Number);
 const PARALELO = 4;
+/** `--porta=`: duas rodadas ao mesmo tempo, cada uma com o seu recorte de `--skin=`. */
+const PORTA = Number(opcao("porta") ?? 3151);
 const TENTATIVAS = 4;
 /** Página comprida estoura o limite de textura do Chromium: a captura sai em faixas. */
 const FAIXA = 3000;
 
-const query = (extra) => new URLSearchParams({ intro: "0", efeito: "nenhum", led: "desligado", ...extra });
+/** `--completa`: a demo de um comércio, com nome e telefone. Sem ela, a vitrine: nela não há botão de agendar. */
+const COMPLETA = process.argv.includes("--completa") ? { avulsa: "1", identidade: "cheia", nome: opcao("nome") ?? "Barbearia do Zeca" } : {};
+const query = (extra) => new URLSearchParams({ intro: "0", efeito: "nenhum", led: "desligado", ...COMPLETA, ...extra });
 
 /** O que o servidor mandou, sem folha de estilo, script nem nome de arquivo com hash. */
 function semEstilo(html) {
@@ -91,8 +96,8 @@ function diferenca(a, b, y0) {
 }
 
 const [antes, agora] = await Promise.all([
-  subirServidor({ porta: 3151, build: false, raiz: RAIZ_BASE }),
-  subirServidor({ porta: 3152, build: false }),
+  subirServidor({ porta: PORTA, build: false, raiz: RAIZ_BASE }),
+  subirServidor({ porta: PORTA + 1, build: false }),
 ]);
 const browser = await chromium.launch({ executablePath: CHROMIUM });
 const falhas = [];
