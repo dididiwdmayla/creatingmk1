@@ -42,7 +42,7 @@ export const DEGRADE_FORMATOS_CSS = [
 & .bb-hero-texto { grid-row: 3; }
 @media (min-width: 64rem) {
   & { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 60%; padding: 0; }
-  & .bb-peca { grid-area: 1 / 1 / 2 / 3; margin: 6rem var(--goteira) 0; }
+  & .bb-peca { grid-area: 1 / 1; margin: 6rem 2rem 0 var(--goteira); }
   & :is(.bb-nome, .bb-passadas) { --base: min(12rem, 38svh / (var(--linhas) + .6)); }
   & .bb-passadas { margin: 0; }
   & > .bb-quadro { grid-area: 1 / 2 / 3 / 3; }
@@ -199,6 +199,7 @@ ${TOPO_NA_FOTO}
 & .bb-servico-linha { display: grid; justify-content: stretch; gap: .35rem; }
 & h3 { font-size: clamp(1.45rem, 6vw, 2.2rem); overflow-wrap: anywhere; }
 & .bb-servico-texto { font-size: .95rem; line-height: 1.4; }
+& .bb-caixa > .bb-link { margin-top: 1.8rem; }
 @media (min-width: 64rem) { & .bb-caixa { grid-template-columns: minmax(0, 1fr); } & .bb-quadro { grid-area: auto; height: 20rem; } & .bb-titulo { grid-column: auto; } & .bb-servicos-lista { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }`),
   formato("servicos", "tabela", `
 & .bb-quadro { height: 7rem; }

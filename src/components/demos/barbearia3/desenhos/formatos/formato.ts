@@ -35,6 +35,8 @@ ${formatos(
 )}
 }
 @media (min-width: 64rem) { .bb[data-cp] { --pe: 3rem; } }
+/* O fio da moldura fica dentro da foto: por cima da tira ou da etiqueta, ele riscaria o nome. */
+.bb[data-cp] .bb-quadro { isolation: isolate; }
 `;
 
 /** Menu e cidade por cima de foto: precisam de fundo próprio. */

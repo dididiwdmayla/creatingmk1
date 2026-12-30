@@ -15,8 +15,9 @@ const COMUM = `
 .bb[data-cp] .bb-dados a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-block: -10px; }
 .bb[data-cp-rotulo] main { counter-reset: bb-secao; }
 .bb[data-cp-rotulo] .bb-secao { counter-increment: bb-secao; }
-.bb.bb[data-cp][data-cp-botao="sublinhado"] .bb-botao { justify-content: flex-start; min-height: 3.25rem; padding: .3rem 0; border: 0; border-bottom: 6px solid currentColor; border-radius: 0; background: none; color: inherit; font-size: 1.35rem; font-weight: 800; text-align: left; }
+.bb.bb.bb.bb[data-cp][data-cp-botao="sublinhado"] .bb-botao { justify-content: flex-start; width: auto; min-width: min(12.5rem, 100%); white-space: nowrap; min-height: 3.25rem; padding: .3rem 0; border: 0; border-bottom: 6px solid currentColor; border-radius: 0; background: none; color: inherit; font-size: clamp(1.05rem, 4.8vw, 1.35rem); font-weight: 800; text-align: left; }
 .bb.bb[data-cp][data-cp-botao="sublinhado"] .bb-botao::after { content: "→" / ""; margin-left: auto; padding-left: .6em; }
+@media (max-width: 63.99rem) { .bb.bb[data-cp][data-cp-botao="sublinhado"] :is(.bb-hero:is([data-bb-f="tira"], [data-bb-f="espelho"], [data-bb-f="retrato"], [data-bb-f="metade"]), .bb-rapido[data-bb-f="ao-lado"]) .bb-botao::after { display: none; } }
 .bb.bb[data-cp][data-cp-botao="contorno"] .bb-botao { border: 4px solid currentColor; background: none; color: inherit; }
 `;
 
@@ -28,7 +29,8 @@ const canto = (id: string, fotoR: string, fotoM: string, botao: string, resto = 
 const NA_PAGINA = `[data-cp-fundo="pagina"]:not([data-d-secao="hero"]) .bb-secao:not(.bb-rapido:is([data-bb-f="cinta"], [data-bb-f="sobre-foto"]), .bb-contato:is([data-bb-f="ponta"], [data-bb-f="pendurada"], [data-bb-f="foto-antes"]))`;
 
 const COURO = `
-.bb[data-cp] :is(.bb-equipe-texto, .bb-caixa .bb-quadro) { --d-radius: var(--foto-r); }
+.bb[data-cp] .bb-caixa .bb-quadro { --d-radius: var(--foto-r); }
+.bb[data-cp] .bb-equipe-texto { --d-radius: min(var(--foto-r), 1.4rem); }
 ${canto("reto", "0px", "0px", "0px", "--ponta: 0px;")}
 ${canto("suave", "1.2rem", ".9rem", ".9rem", "--ponta: 1.3rem;")}
 ${canto("redondo", "3rem", ".9rem", "999px", "--ponta: 5rem;")}
@@ -45,22 +47,22 @@ ${valor("divisoria", "traco", `
 & ${NA_PAGINA}::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; width: 42%; max-width: 20rem; height: 1rem; border-radius: 0 var(--ponta) var(--ponta) 0; background: linear-gradient(#101113, var(--couro) 20%, #3b3e44 55%, #141518); }`)}
 ${valor("divisoria", "faixa", `& [data-cp-faixa] .bb-secao { background: var(--d-bg-alt); }`)}
 ${valor("rotulo", "numerado", `
-& .bb-secao:not([data-bb-f="cinta"]) .bb-titulo::before { content: counter(bb-secao) / ""; position: static; transform: none; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 0 .7rem; border-radius: 50%; background: var(--couro); color: var(--estampa); box-shadow: 0 0 0 .22rem #b9b4aa; font-family: var(--d-display); font-size: 1.6rem; line-height: 1; }
+& .bb-secao:not([data-bb-f="cinta"]) .bb-titulo::before { content: counter(bb-secao) / ""; position: static; transform: none; border: 0; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 0 .7rem; border-radius: 50%; background: var(--couro); color: var(--estampa); box-shadow: 0 0 0 .22rem #b9b4aa; font-family: var(--d-display); font-size: 1.6rem; line-height: 1; }
 & :is(.bb-secao[data-bb-centro], [data-cp-eixo="centro"] .bb-secao) .bb-titulo::before { margin-inline: auto; }`)}
 ${valor("rotulo", "capsula", `
 & .bb-secao:not([data-bb-f="cinta"]) .bb-titulo { width: fit-content; max-width: 100%; padding: .75rem 1.1rem .8rem; border-radius: min(var(--foto-r), 1.2rem); background: linear-gradient(100deg, #1f2023, var(--couro) 20%, #33363b 60%, #232528); color: var(--estampa); outline: 2px dashed var(--linha); outline-offset: -.4rem; font-family: var(--d-display); font-size: clamp(1.45rem, 6vw, 2.4rem); font-weight: 400; line-height: 1.12; }
 & :is([data-cp-fundo="alto"], [data-cp-fundo="cor"], [data-d-secao="contato"], [data-d-secao="agendamentoRapido"]) .bb-secao:is(.bb-servicos[data-bb-f="pesponto"], .bb-filosofia[data-bb-f="gigante"], .bb-rapido[data-bb-f="sobre-foto"], .bb-contato:not([data-bb-f="linhas"]), .bb-passos[data-bb-f="bloco"], .bb-depoimentos[data-bb-f="bloco"]) .bb-titulo { background: var(--estampa); color: #1c1d20; outline-color: #1c1d20; }
 & .bb-secao[data-bb-centro] .bb-titulo { margin-inline: auto; }`)}
 ${valor("rotulo", "traco", `
-& .bb-secao:not([data-bb-f="cinta"]) .bb-titulo::before { content: ""; position: static; transform: none; display: block; width: 4.5rem; height: .7rem; margin: 0 0 .8rem; border-radius: 0 var(--ponta) var(--ponta) 0; background: currentColor; }
+& .bb-secao:not([data-bb-f="cinta"]) .bb-titulo::before { content: ""; position: static; transform: none; border: 0; display: block; width: 4.5rem; height: .7rem; margin: 0 0 .8rem; border-radius: 0 var(--ponta) var(--ponta) 0; background: currentColor; }
 & .bb-secao[data-bb-centro] .bb-titulo::before { margin-inline: auto; }`)}
 ${valor("moldura", "fio", `
-& .bb-quadro::after { content: ""; position: absolute; z-index: 1; inset: .65rem; border: 3px dashed var(--estampa); border-radius: calc(var(--foto-r) * .7); pointer-events: none; }
+& :is(.bb-hero:not([data-bb-f="cheio"]), .bb-secao) .bb-quadro::after { content: ""; position: absolute; z-index: 1; inset: .65rem; border: 3px dashed var(--estampa); border-radius: calc(var(--foto-r) * .7); pointer-events: none; }
 & .bb-equipe[data-bb-f="lista"] .bb-quadro::after, & .bb-contato[data-bb-f="ponta"] .bb-quadro::after { border-radius: 50%; }`)}
 `;
 
 const FOLHINHA = `
-.bb.bb[data-cp]:is([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bb-hero[data-bb-f="foto-inteira"] .bb-botao { padding-inline: .9rem; background: var(--papel); color: var(--tinta); }
+.bb.bb.bb.bb[data-cp]:is([data-cp-botao="contorno"], [data-cp-botao="sublinhado"]) .bb-hero:is([data-bb-f="foto-inteira"], [data-bb-f="mes-antes"]) .bb-botao { padding-inline: .9rem; background: var(--papel); color: var(--tinta); }
 ${canto("reto", "0px", "0px", "0px", "--papel-r: 0px;")}
 ${canto("suave", "1.2rem", ".9rem", ".9rem", "--papel-r: 1.4rem;")}
 ${canto("redondo", "3rem", ".9rem", "999px", "--papel-r: 2.6rem;")}
@@ -86,9 +88,9 @@ ${valor("rotulo", "traco", `
 ${valor("moldura", "nenhuma", `
 & :is(.bb-servicos, .bb-rapido[data-bb-f="vermelha"]) .bb-quadro { border-width: 0; }`)}
 ${valor("moldura", "fio", `
-& .bb-secao .bb-quadro { border: .7rem solid var(--papel); border-top-width: 1.3rem; }
+& .bb-secao:not(.bb-equipe[data-bb-f="lista"]) .bb-quadro { border: .7rem solid var(--papel); border-top-width: 1.3rem; }
 & .bb-secao:is(.bb-equipe, .bb-contato, .bb-rapido[data-bb-f="ao-lado"]) .bb-quadro { border-color: var(--fio); }
-& .bb-hero:is([data-bb-f="foto-antes"], [data-bb-f="foto-inteira"], [data-bb-f="retrato"], [data-bb-f="folha"]) .bb-quadro::after { content: ""; position: absolute; inset: .7rem; border: 4px solid var(--papel); pointer-events: none; }`)}
+& .bb-hero:is([data-bb-f="foto-antes"], [data-bb-f="retrato"], [data-bb-f="folha"]) .bb-quadro::after { content: ""; position: absolute; inset: .7rem; border: 4px solid var(--papel); pointer-events: none; }`)}
 `;
 
 const PENTE = `
@@ -136,9 +138,11 @@ ${canto("redondo", "3.6rem", ".9rem", "999px")}
 .bb[data-cp] .bb-equipe .bb-quadro { border-radius: var(--foto-r); }
 ${valor("rotulo", "capsula", `
 & .bb-secao .bb-titulo { width: fit-content; max-width: calc(100% - 4.2rem); padding: .32em .5em .4em; border-radius: min(var(--foto-r), 1.4rem); background: var(--n-tinta); color: var(--n-fundo); font-size: clamp(1.7rem, 7.2vw, 3.4rem); line-height: 1; }
+& .bb-equipe .bb-titulo { max-width: calc(100% - 4.4rem - 2 * var(--goteira)); }
 & .bb-secao[data-bb-centro] .bb-titulo { margin-inline: auto; }`)}
 ${valor("rotulo", "traco", `
 & .bb-secao .bb-titulo { padding-left: .5em; border-left: max(3px, calc(26px - var(--n-i, 0) * 3px)) solid currentColor; }
+& .bb-equipe .bb-titulo { max-width: calc(100% - 4.4rem - 2 * var(--goteira)); font-size: clamp(1.9rem, 8.6vw, 5rem); }
 & .bb-secao[data-bb-centro] .bb-titulo { padding: .4em 0 0; border: 0; border-top: max(3px, calc(26px - var(--n-i, 0) * 3px)) solid currentColor; }`)}
 ${valor("rotulo", "numerado", `
 & .bb-rapido[data-bb-f="ao-lado"] .bb-rapido-texto { padding-top: 6rem; }

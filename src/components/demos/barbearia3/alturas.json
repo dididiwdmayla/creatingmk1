@@ -84,7 +84,7 @@
   },
   "servicos": {
    "folhas": [376, 146],
-   "blocos": [379, 113],
+   "blocos": [379, 112],
    "tabela": [394, 100],
    "cartaz": [339, 157]
   },
@@ -201,7 +201,7 @@
   },
   "servicos": {
    "afina": [527, 118],
-   "blocos": [510, 79],
+   "blocos": [539, 79],
    "tabela": [485, 77],
    "preco-antes": [525, 133]
   },

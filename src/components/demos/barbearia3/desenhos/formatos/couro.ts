@@ -196,7 +196,7 @@ ${NOME_NA_PAREDE}
 & { background: var(--d-bg); }
 & .bb-titulo { max-width: 22ch; font-family: var(--d-display); font-size: clamp(1.9rem, 7vw, 3.2rem); font-weight: 400; line-height: 1.08; }
 & .bb-filosofia-lista { grid-template-columns: 1fr 1fr; gap: .7rem; margin-inline: -.5rem; }
-& .bb-filosofia-lista li { padding: 1.4rem 1.1rem 1.5rem; border-radius: var(--foto-r); background: var(--d-bg-elev); outline: 2px dashed var(--d-text); outline-offset: -.45rem; }
+& .bb-filosofia-lista li { padding: 1.4rem 1.1rem 1.5rem; border-radius: min(var(--foto-r), 1.5rem); background: var(--d-bg-elev); outline: 2px dashed var(--d-text); outline-offset: -.45rem; }
 & h3 { font-size: clamp(1.25rem, 5.4vw, 1.9rem); line-height: 1.1; }
 & .bb-item-texto { font-size: 1rem; line-height: 1.4; }
 @media (min-width: 64rem) { & .bb-filosofia-lista { grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-inline: 0; } & .bb-filosofia-lista li { padding: 2rem 1.6rem; } }`),
@@ -225,7 +225,7 @@ ${NOME_NA_PAREDE}
 @media (min-width: 64rem) { & .bb-caixa { display: grid; grid-template-columns: minmax(0, 1fr); } & .bb-quadro { grid-area: auto; height: 22rem; min-height: 0; margin: 0 0 2.5rem; } }`),
   formato("servicos", "blocos", `
 & .bb-servicos-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-inline: -.6rem; }
-& .bb-servicos-lista li, & .bb-servicos-lista li:nth-child(even) { display: grid; align-content: start; padding: 1.2rem 1rem 1.3rem; border-radius: var(--foto-r); background: ${PANO}; color: var(--estampa); ${COSTURA} }
+& .bb-servicos-lista li, & .bb-servicos-lista li:nth-child(even) { display: grid; align-content: start; padding: 1.2rem 1rem 1.3rem; border-radius: min(var(--foto-r), 1.5rem); background: ${PANO}; color: var(--estampa); ${COSTURA} }
 & .bb-servicos-lista li .bb-servico-linha { display: grid; gap: .3rem; }
 & h3 { font-size: clamp(1.25rem, 5.2vw, 1.9rem); line-height: 1.08; overflow-wrap: anywhere; }
 & .bb-preco { font-size: 1.3rem; }

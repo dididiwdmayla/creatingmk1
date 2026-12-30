@@ -5,9 +5,9 @@ Ponto de retomada. Partiu de `claude/radar-architecture-setup-49czui` em da0b6e2
 | Item | Estado |
 |---|---|
 | 1. Consertos nas três barbearias | feito |
-| 2. Formatos, acabamento e ligação | em andamento |
-| 3. Medir, olhar, aceite e prova da rua | a fazer |
-| Fechamento: ARCHITECTURE, manual, receita, PR | a fazer |
+| 2. Formatos, acabamento e ligação | feito |
+| 3. Medir, olhar, aceite e prova da rua | feito |
+| Fechamento: ARCHITECTURE, manual, receita, PR | feito |
 
 ## Item 1: consertos
 
@@ -44,5 +44,49 @@ segundo embaixo do WhatsApp. Reprova nas três barbearias; nas outras, só lista
    em toda seção.
 5. O canto muda a silhueta: ponta da tira no `couro`, papel na `folhinha`,
    espinha no `pente`, foto na `degrade`.
+6. Na `folhinha`, a foto em meia tela saiu antes de ir ao aceite: o papel
+   ficava estreito demais para o nome. Virou a `estampa`, a foto em pé
+   pendurada com o nome na margem.
+7. Na `degrade`, a divisória com fio, traço ou faixa está reprovada: a cor já
+   desce de seção em seção, e a franja já separa.
+8. O harness ganhou `depoimentos=N`. A seção nasce vazia e nenhuma folha a
+   mostrava, nem nas skins que já tinham composição.
+
+São 153 células (36 originais e 117 novas) e 5 acabamentos.
 
 ## Rodadas do aceite
+
+Doze barbearias por personalidade, nas quatro, criadas pelo caminho de verdade.
+Sete das doze mandam foto, em pé e deitada. As deitadas são recortes 3:2 que o
+próprio script serve. Folhas em `docs/qa/composicao/barbearia-brasileira-*.webp`.
+
+**Rodada 1.** Nenhum par irmão na abertura. Reprovado por acabamento:
+
+| O que se via | Conserto |
+|---|---|
+| Botão sublinhado quebrava em duas linhas e entortava o traço (`couro`, `folhinha`, `pente`) | Uma linha só; em coluna estreita, sem a seta |
+| Marca do título em zigue-zague no "Qual hora é boa?" (`couro`) | A peça herdava posição e borda da cinta original |
+| Título da equipe embaixo do número da máquina (`degrade`) | O título reserva o lugar do número |
+| Serviço sem descrição cortado na curva do papel, ou no alto de um cartão vazio (`folhinha`) | Respiro embaixo; nome no meio |
+| Fio da moldura por cima dos botões na foto inteira (`folhinha`) e borda dobrada no `cheio` (`couro`) | Moldura fora dessas duas |
+
+**Rodada 2.** Sobrou a marca do `couro`, a moldura grossa demais nas fotos
+pequenas da `folhinha`, o canto redondo encostando no preço (`couro`) e o botão
+colado na grade (`degrade`). Os quatro corrigidos.
+
+**Rodada 3.** O pesponto da moldura riscava o nome da ferramenta nas etiquetas
+do `couro`. O portão não viu: a linha é um `::after` da foto, por baixo na conta
+e por cima na tela. Agora o fio nunca sai de dentro da foto. Refeita e aprovada.
+
+**O que continua parecido, e por quê.** São oito aberturas para doze comércios:
+quatro voltam. Voltam com outro canto, outro botão e outra seção embaixo, e
+quase sempre longe da primeira. Os pares mais próximos são 4 e 11, e 3 e 10, na
+`degrade`: a mesma abertura com a mesma foto de teste. Com a foto de cada
+comércio a distância cresce, mas a abertura é a mesma. Na `folhinha` o mês aparece nas doze,
+porque é ele que marca o horário. O que muda é se ele vem primeiro ou na
+segunda dobra. Nas quatro personalidades a cor é a mesma nas doze: a cor é da
+personalidade, e a Cor do site resolve quando duas forem para a mesma rua.
+
+**A prova da rua** (`node scripts/aceite-composicao.mjs --rua`): seis portas
+seguidas, três da Sul e três da Brasileira, alternadas. Aprovada nas três
+rodadas. Folha em `docs/qa/composicao/rua-barbearias.webp`.

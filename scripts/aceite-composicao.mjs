@@ -8,11 +8,16 @@
  * Não reprova sozinho: a folha é para OLHAR como dono de comércio. Dois
  * parecem irmãos? Algum parece montado por acaso? Algum tem cara de template?
  *
- *   node scripts/aceite-composicao.mjs [--sem-build] [--skin=a,b] [--personalidade=x] [--inteiras]
+ *   node scripts/aceite-composicao.mjs [--sem-build] [--skin=a,b] [--personalidade=x,y] [--inteiras]
+ *   node scripts/aceite-composicao.mjs --rua        # a prova da rua: três da Barbearia Sul e três
+ *                                                   # da Barbearia Brasileira, alternadas
+ *
+ * `QA_PORTA=<outra>` roda duas personalidades ao mesmo tempo, em dois processos.
  *
  * Precisa do patch temporário de banco falso, como qa-apresentacao.mjs.
  */
 import fs from "node:fs/promises";
+import http from "node:http";
 import path from "node:path";
 
 import { chromium } from "playwright-core";
@@ -24,6 +29,8 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/
 const PASTA = path.join(SAIDA, "aceite");
 const BANCO = process.env.RADAR_FAKE_DB_FILE ?? `/tmp/radar-aceite-${process.pid}.json`;
 
+/** Recorte 3:2 de uma foto em pé: é a foto deitada que o comércio manda. Servido por este script. */
+const deitada = (src) => `deitada:${src}`;
 const f = (pasta, ...nomes) => nomes.map((n) => `/demos/${pasta}/foto/${n}.webp`);
 /** Quantos serviços cada um dos doze tem, e que fotos mandou: nenhuma, só a da abertura, ou todas. */
 const TAMANHOS = [5, 3, 9, 4, 12, 6, 3, 7, 14, 4, 8, 5];
@@ -65,11 +72,35 @@ const RAMOS = {
       "equipe-1": f("barbearia", "equipe-1", "equipe-3"), "equipe-2": f("barbearia3", "equipe-2", "equipe-1"), casa: f("barbearia3", "casa"),
     },
   },
+  "barbearia-brasileira": {
+    preset: "couro",
+    nomes: ["Barbearia do Zeca", "Zé", "Seu Antônio", "Corte Certo Barbearia", "Moura", "Barba & Prosa", "Studio Nogueira", "Ponta Grossa Barber", "Navalha 12", "Barbearia Santa Rita", "Vila Rica", "Tesoura de Ouro"],
+    servicos: ["Corte", "Barba", "Corte e barba", "Degradê", "Pezinho", "Sobrancelha", "Platinado", "Corte infantil", "Hidratação", "Selagem", "Barba com toalha quente", "Coloração", "Relaxamento", "Dia do noivo"],
+    precos: [45, 35, 70, 50, 15, 20, 120, 40, 60, 90, 45, 80, 100, 250],
+    // Sete com foto, na ordem de FOTOS: em pé e deitada se alternam.
+    abertura: { hero: [...f("barbearia", "hero"), deitada("/demos/barbearia3/foto/casa.webp"), deitada("/demos/barbearia/foto/servicos.webp"), ...f("barbearia2", "hero"), ...f("barbearia", "servicos"), ...f("barbearia3", "servicos"), deitada("/demos/barbearia/foto/hero.webp")] },
+    resto: {
+      "agendamento-rapido": f("barbearia", "agendamento-rapido"), servicos: [deitada("/demos/barbearia/foto/servicos.webp")], casa: [deitada("/demos/barbearia2/foto/casa.webp")],
+      "equipe-1": f("barbearia", "equipe-1", "equipe-3"), "equipe-2": f("barbearia", "equipe-2"), "equipe-3": f("barbearia2", "equipe-2"),
+    },
+  },
 };
 
+/** A prova da rua: [skin, personalidade, qual dos doze], na ordem em que o vendedor entraria nas portas. */
+const RUA = [["barbearia2-sul", "risca", 3], ["barbearia-brasileira", "folhinha", 5], ["barbearia2-sul", "lateral", 10], ["barbearia-brasileira", "couro", 0], ["barbearia2-sul", "parede", 6], ["barbearia-brasileira", "degrade", 9]];
+
 const alvos = Object.entries(RAMOS).filter(([id]) => !args.skin || args.skin.split(",").includes(id));
-const medidas = new Map();
+const medidas = new Map(), recortes = new Map();
+const recorteiro = http.createServer(async (req, res) => {
+  const src = req.url;
+  recortes.set(src, recortes.get(src) ?? sharp(path.join(RAIZ, "public", path.normalize(src))).resize(1500, 1000, { fit: "cover", position: "attention" }).webp().toBuffer());
+  res.writeHead(200, { "Content-Type": "image/webp", "Access-Control-Allow-Origin": "*" }).end(await recortes.get(src));
+});
+await new Promise((ok) => recorteiro.listen(0, "127.0.0.1", ok));
+/** Endereço de uma foto: a do repositório sai do servidor do Radar; a deitada, do recorteiro. */
+const enderecoDaFoto = (src, base) => (src.startsWith("deitada:") ? `http://127.0.0.1:${recorteiro.address().port}${src.slice(8)}` : `${base}${src}`);
 async function medida(src) {
+  if (src.startsWith("deitada:")) return { largura: 1500, altura: 1000 };
   if (!medidas.has(src)) {
     const { width, height } = await sharp(path.join(RAIZ, "public", src)).metadata();
     medidas.set(src, { largura: width, altura: height });
@@ -82,7 +113,7 @@ async function comercio(skin, ramo, i, base) {
   const imagens = {}, imagensFoco = {};
   for (const [slot, opcoes] of Object.entries(escolhidas)) {
     const src = opcoes[i % opcoes.length];
-    imagens[slot] = `${base}${src}`;
+    imagens[slot] = enderecoDaFoto(src, base);
     imagensFoco[slot] = await medida(src);
   }
   const servicos = ramo.servicos.slice(0, TAMANHOS[i]).map((nome, k) => ({
@@ -114,11 +145,16 @@ const servidor = await subirServidor({ build: !args["sem-build"] });
 const { base, cookie } = servidor;
 const navegador = await chromium.launch({ executablePath: CHROMIUM });
 try {
-  for (const [skin, padrao] of alvos) {
-    const ramo = { ...padrao, preset: args.personalidade ?? padrao.preset };
+  const folhas = args.rua
+    ? [{ nome: "rua", itens: RUA.map(([skin, preset, i]) => ({ skin, ramo: { ...RAMOS[skin], preset }, i })) }]
+    : alvos.flatMap(([skin, padrao]) => (args.personalidade?.split(",") ?? [padrao.preset]).map((preset) => ({
+      nome: `${skin}${args.personalidade ? `-${preset}` : ""}`,
+      itens: Array.from({ length: 12 }, (_, i) => ({ skin, ramo: { ...padrao, preset }, i })),
+    })));
+  for (const { nome: folha, itens } of folhas) {
     const demos = [];
     // Uma de cada vez: a segunda já nasce sabendo da primeira.
-    for (let i = 0; i < 12; i += 1) {
+    for (const { skin, ramo, i } of itens) {
       const res = await fetch(`${base}/api/demos-avulsas`, {
         method: "POST",
         headers: { "Content-Type": "application/json", cookie: `${cookie.name}=${cookie.value}` },
@@ -128,8 +164,9 @@ try {
       demos.push((await res.json()).avulsa);
     }
     const formatos = demos.map((d) => d.demo.composicao);
-    console.log(`\n── ${skin} · ${ramo.preset}`);
-    formatos.forEach((c, i) => console.log(`${String(i + 1).padStart(2)} ${ramo.nomes[i].padEnd(32)} ${Object.values(c.formatos).join(" · ")} | ${Object.values(c.acabamento).join(" ")} | ${c.ordem.join(",")}`));
+    const nomes = itens.map(({ ramo, i }) => ramo.nomes[i]);
+    console.log(`\n── ${folha}`);
+    formatos.forEach((c, i) => console.log(`${String(i + 1).padStart(2)} ${nomes[i].padEnd(32)} ${Object.values(c.formatos).join(" · ")} | ${Object.values(c.acabamento).join(" ")} | ${c.ordem.join(",")}`));
 
     const fila = demos.map((d, i) => ({ d, i }));
     const imagens = [];
@@ -147,7 +184,7 @@ try {
           // "sync": com a máquina cheia, a captura sai antes de a foto ser pintada.
           for (const foto of document.images) Object.assign(foto, { loading: "eager", decoding: "sync" });
         });
-        await page.waitForFunction(() => [...document.images].every((f) => f.complete && f.naturalWidth > 0), null, { timeout: 15000 }).catch(() => console.log(`   ${ramo.nomes[i]}: foto que não carregou`));
+        await page.waitForFunction(() => [...document.images].every((f) => f.complete && f.naturalWidth > 0), null, { timeout: 15000 }).catch(() => console.log(`   ${nomes[i]}: foto que não carregou`));
         await page.evaluate(() => Promise.all([...document.images].map((f) => f.decode().catch(() => {}))));
         await page.waitForTimeout(250);
         const fim = await page.evaluate((quantas) => {
@@ -163,22 +200,23 @@ try {
     const w = imagens[0].info.width;
     const partes = [];
     let y = vao;
-    for (let l = 0; l < 12; l += cols) {
+    for (let l = 0; l < imagens.length; l += cols) {
       const linha = imagens.slice(l, l + cols);
       linha.forEach((img, c) => {
         const left = vao + c * (w + vao);
-        const nome = `${l + c + 1}. ${ramo.nomes[l + c]}`.replace(/&/g, "&amp;");
+        const nome = `${l + c + 1}. ${nomes[l + c]}`.replace(/&/g, "&amp;");
         partes.push({ input: Buffer.from(`<svg width="${w}" height="${topo}"><text x="2" y="22" font-family="sans-serif" font-size="17" font-weight="700" fill="#fff">${nome}</text></svg>`), left, top: y });
         partes.push({ input: img.data, left, top: y + topo });
       });
       y += topo + Math.max(...linha.map((i) => i.info.height)) + vao;
     }
-    const destino = path.join(PASTA, `${skin}${args.personalidade ? `-${ramo.preset}` : ""}${args.inteiras ? "-inteiras" : ""}.png`);
+    const destino = path.join(PASTA, `${folha}${args.inteiras ? "-inteiras" : ""}.png`);
     await sharp({ create: { width: vao + cols * (w + vao), height: y, channels: 3, background: "#5f6368" } }).composite(partes).png({ compressionLevel: 9 }).toFile(destino);
     console.log(`   ${path.relative(RAIZ, destino)}`);
   }
 } finally {
   await navegador.close();
   servidor.encerrar();
+  recorteiro.close();
   await fs.rm(BANCO, { force: true });
 }

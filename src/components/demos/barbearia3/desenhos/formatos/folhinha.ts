@@ -242,12 +242,15 @@ ${TOPO_NA_FOTO}
 
   formato("servicos", "blocos", `
 & .bb-servicos-lista { grid-template-columns: 1fr 1fr; gap: .8rem; margin-inline: -.4rem; }
-& .bb-servicos-lista li { display: flex; flex-direction: column; min-height: 0; border-radius: 0 0 var(--papel-r) var(--papel-r); }
+& .bb-servicos-lista li { display: flex; flex-direction: column; min-height: 0; padding-bottom: .9rem; border-radius: 0 0 var(--papel-r) var(--papel-r); }
 & .bb-servico-linha { display: flex; flex-direction: column; }
 & .bb-preco, & .bb-preco[data-bb-partes] { order: -1; min-height: 5.6rem; border-right: 0; border-bottom: 2px dotted #b5ac94; }
 & h3 { padding: .8rem .8rem 0; font-size: clamp(1.25rem, 5.2vw, 1.8rem); overflow-wrap: anywhere; }
-& .bb-servico-texto { padding: .3rem .8rem 1rem; font-size: .95rem; }
+& .bb-servico-texto { padding: .3rem .8rem 0; font-size: .95rem; }
 @media (min-width: 64rem) { & .bb-caixa { grid-template-columns: minmax(0, 1fr); } & .bb-quadro { grid-area: auto; height: 20rem; min-height: 0; } & .bb-servicos-lista { grid-area: auto; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin: 0; } }`),
+  formato("servicos", "folhas", `
+& .bb-servicos-lista li:not(:has(.bb-servico-texto)) { min-height: 6.2rem; }
+& .bb-servicos-lista li:not(:has(.bb-servico-texto)) h3 { grid-row: 1 / 3; align-self: center; padding-block: .4rem; }`),
   formato("servicos", "tabela", `
 & .bb-servicos-lista { gap: 0; padding: .7rem 1rem .4rem; background: var(--papel); color: var(--tinta); box-shadow: ${RESMA}; border-radius: 0 0 var(--papel-r) var(--papel-r); }
 & .bb-servicos-lista { position: relative; margin-top: 2rem; }
