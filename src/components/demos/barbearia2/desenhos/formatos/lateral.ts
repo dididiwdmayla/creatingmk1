@@ -48,6 +48,8 @@ export const LATERAL_FORMATOS_CSS = [
 & :is(.bs-foto-hero, .bs-foto-b, .bs-foto-c) { grid-column: 1; }
 & .bs-hero-texto { grid-area: 2 / 2; }
 & .bs-acoes { grid-area: 3 / 2; align-content: start; }
+/* Com a tira à esquerda, os botões ficam na coluna do WhatsApp: o andar deles sobe em tela baixa. */
+@media (max-width: 719px) { & { grid-template-rows: minmax(auto, .8fr) auto minmax(auto, 1fr); } }
 @media (min-width: 720px) {
   & > .bs-nome-caixa { grid-row: 2; }
   & .bs-hero-texto { grid-area: 3 / 2; }

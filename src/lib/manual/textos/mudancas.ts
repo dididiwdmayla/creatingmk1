@@ -16,6 +16,22 @@ export interface Mudanca {
 
 export const MUDANCAS: readonly [Mudanca, ...Mudanca[]] = [
   {
+    id: "combinacao-barbearia-brasileira",
+    data: "2026-12-30",
+    titulo: "A Barbearia Brasileira também tem combinação",
+    texto:
+      "Demo nova desse template já nasce com um arranjo só dela: são oito aberturas em cada personalidade. Dá para mostrar duas barbearias da mesma rua sem que uma lembre a outra. Demo que já existia não mudou de desenho.",
+    capitulo: "combinacoes",
+  },
+  {
+    id: "barbearias-primeira-tela",
+    data: "2026-12-30",
+    titulo: "Nas barbearias, o nome e os botões aparecem inteiros",
+    texto:
+      "Em celular pequeno, alguns desenhos cortavam o nome comprido ou deixavam o botão embaixo do WhatsApp. Agora o nome cabe inteiro e o botão principal já aparece na primeira tela. Na personalidade Folhinha, ele subiu para cima do calendário.",
+    capitulo: "combinacoes",
+  },
+  {
     id: "como-o-cliente-agenda",
     data: "2026-12-29",
     titulo: "O cliente pode agendar pelo próprio site",

@@ -31,13 +31,18 @@ export const TABELA_CSS = `
 }
 
 .be .be-hero-peca { display: grid; grid-template-columns: 57% 43%; margin-inline: var(--be-fora); }
-.be .be-nome { order: -1; position: relative; grid-column: 1 / -1; padding: 1rem var(--be-borda) 1.15rem; line-height: .9; letter-spacing: calc(-.045em + var(--d-hero-espaco)); font-size: calc(var(--d-hero-escala) * min(8.5rem, (100vw - 2 * var(--be-gutter)) / (max(3.4, var(--be-linha)) * (var(--be-l) - .045) * max(1, var(--d-hero-escala))))); }
+.be { --be-alto: 100rem; }
+.be .be-nome { order: -1; position: relative; grid-column: 1 / -1; padding: 1rem var(--be-borda) 1.15rem; line-height: .9; letter-spacing: calc(-.045em + var(--d-hero-espaco)); font-size: calc(var(--d-hero-escala) * min(8.5rem, var(--be-alto) / (var(--be-linhas) * .9), (100vw - 2 * var(--be-gutter)) / (max(3.4, var(--be-linha)) * (var(--be-l) - .045) * max(1, var(--d-hero-escala))))); }
 .be .be-linha { display: block; white-space: nowrap; }
 .be .be-nome::after, .be .be-hero-peca::after { content: ""; position: absolute; inset: auto 0 0; height: var(--be-regua); background: var(--d-border); transform-origin: 0 0; }
 .be .be-hero-peca, .be .be-nome { box-shadow: inset 0 calc(-1 * var(--be-regua)) 0 var(--d-accent-3); }
 .be .be-hero-peca { position: relative; }
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) :is(.be-nome, .be-hero-peca)::after { animation: be-corre .9s .1s cubic-bezier(.6,0,.2,1) backwards; } .be:not([data-d-anim="nenhuma"]) .be-hero-peca::after { animation-delay: .35s; } }
 .be .be-hero .be-foto { min-height: 18.5rem; }
+@media (max-width: 40rem) and (max-height: 50rem) { .be .be-hero .be-foto { min-height: 15rem; } }
+/* Nome de três linhas não empurra o botão para fora da tela. */
+@media (max-width: 40rem) { .be { --be-alto: max(9rem, 100svh - 36.75rem); } }
+@media (max-width: 40rem) and (max-height: 50rem) { .be { --be-alto: max(9rem, 100svh - 33.1rem); } }
 .be .be-hero .be-foto img { position: absolute; inset: 0; object-position: 62% 100%; }
 .be .be-hero-precos { display: grid; grid-auto-rows: 1fr; border-left: ${REGUA}; margin-bottom: var(--be-regua); }
 .be .be-hero-peca > .be-foto:last-child { grid-column: 1 / -1; }
@@ -52,6 +57,9 @@ export const TABELA_CSS = `
 .be .be-hero-texto { gap: .75rem; padding-block: 1.25rem 2.5rem; }
 .be .be-hero-slogan, .be .be-hero-apoio { font-weight: 900; font-size: clamp(1.45rem, 6vw, 2.2rem); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
 .be .be-hero-cidade { font-weight: 600; color: var(--d-muted); }
+/* Celular: os botões ficam um embaixo do outro, à esquerda, longe do botão flutuante. Em tela baixa, o texto corrido espera por eles. */
+@media (max-width: 40rem) { .be .be-hero .be-acoes { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 40rem) and (max-height: 50rem) { .be .be-hero-texto :is(.be-hero-p, .be-hero-cidade) { order: 1; } }
 
 .be .be-servicos { padding-block: 0; }
 .be .be-servicos-topo { display: grid; grid-template-columns: 57% 43%; margin-inline: var(--be-fora); }

@@ -2,7 +2,8 @@
 
 Escrita depois do piloto na `barbearia2-sul`. O contrato e as regras do motor
 estão em ARCHITECTURE.md, "Composição das demos". Aqui está o COMO, o que
-custou e o que recomendo para as outras sete.
+custou e o que recomendo para as outras. A segunda skin feita por ela foi a
+`barbearia-brasileira`.
 
 ## Dois tipos de skin
 
@@ -10,7 +11,8 @@ custou e o que recomendo para as outras sete.
   `automotiva-reflexo`). Todas as personalidades usam o mesmo HTML, e cada
   seção já tinha um desenho por personalidade. Composição é declarar os
   desenhos, consertar os que quebram fora de casa e escrever o acabamento.
-- **Uma folha por personalidade** (`barbearia2-sul` e as outras sete). Uma
+- **Uma folha por personalidade** (`barbearia2-sul`, `barbearia-brasileira` e
+  as que faltam). Uma
   ideia manda em tudo: a parede de peças encostadas, o corte em ângulo, a foto
   na lateral, o pedido. Misturar folhas mata as quatro. Todo formato é a mesma
   ideia rearrumada: a foto troca de lado, a lista abre em blocos, a galeria
@@ -86,6 +88,29 @@ barato e varia mais.
   parâmetro errado e nunca testou site amarelo. Abra a captura do caso difícil
   antes de confiar no zero.
 
+### O que a segunda skin ensinou
+
+- **Meia medida em variável.** `--foto-r`, `--foto-m` e uma medida da matéria
+  (`--ponta`, `--papel-r`, `--osso-r`) declaradas na raiz, usadas por todo
+  formato. O canto muda três números e a silhueta das oito aberturas acompanha.
+- **Um molde de abertura para as quatro folhas** (`formato.ts`): botões em
+  coluna, texto corrido depois deles, canto do WhatsApp reservado. Resultado:
+  zero achado de primeira tela em 512 capturas, na primeira medição.
+- **Foto na grade vai com `position: absolute` na `img`.** Senão a altura
+  natural do arquivo manda na linha, e no computador a abertura passa de 1.600 px.
+- **`gap` herdado do original vira buraco** quando a grade nova tem sete linhas.
+  Zere o vão na regra comum.
+- **O acabamento perde para o formato por um seletor.** Quando o formato mexe em
+  `.bb-acoes .bb-botao`, o botão do acabamento precisa de mais força que isso.
+- **Fio de moldura é `::after` da foto**: sem `isolation: isolate` no quadro, ele
+  risca o que estiver por cima da foto. O portão não vê; o aceite vê.
+- **`min-width` vence `max-width`.** Um botão com largura mínima ignora o limite
+  que o tira de baixo do WhatsApp. Conserto do aceite também passa pelos portões:
+  este veio de um.
+- **Teste serviço sem descrição e sem preço.** O comércio de verdade manda assim,
+  o exemplo da skin não.
+- **Mostre os depoimentos** (`depoimentos=3` no harness): a seção nasce vazia.
+
 ## Quanto custou
 
 Piloto: 4 personalidades × 8 seções = 32 seções, com 101 células (32 originais
@@ -108,7 +133,27 @@ levou metade deles, serviços e contato dividiram quase todo o resto, e recado,
 passos e equipe saíram de primeira ou quase. O que não encolhe é a parte de
 gente: olhar as folhas e dizer o que não presta.
 
-## As outras sete
+### A segunda: `barbearia-brasileira`
+
+153 células (36 originais e 117 novas), com 32 aberturas desde o começo.
+Relógio lido na sessão, sem contar a pausa entre turnos.
+
+| Etapa | Relógio |
+|---|---|
+| Consertos nas três barbearias (fora da receita) | 41 min |
+| Escrever, ligar, olhar e passar nos portões de célula e acabamento | 32 min |
+| Primeira volta de abertura e sorteio | 15 min |
+| Aceite: quatro rodadas e consertos | 15 min |
+| Fila completa de portões, duas voltas (4 processos em 4 núcleos) | 54 e 40 min |
+| Últimos consertos, documentos e PR | cerca de 15 min |
+
+Duas voltas porque os consertos do aceite mexeram em peça comum (o botão). Deixe
+a fila completa para depois da última rodada.
+
+O aceite pediu zero abertura nova: começar com oito por personalidade, metade
+delas da foto, poupou a volta que o piloto precisou dar.
+
+## As que faltam
 
 Pela leitura do código, sem ter testado:
 
@@ -116,8 +161,7 @@ Pela leitura do código, sem ter testado:
 |---|---|---|
 | `estetica-estudio-nove` | sim, primeiro | Mesma construção do piloto, menos ramos no HTML. É o caminho mais curto |
 | `petshop-focinho-feliz` | sim | Mesma construção. Foto de bicho pede atenção no recorte |
-| `barbearia-brasileira` | sim | Mesma construção. As peças de calendário e lua não mudam de lugar |
-| `imobiliaria-curada` | sim, por último entre as quatro | Mesma construção, mas a ficha do imóvel tem dado demais: mais formatos vão ser reprovados |
+| `imobiliaria-curada` | sim, por último entre as três | Mesma construção, mas a ficha do imóvel tem dado demais: mais formatos vão ser reprovados |
 | `barbearia-editorial` | com menos formatos | Cada desenho gira em torno de uma peça só (tabela, cadeira, rolo). Rende abertura, galeria e contato, pouco em serviços |
 | `tatuagem-editorial` | só se vender | Cada personalidade é um componente inteiro. O mesmo formato se escreve quatro vezes, em HTML e em CSS: conte o dobro |
 | `lancheria-2` | não | A página vem pronta de um pacote. Dá para variar ordem e acabamento, não o desenho das seções |

@@ -1,3 +1,4 @@
+import { larguraReal } from "../../barbearia3/regua";
 import { linhasDoNome } from "./linhas";
 
 /** Largura natural de uma letra da Alfa Slab One em caixa-alta, em em. */
@@ -13,8 +14,9 @@ const ALTURA = 1.42;
  */
 export function NomeFundido({ nome }: { nome: string }) {
   return linhasDoNome(nome).map((linha, i) => {
-    const curta = linha.length < 5;
     const corpo = Math.min(430, (1000 / (Math.max(5, linha.length) * LETRA)) * ALTURA);
+    // "WMW" tem três letras e não cabe entre as hastes no tamanho natural: essa também se ajusta ao trilho.
+    const curta = linha.length < 5 && larguraReal("cadeira", linha.toLocaleUpperCase()) * corpo <= 920;
     // Acento e cedilha não podem sumir atrás do trilho: a linha cresce por eles.
     const decomposta = linha.normalize("NFD");
     const acento = /[\u0300-\u0326]/.test(decomposta) ? corpo * 0.24 : 0;

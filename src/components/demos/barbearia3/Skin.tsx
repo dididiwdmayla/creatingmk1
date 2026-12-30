@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 import { SecaoMarcada } from "@/lib/demos/animacao/SecaoMarcada";
+import { atributosDoAcabamento, marcasDasSecoes, medidasDoNome } from "@/lib/demos/composicao";
 import { folhaNaCor } from "@/lib/demos/corSite";
 import { secaoAnimada, secoesVisiveis } from "@/lib/demos/estrutura";
 import { ImagemDemo } from "@/lib/demos/foto/ImagemDemo";
@@ -11,10 +12,14 @@ import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoItem, Densidade, SkinProps } from "@/lib/demos/types";
 import { AgendaAVista } from "@/components/demos/AgendaAVista";
+import { mostraBotaoWhatsapp } from "@/components/demos/BotaoWhatsapp";
 
+import { BARBEARIA3_ACABAMENTO_CSS } from "./acabamento";
 import { BARBEARIA3_A_VISTA } from "./aVista";
 import { BARBEARIA3_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
+import { BARBEARIA3_FORMATOS_CSS } from "./desenhos/formatos";
 import { diaCivil, FUSO_DA_FOLHA } from "./calendario";
+import { BARBEARIA3_FORMATOS } from "./formatos";
 import { Escolha } from "./interactive/Escolha";
 import { LedEdges } from "./interactive/LedEdges";
 import { FaseDaLua, Mes } from "./interactive/Mes";
@@ -25,6 +30,7 @@ import type { Fase } from "./lua";
 import { linkDoWhatsapp } from "./mensagem";
 import { niveisDoCorte, type NivelDoCorte } from "./niveis";
 import { larguraDe, medirNome } from "./nome";
+import { letrasQueCabem } from "./regua";
 import { BARBEARIA3_SECOES } from "./secoes";
 
 /**
@@ -73,6 +79,14 @@ function larguraDoQuadro(slot: string, desenho: Desenho): string {
 
 /** Faixas do nome no `degrade`: a altura que sobra das letras em cada passada, em em. */
 const PASSADAS = [0.5, 0.36, 0.24, 0.14, 0.07] as const;
+
+/** O `--av` de cada folha: quanto ela conta por letra do nome, em em. */
+const LETRA_MEDIA: Record<Desenho, number> = { couro: 0.6, folhinha: 0.665, pente: 0.335, degrade: 0.52 };
+/** Espaço entre letras que a folha já escreve no nome, em em. */
+const ENTRE_LETRAS: Partial<Record<Desenho, number>> = { degrade: -0.025 };
+
+/** Aberturas do `couro` em que o nome vai na tira, de baixo para cima: linha comprida. */
+const TIRA_COM_NOME = ["tira", "espelho", "foto-inteira"];
 
 /** "R$ 99,00" partido em símbolo, inteiro e centavos; preço em texto livre volta sem partes. */
 function partesDoPreco(preco: string): [antes: string, numero: string, resto: string] | undefined {
@@ -173,16 +187,22 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
   const desenho = theme.barbearia3?.desenho ?? "couro";
   const s = data.secoes;
 
+  const formatos = theme.composicao?.formatos;
+
   const nome = data.nome.trim();
-  // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
-  const medido = medirNome(
-    nome,
-    desenho === "couro" ? [16, 34] : desenho === "folhinha" ? [8, 24] : undefined,
-    desenho === "pente" ? (texto) => larguraDe(texto.toLocaleUpperCase()) : undefined,
-  );
   // Fonte trocada pelo operador é de largura desconhecida: a folha reserva folga.
   const fonteDoNome = heroTitulo.fonte || fontes.display;
   const fonteTrocada = !fonteDoNome.includes("--font-bb-display");
+  const medido = medirNome(
+    nome,
+    desenho === "couro" && (!formatos || TIRA_COM_NOME.includes(formatos.hero)) ? [16, 34] : desenho === "folhinha" ? [8, 24] : undefined,
+    (linha) => {
+      // O pente grava em caixa-alta: a medida é a do texto como ele aparece.
+      const texto = desenho === "pente" ? linha.toLocaleUpperCase() : linha;
+      const estimada = larguraDe(texto);
+      return (desenho === "degrade" || formatos) && !fonteTrocada ? letrasQueCabem(desenho, texto, LETRA_MEDIA[desenho], estimada, ENTRE_LETRAS[desenho]) : estimada;
+    },
+  );
 
   const vars = {
     "--d-bg": paleta.fundo,
@@ -207,12 +227,16 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
     "--folga": fonteTrocada ? (desenho === "pente" ? 1.95 : 1.3) : 1,
     "--espaco": heroTitulo.espacamento,
     "--foto": urlCss(data.imagens.hero),
+    ...medidasDoNome(theme.composicao, data.nome),
   } as CSSProperties;
 
+  /** Sem o botão flutuante, a abertura não reserva o canto dele. */
+  const semZap = agenda?.modo === "site" || !mostraBotaoWhatsapp("barbearia-brasileira", theme, data.whatsapp);
   const mensagem = m.horarioMensagem(nome);
   const digitos = digitosDe(data.whatsapp);
   const agendar = canalDeAgendamento(data, mensagem);
   const visiveis = secoesVisiveis(BARBEARIA3_SECOES, data);
+  const marcas = marcasDasSecoes(BARBEARIA3_FORMATOS, theme.composicao, visiveis);
   // Sem depoimento cadastrado a seção é só uma âncora: não entra no menu nem na contagem do corte.
   const comConteudo = visiveis.filter((id) => id !== "depoimentos" || data.depoimentos.length > 0);
   const lingua = idioma ?? IDIOMA_PADRAO;
@@ -240,8 +264,12 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
   /** Atributos comuns de toda seção: âncora, classe e o alinhamento pedido no editor. */
   const secao = (id: string, classe: string) => ({
     id,
-    style: niveis && estiloDoNivel(niveis, comConteudo.indexOf(id)),
+    style: niveis && ({
+      ...estiloDoNivel(niveis, comConteudo.indexOf(id)),
+      ...(formatos && { "--n-i": comConteudo.indexOf(id) }),
+    } as CSSProperties),
     className: `bb-secao bb-${classe}`,
+    "data-bb-f": formatos?.[id],
     "data-bb-centro": s[id]?.alinhamento === "centro" ? "" : undefined,
   });
 
@@ -315,7 +343,7 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
 
   const secoes: Record<string, () => ReactNode> = {
     hero: () => (
-      <section id="topo" className="bb-hero" style={niveis && estiloDoNivel(niveis, 0)}>
+      <section id="topo" className="bb-hero" data-bb-f={formatos?.hero} style={niveis && estiloDoNivel(niveis, 0)}>
         <Nav
           cidade={data.cidade}
           menuTexto={m.menu}
@@ -589,22 +617,24 @@ export function BarbeariaBrasileira({ data, theme, idioma, moeda, agenda }: Skin
   return (
     <div
       style={vars}
+      {...atributosDoAcabamento(theme.composicao, data.nome)}
       data-bb-desenho={desenho}
       data-bb-fonte={fontes.display.includes("--font-bb-display") ? undefined : "trocada"}
       data-bb-alinha={heroTitulo.alinhamento}
+      data-bb-sem-zap={semZap ? "" : undefined}
       data-bb-porte={medido.linhas.length > 1 ? "linhas" : medido.maior <= 6 ? "curto" : "medio"}
       data-d-hover={theme.hover}
       data-d-clique={theme.clique}
       data-d-anim={theme.animacao}
       className="bb"
     >
-      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho] + (agenda?.vista ? BARBEARIA3_A_VISTA[desenho] : ""), theme.corSite, CORES_DE_OBJETO)}</style>
+      <style>{folhaNaCor(BARBEARIA3_DESENHOS[desenho] + (formatos ? BARBEARIA3_FORMATOS_CSS[desenho] + BARBEARIA3_ACABAMENTO_CSS[desenho] : "") + (agenda?.vista ? BARBEARIA3_A_VISTA[desenho] : ""), theme.corSite, CORES_DE_OBJETO)}</style>
       <LedEdges preset={theme.led} estilo={theme.ledEstilo} cores={theme.ledCores} corBase={paleta.destaque} />
       <main>
         {visiveis.map((id) => {
           const tipo = revealDe(id);
           return (
-            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)}>
+            <SecaoMarcada key={id} id={id} animada={secaoAnimada(data, id)} marcas={marcas[id]}>
               {tipo === null ? (
                 secoes[id]?.()
               ) : (

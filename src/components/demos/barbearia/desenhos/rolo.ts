@@ -39,7 +39,11 @@ export const ROLO_CSS = `
 @media (prefers-reduced-motion: no-preference) { .be:not([data-d-anim="nenhuma"]) .be-bolsos i { animation: be-sobe .8s calc(.25s + .16s * var(--i)) cubic-bezier(.25,1.3,.5,1) backwards; } }
 .be .be-hero .be-foto { position: absolute; left: .45rem; top: .35rem; width: 35.5%; height: 17rem; border: .4rem solid #fdf6e3; transform: rotate(-3deg); box-shadow: 0 5px 12px #3a240580; }
 .be .be-hero .be-foto img { object-position: 42% 88%; }
-.be .be-nome { --be-l: var(--be-letra, .735); position: relative; display: grid; align-content: center; min-height: 12rem; margin-inline: calc(-1 * min(var(--be-gutter) - .5rem, 1rem)); padding: 3.3rem .9rem 1.9rem; text-align: center; text-transform: uppercase; line-height: 1.06; font-size: calc(var(--d-hero-escala) * min(8.5rem, (min(100vw - 2 * var(--be-gutter), 38rem) - .4rem) / (max(3.2, var(--be-palavra)) * var(--be-l) * max(1, var(--d-hero-escala))))); color: var(--d-text); background: ${PONTO("#1c3252")} 0 2.05rem / 100% 2px no-repeat, linear-gradient(var(--be-jeans), var(--be-jeans)) 0 0 / 100% 1.7rem no-repeat, linear-gradient(#0000 1.7rem, #6b430a59 1.7rem, #0000 2.6rem), ${TRAMA}, var(--d-bg-alt); border-radius: .3rem .3rem .8rem .8rem; box-shadow: 0 8px 14px #3a24054d, inset 0 -2px 0 #a56f1a; }
+.be { --be-alto: 100rem; }
+/* Nome de várias palavras curtas dá linhas altas: a altura também limita o corpo, e o botão fica na tela. */
+@media (max-width: 40rem) { .be { --be-alto: max(9rem, 100svh - 38.9rem); } }
+@media (max-width: 40rem) and (max-height: 50rem) { .be { --be-alto: max(9rem, 100svh - 33.2rem); } }
+.be .be-nome { --be-l: var(--be-letra, .735); position: relative; display: grid; align-content: center; min-height: 12rem; margin-inline: calc(-1 * min(var(--be-gutter) - .5rem, 1rem)); padding: 3.3rem .9rem 1.9rem; text-align: center; text-transform: uppercase; line-height: 1.06; font-size: calc(var(--d-hero-escala) * min(8.5rem, var(--be-alto) / (var(--be-voltas, 1) * 1.06), (min(100vw - 2 * var(--be-gutter), 38rem) - .4rem) / (max(3.2, var(--be-palavra)) * var(--be-l) * max(1, var(--d-hero-escala))))); color: var(--d-text); background: ${PONTO("#1c3252")} 0 2.05rem / 100% 2px no-repeat, linear-gradient(var(--be-jeans), var(--be-jeans)) 0 0 / 100% 1.7rem no-repeat, linear-gradient(#0000 1.7rem, #6b430a59 1.7rem, #0000 2.6rem), ${TRAMA}, var(--d-bg-alt); border-radius: .3rem .3rem .8rem .8rem; box-shadow: 0 8px 14px #3a24054d, inset 0 -2px 0 #a56f1a; }
 .be .be-nome::before { content: ""; position: absolute; inset: .85rem 0 auto; height: 2px; background: ${PONTO("#f0b95c")}; }
 .be .be-nome::after { content: ""; position: absolute; inset: auto .6rem .55rem; height: 2px; background: ${PONTO("#1c3252")}; }
 .be .be-nome-texto { display: block; transform: scaleY(1.28); text-wrap: balance; }
@@ -50,7 +54,10 @@ export const ROLO_CSS = `
 .be .be-hero-cidade { color: var(--d-muted); font-weight: 600; }
 .be .be-hero .be-acoes { display: grid; justify-items: start; gap: .4rem; width: 100%; }
 .be .be-hero .be-botao:first-child:not(.be-botao-linha) { width: 100%; box-sizing: border-box; min-height: 3.6rem; font-size: 1.1rem; }
+/* De ponta a ponta ele passaria por baixo do botão flutuante. */
+@media (max-width: 40rem) { .be .be-hero .be-botao:first-child:not(.be-botao-linha) { width: auto; max-width: calc(100vw - var(--be-gutter) - 10.25rem); } }
 .be .be-hero .be-botao-linha { padding-inline: 0; border: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+@media (max-width: 40rem) and (max-height: 50rem) { .be .be-hero-texto :is(.be-hero-p, .be-hero-cidade) { order: 1; } }
 
 .be .be-servicos { padding-top: 2.5rem; border-top: 1.7rem solid var(--be-jeans); background: ${PONTO("#1c3252")} 0 .5rem / 100% 2px no-repeat, ${TRAMA}, var(--d-bg-alt); }
 .be .be-servicos-topo { display: grid; gap: 1.25rem; }

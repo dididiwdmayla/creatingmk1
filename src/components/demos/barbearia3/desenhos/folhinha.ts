@@ -51,6 +51,15 @@ export const FOLHINHA_CSS = `
 .bb .bb-slogan { font-family: var(--d-display); font-size: clamp(1.9rem, 8.4vw, 3rem); line-height: 1; text-wrap: balance; }
 .bb .bb-hero-p { max-width: 34ch; }
 .bb .bb-hero .bb-acoes { justify-content: center; }
+/*
+ * No celular a folha ocupa a primeira tela inteira, e o botão ficava embaixo
+ * dela. Ele sobe e vira a tarja impressa entre a estampa e o nome.
+ */
+@media (max-width: 39.99rem) {
+  .bb .bb-hero { --estampa: 8.5rem; }
+  .bb .bb-hero:has(.bb-acoes .bb-botao) .bb-peca > .bb-quadro { height: var(--estampa); margin-bottom: 3.25rem; }
+  .bb .bb-hero .bb-botao { position: absolute; z-index: 1; top: calc(5.7rem + var(--estampa)); left: 1.7rem; right: 1.7rem; border-radius: 0; }
+}
 
 /* Serviços: uma folha de bloco por serviço, com o preço no lugar do dia. */
 .bb .bb-servicos { background: var(--d-bg); }

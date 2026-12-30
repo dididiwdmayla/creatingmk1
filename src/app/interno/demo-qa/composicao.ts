@@ -9,7 +9,7 @@ import {
   type Direcao,
   type EixoAcabamento,
 } from "@/lib/demos/composicao";
-import type { DemoData, DemoDataPatch, DemoServico, SkinDefinition } from "@/lib/demos/types";
+import type { DemoData, DemoDataPatch, DemoDepoimento, DemoServico, SkinDefinition } from "@/lib/demos/types";
 import { varianteEfetiva } from "@/lib/demos/variantes";
 
 /**
@@ -90,24 +90,34 @@ function comServicos(servicos: DemoServico[], n: number): DemoServico[] {
   });
 }
 
+/** Texto de portão, de três tamanhos; não vai para demo nenhuma. */
+const DEPOIMENTOS: DemoDepoimento[] = [
+  { texto: "Texto de teste para medir a seção: cheguei na hora, saí na hora e o corte ficou do jeito que eu pedi.", autor: "Pessoa de Teste", contexto: "cliente de teste" },
+  { texto: "Texto curto de teste.", autor: "Outra Pessoa" },
+  { texto: "Texto de teste com duas frases. A segunda é mais comprida, para a linha quebrar.", autor: "Terceira Pessoa", contexto: "cliente de teste" },
+];
+
 /**
  * Dados difíceis para o portão, em cima do exemplo da skin:
  *
  *   servicos=3|14     tamanho da lista
  *   semPreco=1        nenhum serviço com preço
+ *   depoimentos=N     N depoimentos inventados: a seção nasce vazia em toda skin
+ *                     e, sem isto, nenhuma folha a mostraria
  *   fotos=<slot>:</demos/…>@<largura>x<altura>;…
  *                     foto do próprio negócio (URL absoluta: caminho `/demos/`
  *                     conta como foto do template)
  */
 export function dadosDificeis(
   exemplo: DemoData,
-  query: { servicos?: string; semPreco?: string; fotos?: string },
+  query: { servicos?: string; semPreco?: string; fotos?: string; depoimentos?: string },
   origem: string,
 ): DemoDataPatch {
   const n = Number(query.servicos);
   let servicos = query.servicos && Number.isInteger(n) && n >= 0 ? comServicos(exemplo.servicos, n) : undefined;
   if (query.semPreco === "1")
     servicos = (servicos ?? exemplo.servicos).map((s) => ({ ...s, preco: "", precoValor: undefined }));
+  const depoimentos = Array.from({ length: Math.min(9, Number(query.depoimentos) || 0) }, (_, i) => DEPOIMENTOS[i % DEPOIMENTOS.length]);
   const fotos = (query.fotos ?? "").split(";").filter(Boolean).map((parte) => {
     const corte = parte.indexOf(":");
     const slot = parte.slice(0, corte);
@@ -119,6 +129,7 @@ export function dadosDificeis(
   });
   return {
     ...(servicos && { servicos }),
+    ...(depoimentos.length > 0 && { depoimentos }),
     ...(fotos.length > 0 && {
       imagens: Object.fromEntries(fotos.map((f) => [f.slot, f.src])),
       imagensFoco: Object.fromEntries(

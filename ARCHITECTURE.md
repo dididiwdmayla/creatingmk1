@@ -1160,11 +1160,13 @@ Duas demos da mesma personalidade não saem iguais. Uma **composição** tem tr�
 **Na folha da skin.** Formato e acabamento chegam como `data-cp-*` na raiz e nas seções (`marcasDasSecoes`), e só existem com composição. Regra que muda alguma coisa fica presa a eles: é o que garante que a demo publicada não muda. `--cp-palavra`, `--cp-letras` e `data-cp-nome` dizem o tamanho do nome à folha.
 
 **Medição**
-- `scripts/qa-composicao.mjs`: todo formato em toda personalidade, cada acabamento, 60 páginas sorteadas por personalidade com dados difíceis, primeira tela, fps e CLS. `--so=folhas` gera as imagens para olhar (`--cinza`: 120 px, sem cor) e `--so=alturas` regrava `alturas.json`, de onde sai a regra de altura.
+- `scripts/qa-composicao.mjs`: todo formato em toda personalidade, cada acabamento, 60 páginas sorteadas por personalidade com dados difíceis, primeira tela, fps e CLS. `--so=aberturas` vale para as 13 skins, com ou sem composição: nome inteiro, botão principal à vista e nenhum dos dois embaixo do WhatsApp (reprova nas barbearias, lista nas outras). `--so=folhas` gera as imagens para olhar (`--cinza`: 120 px, sem cor) e `--so=alturas` regrava `alturas.json`, de onde sai a regra de altura.
 - `scripts/qa-identica.mjs --base=<árvore da branch padrão com build>`: demo sem composição igual pixel a pixel nas 13 skins.
 - Harness: `/interno/demo-qa?skin=<id>&preset=<variante>&comp=<código | original | seção:formato,… | sorteio:semente>`.
 
-Como fazer numa skin, quanto custa e o que recomendo para as sete que faltam: `docs/receita-composicao.md`. Decisões e rodadas: `docs/plano-composicao.md`.
+- `scripts/aceite-composicao.mjs`: doze comércios da mesma personalidade lado a lado, criados pela rota de verdade; `--rua` põe três da Barbearia Sul e três da Brasileira numa folha só.
+
+Têm composição: `advocacia-acervo`, `tatuagem-pigmento-vivo`, `automotiva-reflexo`, `barbearia2-sul` e `barbearia-brasileira`. Como fazer numa skin, quanto custa e o que recomendo para as que faltam: `docs/receita-composicao.md`. Decisões e rodadas: `docs/plano-composicao.md` e `docs/plano-barbearia-brasileira-composicao.md`.
 
 ### Ponto principal da foto (`src/lib/demos/foto` + `src/components/demos/FocoDasFotos.tsx`)
 
@@ -1241,6 +1243,14 @@ no lugar de `mapa`. Cada identidade nasce de uma ideia do ofício:
 - **Um HTML, quatro folhas** (`barbearia3/desenhos/`), como na Editorial. O nome
   é quebrado e medido em `nome.ts` (`--linhas`, `--maior`), e a folha divide o
   espaço pela linha mais larga.
+- **Composição dentro da ideia**: oito aberturas e de três a cinco formatos por
+  seção, em `barbearia3/desenhos/formatos/<personalidade>.ts`, nunca de uma para
+  outra. Em metade das aberturas a foto manda e a peça do ofício recua. O canto
+  muda a silhueta: ponta da tira, papel, espinha do pente ou foto. Na `folhinha`
+  o mês existe em toda abertura, com os dias tocáveis; na `degrade`, a ordem do
+  cheio ao fino se lê em toda abertura e o número da máquina fica em toda seção.
+- **O nome se mede pela largura de cada letra** (`letras.json`, gerado por
+  `scripts/medir-letras.mjs`; `regua.ts`), não por média.
 - **A escolha vai na mensagem** (`mensagem.ts`): serviço, dia ou período
   entram no fim do texto do WhatsApp. Serviço e dia são links comuns; o período
   são rádios, e sem JavaScript o link leva a mensagem geral.

@@ -9,7 +9,7 @@
  */
 
 /** Fios caindo de uma passada na outra; vira máscara, então a cor é da folha. */
-function franja(): string {
+export function franja(): string {
   let n = 11;
   const sorteio = () => (n = (n * 16807) % 2147483647) / 2147483647;
   let d = "M0 0H360V2H0Z";
@@ -42,6 +42,20 @@ export const DEGRADE_CSS = `
 .bb .bb-hero-texto { display: grid; gap: .8rem; padding: 1.5rem var(--goteira) 0; }
 .bb .bb-slogan { font-size: clamp(2.2rem, 10vw, 4rem); line-height: .94; text-wrap: balance; }
 .bb .bb-hero-p { max-width: 38ch; }
+/*
+ * No celular a abertura cabe na tela: o nome cresce até onde a altura deixa e os botões
+ * ficam um embaixo do outro, à esquerda, longe do botão flutuante. Em tela
+ * baixa a foto encolhe e o texto corrido desce para depois deles.
+ */
+@media (max-width: 40rem) {
+  .bb :is(.bb-nome, .bb-passadas) { --base: min(11rem, max(3.4rem, calc((100svh - 34rem) / (var(--linhas) * .86 + 1.75)))); }
+  .bb .bb-hero .bb-acoes { flex-direction: column; align-items: flex-start; gap: .25rem; }
+}
+@media (max-width: 40rem) and (max-height: 50rem) {
+  .bb :is(.bb-nome, .bb-passadas) { --base: min(11rem, max(3.4rem, calc((100svh - 25.5rem) / (var(--linhas) * .86 + 1.75)))); }
+  .bb .bb-hero > .bb-quadro { height: 8.5rem; }
+  .bb .bb-hero-texto .bb-hero-p { order: 1; }
+}
 
 /* O período, com a foto do degradê inteira embaixo. */
 .bb .bb-lide { max-width: 30ch; margin: 1rem 0 1.4rem; font-size: 1.12rem; }

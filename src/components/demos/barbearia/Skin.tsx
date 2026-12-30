@@ -11,6 +11,7 @@ import { linhaDeApoio } from "@/lib/demos/montar";
 import { formatarPrecoServico } from "@/lib/demos/precos";
 import type { DemoServico, Densidade, SkinProps } from "@/lib/demos/types";
 import { AgendaAVista } from "@/components/demos/AgendaAVista";
+import { letrasQueCabem } from "@/components/demos/barbearia3/regua";
 
 import { BARBEARIA_A_VISTA } from "./aVista";
 import { BARBEARIA_DESENHOS, CORES_DE_OBJETO } from "./desenhos";
@@ -172,6 +173,17 @@ function separarFim(texto: string): { inicio: string; resto: string } {
 }
 
 /** `subtitulo` "01"/"02" de demo antiga era numeração decorativa: não volta à página. */
+/** `rolo`: em quantas linhas o nome quebra. A folha dimensiona pela maior palavra e cabem uns 15% a mais de letras. */
+function voltasDoNome(nome: string, maiorPalavra: number): number {
+  let voltas = 1;
+  let letras = -1;
+  for (const { length } of nome.split(/\s+/)) {
+    if (letras + 1 + length > maiorPalavra * 1.15 && letras > 0) [voltas, letras] = [voltas + 1, length];
+    else letras += 1 + length;
+  }
+  return voltas;
+}
+
 const soNumero = (texto: string | undefined) => /^\s*\d+\s*$/.test(texto ?? "");
 
 export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinProps) {
@@ -184,6 +196,13 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinP
   const linhas = linhasDoNome(nome);
   const porte = nome.length <= 10 ? "curto" : nome.length <= 24 ? "medio" : "longo";
   const fonteDoNome = heroTitulo.fonte || fontes.display;
+  /** Letras que a linha ocupa. "MAMMA" vale mais do que cinco: M e W passam da média da folha. */
+  const letrasDaLinha = (linha: string) => {
+    if (!fonteDoNome.includes("--font-be-")) return linha.length;
+    if (desenho === "tabela") return letrasQueCabem("tabela", linha, 0.555, linha.length, -0.045);
+    if (desenho === "fachada") return letrasQueCabem("fachada", linha.toLocaleUpperCase(), 0.82, linha.length);
+    return linha.length;
+  };
 
   const vars = {
     "--d-bg": paleta.fundo,
@@ -206,8 +225,9 @@ export function BarbeariaEditorial({ data, theme, idioma, moeda, agenda }: SkinP
     // Destaque como LETRA: a cor escolhida no editor só entra se passar 4,5:1.
     "--be-realce": legivel(paleta.destaque, [paleta.fundo, paleta.fundoAlt, paleta.fundoElevado], paleta.texto),
     "--be-palavra": maiorPalavra,
-    "--be-linha": Math.max(4, ...linhas.map((l) => l.length)),
+    "--be-linha": Math.max(4, ...linhas.map(letrasDaLinha)),
     "--be-linhas": linhas.length,
+    ...(desenho === "rolo" && maiorPalavra <= 6 && { "--be-voltas": voltasDoNome(nome, maiorPalavra) }),
     // Largura média da letra, em em. Fonte trocada no editor entra com a
     // medida mais larga da lista curada: encolhe, mas não passa da borda.
     ...(!fonteDoNome.includes("--font-be-") && { "--be-letra": 0.86 }),
